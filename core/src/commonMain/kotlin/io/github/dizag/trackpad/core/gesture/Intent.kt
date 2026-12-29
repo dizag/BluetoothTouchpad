@@ -24,6 +24,15 @@ sealed interface Intent {
 
     data class Swipe(val direction: Direction) : Intent
 
+    /** The midpoint of two fingers moved, in dp; [dtMs] is how long it took. */
+    data class Scroll(val dx: Float, val dy: Float, val dtMs: Long) : Intent
+
+    /** The fingers of a scroll let go, moving at this speed in dp/ms. */
+    data class ScrollEnd(val vx: Float, val vy: Float) : Intent
+
+    /** A finger landed while the content was still scrolling by itself. */
+    data object StopInertia : Intent
+
     /** Positive [steps] zoom in, negative zoom out. */
     data class Zoom(val steps: Int) : Intent
 }

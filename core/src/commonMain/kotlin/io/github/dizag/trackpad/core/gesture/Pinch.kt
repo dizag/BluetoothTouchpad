@@ -7,12 +7,14 @@ internal class Pinch(
     start: TouchFrame,
     private val config: () -> GestureConfig,
     private val emit: (Intent) -> Unit,
-) : Travel {
+) : Contender {
     /** The distance the next step is counted from. */
     private var anchor = start.spread()
 
     override var isRecognised = false
         private set
+
+    override fun reach(f: TouchFrame) = abs(f.spread() - anchor) / config().pinchStartDp
 
     override fun on(f: TouchFrame) {
         val change = f.spread() - anchor

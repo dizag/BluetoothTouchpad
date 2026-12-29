@@ -4,12 +4,14 @@ import io.github.dizag.trackpad.core.Buzz
 import io.github.dizag.trackpad.core.Haptics
 import io.github.dizag.trackpad.core.gesture.Intent
 import io.github.dizag.trackpad.core.motion.Acceleration
+import io.github.dizag.trackpad.core.motion.Scroller
 import io.github.dizag.trackpad.core.output.PointerOut
 
-/** Carries what the gestures mean to the pointer and to the hand. */
+/** Carries what the gestures mean to the pointer, the scrolling and the hand. */
 class PointerRouter(
     private val out: PointerOut,
     private val acceleration: Acceleration,
+    private val scroller: Scroller,
     private val haptics: Haptics,
 ) {
     fun on(i: Intent) {
@@ -22,6 +24,9 @@ class PointerRouter(
             is Intent.Press -> out.button(i.button, true)
             is Intent.Release -> out.button(i.button, false)
             Intent.HoldArmed -> haptics.play(Buzz.HOLD)
+            is Intent.Scroll -> scroller.scroll(i.dx, i.dy)
+            is Intent.ScrollEnd -> scroller.fling(i.vx, i.vy)
+            Intent.StopInertia -> scroller.stop()
             // The computer has no command for these yet.
             is Intent.Swipe, is Intent.Zoom -> Unit
         }

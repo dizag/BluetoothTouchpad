@@ -7,4 +7,13 @@ internal interface Travel {
 
     /** A frame with the same fingers. */
     fun on(f: TouchFrame)
+
+    /** A recognised gesture is over: one of its fingers lifted. Told at most once. */
+    fun end(timeMs: Long) = Unit
+}
+
+/** A travel that competes with others for the same fingers. */
+internal interface Contender : Travel {
+    /** Takes in a frame and says how near to being recognised this is: from 1 on it is there. */
+    fun reach(f: TouchFrame): Float
 }

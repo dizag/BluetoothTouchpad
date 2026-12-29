@@ -6,6 +6,9 @@ import io.github.dizag.trackpad.core.gesture.Intent.HoldArmed
 import io.github.dizag.trackpad.core.gesture.Intent.Move
 import io.github.dizag.trackpad.core.gesture.Intent.Press
 import io.github.dizag.trackpad.core.gesture.Intent.Release
+import io.github.dizag.trackpad.core.gesture.Intent.Scroll
+import io.github.dizag.trackpad.core.gesture.Intent.ScrollEnd
+import io.github.dizag.trackpad.core.gesture.Intent.StopInertia
 import io.github.dizag.trackpad.core.gesture.Intent.Swipe
 import io.github.dizag.trackpad.core.gesture.Intent.Zoom
 import io.github.dizag.trackpad.core.hid.MouseButton.LEFT
@@ -19,7 +22,11 @@ class GestureRecognizerTest {
     private val intents = mutableListOf<Intent>()
     private val sched = FakeScheduler()
     private var config = GestureConfig()
-    private val recognizer = GestureRecognizer({ config }, sched, { false }, intents::add)
+    private var inertia = false
+    private val recognizer = GestureRecognizer({ config }, sched, { inertia }) {
+        if (it == StopInertia) inertia = false
+        intents.add(it)
+    }
 
     /** Feeds the frames at their times, so that whatever falls due between them happens first. */
     private fun play(record: String) = frames(record).forEach {
@@ -31,8 +38,17 @@ class GestureRecognizerTest {
 
     /** What was meant, with a run of moves told once. */
     private fun told(): List<String> = intents
-        .map { if (it is Move) "Move" else it.toString() }
-        .fold(emptyList()) { list, next -> if (next == "Move" && list.lastOrNull() == next) list else list + next }
+        .map {
+            when (it) {
+                is Move -> "Move"
+                is Scroll -> "Scroll"
+                is ScrollEnd -> "ScrollEnd"
+                else -> it.toString()
+            }
+        }
+        .fold(emptyList()) { list, next ->
+            if ((next == "Move" || next == "Scroll") && list.lastOrNull() == next) list else list + next
+        }
 
     private fun expect(vararg meant: Any) = assertEquals(meant.map { it.toString() }, told())
 
@@ -89,9 +105,9 @@ class GestureRecognizerTest {
     }
 
     @Test
-    fun fingersThatLandTogetherDoNothing() {
+    fun fingersThatLandTogetherNeitherMoveNorClick() {
         play("0:1@0,0;2@50,0 8:1@20,0;2@70,0 16:")
-        assertTrue(intents.isEmpty())
+        expect("Scroll", "ScrollEnd")
     }
 
     @Test
@@ -342,10 +358,187 @@ class GestureRecognizerTest {
         expect(Zoom(-1))
     }
 
+    private fun scrolls() = intents.filterIsInstance<Scroll>()
+
+    private fun end() = intents.filterIsInstance<ScrollEnd>().single()
+
     @Test
-    fun twoFingersMovingTogetherDoNothing() {
-        play("0:1@0,0;2@50,0 8:1@0,60;2@50,60 16:")
+    fun twoFingersMovingTogetherScrollFromTheThresholdOn() {
+        play("0:1@0,0;2@50,0 8:1@0,5;2@50,5")
         expect()
+        play("16:1@0,11;2@50,11 24:1@4,11;2@54,11")
+        assertEquals(listOf(Scroll(0f, 3f, 8), Scroll(4f, 0f, 8)), scrolls())
+        expect("Scroll")
+    }
+
+    @Test
+    fun liftingEitherFingerEndsAScrollWithItsVelocity() {
+        play("0:1@0,0;2@50,0 8:1@0,20;2@50,20 16:1@0,28;2@50,28 24:1@0,36;2@50,36 24:2@50,36")
+        expect("Scroll", "ScrollEnd")
+        assertEquals(ScrollEnd(0f, 1.5f), end())
+    }
+
+    @Test
+    fun theVelocityIsThatOfTheLastMovement() {
+        play("0:1@0,0;2@50,0 100:1@10,0;2@60,0 200:1@12,0;2@62,0 208:1@20,0;2@70,0 216:1@28,0;2@78,0 216:1@28,0")
+        assertEquals(ScrollEnd(1f, 0f), end())
+    }
+
+    @Test
+    fun fingersThatStoppedBeforeLiftingHaveNoVelocity() {
+        play("0:1@0,0;2@50,0 8:1@0,20;2@50,20 16:1@0,30;2@50,30 200:1@0,30;2@50,30 200:1@0,30")
+        assertEquals(ScrollEnd(0f, 0f), end())
+    }
+
+    @Test
+    fun aSilenceBeforeTheLiftCountsAsStopped() {
+        play("0:1@0,0;2@50,0 8:1@0,20;2@50,20 16:1@0,30;2@50,30 200:")
+        assertEquals(ScrollEnd(0f, 0f), end())
+    }
+
+    @Test
+    fun aScrollEndsOnceAndWhatIsLeftDoesNothing() {
+        play("0:1@0,0;2@50,0 8:1@0,20;2@50,20 16:2@50,20 24:2@90,90 32:1@0,0;2@90,90 40:1@0,50;2@90,140 48:2@90,140 56:")
+        pass(500)
+        expect("Scroll", "ScrollEnd")
+    }
+
+    @Test
+    fun liftingBothFingersAtOnceEndsTheScroll() {
+        play("0:1@0,0;2@50,0 8:1@0,20;2@50,20 16:")
+        expect("Scroll", "ScrollEnd")
+    }
+
+    @Test
+    fun aCancelledScrollHasNoEnd() {
+        play("0:1@0,0;2@50,0 8:1@0,20;2@50,20")
+        recognizer.cancel()
+        play("16:2@50,20 24:")
+        expect("Scroll")
+    }
+
+    @Test
+    fun aScrollDoesNotBecomeAPinch() {
+        play("0:1@100,0;2@150,0 8:1@100,20;2@150,20 16:1@40,20;2@210,20")
+        expect("Scroll")
+    }
+
+    @Test
+    fun aPinchDoesNotBecomeAScroll() {
+        play("0:1@100,0;2@150,0 8:1@90,0;2@160,0 16:1@90,90;2@160,90 24:2@160,90 32:")
+        expect()
+        play("40:1@100,0;2@150,0 48:1@75,0;2@175,0 56:1@75,90;2@175,90 64:")
+        expect(Zoom(1))
+    }
+
+    @Test
+    fun whenBothPassAtOnceThePinchFurtherPastWins() {
+        // The midpoint went 10 dp of 8, the distance changed 60 dp of 16.
+        play("0:1@100,0;2@150,0 8:1@80,0;2@190,0 16:")
+        expect(Zoom(1))
+    }
+
+    @Test
+    fun whenBothPassAtOnceTheScrollFurtherPastWins() {
+        // The midpoint went 40 dp of 8, the distance changed 20 dp of 16.
+        play("0:1@100,0;2@150,0 8:1@90,40;2@160,40 16:1@90,50;2@160,50 24:")
+        expect("Scroll", "ScrollEnd")
+    }
+
+    @Test
+    fun aThirdFingerDoesNotTurnAScrollIntoASwipe() {
+        play("0:1@0,0;2@50,0 8:1@0,20;2@50,20 16:1@0,20;2@50,20;3@100,20 24:1@90,20;2@140,20;3@190,20")
+        expect("Scroll")
+        play("32:1@90,20;2@140,20 40:1@90,30;2@140,30 48:2@140,30 56:")
+        expect("Scroll", "ScrollEnd")
+        assertEquals(10f, scrolls().last().dy)
+    }
+
+    @Test
+    fun aThirdFingerDoesNotTurnAPinchIntoASwipe() {
+        play("0:1@100,0;2@150,0 8:1@75,0;2@175,0 16:1@75,0;2@175,0;3@300,0 24:1@175,0;2@275,0;3@400,0 32:")
+        expect(Zoom(1))
+    }
+
+    // Android gives a new finger the lowest free id: usually that of the one just lifted.
+
+    @Test
+    fun aFingerPutBackAfterAScrollDoesNotJump() {
+        play("0:1@0,0;2@50,0 8:1@0,20;2@50,20 16:2@50,20 24:1@300,300;2@50,20 32:1@300,320;2@50,40 40:")
+        expect("Scroll", "ScrollEnd")
+        assertEquals(1, scrolls().size)
+    }
+
+    @Test
+    fun aFingerPutBackBeforeAnythingWasRecognisedStartsAfresh() {
+        play("0:1@0,0;2@50,0 8:2@50,0 16:1@0,100;2@50,0 24:")
+        assertTrue(intents.none { it is Scroll || it is Zoom })
+    }
+
+    @Test
+    fun aFingerPutBackDoesNotMakeASwipe() {
+        play("0:1@0,0;2@50,0;3@100,0 8:2@50,0;3@100,0 16:1@0,200;2@50,0;3@100,0 24:")
+        assertTrue(intents.none { it is Swipe })
+    }
+
+    @Test
+    fun aTouchDuringInertiaStopsItWithoutAClick() {
+        inertia = true
+        play("0:1@10,10 50:")
+        assertEquals(listOf<Intent>(StopInertia), intents)
+        play("100:1@10,10 150:")
+        expect(StopInertia, Click(LEFT))
+    }
+
+    @Test
+    fun aTouchThatStopsInertiaMayMove() {
+        inertia = true
+        play("0:1@10,10 8:1@30,10 16:")
+        expect(StopInertia, "Move")
+    }
+
+    @Test
+    fun aTouchThatStopsInertiaMayScroll() {
+        inertia = true
+        play("0:1@0,0 8:1@0,0;2@50,0 16:1@0,20;2@50,20 24:2@50,20 32:")
+        expect(StopInertia, "Scroll", "ScrollEnd")
+    }
+
+    @Test
+    fun aTwoFingerTapDuringInertiaDoesNotClick() {
+        inertia = true
+        play("0:1@0,0 10:1@0,0;2@50,0 90:1@0,0 100:")
+        expect(StopInertia)
+    }
+
+    @Test
+    fun aHoldDuringInertiaDoesNotClick() {
+        inertia = true
+        play("0:1@10,10 350:")
+        pass(500)
+        expect(StopInertia, HoldArmed)
+    }
+
+    @Test
+    fun aFingerJoiningTheOneLeftAfterAScrollStopsInertia() {
+        play("0:1@0,0;2@50,0 8:1@0,20;2@50,20 16:2@50,20")
+        inertia = true
+        play("24:2@50,20")
+        assertTrue(StopInertia !in intents)
+        play("32:1@10,10;2@50,20 40:1@10,10 50:")
+        expect("Scroll", "ScrollEnd", StopInertia)
+    }
+
+    @Test
+    fun withFastDragATouchThatStopsInertiaLeavesNoClickWaiting() {
+        config = GestureConfig(fastDrag = true)
+        inertia = true
+        play("0:1@10,10 50:")
+        pass(500)
+        expect(StopInertia)
+        play("600:1@10,10 650:")
+        pass(500)
+        expect(StopInertia, Click(LEFT))
     }
 
     @Test

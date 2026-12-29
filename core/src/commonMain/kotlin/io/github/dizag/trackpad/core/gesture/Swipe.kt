@@ -8,16 +8,16 @@ internal class Swipe(
     private val config: () -> GestureConfig,
     private val emit: (Intent) -> Unit,
 ) : Travel {
-    private val fromX = start.centreX()
-    private val fromY = start.centreY()
+    private val from = start.centre()
 
     override var isRecognised = false
         private set
 
     override fun on(f: TouchFrame) {
         if (isRecognised) return
-        val dx = f.centreX() - fromX
-        val dy = f.centreY() - fromY
+        val to = f.centre()
+        val dx = to.x - from.x
+        val dy = to.y - from.y
         if (maxOf(abs(dx), abs(dy)) < config().swipeDp) return
         isRecognised = true
         val direction = if (abs(dx) >= abs(dy)) {
@@ -27,8 +27,4 @@ internal class Swipe(
         }
         emit(Intent.Swipe(direction))
     }
-
-    private fun TouchFrame.centreX() = fingers.sumOf { it.x.toDouble() }.toFloat() / fingers.size
-
-    private fun TouchFrame.centreY() = fingers.sumOf { it.y.toDouble() }.toFloat() / fingers.size
 }

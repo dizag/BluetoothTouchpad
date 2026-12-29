@@ -4,38 +4,46 @@ import io.github.dizag.trackpad.core.gesture.Gestures
 import io.github.dizag.trackpad.core.gesture.TouchFrame
 import io.github.dizag.trackpad.core.hid.LinkListener
 import io.github.dizag.trackpad.core.hid.LinkState
+import io.github.dizag.trackpad.core.motion.ScrollControl
 import io.github.dizag.trackpad.core.output.Releasable
 
 /** Connects the touches, the link and the screen's life to the gestures and the output. */
 class Session(
     private val gestures: Gestures,
     private val output: Releasable,
+    private val scrolling: ScrollControl,
 ) : LinkListener, TouchReceiver {
     private var connected = false
 
     override fun onTouch(f: TouchFrame) = gestures.onFrame(f)
 
-    override fun onTouchCancelled() {
-        gestures.cancel()
-        output.releaseAll()
-    }
+    override fun onTouchCancelled() = abandon()
 
     /** No screen is left, while the link can still carry the release. */
-    fun onHidden() {
-        gestures.cancel()
-        output.releaseAll()
-    }
+    fun onHidden() = abandon()
 
     override fun onState(s: LinkState) {
         val lost = connected && s !is LinkState.Connected
         connected = s is LinkState.Connected
         if (lost) {
             gestures.cancel()
+            scrolling.stop()
+            // The next computer may not take the fine steps.
+            scrolling.fine = false
             output.linkLost()
         }
     }
 
-    override fun onFineScroll(enabled: Boolean) = Unit
+    override fun onFineScroll(enabled: Boolean) {
+        scrolling.fine = enabled
+    }
 
     override fun onCapsLock(on: Boolean) = Unit
+
+    /** The touches and the scrolling mean nothing any more; the link can still carry the release. */
+    private fun abandon() {
+        gestures.cancel()
+        scrolling.stop()
+        output.releaseAll()
+    }
 }

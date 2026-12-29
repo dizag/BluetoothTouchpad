@@ -15,9 +15,12 @@ import io.github.dizag.trackpad.core.hid.MouseButton
 import io.github.dizag.trackpad.core.hid.MouseButton.LEFT
 import io.github.dizag.trackpad.core.motion.Acceleration
 import io.github.dizag.trackpad.core.motion.MotionConfig
+import io.github.dizag.trackpad.core.motion.ScrollMotion
+import io.github.dizag.trackpad.core.motion.ScrollSettings
 import io.github.dizag.trackpad.core.output.Output
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SessionTest {
@@ -27,10 +30,12 @@ class SessionTest {
     private val silentHaptics = object : Haptics {
         override fun play(b: Buzz) = Unit
     }
-    private val router = PointerRouter(output, Acceleration { MotionConfig() }, silentHaptics)
+    private val scroll = ScrollMotion(output, sched, { ScrollSettings() }, { false })
+    private val router = PointerRouter(output, Acceleration { MotionConfig() }, scroll, silentHaptics)
     private val session = Session(
-        GestureRecognizer({ GestureConfig() }, sched, { false }, router::on),
+        GestureRecognizer({ GestureConfig() }, sched, scroll, router::on),
         output,
+        scroll,
     )
 
     private val connected = LinkState.Connected(HostId("00:11"), "Mac")
@@ -142,5 +147,84 @@ class SessionTest {
         play("900:1@10,10 930:")
         // Only the new tap: nothing of the drag is left to send.
         assertEquals(listOf<Any>(Mouse(1, 0, 0, 0, 0), Mouse(0, 0, 0, 0, 0)), link.sent.toList<Any>())
+    }
+
+    private fun wheel() = link.sent.filterIsInstance<Mouse>().sumOf { it.wheel }
+
+    /** A flick of two fingers, as the screen reports it: the fingers are up and inertia runs. */
+    private fun flick() {
+        session.onState(connected)
+        frames("0:1@0,0;2@50,0 8:1@0,20;2@50,20 16:1@0,30;2@50,30 16:2@50,30 16:").forEach {
+            sched.advanceBy(it.timeMs - sched.nowMs())
+            session.onTouch(it)
+        }
+        sched.advanceBy(50)
+        assertTrue(scroll.isRunning())
+        assertTrue(wheel() > 1)
+    }
+
+    /** Nothing more is sent about the wheel. */
+    private fun assertStill() {
+        assertFalse(scroll.isRunning())
+        link.sent.clear()
+        sched.advanceBy(3000)
+        assertEquals(0, wheel())
+    }
+
+    @Test
+    fun hidingStopsInertia() {
+        flick()
+        session.onHidden()
+        assertStill()
+    }
+
+    @Test
+    fun aCancelledTouchStopsInertia() {
+        flick()
+        session.onTouchCancelled()
+        assertStill()
+    }
+
+    @Test
+    fun losingTheLinkStopsInertia() {
+        flick()
+        session.onState(LinkState.Waiting)
+        session.onState(connected)
+        assertStill()
+    }
+
+    @Test
+    fun aTouchStopsInertiaWithoutAClick() {
+        flick()
+        play("100:1@10,10 110:")
+        assertStill()
+        assertTrue(link.sent.isEmpty())
+        assertTrue(link.attempted.filterIsInstance<Mouse>().none { it.buttons != 0 })
+    }
+
+    private fun scrollOneNotch() {
+        link.sent.clear()
+        scroll.scroll(0f, 40f)
+        sched.advanceBy(10)
+    }
+
+    @Test
+    fun theComputerTurnsFineScrollingOn() {
+        session.onFineScroll(true)
+        scrollOneNotch()
+        assertEquals(120, wheel())
+        session.onFineScroll(false)
+        scrollOneNotch()
+        assertEquals(3, wheel())
+    }
+
+    @Test
+    fun aLostLinkGoesBackToCoarseScrolling() {
+        session.onState(connected)
+        session.onFineScroll(true)
+        session.onState(LinkState.Waiting)
+        session.onState(connected)
+        scrollOneNotch()
+        assertEquals(3, wheel())
     }
 }

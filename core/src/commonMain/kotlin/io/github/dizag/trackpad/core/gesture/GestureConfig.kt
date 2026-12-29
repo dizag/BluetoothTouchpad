@@ -10,7 +10,8 @@ package io.github.dizag.trackpad.core.gesture
  * of up to [dragLiftGraceMs]. With [fastDrag] a tap waits [fastDragWaitMs] for a second touch that
  * drags. Several fingers that are up within [multiTapMaxMs] without moving have tapped; three
  * swipe after [swipeDp]; two pinch after their distance changes by [pinchStartDp] and zoom a step
- * for every [zoomStepDp].
+ * for every [zoomStepDp], or scroll after their midpoint moves [scrollStartDp]. The speed a scroll
+ * ends with is judged over the last [velocityWindowMs].
  */
 data class GestureConfig(
     val moveSlopDp: Float = 3f,
@@ -23,6 +24,8 @@ data class GestureConfig(
     val swipeDp: Float = 40f,
     val pinchStartDp: Float = 16f,
     val zoomStepDp: Float = 40f,
+    val scrollStartDp: Float = 8f,
+    val velocityWindowMs: Long = 40,
     val holdDrag: Boolean = true,
     val fastDrag: Boolean = false,
     val fastDragWaitMs: Long = 200,

@@ -16,6 +16,8 @@ import io.github.dizag.trackpad.core.gesture.GestureRecognizer
 import io.github.dizag.trackpad.core.hid.LinkListeners
 import io.github.dizag.trackpad.core.motion.Acceleration
 import io.github.dizag.trackpad.core.motion.MotionConfig
+import io.github.dizag.trackpad.core.motion.ScrollMotion
+import io.github.dizag.trackpad.core.motion.ScrollSettings
 import io.github.dizag.trackpad.core.output.Output
 import io.github.dizag.trackpad.core.session.PointerRouter
 import io.github.dizag.trackpad.core.session.Session
@@ -46,10 +48,13 @@ class App : Application(), ScreenHost, SettingsHost {
         val motionConfig = MotionConfig()
         val acceleration = Acceleration { settingsStore.current.applyTo(motionConfig) }
         val haptics = AndroidHaptics(this, mainExecutor)
-        val router = PointerRouter(probe.pointer(output), acceleration, haptics)
-        // Nothing scrolls yet, so there is no inertia.
-        val gestures = GestureRecognizer({ gestureConfig }, core, inertia = { false }, emit = router::on)
-        Session(gestures, probe.releasable(output))
+        val pointer = probe.pointer(output)
+        val scrollSettings = ScrollSettings()
+        // Until there are computer profiles every computer is taken to be a Mac.
+        val scroll = ScrollMotion(pointer, core, { scrollSettings }, hostIsMac = { true })
+        val router = PointerRouter(pointer, acceleration, scroll, haptics)
+        val gestures = GestureRecognizer({ gestureConfig }, core, inertia = scroll, emit = router::on)
+        Session(gestures, probe.releasable(output), scroll)
     }
 
     override val settingsStore: SettingsStore by lazy {
