@@ -7,7 +7,7 @@ import android.widget.TextView
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.hid.LinkState
 
-/** A temporary screen for checking the link. */
+/** The trackpad, with the state of the link in a thin bar under it. */
 class MainActivity : Activity() {
     private val host get() = application as ScreenHost
     private val showState: (LinkState?) -> Unit = { findViewById<TextView>(R.id.state).text = describe(it) }
@@ -15,7 +15,8 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        findViewById<View>(R.id.move_right).setOnClickListener { host.moveCursorRight() }
+        findViewById<TrackpadView>(R.id.pad).connect(host.touch)
+        findViewById<View>(R.id.bar).padForBottomInsets()
         findViewById<View>(R.id.new_computer).setOnClickListener { host.pairing.begin(this) }
     }
 
@@ -27,6 +28,11 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         host.retryLink()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) window.hideSystemBars()
     }
 
     override fun onStop() {

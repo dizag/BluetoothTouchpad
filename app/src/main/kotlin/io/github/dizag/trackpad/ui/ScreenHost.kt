@@ -10,6 +10,6 @@ interface ScreenHost {
     /** A screen came to the front; whatever blocked the link may be gone. */
     fun retryLink()
 
-    /** Temporary check of the link: moves the computer's cursor to the right. */
-    fun moveCursorRight()
+    /** Where the touches on the trackpad go. */
+    val touch: TouchInput
 }

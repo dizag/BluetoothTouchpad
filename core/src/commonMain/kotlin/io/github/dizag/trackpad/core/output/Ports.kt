@@ -31,3 +31,12 @@ interface HeldKeys {
 
     fun mod(mod: Int, down: Boolean)
 }
+
+/** Letting go of everything at once. */
+interface Releasable {
+    /** Drops everything waiting and lets go of everything down, without waiting for the scheduler. */
+    fun releaseAll()
+
+    /** Like [releaseAll], but there is nobody left to send to. */
+    fun linkLost()
+}

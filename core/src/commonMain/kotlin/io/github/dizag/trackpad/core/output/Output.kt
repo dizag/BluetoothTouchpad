@@ -13,7 +13,7 @@ class Output(
     link: HidLink,
     private val scheduler: Scheduler,
     keyIntervalMs: Long = 8,
-) : PointerOut, KeyOut, HeldKeys {
+) : PointerOut, KeyOut, HeldKeys, Releasable {
     private sealed interface Event {
         class Button(val button: MouseButton, val down: Boolean) : Event {
             val motionAfter = Motion()
@@ -77,8 +77,7 @@ class Output(
         if (held.mod(mod, down)) enqueue(Event.Hold(held.report()))
     }
 
-    /** Drops everything waiting and lets go of everything down, without waiting for the scheduler. */
-    fun releaseAll() {
+    override fun releaseAll() {
         val dropped = reset()
         computer.releaseHeld()
         buttonRelease.startIfStuck()
@@ -86,8 +85,7 @@ class Output(
         dropped.forEach { it.drop() }
     }
 
-    /** Like [releaseAll], but there is nobody left to send to. */
-    fun linkLost() {
+    override fun linkLost() {
         val dropped = reset()
         computer.forget()
         dropped.forEach { it.drop() }

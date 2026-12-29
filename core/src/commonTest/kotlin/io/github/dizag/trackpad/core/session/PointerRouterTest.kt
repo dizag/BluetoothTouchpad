@@ -1,0 +1,54 @@
+package io.github.dizag.trackpad.core.session
+
+import io.github.dizag.trackpad.core.gesture.Intent
+import io.github.dizag.trackpad.core.hid.MouseButton
+import io.github.dizag.trackpad.core.hid.MouseButton.LEFT
+import io.github.dizag.trackpad.core.hid.MouseButton.RIGHT
+import io.github.dizag.trackpad.core.motion.Acceleration
+import io.github.dizag.trackpad.core.motion.MotionConfig
+import io.github.dizag.trackpad.core.output.PointerOut
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class PointerRouterTest {
+    private val calls = mutableListOf<String>()
+    private val out = object : PointerOut {
+        override fun move(dx: Int, dy: Int) {
+            calls.add("move $dx $dy")
+        }
+
+        override fun wheel(v: Int, h: Int) {
+            calls.add("wheel $v $h")
+        }
+
+        override fun button(b: MouseButton, down: Boolean) {
+            calls.add("$b $down")
+        }
+    }
+    private val router = PointerRouter(out, Acceleration { MotionConfig() })
+
+    @Test
+    fun aMoveIsAccelerated() {
+        router.on(Intent.Move(12f, 0f, 8))
+        assertEquals(listOf("move 42 0"), calls)
+    }
+
+    @Test
+    fun aMoveWithoutAWholeStepSendsNothing() {
+        router.on(Intent.Move(0.4f, 0.4f, 100))
+        assertEquals(emptyList(), calls)
+    }
+
+    @Test
+    fun aClickIsDownThenUp() {
+        router.on(Intent.Click(LEFT))
+        assertEquals(listOf("LEFT true", "LEFT false"), calls)
+    }
+
+    @Test
+    fun pressAndReleaseSetTheButton() {
+        router.on(Intent.Press(RIGHT))
+        router.on(Intent.Release(RIGHT))
+        assertEquals(listOf("RIGHT true", "RIGHT false"), calls)
+    }
+}
