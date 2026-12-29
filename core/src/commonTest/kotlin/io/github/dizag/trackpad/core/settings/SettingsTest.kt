@@ -36,4 +36,10 @@ class SettingsTest {
         settings = Settings(cursorSpeed = 2f)
         assertEquals(20 to 0, acceleration.apply(10f, 0f, 100))
     }
+
+    @Test
+    fun swipesDoNotNavigateByDefaultAndTheChoiceSurvivesSanitizing() {
+        assertEquals(false, Settings().swipeNavigates)
+        assertEquals(true, Settings(cursorSpeed = 100f, swipeNavigates = true).sanitized().swipeNavigates)
+    }
 }

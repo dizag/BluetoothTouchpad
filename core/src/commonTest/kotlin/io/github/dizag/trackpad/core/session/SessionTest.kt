@@ -3,6 +3,7 @@ package io.github.dizag.trackpad.core.session
 import io.github.dizag.trackpad.core.Buzz
 import io.github.dizag.trackpad.core.FakeScheduler
 import io.github.dizag.trackpad.core.Haptics
+import io.github.dizag.trackpad.core.gesture.Direction
 import io.github.dizag.trackpad.core.gesture.GestureConfig
 import io.github.dizag.trackpad.core.gesture.GestureRecognizer
 import io.github.dizag.trackpad.core.gesture.Intent
@@ -32,7 +33,12 @@ class SessionTest {
         override fun play(b: Buzz) = Unit
     }
     private val scroll = ScrollMotion(output, sched, { ScrollConfig() }, { ScrollSettings() }, { false })
-    private val router = PointerRouter(output, Acceleration { MotionConfig() }, scroll, silentHaptics)
+    private val noShortcuts = object : SystemGestures {
+        override fun swipe(direction: Direction) = Unit
+
+        override fun zoom(steps: Int) = Unit
+    }
+    private val router = PointerRouter(output, Acceleration { MotionConfig() }, scroll, silentHaptics, noShortcuts)
     private val session = Session(
         GestureRecognizer({ GestureConfig() }, sched, scroll, router::on),
         output,

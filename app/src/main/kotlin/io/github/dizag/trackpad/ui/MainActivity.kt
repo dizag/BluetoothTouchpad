@@ -12,6 +12,9 @@ import io.github.dizag.trackpad.ui.settings.SettingsActivity
 /** The trackpad, with the state of the link in a thin bar under it. */
 class MainActivity : Activity() {
     private val host get() = application as ScreenHost
+    private val firstConnect by lazy {
+        FirstConnectPrompt(this, (application as FirstConnectHost).firstConnect)
+    }
     private val showState: (LinkState?) -> Unit = { findViewById<TextView>(R.id.state).text = describe(it) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,6 +31,7 @@ class MainActivity : Activity() {
     override fun onStart() {
         super.onStart()
         host.status.observe(showState)
+        firstConnect.start()
     }
 
     override fun onResume() {
@@ -42,6 +46,7 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         host.status.stopObserving(showState)
+        firstConnect.stop()
         super.onStop()
     }
 

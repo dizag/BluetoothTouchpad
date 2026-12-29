@@ -47,7 +47,16 @@ class PointerRouterTest {
             calls.add("stop")
         }
     }
-    private val router = PointerRouter(out, Acceleration { MotionConfig() }, scroller, haptics)
+    private val shortcuts = object : SystemGestures {
+        override fun swipe(direction: Direction) {
+            calls.add("swipe $direction")
+        }
+
+        override fun zoom(steps: Int) {
+            calls.add("zoom $steps")
+        }
+    }
+    private val router = PointerRouter(out, Acceleration { MotionConfig() }, scroller, haptics, shortcuts)
 
     @Test
     fun aMoveIsAccelerated() {
@@ -89,9 +98,9 @@ class PointerRouterTest {
     }
 
     @Test
-    fun swipesAndZoomsSendNothingYet() {
+    fun swipesAndZoomsGoToTheSystemGestures() {
         router.on(Intent.Swipe(Direction.LEFT))
-        router.on(Intent.Zoom(1))
-        assertEquals(emptyList(), calls)
+        router.on(Intent.Zoom(-2))
+        assertEquals(listOf("swipe LEFT", "zoom -2"), calls)
     }
 }

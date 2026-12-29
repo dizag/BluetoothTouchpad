@@ -1,0 +1,82 @@
+package io.github.dizag.trackpad.core.profile
+
+import io.github.dizag.trackpad.core.hid.HostId
+import io.github.dizag.trackpad.core.hid.LinkState
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class CurrentComputerTest {
+    private val pc = ComputerProfile(HostId("01"), "PC", HostOs.WINDOWS)
+    private val store = FakeProfileStore(pc)
+    private val computer = CurrentComputer(store)
+
+    private val toPc = LinkState.Connected(pc.id, "PC")
+    private val toOther = LinkState.Connected(HostId("02"), "Other")
+
+    @Test
+    fun withNoComputerAMacIsAssumed() {
+        assertEquals(HostOs.MAC, computer.profile().os)
+    }
+
+    @Test
+    fun aKnownComputerGivesItsStoredProfile() {
+        computer.onState(toPc)
+        assertEquals(pc, computer.profile())
+        assertTrue(computer.isKnown(pc.id))
+    }
+
+    @Test
+    fun anUnknownComputerIsTakenForAMac() {
+        computer.onState(toOther)
+        assertEquals(ComputerProfile(toOther.host, "Other", HostOs.MAC), computer.profile())
+        assertFalse(computer.isKnown(toOther.host))
+    }
+
+    @Test
+    fun theStoreIsReadOncePerConnection() {
+        computer.onState(toPc)
+        repeat(5) { computer.profile() }
+        computer.onState(toPc.copy(name = "Renamed"))
+        assertEquals(1, store.loads)
+        computer.onState(LinkState.Waiting)
+        computer.onState(toPc)
+        assertEquals(2, store.loads)
+    }
+
+    @Test
+    fun aLostLinkDropsTheProfile() {
+        computer.onState(toPc)
+        computer.onState(LinkState.Waiting)
+        assertEquals(HostOs.MAC, computer.profile().os)
+        computer.onState(toOther)
+        assertEquals(toOther.host, computer.profile().id)
+        assertEquals(HostOs.MAC, computer.profile().os)
+    }
+
+    @Test
+    fun anotherComputerWithoutALostLinkDoesNotKeepTheProfile() {
+        computer.onState(toPc)
+        computer.onState(toOther)
+        assertEquals(HostOs.MAC, computer.profile().os)
+    }
+
+    @Test
+    fun savingTheConnectedComputerTakesEffectAtOnce() {
+        computer.onState(toOther)
+        val linux = ComputerProfile(toOther.host, "Other", HostOs.LINUX_GNOME)
+        computer.save(linux)
+        assertEquals(linux, computer.profile())
+        assertTrue(computer.isKnown(toOther.host))
+        assertEquals(linux, store.profiles[toOther.host])
+    }
+
+    @Test
+    fun savingAnotherComputerLeavesTheCurrentOne() {
+        computer.onState(toPc)
+        computer.save(ComputerProfile(toOther.host, "Other", HostOs.LINUX_KDE))
+        assertEquals(pc, computer.profile())
+        assertEquals(HostOs.LINUX_KDE, store.profiles.getValue(toOther.host).os)
+    }
+}

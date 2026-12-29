@@ -1,0 +1,41 @@
+package io.github.dizag.trackpad.core.profile
+
+import io.github.dizag.trackpad.core.hid.HostId
+import io.github.dizag.trackpad.core.hid.LinkListener
+import io.github.dizag.trackpad.core.hid.LinkState
+
+/** The profile of the computer that is connected. Lives on the core thread. */
+class CurrentComputer(private val store: ProfileStore) : LinkListener, ProfileKeeper {
+    private var connection: LinkState.Connected? = null
+
+    /** The stored profile of [connection], read when it was made. */
+    private var saved: ComputerProfile? = null
+
+    /** A computer without a profile, or none at all, is taken for a Mac. */
+    fun profile(): ComputerProfile =
+        saved ?: ComputerProfile(connection?.host ?: NOBODY, connection?.name.orEmpty(), HostOs.MAC)
+
+    /** For the connected computer the answer comes from memory, not from the store. */
+    override fun isKnown(host: HostId): Boolean =
+        if (host == connection?.host) saved != null else store.load(host) != null
+
+    override fun save(p: ComputerProfile) {
+        store.save(p)
+        // Applies even if the write failed: it is what the user chose.
+        if (p.id == connection?.host) saved = p
+    }
+
+    override fun onState(s: LinkState) {
+        val next = s as? LinkState.Connected
+        if (next?.host != connection?.host) saved = next?.let { store.load(it.host) }
+        connection = next
+    }
+
+    override fun onFineScroll(enabled: Boolean) = Unit
+
+    override fun onCapsLock(on: Boolean) = Unit
+
+    private companion object {
+        val NOBODY = HostId("")
+    }
+}

@@ -1,6 +1,9 @@
 package io.github.dizag.trackpad.core.hid
 
+import kotlinx.serialization.Serializable
+
 /** One key press: a usage from [Keys] with [Mods]; usage 0 means only the modifiers. */
+@Serializable
 data class KeyStroke(val usage: Int, val mods: Int = 0)
 
 /** Modifier bits of the keyboard report (left-hand keys). */

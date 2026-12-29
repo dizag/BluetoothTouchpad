@@ -1,0 +1,78 @@
+package io.github.dizag.trackpad.core.profile
+
+import io.github.dizag.trackpad.core.command.SystemCommand
+import io.github.dizag.trackpad.core.hid.HostId
+import io.github.dizag.trackpad.core.hid.KeyStroke
+import io.github.dizag.trackpad.core.hid.Keys
+import io.github.dizag.trackpad.core.hid.Mods
+import io.github.dizag.trackpad.core.typing.Language
+import io.github.dizag.trackpad.core.typing.LanguageSwitch
+import io.github.dizag.trackpad.core.typing.LayoutId
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class ProfileJsonTest {
+    private val profile = ComputerProfile(
+        id = HostId("AA:BB:CC:DD:EE:FF"),
+        name = "Mac \"в хола\"",
+        os = HostOs.LINUX_KDE,
+        layout = LayoutId.BDS,
+        switch = LanguageSwitch.Direct(KeyStroke(Keys.D1, Mods.CTRL), KeyStroke(Keys.D2, Mods.CTRL)),
+        usual = Language.BULGARIAN,
+        current = Language.OTHER,
+        overrides = mapOf(
+            SystemCommand.OVERVIEW to KeyStroke(Keys.F3),
+            SystemCommand.BACK to KeyStroke(0, Mods.GUI),
+        ),
+    )
+
+    private val minimal = """{"id":{"address":"00:11"},"name":"PC","os":"WINDOWS"}"""
+
+    private fun assertRoundTrip(p: ComputerProfile) = assertEquals(p, ProfileJson.decode(ProfileJson.encode(p)))
+
+    @Test
+    fun roundTrip() {
+        assertRoundTrip(profile)
+        assertRoundTrip(profile.copy(switch = LanguageSwitch.Manual))
+        assertRoundTrip(profile.copy(switch = LanguageSwitch.Toggle(KeyStroke(Keys.SPACE, Mods.GUI))))
+        assertRoundTrip(profile.copy(switch = LanguageSwitch.Direct(KeyStroke(Keys.D1), null)))
+    }
+
+    @Test
+    fun whatIsNotStoredTakesTheDefault() {
+        assertEquals(ComputerProfile(HostId("00:11"), "PC", HostOs.WINDOWS), ProfileJson.decode(minimal))
+    }
+
+    @Test
+    fun unknownFieldsAreIgnored() {
+        val newer = minimal.dropLast(1) + ""","colour":"red","nested":{"a":[1]}}"""
+        assertEquals(ProfileJson.decode(minimal), ProfileJson.decode(newer))
+    }
+
+    @Test
+    fun brokenJsonGivesNullNotCrash() {
+        listOf("", "{", "null", "[]", "42", "not json at all", minimal.dropLast(5)).forEach {
+            assertNull(ProfileJson.decode(it), it)
+        }
+    }
+
+    @Test
+    fun anUnknownValueGivesNull() {
+        listOf(
+            minimal.replace("WINDOWS", "BEOS"),
+            minimal.dropLast(1) + ""","layout":"DVORAK"}""",
+            minimal.dropLast(1) + ""","switch":{"type":"voice"}}""",
+            minimal.dropLast(1) + ""","overrides":{"EJECT":{"usage":4}}}""",
+        ).forEach { assertNull(ProfileJson.decode(it), it) }
+    }
+
+    @Test
+    fun aMissingRequiredFieldGivesNull() {
+        listOf(
+            """{"name":"PC","os":"WINDOWS"}""",
+            """{"id":{"address":"00:11"},"os":"WINDOWS"}""",
+            """{"id":{"address":"00:11"},"name":"PC"}""",
+        ).forEach { assertNull(ProfileJson.decode(it), it) }
+    }
+}

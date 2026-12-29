@@ -4,6 +4,27 @@
 
     <string name="new_computer">Нов компютър</string>
 
+    <string name="first_connect_title">Нов компютър: %1$s</string>
+    <string name="save">Запази</string>
+    <string name="not_now">Не сега</string>
+    <string name="computer_system">Система</string>
+    <string name="os_mac">Mac</string>
+    <string name="os_windows">Windows</string>
+    <string name="os_linux_gnome">Linux (GNOME)</string>
+    <string name="os_linux_kde">Linux (KDE)</string>
+    <string name="computer_layout">Подредба</string>
+    <string name="layout_phonetic_traditional">Фонетична (традиционна)</string>
+    <string name="layout_phonetic_new">Фонетична (нова)</string>
+    <string name="layout_bds">БДС</string>
+    <string name="computer_switch">Как компютърът сменя езика</string>
+    <string name="switch_manual">Ръчно</string>
+    <string name="switch_win_space">Win+Space</string>
+    <string name="switch_cmd_space">Cmd+Space</string>
+    <string name="switch_alt_shift">Alt+Shift</string>
+    <string name="switch_ctrl_shift">Ctrl+Shift</string>
+    <string name="switch_ctrl_space">Ctrl+Space</string>
+    <string name="switch_caps_lock">Caps Lock</string>
+
     <string name="settings">Настройки</string>
     <string name="cursor_speed">Скорост на курсора</string>
     <string name="speed_reset">Върни на 1,0×</string>

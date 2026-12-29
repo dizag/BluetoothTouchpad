@@ -1,5 +1,7 @@
 package io.github.dizag.trackpad.core.hid
 
+import kotlinx.serialization.Serializable
+
 /** The connection to the computer. */
 interface HidLink {
     /** Returns false if the report could not be sent. Must not call back into the sender. */
@@ -7,6 +9,7 @@ interface HidLink {
 }
 
 /** A computer, named by its Bluetooth address. */
+@Serializable
 data class HostId(val address: String)
 
 sealed interface LinkState {

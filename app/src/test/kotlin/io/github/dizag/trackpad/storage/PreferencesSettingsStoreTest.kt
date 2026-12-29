@@ -49,6 +49,20 @@ class PreferencesSettingsStoreTest {
     }
 
     @Test
+    fun aSavedSwipeChoiceIsReadByTheNextProcess() {
+        assertEquals(false, store().current.swipeNavigates)
+        store().save(Settings(swipeNavigates = true))
+        assertEquals(true, store().current.swipeNavigates)
+    }
+
+    @Test
+    fun aStoredSwipeChoiceOfAnotherTypeGivesTheDefault() {
+        preferences.values["swipe_navigates"] = "yes"
+        preferences.values["cursor_speed"] = 2f
+        assertEquals(Settings(cursorSpeed = 2f), store().current)
+    }
+
+    @Test
     fun readingAgainDoesNotTouchTheFile() {
         val store = store()
         repeat(5) { store.current }
@@ -66,10 +80,15 @@ private class FakePreferences : SharedPreferences {
         return values[key]?.let { it as Float } ?: defValue
     }
 
+    override fun getBoolean(key: String, defValue: Boolean): Boolean =
+        values[key]?.let { it as Boolean } ?: defValue
+
     override fun edit(): SharedPreferences.Editor = object : SharedPreferences.Editor {
         private val pending = mutableMapOf<String, Any>()
 
         override fun putFloat(key: String, value: Float) = apply { pending[key] = value }
+
+        override fun putBoolean(key: String, value: Boolean) = apply { pending[key] = value }
 
         override fun apply() {
             values.putAll(pending)
@@ -80,7 +99,6 @@ private class FakePreferences : SharedPreferences {
         override fun putStringSet(key: String, values: MutableSet<String>?): SharedPreferences.Editor = unused()
         override fun putInt(key: String, value: Int): SharedPreferences.Editor = unused()
         override fun putLong(key: String, value: Long): SharedPreferences.Editor = unused()
-        override fun putBoolean(key: String, value: Boolean): SharedPreferences.Editor = unused()
         override fun remove(key: String): SharedPreferences.Editor = unused()
         override fun clear(): SharedPreferences.Editor = unused()
     }
@@ -90,7 +108,6 @@ private class FakePreferences : SharedPreferences {
     override fun getStringSet(key: String, defValues: MutableSet<String>?): MutableSet<String> = unused()
     override fun getInt(key: String, defValue: Int): Int = unused()
     override fun getLong(key: String, defValue: Long): Long = unused()
-    override fun getBoolean(key: String, defValue: Boolean): Boolean = unused()
     override fun contains(key: String): Boolean = unused()
     override fun registerOnSharedPreferenceChangeListener(
         listener: SharedPreferences.OnSharedPreferenceChangeListener,

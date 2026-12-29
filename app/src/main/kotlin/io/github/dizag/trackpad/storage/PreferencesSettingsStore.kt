@@ -19,20 +19,29 @@ class PreferencesSettingsStore(private val preferences: () -> SharedPreferences)
     override fun save(settings: Settings) {
         val valid = settings.sanitized()
         cached = valid
-        preferences().edit().putFloat(CURSOR_SPEED, valid.cursorSpeed).apply()
+        preferences().edit()
+            .putFloat(CURSOR_SPEED, valid.cursorSpeed)
+            .putBoolean(SWIPE_NAVIGATES, valid.swipeNavigates)
+            .apply()
     }
 
     private fun read(): Settings {
         val default = Settings()
-        val speed = try {
-            preferences().getFloat(CURSOR_SPEED, default.cursorSpeed)
-        } catch (_: ClassCastException) {
-            default.cursorSpeed
-        }
-        return Settings(cursorSpeed = speed).sanitized()
+        return Settings(
+            cursorSpeed = stored(default.cursorSpeed) { getFloat(CURSOR_SPEED, it) },
+            swipeNavigates = stored(default.swipeNavigates) { getBoolean(SWIPE_NAVIGATES, it) },
+        ).sanitized()
+    }
+
+    /** One value; [default] also if something of another type is stored. */
+    private fun <T> stored(default: T, read: SharedPreferences.(T) -> T): T = try {
+        preferences().read(default)
+    } catch (_: ClassCastException) {
+        default
     }
 
     private companion object {
         const val CURSOR_SPEED = "cursor_speed"
+        const val SWIPE_NAVIGATES = "swipe_navigates"
     }
 }
