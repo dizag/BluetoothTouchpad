@@ -34,7 +34,8 @@ internal class RestingFinger(
             hold.cancel()
             return onJoined(start, downMs).onFrame(f)
         }
-        val finger = f.fingers.firstOrNull { it.id == start.id } ?: return if (armed) this else dropped()
+        val finger = f.fingers.firstOrNull { it.id == start.id }
+            ?: return if (armed) rightClicked() else dropped()
         val distance = start.distanceTo(finger)
         if (distance <= config().moveSlopDp) {
             last = finger
@@ -53,13 +54,19 @@ internal class RestingFinger(
     override fun onLift(timeMs: Long) {
         hold.cancel()
         when {
-            armed -> emit(Intent.Click(MouseButton.RIGHT))
+            armed -> rightClicked()
             timeMs - downMs <= config().tapMaxMs -> tapClick.tap(timeMs)
             else -> tapClick.flush()
         }
     }
 
     override fun cancel() = hold.cancel()
+
+    /** The end of a hold that never moved. */
+    private fun rightClicked(): Gesture {
+        emit(Intent.Click(MouseButton.RIGHT))
+        return Silent
+    }
 
     private fun dropped(): Gesture {
         hold.cancel()

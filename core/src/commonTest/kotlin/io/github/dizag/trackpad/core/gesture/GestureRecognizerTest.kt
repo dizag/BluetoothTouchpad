@@ -373,4 +373,47 @@ class GestureRecognizerTest {
         play("900:1@10,10 930:")
         expect(HoldArmed, Press(LEFT), "Move", Release(LEFT), Click(LEFT))
     }
+
+    // Android gives a new finger the lowest free id: usually that of the one just lifted.
+
+    @Test
+    fun aFingerPutBackContinuesADragWithoutAJump() {
+        play("0:1@10,10 350:1@30,10 360:1@30,10;2@90,0 370:2@90,0")
+        pass(200)
+        play("580:1@300,200;2@90,0 590:1@310,200;2@90,0 600:2@90,0")
+        expect(HoldArmed, Press(LEFT), "Move")
+        assertEquals(30f, movedX())
+        pass(400)
+        expect(HoldArmed, Press(LEFT), "Move", Release(LEFT))
+    }
+
+    @Test
+    fun aLiftedDraggingFingerReleasesAfterTheGraceWhileAnotherRests() {
+        play("0:1@10,10 350:1@30,10 360:1@30,10;2@90,0 370:2@90,0")
+        pass(399)
+        expect(HoldArmed, Press(LEFT), "Move")
+        pass(1)
+        expect(HoldArmed, Press(LEFT), "Move", Release(LEFT))
+        // The resting finger and whatever joins it do nothing until all are up.
+        play("800:2@150,0 810:1@10,10;2@150,0 820:1@60,10;2@200,0 830:")
+        pass(500)
+        expect(HoldArmed, Press(LEFT), "Move", Release(LEFT))
+        assertEquals(20f, movedX())
+    }
+
+    @Test
+    fun liftingTheRestingFingerDoesNotRestartTheGrace() {
+        play("0:1@10,10 350:1@30,10 360:1@30,10;2@90,0 370:2@90,0 600:")
+        pass(170)
+        expect(HoldArmed, Press(LEFT), "Move", Release(LEFT))
+    }
+
+    @Test
+    fun anArmedHoldEndsWhenItsFingerLiftsWhateverElseIsOnThePad() {
+        play("0:1@10,10 350:1@10,10;2@90,0 360:2@90,0")
+        expect(HoldArmed, Click(RIGHT))
+        play("370:1@300,200;2@90,0 380:1@320,200;2@90,0 390:")
+        pass(500)
+        expect(HoldArmed, Click(RIGHT))
+    }
 }
