@@ -1,12 +1,16 @@
 package io.github.dizag.trackpad
 
 import android.app.Application
+import io.github.dizag.trackpad.bluetooth.AndroidBondedDevices
 import io.github.dizag.trackpad.bluetooth.AndroidHidLink
 import io.github.dizag.trackpad.bluetooth.AndroidHidRadio
 import io.github.dizag.trackpad.bluetooth.BluetoothAccess
+import io.github.dizag.trackpad.bluetooth.ConnectedHostRecorder
+import io.github.dizag.trackpad.bluetooth.HostChoice
 import io.github.dizag.trackpad.bluetooth.HostReports
 import io.github.dizag.trackpad.bluetooth.LinkController
 import io.github.dizag.trackpad.bluetooth.Pairing
+import io.github.dizag.trackpad.bluetooth.PreferencesHostMemory
 import io.github.dizag.trackpad.core.gesture.GestureConfig
 import io.github.dizag.trackpad.core.gesture.GestureRecognizer
 import io.github.dizag.trackpad.core.hid.LinkListeners
@@ -23,11 +27,14 @@ class App : Application(), ScreenHost {
     private val core by lazy { CoreThread() }
     private val access by lazy { BluetoothAccess(this) }
     private val probe by lazy { latencyProbe(core::nowMs) }
-    private val listeners = LinkListeners { listOf(status, session) }
+    private val hostMemory by lazy { PreferencesHostMemory(this) }
+    private val recorder by lazy { ConnectedHostRecorder(hostMemory) }
+    private val listeners = LinkListeners { listOf(status, session, recorder) }
     private val link: AndroidHidLink by lazy {
         val reports = HostReports(listeners)
         val radio = AndroidHidRadio(this, core, access, reports)
-        val controller = LinkController(radio, core, listeners, reports)
+        val picker = HostChoice(access, AndroidBondedDevices(this), hostMemory)
+        val controller = LinkController(radio, core, listeners, reports, picker)
         AndroidHidLink(core, sender = controller, control = controller)
     }
     private val session: Session by lazy {
@@ -51,7 +58,7 @@ class App : Application(), ScreenHost {
         )
     }
 
-    // The link remembers the latest computer itself; a stored one will be passed here.
+    // No computer is named here: the link picks one each time it registers.
     override fun retryLink() = link.start(lastHost = null)
 
     private fun hide() {

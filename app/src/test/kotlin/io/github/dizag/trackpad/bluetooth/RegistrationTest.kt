@@ -10,7 +10,7 @@ class RegistrationTest {
     private val radio = FakeRadio()
     private val scheduler = ManualScheduler()
     private val listener = RecordingListener()
-    private val link = LinkController(radio, scheduler, listener, HostReports(listener))
+    private val link = LinkController(radio, scheduler, listener, HostReports(listener), FakePicker())
 
     private val state get() = listener.states.lastOrNull()
     private val profile get() = radio.profile
@@ -24,7 +24,7 @@ class RegistrationTest {
     @Test
     fun `a quick stop and start registers again`() {
         val service = FakeHidService(scheduler)
-        val link = LinkController(service, scheduler, listener, HostReports(listener))
+        val link = LinkController(service, scheduler, listener, HostReports(listener), FakePicker())
         link.start(null)
         service.answerProfile()
         scheduler.advance(50)

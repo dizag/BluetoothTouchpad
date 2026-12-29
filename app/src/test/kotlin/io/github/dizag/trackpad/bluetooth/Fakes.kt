@@ -119,3 +119,24 @@ class FakeProfile(val events: HidEvents, private val registerAnswers: ArrayDeque
         calls += "close"
     }
 }
+
+class FakeHostMemory : HostMemory {
+    var host: HostId? = null
+
+    override fun recall() = host
+
+    override fun remember(host: HostId) {
+        this.host = host
+    }
+}
+
+/** Picks what is preferred, unless told what else it knows. */
+class FakePicker : HostPicker {
+    var known: HostId? = null
+    val asked = mutableListOf<HostId?>()
+
+    override fun pick(preferred: HostId?): HostId? {
+        asked += preferred
+        return preferred ?: known
+    }
+}

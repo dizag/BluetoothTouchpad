@@ -15,7 +15,8 @@ class LinkControllerTest {
     private val radio = FakeRadio()
     private val scheduler = ManualScheduler()
     private val listener = RecordingListener()
-    private val link = LinkController(radio, scheduler, listener, HostReports(listener))
+    private val picker = FakePicker()
+    private val link = LinkController(radio, scheduler, listener, HostReports(listener), picker)
     private val move = HidReport.Mouse(0, 50, 0, 0, 0)
 
     private val state get() = listener.states.lastOrNull()
@@ -29,6 +30,39 @@ class LinkControllerTest {
 
     private fun connected(host: HostId, on: FakeProfile = profile) =
         on.events.onConnection(host, "Mac", ConnectionPhase.CONNECTED)
+
+    @Test
+    fun `a known computer is connected to after registration`() {
+        picker.known = mac
+        register()
+
+        assertEquals(listOf("register", "connect AA"), profile.calls)
+        assertEquals(LinkState.Connecting(mac), state)
+    }
+
+    @Test
+    fun `the computer is picked only once registered, so Bluetooth coming on finds it`() {
+        radio.available = Availability.OFF
+        link.start(null)
+        assertEquals(emptyList(), picker.asked)
+
+        picker.known = mac
+        radio.power(true)
+        profile.events.onReady()
+        profile.events.onRegistration(true)
+
+        assertEquals(listOf("register", "connect AA"), profile.calls)
+    }
+
+    @Test
+    fun `every registration asks again, preferring the latest computer`() {
+        register()
+        connected(mac)
+        link.stop()
+        register()
+
+        assertEquals(listOf(null, mac), picker.asked)
+    }
 
     @Test
     fun `registration leads to waiting`() {

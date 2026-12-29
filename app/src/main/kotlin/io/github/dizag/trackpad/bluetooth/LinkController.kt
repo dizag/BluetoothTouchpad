@@ -18,6 +18,7 @@ class LinkController(
     private val scheduler: Scheduler,
     private val listener: LinkListener,
     private val reports: HostReports,
+    private val picker: HostPicker,
 ) : HidLink, LinkControl {
     /** Present from [start] to [stop]. */
     private var power: Cancellable? = null
@@ -26,7 +27,7 @@ class LinkController(
     private var attempt: Attempt? = null
     private var state: LinkState? = null
 
-    /** The computer to connect to after registration: the latest one, for as long as this lives. */
+    /** The latest computer of this process, offered to the [picker] after registration. */
     private var wanted: HostId? = null
 
     override fun start(lastHost: HostId?) {
@@ -143,7 +144,7 @@ class LinkController(
 
         override fun onRegistered() {
             emit(LinkState.Waiting)
-            wanted?.let(::connect)
+            picker.pick(wanted)?.let(::connect)
         }
 
         override fun onRefused() = giveUp()
