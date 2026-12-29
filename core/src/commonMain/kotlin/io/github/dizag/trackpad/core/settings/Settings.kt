@@ -1,14 +1,16 @@
 package io.github.dizag.trackpad.core.settings
 
+import io.github.dizag.trackpad.core.gesture.GestureConfig
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.motion.MotionConfig
+import io.github.dizag.trackpad.core.motion.ScrollSettings
 
 /** What the user can change. */
 data class Settings(
     /** Multiplies the movement of the cursor. */
-    val cursorSpeed: Float = 1f,
+    val cursorSpeed: Float = MotionConfig().speed,
     /** A swipe to the side goes back and forward instead of changing the desktop. */
     val swipeNavigates: Boolean = false,
     /** Spoken names of punctuation marks become the marks. */
@@ -17,11 +19,28 @@ data class Settings(
     val newLineIsEnter: Boolean = false,
     /** A short vibration for each press on the arrows and numbers panels. */
     val keyVibration: Boolean = true,
+    /** A finger that is held and then moved drags. */
+    val holdDrag: Boolean = GestureConfig().holdDrag,
+    /** A tap and at once a second touch drags; every click then waits for that touch. */
+    val fastDrag: Boolean = GestureConfig().fastDrag,
+    /** A left and a right button are shown under the trackpad. */
+    val visibleButtons: Boolean = false,
+    /** Multiplies the scrolling. */
+    val scrollSpeed: Float = ScrollSettings().speed,
+    /** A fling carries on scrolling. */
+    val scrollInertia: Boolean = ScrollSettings().inertia,
+    /** The content moves against the fingers. */
+    val scrollInvert: Boolean = ScrollSettings().invert,
 ) {
     /** The same settings with every value inside what the app accepts. */
     fun sanitized(limits: MotionConfig = MotionConfig()): Settings {
-        val speed = if (cursorSpeed.isNaN()) Settings().cursorSpeed else cursorSpeed
-        return copy(cursorSpeed = speed.coerceIn(limits.minSpeed, limits.maxSpeed))
+        val default = Settings()
+        val cursor = if (cursorSpeed.isNaN()) default.cursorSpeed else cursorSpeed
+        val scroll = if (scrollSpeed.isNaN()) default.scrollSpeed else scrollSpeed
+        return copy(
+            cursorSpeed = cursor.coerceIn(limits.minSpeed, limits.maxSpeed),
+            scrollSpeed = scroll.coerceIn(limits.scroll.minSpeed, limits.scroll.maxSpeed),
+        )
     }
 
     fun newLineStroke(): KeyStroke =
@@ -29,4 +48,9 @@ data class Settings(
 
     /** [base] as the user wants it. */
     fun applyTo(base: MotionConfig): MotionConfig = base.copy(speed = cursorSpeed)
+
+    /** [base] as the user wants it. */
+    fun applyTo(base: GestureConfig): GestureConfig = base.copy(holdDrag = holdDrag, fastDrag = fastDrag)
+
+    fun scrollSettings() = ScrollSettings(scrollSpeed, scrollInertia, scrollInvert)
 }

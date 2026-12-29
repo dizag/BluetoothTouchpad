@@ -20,7 +20,7 @@ data class MotionConfig(
  * The curve of the scrolling. A wheel step takes [coarseStepDp] of finger movement; with the fine
  * steps a whole notch takes [fineNotchDp]. A finger that lets go at [startDpPerMs] or faster
  * leaves inertia: it is stepped every [stepMs], its speed falls by e every [decayMs] and it ends
- * under [stopDpPerMs].
+ * under [stopDpPerMs]. The user's speed is kept from [minSpeed] to [maxSpeed].
  */
 data class ScrollConfig(
     val coarseStepDp: Float = 12f,
@@ -29,4 +29,6 @@ data class ScrollConfig(
     val decayMs: Float = 325f,
     val startDpPerMs: Float = 0.15f,
     val stopDpPerMs: Float = 0.02f,
+    val minSpeed: Float = 0.25f,
+    val maxSpeed: Float = 4f,
 )

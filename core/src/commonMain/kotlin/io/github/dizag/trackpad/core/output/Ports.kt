@@ -3,13 +3,16 @@ package io.github.dizag.trackpad.core.output
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.MouseButton
 
+/** The mouse buttons. */
+interface ButtonOut {
+    fun button(b: MouseButton, down: Boolean)
+}
+
 /** Pointer movement, scrolling and buttons. */
-interface PointerOut {
+interface PointerOut : ButtonOut {
     fun move(dx: Int, dy: Int)
 
     fun wheel(v: Int, h: Int)
-
-    fun button(b: MouseButton, down: Boolean)
 }
 
 sealed interface KeyStep {

@@ -10,7 +10,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class PanelSwitchTest {
-    private val panels = listOf(R.id.pad, R.id.arrows, R.id.numbers)
+    private val panels = listOf(R.id.trackpad, R.id.arrows, R.id.numbers)
 
     private fun MainActivity.visible() = panels.filter { findViewById<View>(it).visibility == View.VISIBLE }
 
@@ -22,13 +22,13 @@ class PanelSwitchTest {
                     activity.findViewById<View>(button).performClick()
                     assertEquals(listOf(shown), activity.visible())
                 }
-                assertEquals(listOf(R.id.pad), activity.visible())
+                assertEquals(listOf(R.id.trackpad), activity.visible())
                 tap(R.id.arrows_button, R.id.arrows)
                 tap(R.id.numbers_button, R.id.numbers)
-                tap(R.id.numbers_button, R.id.pad)
+                tap(R.id.numbers_button, R.id.trackpad)
                 tap(R.id.numbers_button, R.id.numbers)
                 tap(R.id.arrows_button, R.id.arrows)
-                tap(R.id.arrows_button, R.id.pad)
+                tap(R.id.arrows_button, R.id.trackpad)
             }
         }
     }

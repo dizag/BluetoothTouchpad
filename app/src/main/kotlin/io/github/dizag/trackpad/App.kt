@@ -27,8 +27,10 @@ import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.motion.Acceleration
 import io.github.dizag.trackpad.core.motion.MotionConfig
 import io.github.dizag.trackpad.core.motion.ScrollMotion
-import io.github.dizag.trackpad.core.motion.ScrollSettings
+import io.github.dizag.trackpad.core.output.ButtonOut
+import io.github.dizag.trackpad.core.output.CaretButtons
 import io.github.dizag.trackpad.core.output.Output
+import io.github.dizag.trackpad.core.output.SharedButtons
 import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.core.profile.CurrentComputer
 import io.github.dizag.trackpad.core.profile.FirstConnectQuestion
@@ -115,6 +117,11 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
             onLit = litModifiers::set,
         )
     }
+    /** The buttons are held by the gestures and by the visible ones. Core thread only. */
+    private val sharedButtons by lazy {
+        SharedButtons(probe.pointer(output), probe.releasable(output))
+    }
+    private val barTarget by lazy { CaretButtons(sharedButtons.holder(), caret) }
     private val haptics by lazy { AndroidHaptics(this, mainExecutor) }
     private val dictationParts by lazy {
         Dictation(this, core, core, composer, typist, haptics, dictationStatus)
@@ -123,13 +130,12 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
         val gestureConfig = GestureConfig()
         val motionConfig = MotionConfig()
         val acceleration = Acceleration { settingsStore.current.applyTo(motionConfig) }
-        val pointer = probe.pointer(output)
-        val scrollSettings = ScrollSettings()
+        val pointer = sharedButtons.holder()
         val scroll = ScrollMotion(
             pointer,
             core,
             config = { motionConfig.scroll },
-            settings = { scrollSettings },
+            settings = { settingsStore.current.scrollSettings() },
             hostIsMac = { computer.profile().os == HostOs.MAC },
         )
         val commands = CommandTable()
@@ -141,8 +147,13 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
             },
         )
         val router = PointerRouter(pointer, acceleration, scroll, haptics, shortcuts, caret)
-        val gestures = GestureRecognizer({ gestureConfig }, core, inertia = scroll, emit = router::on)
-        Session(gestures, probe.releasable(output), scroll, caret, panels.forSession)
+        val gestures = GestureRecognizer(
+            { settingsStore.current.applyTo(gestureConfig) },
+            core,
+            inertia = scroll,
+            emit = router::on,
+        )
+        Session(gestures, sharedButtons, scroll, caret, panels.forSession)
     }
 
     override val settingsStore: SettingsStore by lazy {
@@ -152,6 +163,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     override val status by lazy { LinkStatus(mainExecutor) }
     override val pairing: Pairing get() = access
     override val touch by lazy { CoreTouchInput(core, probe) { session } }
+    override val buttons: ButtonOut by lazy { CoreButtons(core) { barTarget } }
     override val dictation: DictationActions get() = dictationParts.input
     override val dictationStatus by lazy { DictationStatus(mainExecutor) }
     override val mic: MicPermission by lazy {

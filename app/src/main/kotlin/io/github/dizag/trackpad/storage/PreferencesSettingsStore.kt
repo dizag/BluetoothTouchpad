@@ -25,6 +25,12 @@ class PreferencesSettingsStore(private val preferences: () -> SharedPreferences)
             .putBoolean(SPOKEN_PUNCTUATION, valid.spokenPunctuation)
             .putBoolean(NEW_LINE_IS_ENTER, valid.newLineIsEnter)
             .putBoolean(KEY_VIBRATION, valid.keyVibration)
+            .putBoolean(HOLD_DRAG, valid.holdDrag)
+            .putBoolean(FAST_DRAG, valid.fastDrag)
+            .putBoolean(VISIBLE_BUTTONS, valid.visibleButtons)
+            .putFloat(SCROLL_SPEED, valid.scrollSpeed)
+            .putBoolean(SCROLL_INERTIA, valid.scrollInertia)
+            .putBoolean(SCROLL_INVERT, valid.scrollInvert)
             .apply()
     }
 
@@ -36,6 +42,12 @@ class PreferencesSettingsStore(private val preferences: () -> SharedPreferences)
             spokenPunctuation = stored(default.spokenPunctuation) { getBoolean(SPOKEN_PUNCTUATION, it) },
             newLineIsEnter = stored(default.newLineIsEnter) { getBoolean(NEW_LINE_IS_ENTER, it) },
             keyVibration = stored(default.keyVibration) { getBoolean(KEY_VIBRATION, it) },
+            holdDrag = stored(default.holdDrag) { getBoolean(HOLD_DRAG, it) },
+            fastDrag = stored(default.fastDrag) { getBoolean(FAST_DRAG, it) },
+            visibleButtons = stored(default.visibleButtons) { getBoolean(VISIBLE_BUTTONS, it) },
+            scrollSpeed = stored(default.scrollSpeed) { getFloat(SCROLL_SPEED, it) },
+            scrollInertia = stored(default.scrollInertia) { getBoolean(SCROLL_INERTIA, it) },
+            scrollInvert = stored(default.scrollInvert) { getBoolean(SCROLL_INVERT, it) },
         ).sanitized()
     }
 
@@ -52,5 +64,11 @@ class PreferencesSettingsStore(private val preferences: () -> SharedPreferences)
         const val SPOKEN_PUNCTUATION = "spoken_punctuation"
         const val NEW_LINE_IS_ENTER = "new_line_is_enter"
         const val KEY_VIBRATION = "key_vibration"
+        const val HOLD_DRAG = "hold_drag"
+        const val FAST_DRAG = "fast_drag"
+        const val VISIBLE_BUTTONS = "visible_buttons"
+        const val SCROLL_SPEED = "scroll_speed"
+        const val SCROLL_INERTIA = "scroll_inertia"
+        const val SCROLL_INVERT = "scroll_invert"
     }
 }

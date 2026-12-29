@@ -36,6 +36,12 @@ class SpeedScaleTest {
     }
 
     @Test
+    fun neighbouringStepsReadDifferently() {
+        val values = (0..scale.steps).map { speedText(scale.speedAt(it)) }
+        assertEquals(values.size, values.distinct().size)
+    }
+
+    @Test
     fun theValueIsWrittenWithADecimalComma() {
         assertEquals("1,0×", speedText(1f))
         assertEquals("0,25×", speedText(0.25f))

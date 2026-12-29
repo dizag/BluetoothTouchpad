@@ -27,6 +27,6 @@
         <activity
             android:name=".ui.settings.SettingsActivity"
             android:exported="false"
-            android:launchMode="singleTop" />
+            android:label="@string/settings" />
     </application>
 </manifest>

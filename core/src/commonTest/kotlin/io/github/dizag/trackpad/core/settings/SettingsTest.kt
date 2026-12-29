@@ -52,4 +52,23 @@ class SettingsTest {
         assertEquals(KeyStroke(Keys.ENTER, Mods.SHIFT), Settings().newLineStroke())
         assertEquals(KeyStroke(Keys.ENTER), Settings(newLineIsEnter = true).newLineStroke())
     }
+
+    @Test
+    fun theTouchAndScrollChoicesStartAsTheyWere() {
+        val defaults = Settings()
+        assertEquals(true, defaults.holdDrag)
+        assertEquals(false, defaults.fastDrag)
+        assertEquals(false, defaults.visibleButtons)
+        assertEquals(1f, defaults.scrollSpeed)
+        assertEquals(true, defaults.scrollInertia)
+        assertEquals(false, defaults.scrollInvert)
+    }
+
+    @Test
+    fun aScrollSpeedIsKeptInsideItsRange() {
+        assertEquals(2.5f, Settings(scrollSpeed = 2.5f).sanitized().scrollSpeed)
+        assertEquals(0.25f, Settings(scrollSpeed = -3f).sanitized().scrollSpeed)
+        assertEquals(4f, Settings(scrollSpeed = Float.POSITIVE_INFINITY).sanitized().scrollSpeed)
+        assertEquals(1f, Settings(scrollSpeed = Float.NaN).sanitized().scrollSpeed)
+    }
 }

@@ -64,7 +64,34 @@
 
     <string name="settings">Настройки</string>
     <string name="cursor_speed">Скорост на курсора</string>
-    <string name="speed_reset">Върни на 1,0×</string>
+    <string name="speed_reset">Върни на %1$s</string>
+
+    <string name="settings_touch">Докосване</string>
+    <string name="hold_drag">Влачене със задържане</string>
+    <string name="fast_drag">Бързо влачене</string>
+    <string name="fast_drag_note">бави всеки клик</string>
+    <string name="visible_buttons">Видими ляв и десен бутон</string>
+    <string name="three_fingers">Три пръста настрани</string>
+    <string name="three_fingers_desktops">Смяна на десктопа</string>
+    <string name="three_fingers_navigate">Назад и напред</string>
+    <string name="key_vibration">Вибрация при клавиш</string>
+
+    <string name="settings_scroll">Скрол</string>
+    <string name="scroll_speed">Скорост на скрола</string>
+    <string name="scroll_inertia">Инерция</string>
+    <string name="scroll_invert">Обратна посока</string>
+
+    <string name="settings_dictation">Диктовка</string>
+    <string name="spoken_punctuation">Изговорени знаци</string>
+    <string name="new_line">Нов ред</string>
+    <string name="new_line_shift_enter">Shift+Enter</string>
+    <string name="new_line_enter">Enter</string>
+    <string name="new_line_enter_note">в чат може да изпрати съобщението</string>
+
+    <string name="left_button">Ляв бутон</string>
+    <string name="left_button_label">Ляв</string>
+    <string name="right_button">Десен бутон</string>
+    <string name="right_button_label">Десен</string>
 
     <string name="state_starting">Подготовка на Bluetooth…</string>
     <string name="state_unsupported">Този телефон не позволява да работи като Bluetooth мишка. Производителят е изключил тази възможност и приложението не може да я включи.</string>

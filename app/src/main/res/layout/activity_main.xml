@@ -75,10 +75,55 @@
         android:layout_weight="1"
         android:keepScreenOn="true">
 
-        <io.github.dizag.trackpad.ui.TrackpadView
-            android:id="@+id/pad"
+        <!-- One child for the trackpad: its surface and the visible buttons under it. -->
+        <LinearLayout
+            android:id="@+id/trackpad"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <io.github.dizag.trackpad.ui.TrackpadView
+                android:id="@+id/pad"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <io.github.dizag.trackpad.ui.ButtonBarView
+                android:id="@+id/buttons"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_bar_height"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/button_left"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/key_background"
+                    android:contentDescription="@string/left_button"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/left_button_label"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/button_right"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/key_background"
+                    android:contentDescription="@string/right_button"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/right_button_label"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp" />
+            </io.github.dizag.trackpad.ui.ButtonBarView>
+        </LinearLayout>
 
         <io.github.dizag.trackpad.ui.panel.KeyGridView
             android:id="@+id/arrows"

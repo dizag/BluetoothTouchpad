@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="touch_target">48dp</dimen>
+    <!-- Leaves 48 dp for each visible button inside its margins. -->
+    <dimen name="button_bar_height">56dp</dimen>
+    <dimen name="row_gap">8dp</dimen>
 </resources>

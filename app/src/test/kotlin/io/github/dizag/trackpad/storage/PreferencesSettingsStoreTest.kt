@@ -79,10 +79,42 @@ class PreferencesSettingsStoreTest {
     }
 
     @Test
+    fun theTouchChoicesAreReadByTheNextProcess() {
+        store().save(Settings(holdDrag = false, fastDrag = true, visibleButtons = true))
+        assertEquals(false, store().current.holdDrag)
+        assertEquals(true, store().current.fastDrag)
+        assertEquals(true, store().current.visibleButtons)
+    }
+
+    @Test
+    fun theScrollChoicesAreReadByTheNextProcess() {
+        store().save(Settings(scrollSpeed = 2f, scrollInertia = false, scrollInvert = true))
+        assertEquals(2f, store().current.scrollSpeed)
+        assertEquals(false, store().current.scrollInertia)
+        assertEquals(true, store().current.scrollInvert)
+    }
+
+    @Test
+    fun newChoicesOfAnotherTypeGiveTheDefaults() {
+        for (key in listOf("hold_drag", "fast_drag", "visible_buttons", "scroll_speed", "scroll_inertia", "scroll_invert")) {
+            preferences.values[key] = "yes"
+        }
+        assertEquals(Settings(), store().current)
+    }
+
+    @Test
+    fun aStoredScrollSpeedOutsideTheRangeIsBroughtInside() {
+        preferences.values["scroll_speed"] = 70f
+        assertEquals(4f, store().current.scrollSpeed)
+    }
+
+    @Test
     fun readingAgainDoesNotTouchTheFile() {
         val store = store()
+        store.current
+        val once = preferences.reads
         repeat(5) { store.current }
-        assertEquals(1, preferences.reads)
+        assertEquals(once, preferences.reads)
     }
 }
 

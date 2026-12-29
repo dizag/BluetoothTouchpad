@@ -13,7 +13,8 @@ import kotlin.math.roundToInt
  */
 class SpeedScale(private val min: Float, private val max: Float) {
     /** The last step; the first is 0. */
-    val steps = 100
+    // Few enough that at speeds of 0.25 and up no two steps are written alike.
+    val steps = 64
 
     fun speedAt(step: Int): Float = (min * (max / min).toDouble().pow(step.toDouble() / steps)).toFloat()
 

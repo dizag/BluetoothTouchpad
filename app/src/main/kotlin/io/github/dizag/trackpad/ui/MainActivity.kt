@@ -10,6 +10,7 @@ import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.ui.panel.PanelScreen
 import io.github.dizag.trackpad.ui.panel.PanelsHost
 import io.github.dizag.trackpad.ui.settings.SettingsActivity
+import io.github.dizag.trackpad.ui.settings.SettingsHost
 
 /** The trackpad or a panel of keys, with the dictation strip above and the state of the link under. */
 class MainActivity : Activity() {
@@ -29,6 +30,7 @@ class MainActivity : Activity() {
         val touch = StaleFingers(host.touch)
         val pad = findViewById<TrackpadView>(R.id.pad)
         pad.connect(touch)
+        findViewById<ButtonBarView>(R.id.buttons).connect(host.buttons)
         val strip = findViewById<StripView>(R.id.strip)
         strip.padForTopInsets()
         val mic = dictationHost.mic
@@ -39,7 +41,7 @@ class MainActivity : Activity() {
         panels = PanelScreen(
             strip,
             findViewById(R.id.panels),
-            pad,
+            findViewById(R.id.trackpad),
             findViewById(R.id.arrows),
             findViewById(R.id.numbers),
             panelsHost.panelActions,
@@ -58,6 +60,7 @@ class MainActivity : Activity() {
         dictationHost.dictationStatus.observe(showDictation)
         firstConnect.start()
         panels.start()
+        showButtons()
     }
 
     override fun onResume() {
@@ -90,5 +93,13 @@ class MainActivity : Activity() {
         dictationHost.mic.onPermissionResult(requestCode, grantResults)
     }
 
-    private fun openSettings() = startActivity(Intent(this, SettingsActivity::class.java))
+    private fun showButtons() {
+        val wanted = (application as SettingsHost).settingsStore.current.visibleButtons
+        findViewById<View>(R.id.buttons).visibility = if (wanted) View.VISIBLE else View.GONE
+    }
+
+    // A second request while the settings open does not open them twice.
+    private fun openSettings() = startActivity(
+        Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+    )
 }
