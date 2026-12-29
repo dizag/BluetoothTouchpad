@@ -12,13 +12,19 @@ interface Recorder {
     fun stop(): FloatArray
 }
 
+/** What became of a recording. */
+sealed interface Recognition {
+    /** The words, "" for nothing. */
+    data class Text(val text: String) : Recognition
+
+    /** There is no speech model to hear with. */
+    data object NoModel : Recognition
+}
+
 /** Speech to text. */
 interface SpeechRecognizer {
-    /**
-     * [onText] gets the words, "" for nothing. It is called on the core thread, in the order of
-     * the calls to [recognize].
-     */
-    fun recognize(samples: FloatArray, onText: (String) -> Unit)
+    /** [onResult] is called on the core thread, in the order of the calls to [recognize]. */
+    fun recognize(samples: FloatArray, onResult: (Recognition) -> Unit)
 }
 
 /** The one-line field that says how the dictation goes. */

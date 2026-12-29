@@ -1,6 +1,9 @@
 package io.github.dizag.trackpad.speech
 
 import io.github.dizag.trackpad.ManualQueue
+import io.github.dizag.trackpad.core.dictation.Recognition
+import io.github.dizag.trackpad.core.dictation.Recognition.NoModel
+import io.github.dizag.trackpad.core.dictation.Recognition.Text
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -8,7 +11,7 @@ import kotlin.test.assertFalse
 class QueuedRecognizerTest {
     private val worker = ManualQueue()
     private val core = ManualQueue()
-    private val texts = mutableListOf<String>()
+    private val texts = mutableListOf<Recognition>()
     private val reports = mutableListOf<String>()
     private var loads = 0
     private var engine = SpeechEngine { "дължина ${it.size}" }
@@ -37,7 +40,7 @@ class QueuedRecognizerTest {
         core.runAll()
 
         assertEquals(1, loads)
-        assertEquals(listOf("дължина 1600", "дължина 3200"), texts)
+        assertEquals(listOf<Recognition>(Text("дължина 1600"), Text("дължина 3200")), texts)
     }
 
     @Test
@@ -48,7 +51,7 @@ class QueuedRecognizerTest {
         recognizer().hear(FloatArray(32_000))
         runAll()
 
-        assertEquals(listOf(""), texts)
+        assertEquals(listOf<Recognition>(Text("")), texts)
         assertFalse(asked)
     }
 
@@ -58,9 +61,11 @@ class QueuedRecognizerTest {
 
         recognizer.hear(loud(1600))
         recognizer.hear(loud(1600))
+        // What was said makes no difference without a model.
+        recognizer.hear(FloatArray(1600))
         runAll()
 
-        assertEquals(listOf("", ""), texts)
+        assertEquals(listOf<Recognition>(NoModel, NoModel, NoModel), texts)
         assertEquals(1, loads)
         assertEquals(listOf("Speech model not loaded: UnsatisfiedLinkError"), reports)
     }
@@ -74,7 +79,7 @@ class QueuedRecognizerTest {
         recognizer.hear(loud(3200))
         runAll()
 
-        assertEquals(listOf("", "добре"), texts)
+        assertEquals(listOf<Recognition>(Text(""), Text("добре")), texts)
         assertEquals(listOf("Speech recognition failed: IllegalStateException"), reports)
     }
 }

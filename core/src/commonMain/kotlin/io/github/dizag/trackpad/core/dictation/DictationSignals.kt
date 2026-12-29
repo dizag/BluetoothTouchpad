@@ -15,6 +15,8 @@ internal class DictationSignals(
 
     fun nothingHeard() = tell(Buzz.NOTHING_HEARD, "не чух нищо")
 
+    fun noModel() = tell(Buzz.NOTHING_HEARD, "моделът за реч не е зареден")
+
     fun micUnavailable() = tell(Buzz.NOTHING_HEARD, "микрофонът не е достъпен")
 
     fun noLink() = tell(Buzz.NO_LINK, "няма връзка")

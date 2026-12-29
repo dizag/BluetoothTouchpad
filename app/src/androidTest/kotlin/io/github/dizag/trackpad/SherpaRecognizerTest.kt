@@ -4,6 +4,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.dizag.trackpad.audio.SampleBuffer
+import io.github.dizag.trackpad.core.dictation.Recognition
 import io.github.dizag.trackpad.speech.SherpaRecognizer
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -36,13 +37,13 @@ class SherpaRecognizerTest {
 
     private fun recognise(samples: FloatArray): String {
         val done = CountDownLatch(1)
-        var text = ""
+        var result: Recognition? = null
         recognizer.recognize(samples) {
-            text = it
+            result = it
             done.countDown()
         }
         assertTrue("no answer", done.await(60, TimeUnit.SECONDS))
-        return text
+        return (result as Recognition.Text).text
     }
 
     /** The samples of a 16 kHz, mono, 16-bit PCM WAV file. */

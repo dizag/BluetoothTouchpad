@@ -32,18 +32,20 @@ class FakeRecorder : Recorder {
 /** Keeps every request; the test answers them by number, the first being 0. */
 class FakeRecognizer : SpeechRecognizer {
     val heard = mutableListOf<FloatArray>()
-    private val answers = mutableListOf<(String) -> Unit>()
+    private val answers = mutableListOf<(Recognition) -> Unit>()
 
     /** When set, a request is answered before [recognize] returns. */
     var atOnce: String? = null
 
-    override fun recognize(samples: FloatArray, onText: (String) -> Unit) {
+    override fun recognize(samples: FloatArray, onResult: (Recognition) -> Unit) {
         heard += samples
-        answers += onText
-        atOnce?.let(onText)
+        answers += onResult
+        atOnce?.let { onResult(Recognition.Text(it)) }
     }
 
-    fun answer(text: String, request: Int = answers.lastIndex) = answers[request](text)
+    fun answer(text: String, request: Int = answers.lastIndex) = answers[request](Recognition.Text(text))
+
+    fun noModel(request: Int = answers.lastIndex) = answers[request](Recognition.NoModel)
 }
 
 class FakeStatus : StatusSink {

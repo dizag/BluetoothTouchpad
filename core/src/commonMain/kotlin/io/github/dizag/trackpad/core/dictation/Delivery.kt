@@ -16,7 +16,7 @@ internal class Delivery(
 ) {
     private class Utterance {
         /** Null until recognised. */
-        var text: String? = null
+        var result: Recognition? = null
 
         /** Spoken before the link was lost, so the place it was meant for is gone. */
         var stale = false
@@ -29,12 +29,12 @@ internal class Delivery(
     val isBusy: Boolean get() = typing || waiting.isNotEmpty()
 
     /** Takes a place in the line; the result goes to what is returned. */
-    fun expect(): (String) -> Unit {
+    fun expect(): (Recognition) -> Unit {
         val utterance = Utterance()
         waiting.add(utterance)
-        return { text ->
-            if (utterance.text == null) {
-                utterance.text = text
+        return { result ->
+            if (utterance.result == null) {
+                utterance.result = result
                 deliver()
             }
         }
@@ -48,15 +48,20 @@ internal class Delivery(
         delivering = true
         while (!typing) {
             val next = waiting.firstOrNull() ?: break
-            val text = next.text ?: break
+            val result = next.result ?: break
             waiting.removeFirst()
-            when {
-                text.isBlank() -> signals.nothingHeard()
-                next.stale -> signals.notTyped(text)
-                else -> type(composer.compose(text))
+            when (result) {
+                Recognition.NoModel -> signals.noModel()
+                is Recognition.Text -> deliver(result.text, next.stale)
             }
         }
         delivering = false
+    }
+
+    private fun deliver(text: String, stale: Boolean) = when {
+        text.isBlank() -> signals.nothingHeard()
+        stale -> signals.notTyped(text)
+        else -> type(composer.compose(text))
     }
 
     private fun type(text: String) {

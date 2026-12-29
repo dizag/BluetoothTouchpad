@@ -109,6 +109,24 @@ class DictationFlowTest {
     }
 
     @Test
+    fun aModelThatIsNotThereHasItsOwnMessage() {
+        say()
+        recognizer.noModel()
+        assertEquals(Buzz.NOTHING_HEARD, buzzes().last())
+        assertEquals("моделът за реч не е зареден", status.field)
+        assertEquals(emptyList(), typed())
+    }
+
+    @Test
+    fun aMissingModelDoesNotHoldTheNextTexts() {
+        say()
+        say()
+        recognizer.noModel(0)
+        recognizer.answer("да", 1)
+        assertEquals(listOf(keys("Да")), typed())
+    }
+
+    @Test
     fun noLinkMeansNoRecording() {
         connected = false
         hold()
