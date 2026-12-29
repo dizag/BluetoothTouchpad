@@ -1,6 +1,8 @@
 package io.github.dizag.trackpad
 
 import android.app.Application
+import io.github.dizag.trackpad.audio.MicAccess
+import io.github.dizag.trackpad.audio.MicPermission
 import io.github.dizag.trackpad.bluetooth.AndroidBondedDevices
 import io.github.dizag.trackpad.bluetooth.AndroidHidLink
 import io.github.dizag.trackpad.bluetooth.AndroidHidRadio
@@ -16,6 +18,7 @@ import io.github.dizag.trackpad.core.command.CommandKeys
 import io.github.dizag.trackpad.core.command.CommandTable
 import io.github.dizag.trackpad.core.command.GestureShortcuts
 import io.github.dizag.trackpad.core.command.SwipeMapping
+import io.github.dizag.trackpad.core.dictation.DictationActions
 import io.github.dizag.trackpad.core.gesture.GestureConfig
 import io.github.dizag.trackpad.core.gesture.GestureRecognizer
 import io.github.dizag.trackpad.core.hid.CapsLock
@@ -35,6 +38,8 @@ import io.github.dizag.trackpad.core.text.TextComposer
 import io.github.dizag.trackpad.core.typing.Typist
 import io.github.dizag.trackpad.storage.JsonProfileStore
 import io.github.dizag.trackpad.storage.PreferencesSettingsStore
+import io.github.dizag.trackpad.ui.DictationHost
+import io.github.dizag.trackpad.ui.DictationStatus
 import io.github.dizag.trackpad.ui.FirstConnect
 import io.github.dizag.trackpad.ui.FirstConnectBridge
 import io.github.dizag.trackpad.ui.FirstConnectHost
@@ -44,7 +49,7 @@ import io.github.dizag.trackpad.ui.settings.SettingsHost
 import java.io.File
 
 /** Puts the concrete parts together and keeps the link up while a screen is open. */
-class App : Application(), ScreenHost, SettingsHost, FirstConnectHost {
+class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnectHost {
     private val core by lazy { CoreThread() }
     private val access by lazy { BluetoothAccess(this) }
     private val probe by lazy { latencyProbe(core::nowMs) }
@@ -58,7 +63,10 @@ class App : Application(), ScreenHost, SettingsHost, FirstConnectHost {
         FirstConnectQuestion(computer, firstConnectBridge::publish)
     }
     // The computer goes first: the others ask it about the state they are hearing of.
-    private val listeners = LinkListeners { listOf(computer, capsLock, question, status, session, recorder) }
+    // The dictation goes before the session, which drops the typing when the link is lost.
+    private val listeners = LinkListeners {
+        listOf(computer, capsLock, question, status, dictationParts.linkListener, session, recorder)
+    }
     private val link: AndroidHidLink by lazy {
         val reports = HostReports(listeners)
         val radio = AndroidHidRadio(this, core, access, reports)
@@ -79,11 +87,14 @@ class App : Application(), ScreenHost, SettingsHost, FirstConnectHost {
         typist.caretMoved()
         composer.caretMoved()
     }
+    private val haptics by lazy { AndroidHaptics(this, mainExecutor) }
+    private val dictationParts by lazy {
+        Dictation(this, core, core, composer, typist, haptics, dictationStatus)
+    }
     private val session: Session by lazy {
         val gestureConfig = GestureConfig()
         val motionConfig = MotionConfig()
         val acceleration = Acceleration { settingsStore.current.applyTo(motionConfig) }
-        val haptics = AndroidHaptics(this, mainExecutor)
         val pointer = probe.pointer(output)
         val scrollSettings = ScrollSettings()
         val scroll = ScrollMotion(
@@ -113,9 +124,16 @@ class App : Application(), ScreenHost, SettingsHost, FirstConnectHost {
     override val status by lazy { LinkStatus(mainExecutor) }
     override val pairing: Pairing get() = access
     override val touch by lazy { CoreTouchInput(core, probe) { session } }
+    override val dictation: DictationActions get() = dictationParts.input
+    override val dictationStatus by lazy { DictationStatus(mainExecutor) }
+    override val mic: MicPermission by lazy {
+        MicAccess(this) { dictationStatus.show(getString(R.string.mic_refused)) }
+    }
 
     override fun onCreate() {
         super.onCreate()
+        // Made now so that the model is loaded by the first press.
+        dictationParts
         registerActivityLifecycleCallbacks(
             ScreenCounter(onFirst = ::retryLink, onNone = ::hide),
         )
@@ -126,7 +144,11 @@ class App : Application(), ScreenHost, SettingsHost, FirstConnectHost {
 
     private fun hide() {
         // Both go through the core thread in this order, so the release still reaches the computer.
-        core.post { session.onHidden() }
+        // The dictation goes first: the session drops the typing, and no waiting text may follow.
+        core.post {
+            dictationParts.onHidden()
+            session.onHidden()
+        }
         link.stop()
     }
 }

@@ -15,7 +15,7 @@ class DictationFlow(
     status: StatusSink,
     scheduler: Scheduler,
     connected: () -> Boolean,
-) {
+) : DictationActions {
     private val signals = DictationSignals(haptics, status)
     private val delivery = Delivery(composer, typist, connected, signals)
     private val recording = Recording(recorder, scheduler, connected, signals) { samples ->
@@ -25,9 +25,9 @@ class DictationFlow(
         recording.isRunning || delivery.isBusy
     }
 
-    fun press() = recording.press()
+    override fun press() = recording.press()
 
-    fun release() = recording.release()
+    override fun release() = recording.release()
 
     /** Nothing said up to now gets typed, not even after a new connection. */
     fun linkLost() {
@@ -35,7 +35,7 @@ class DictationFlow(
         if (recording.discard()) signals.noLink()
     }
 
-    fun undo() = corrections.undo()
+    override fun undo() = corrections.undo()
 
-    fun retype() = corrections.retype()
+    override fun retype() = corrections.retype()
 }

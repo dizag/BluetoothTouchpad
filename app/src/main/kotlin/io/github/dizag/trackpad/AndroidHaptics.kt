@@ -13,10 +13,15 @@ class AndroidHaptics(context: Context, private val executor: Executor) : Haptics
 
     override fun play(b: Buzz) {
         val effect = when (b) {
-            Buzz.HOLD -> VibrationEffect.EFFECT_HEAVY_CLICK
-            // Nothing asks for these yet.
-            Buzz.LISTENING, Buzz.NOTHING_HEARD, Buzz.NO_LINK -> return
+            Buzz.HOLD -> VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK)
+            Buzz.LISTENING -> VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
+            Buzz.NOTHING_HEARD -> VibrationEffect.createPredefined(VibrationEffect.EFFECT_DOUBLE_CLICK)
+            Buzz.NO_LINK -> VibrationEffect.createOneShot(LONG_MS, VibrationEffect.DEFAULT_AMPLITUDE)
         }
-        executor.execute { vibrator.vibrate(VibrationEffect.createPredefined(effect)) }
+        executor.execute { vibrator.vibrate(effect) }
+    }
+
+    private companion object {
+        const val LONG_MS = 400L
     }
 }

@@ -37,6 +37,11 @@ interface Releasable {
     /** Drops everything waiting and lets go of everything down, without waiting for the scheduler. */
     fun releaseAll()
 
+    /**
+     * Lets go of buttons and held keys and drops what waits for them, but typing runs to its end.
+     */
+    fun letGo()
+
     /** Like [releaseAll], but there is nobody left to send to. */
     fun linkLost()
 }

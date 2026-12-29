@@ -19,10 +19,17 @@ class Session(
 
     override fun onTouch(f: TouchFrame) = gestures.onFrame(f)
 
-    override fun onTouchCancelled() = abandon()
+    /** The touch is gone, the screen is not: what is being typed goes on. */
+    override fun onTouchCancelled() {
+        abandon()
+        output.letGo()
+    }
 
     /** No screen is left, while the link can still carry the release. */
-    fun onHidden() = abandon()
+    fun onHidden() {
+        abandon()
+        output.releaseAll()
+    }
 
     override fun onState(s: LinkState) {
         val lost = connected && s !is LinkState.Connected
@@ -44,10 +51,9 @@ class Session(
 
     override fun onCapsLock(on: Boolean) = Unit
 
-    /** The touches and the scrolling mean nothing any more; the link can still carry the release. */
+    /** The touches and the scrolling mean nothing any more. */
     private fun abandon() {
         gestures.cancel()
         scrolling.stop()
-        output.releaseAll()
     }
 }

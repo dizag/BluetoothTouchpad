@@ -85,6 +85,22 @@ class Output(
         dropped.forEach { it.drop() }
     }
 
+    override fun letGo() {
+        queue.removeAll { it !is Event.Typing }
+        held.clear()
+        motion = Motion()
+        buttons = 0
+        buttonRelease.cancel()
+        computer.releaseButtons()
+        buttonRelease.startIfStuck()
+        // A batch clears the keyboard itself, and may be in the middle of a key or waiting for a retry.
+        if (!isTyping()) {
+            keyRelease.cancel()
+            computer.releaseKeys()
+            keyRelease.startIfStuck()
+        }
+    }
+
     override fun linkLost() {
         val dropped = reset()
         computer.forget()

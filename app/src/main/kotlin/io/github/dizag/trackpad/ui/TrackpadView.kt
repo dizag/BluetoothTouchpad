@@ -2,7 +2,6 @@ package io.github.dizag.trackpad.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Rect
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
@@ -33,11 +32,6 @@ class TrackpadView(context: Context, attrs: AttributeSet?) : View(context, attrs
     /** A swipe from the side edges moves the cursor instead of going back. */
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
-        val edge = (EDGE_DP * resources.displayMetrics.density).toInt()
-        systemGestureExclusionRects = listOf(Rect(0, 0, edge, height), Rect(width - edge, 0, width, height))
-    }
-
-    private companion object {
-        const val EDGE_DP = 40
+        keepSideSwipes()
     }
 }

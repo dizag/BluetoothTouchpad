@@ -55,6 +55,11 @@ class LatencyLog(
             output.releaseAll()
         }
 
+        override fun letGo() {
+            forget()
+            output.letGo()
+        }
+
         override fun linkLost() {
             forget()
             output.linkLost()

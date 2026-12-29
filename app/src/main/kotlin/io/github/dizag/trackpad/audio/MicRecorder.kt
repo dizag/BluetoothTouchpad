@@ -45,11 +45,17 @@ class MicRecorder(
                     source.close()
                 }
             } ?: false
-        } catch (_: RuntimeException) {
+        } catch (_: Throwable) {
+            // Errors too, or the request would stay open with no answer.
             false
         }
-        // Told only now, when the microphone is free again.
-        if (!heard) tell(take, onError)
+        // Told only now, when the microphone is free again. The sound of a failed take is let go.
+        if (!heard) {
+            tell(take) {
+                current = null
+                onError()
+            }
+        }
     }
 
     /** Reads until the take is stopped. False if the microphone failed before that. */
@@ -70,7 +76,10 @@ class MicRecorder(
     private fun tell(take: Take, callback: () -> Unit) = core.post { if (!take.stopped) callback() }
 
     private companion object {
-        /** 20 ms: the most that is lost at the end of a recording. */
+        /**
+         * 20 ms a read. A recording ends without the read in progress and without what is
+         * still unread in the system's buffer.
+         */
         const val CHUNK_SAMPLES = 320
     }
 }

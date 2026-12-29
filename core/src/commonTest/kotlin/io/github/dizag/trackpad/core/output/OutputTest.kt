@@ -524,4 +524,77 @@ class OutputTest {
         assertEquals(listOf("first false", "second false"), results)
         assertTrue(link.attempted.isEmpty())
     }
+
+    @Test
+    fun letGoLeavesARunningBatchToItsEnd() {
+        val done = mutableListOf<Boolean>()
+        out.submit(taps(A, B)) { done.add(it) }
+        sched.advanceBy(0)
+        out.button(LEFT, true)
+        out.move(1, 0)
+        out.letGo()
+        sched.advanceBy(1000)
+        assertEquals(listOf(true), done)
+        // Not one report more than the batch itself: no idle keyboard in the middle of it.
+        assertEquals(listOf(Keyboard(0, A), Keyboard(0, 0), Keyboard(0, B), Keyboard(0, 0)), link.sent)
+    }
+
+    @Test
+    fun letGoKeepsTheWaitingBatchesInOrderAndDropsWhatIsBetween() {
+        val done = mutableListOf<String>()
+        out.button(LEFT, true)
+        out.submit(taps(A)) { done.add("first $it") }
+        out.button(LEFT, false)
+        out.mod(Mods.SHIFT, true)
+        out.submit(taps(B)) { done.add("second $it") }
+        out.letGo()
+        sched.advanceBy(1000)
+        assertEquals(listOf("first true", "second true"), done)
+        assertEquals(listOf(Keyboard(0, A), Keyboard(0, 0), Keyboard(0, B), Keyboard(0, 0)), link.sent)
+    }
+
+    @Test
+    fun letGoDoesNotCancelTheRetryABatchIsWaitingFor() {
+        var done: Boolean? = null
+        out.key(C, true)
+        sched.advanceBy(100)
+        link.fail { it == none }
+        out.key(C, false)
+        sched.advanceBy(0)
+        out.submit(taps(A)) { done = it }
+        sched.advanceBy(0)
+        out.letGo()
+        sched.advanceBy(1000)
+        assertEquals(true, done)
+        assertEquals(listOf(Keyboard(0, C), none, Keyboard(0, A), none), link.sent)
+    }
+
+    @Test
+    fun letGoWithNoBatchReleasesAtOnce() {
+        out.button(LEFT, true)
+        out.mod(Mods.SHIFT, true)
+        sched.advanceBy(100)
+        out.move(1, 0)
+        out.button(LEFT, false)
+        out.button(LEFT, true)
+        link.sent.clear()
+        out.letGo()
+        assertEquals(listOf(noButtons, none), link.sent)
+        sched.advanceBy(1000)
+        assertEquals(listOf(noButtons, none), link.sent)
+    }
+
+    @Test
+    fun refusedReportsOfLettingGoAreSentAgain() {
+        out.button(LEFT, true)
+        out.mod(Mods.SHIFT, true)
+        sched.advanceBy(100)
+        link.sent.clear()
+        link.up = false
+        out.letGo()
+        link.up = true
+        sched.advanceBy(1000)
+        assertEquals(setOf<HidReport>(noButtons, none), link.sent.toSet())
+        assertEquals(2, link.sent.size)
+    }
 }

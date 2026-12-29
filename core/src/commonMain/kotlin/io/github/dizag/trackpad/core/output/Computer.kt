@@ -40,7 +40,15 @@ internal class Computer(
 
     /** Lets go, right now, of whatever is down. */
     fun releaseHeld() {
+        releaseButtons()
+        releaseKeys()
+    }
+
+    fun releaseButtons() {
         if (buttons != 0) send(HidReport.Mouse(0, 0, 0, 0, 0))
+    }
+
+    fun releaseKeys() {
         if (!isKeyboardIdle) send(IDLE_KEYBOARD)
     }
 

@@ -145,4 +145,26 @@ class MicRecorderTest {
 
         assertTrue(recorder.stop().isEmpty())
     }
+
+    @Test
+    fun reportsAnErrorThatIsNotAnException() {
+        val source = FakeSource(2).also { source = it }
+        source.onRead = { throw NoClassDefFoundError() }
+        start()
+
+        read()
+
+        assertEquals(1, errors)
+        assertEquals(1, source.closed)
+    }
+
+    @Test
+    fun keepsNoSoundAfterAnError() {
+        source = FakeSource(2, -3)
+        start()
+
+        read()
+
+        assertTrue(recorder.stop().isEmpty())
+    }
 }

@@ -12,6 +12,8 @@ import io.github.dizag.trackpad.core.gesture.frames
 import io.github.dizag.trackpad.core.hid.FakeLink
 import io.github.dizag.trackpad.core.hid.HidReport.Mouse
 import io.github.dizag.trackpad.core.hid.HostId
+import io.github.dizag.trackpad.core.hid.KeyStroke
+import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.hid.MouseButton
 import io.github.dizag.trackpad.core.hid.MouseButton.LEFT
@@ -20,6 +22,7 @@ import io.github.dizag.trackpad.core.motion.MotionConfig
 import io.github.dizag.trackpad.core.motion.ScrollConfig
 import io.github.dizag.trackpad.core.motion.ScrollMotion
 import io.github.dizag.trackpad.core.motion.ScrollSettings
+import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.output.Output
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -245,5 +248,28 @@ class SessionTest {
         session.onState(connected)
         scrollOneNotch()
         assertEquals(3, wheel())
+    }
+
+    private fun typing(results: MutableList<Boolean>) {
+        output.submit(listOf(KeyStep.Tap(KeyStroke(Keys.A)), KeyStep.Tap(KeyStroke(Keys.B)))) { results.add(it) }
+        sched.advanceBy(0)
+    }
+
+    @Test
+    fun aCancelledTouchDoesNotCutTheTyping() {
+        val results = mutableListOf<Boolean>()
+        typing(results)
+        session.onTouchCancelled()
+        sched.advanceBy(1000)
+        assertEquals(listOf(true), results)
+    }
+
+    @Test
+    fun hidingCutsTheTyping() {
+        val results = mutableListOf<Boolean>()
+        typing(results)
+        session.onHidden()
+        sched.advanceBy(1000)
+        assertEquals(listOf(false), results)
     }
 }

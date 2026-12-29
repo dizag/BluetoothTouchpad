@@ -5,6 +5,43 @@
     android:background="#101214"
     android:orientation="vertical">
 
+    <!-- The field takes what is left, so buttons can be added after it. -->
+    <io.github.dizag.trackpad.ui.StripView
+        android:id="@+id/strip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#1C1F22"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="4dp">
+
+        <io.github.dizag.trackpad.ui.TalkButton
+            android:id="@+id/talk"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/touch_target"
+            android:background="@drawable/talk_background"
+            android:gravity="center"
+            android:minWidth="96dp"
+            android:paddingHorizontal="16dp"
+            android:text="@string/talk"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+
+        <io.github.dizag.trackpad.ui.FieldView
+            android:id="@+id/field"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/touch_target"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:singleLine="true"
+            android:textColor="#B0B4B8"
+            android:textSize="14sp" />
+    </io.github.dizag.trackpad.ui.StripView>
+
     <io.github.dizag.trackpad.ui.TrackpadView
         android:id="@+id/pad"
         android:layout_width="match_parent"

@@ -34,6 +34,20 @@ fun View.padForBottomInsets() {
     }
 }
 
+/** Keeps a view at the top of the screen clear of the camera cutout and any bar still shown. */
+fun View.padForTopInsets() {
+    // Older versions lay the window out inside the bars by themselves.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+    val start = paddingLeft
+    val top = paddingTop
+    val end = paddingRight
+    setOnApplyWindowInsetsListener { view, insets ->
+        val taken = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+        view.setPadding(start + taken.left, top + taken.top, end + taken.right, view.paddingBottom)
+        insets
+    }
+}
+
 /** Keeps the whole content of a screen clear of the bars and the camera cutout. */
 fun View.padForSystemBars() {
     // Older versions lay the window out inside the bars by themselves.

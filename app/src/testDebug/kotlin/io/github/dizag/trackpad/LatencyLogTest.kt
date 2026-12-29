@@ -112,6 +112,10 @@ class LatencyLogTest {
             released.add("all")
         }
 
+        override fun letGo() {
+            released.add("let go")
+        }
+
         override fun linkLost() {
             released.add("lost")
         }
@@ -137,5 +141,16 @@ class LatencyLogTest {
         }
         assertEquals(allTwo, lines.single())
         assertEquals(listOf("lost"), released)
+    }
+
+    @Test
+    fun movementDroppedByLettingGoDoesNotAgeTheNextSample() {
+        worstAfter {
+            log.touched(100)
+            pointer.move(1, 0)
+            releasable.letGo()
+        }
+        assertEquals(allTwo, lines.single())
+        assertEquals(listOf("let go"), released)
     }
 }
