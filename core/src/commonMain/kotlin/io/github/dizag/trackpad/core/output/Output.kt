@@ -11,7 +11,8 @@ import io.github.dizag.trackpad.core.hid.MouseButton
  * a waiting button change.
  *
  * Everything shares one pace, a report per [intervalMs]: Bluetooth takes one in about 11 ms. Movement
- * is added up meanwhile, and takes turns with the keys. Only a button change does not wait.
+ * is added up meanwhile, and takes turns with the keys. A typed key is two reports at once, and what
+ * follows waits for both. Only a button change does not wait.
  */
 class Output(
     link: HidLink,

@@ -7,7 +7,8 @@ import io.github.dizag.trackpad.core.hid.HidReport
 
 /**
  * Times the key reports as they are handed to Bluetooth, to tell a delay in the app from one on the
- * link. Writes times and counts only, never which keys. Core thread only.
+ * link. Writes times and counts only, never which keys. A key held by a finger, or one that was down
+ * when the link was lost, also shows as a long time. Core thread only.
  */
 class KeyTimingLog(
     private val link: HidLink,

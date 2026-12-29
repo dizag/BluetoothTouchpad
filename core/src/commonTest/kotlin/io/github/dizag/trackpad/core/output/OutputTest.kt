@@ -747,6 +747,15 @@ class OutputTest {
         kotlin.test.assertEquals(listOf(1, 2), sent.toList())
     }
 
+    @Test
+    fun aKeyWhoseReleaseIsRefusedStillCountsAsSent() {
+        val sent = mutableListOf<Int>()
+        link.fail { it == none }
+        out.submit(taps(A, B), onSent = { sent.add(it) })
+        sched.advanceBy(1000)
+        kotlin.test.assertEquals(listOf(1), sent.toList())
+    }
+
     /** The key before the batch makes it wait; the movement meanwhile is added up. */
     @Test
     fun movementWhileABatchWaitsKeepsItsInterval() {
