@@ -92,4 +92,9 @@ object Keys {
     const val LEFT_ARROW = 0x50
     const val DOWN_ARROW = 0x51
     const val UP_ARROW = 0x52
+
+    const val KEYPAD_DIVIDE = 0x54
+    const val KEYPAD_MULTIPLY = 0x55
+    const val KEYPAD_MINUS = 0x56
+    const val KEYPAD_PLUS = 0x57
 }

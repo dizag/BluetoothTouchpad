@@ -7,13 +7,15 @@ import io.github.dizag.trackpad.core.hid.LinkListener
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.motion.ScrollControl
 import io.github.dizag.trackpad.core.output.Releasable
+import io.github.dizag.trackpad.core.panel.PanelInput
 
-/** Connects the touches, the link and the screen's life to the gestures and the output. */
+/** Connects the touches, the link and the screen's life to the gestures, the panels and the output. */
 class Session(
     private val gestures: Gestures,
     private val output: Releasable,
     private val scrolling: ScrollControl,
     private val caret: CaretListener,
+    private val panel: PanelInput = PanelInput {},
 ) : LinkListener, TouchReceiver {
     private var connected = false
 
@@ -25,10 +27,18 @@ class Session(
         output.letGo()
     }
 
+    /** Another panel takes the place of the one shown; what is being typed goes on. */
+    fun leavePanel() {
+        abandon()
+        output.letGo()
+        panel.clear()
+    }
+
     /** No screen is left, while the link can still carry the release. */
     fun onHidden() {
         abandon()
         output.releaseAll()
+        panel.clear()
     }
 
     override fun onState(s: LinkState) {
@@ -42,6 +52,7 @@ class Session(
             // The next computer may not take the fine steps.
             scrolling.fine = false
             output.linkLost()
+            panel.clear()
         }
     }
 

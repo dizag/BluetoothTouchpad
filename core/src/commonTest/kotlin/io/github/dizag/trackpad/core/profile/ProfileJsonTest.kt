@@ -75,4 +75,20 @@ class ProfileJsonTest {
             """{"id":{"address":"00:11"},"name":"PC"}""",
         ).forEach { assertNull(ProfileJson.decode(it), it) }
     }
+
+    @Test
+    fun theWordModifierIsKept() {
+        assertRoundTrip(profile.copy(wordMod = Mods.GUI))
+        assertNull(ProfileJson.decode(minimal)!!.wordMod)
+    }
+
+    @Test
+    fun theWordModifierInForce() {
+        val mac = profile.copy(os = HostOs.MAC)
+        assertEquals(Mods.ALT, mac.wordModInForce())
+        listOf(HostOs.WINDOWS, HostOs.LINUX_GNOME, HostOs.LINUX_KDE).forEach {
+            assertEquals(Mods.CTRL, profile.copy(os = it).wordModInForce())
+        }
+        assertEquals(Mods.GUI, mac.copy(wordMod = Mods.GUI).wordModInForce())
+    }
 }

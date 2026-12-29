@@ -279,4 +279,12 @@ class TypistTest {
         assertTrue(results.single().second.completed)
         assertFalse(typist.undo())
     }
+
+    @Test
+    fun typingElsewhereDisablesUndoAndRetype() {
+        type("да")
+        typist.typedOutside()
+        assertFalse(typist.undo())
+        assertFalse(typist.retypeInOtherLanguage())
+    }
 }

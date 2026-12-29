@@ -78,4 +78,28 @@ class TextComposerTest {
         assertEquals("Едно нов ред", c.compose("едно нов ред"))
         assertEquals(" две", c.compose("две"))
     }
+
+    @Test fun digitThenDictation() {
+        c.compose("едно точка")
+        c.typedOutside()
+        assertEquals(" лева", c.compose("лева"))
+    }
+
+    @Test fun arrowThenDictation() {
+        c.typedOutside()
+        c.caretMoved()
+        assertEquals("Лева", c.compose("лева"))
+    }
+
+    @Test fun typedOutsideBeforeAnyDictation() {
+        c.typedOutside()
+        assertEquals(" лева", c.compose("лева"))
+    }
+
+    @Test fun undoDoesNotUndoLaterTyping() {
+        c.compose("едно точка")
+        c.typedOutside()
+        c.undoLast()
+        assertEquals(" три", c.compose("три"))
+    }
 }

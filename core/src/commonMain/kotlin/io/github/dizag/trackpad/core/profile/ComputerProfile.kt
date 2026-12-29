@@ -3,6 +3,7 @@ package io.github.dizag.trackpad.core.profile
 import io.github.dizag.trackpad.core.command.SystemCommand
 import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.KeyStroke
+import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.typing.Language
 import io.github.dizag.trackpad.core.typing.LanguageSwitch
 import io.github.dizag.trackpad.core.typing.LayoutId
@@ -22,4 +23,9 @@ data class ComputerProfile(
     val current: Language = usual,
     /** The user's own keys, in place of the system's. */
     val overrides: Map<SystemCommand, KeyStroke> = emptyMap(),
+    /** The modifier that moves by words; null for the system's own. */
+    val wordMod: Int? = null,
 )
+
+fun ComputerProfile.wordModInForce(): Int =
+    wordMod ?: if (os == HostOs.MAC) Mods.ALT else Mods.CTRL

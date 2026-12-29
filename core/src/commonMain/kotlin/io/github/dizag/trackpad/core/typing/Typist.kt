@@ -59,6 +59,9 @@ class Typist(
 
     override fun caretMoved() = last.caretMoved()
 
+    /** Something else was typed after the last dictation, so it can no longer be deleted. */
+    fun typedOutside() = last.caretMoved()
+
     private fun send(
         text: String,
         target: ComputerProfile,

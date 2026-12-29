@@ -45,4 +45,11 @@ class KeysTest {
         assertEquals(0x51, Keys.DOWN_ARROW)
         assertEquals(0x52, Keys.UP_ARROW)
     }
+
+    @Test
+    fun keypadOperators() {
+        val keys = with(Keys) { listOf(KEYPAD_DIVIDE, KEYPAD_MULTIPLY, KEYPAD_MINUS, KEYPAD_PLUS) }
+
+        assertEquals((0x54..0x57).toList(), keys)
+    }
 }

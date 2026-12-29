@@ -10,11 +10,13 @@ import io.github.dizag.trackpad.core.gesture.GestureRecognizer
 import io.github.dizag.trackpad.core.gesture.Intent
 import io.github.dizag.trackpad.core.gesture.frames
 import io.github.dizag.trackpad.core.hid.FakeLink
+import io.github.dizag.trackpad.core.hid.HidReport.Keyboard
 import io.github.dizag.trackpad.core.hid.HidReport.Mouse
 import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.LinkState
+import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.hid.MouseButton
 import io.github.dizag.trackpad.core.hid.MouseButton.LEFT
 import io.github.dizag.trackpad.core.motion.Acceleration
@@ -24,6 +26,13 @@ import io.github.dizag.trackpad.core.motion.ScrollMotion
 import io.github.dizag.trackpad.core.motion.ScrollSettings
 import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.output.Output
+import io.github.dizag.trackpad.core.panel.PanelInput
+import io.github.dizag.trackpad.core.panel.PanelKey
+import io.github.dizag.trackpad.core.panel.PanelKeys
+import io.github.dizag.trackpad.core.panel.PanelMod
+import io.github.dizag.trackpad.core.panel.StickyMods
+import io.github.dizag.trackpad.core.profile.ComputerProfile
+import io.github.dizag.trackpad.core.profile.HostOs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -272,4 +281,72 @@ class SessionTest {
         sched.advanceBy(1000)
         assertEquals(listOf(false), results)
     }
+
+    private fun panelSession(output: Output = this.output): Pair<Session, PanelKeys> {
+        val mods = StickyMods(output, sched, { Mods.ALT }, {})
+        val keys = PanelKeys(output, { ComputerProfile(HostId("00:11"), "Mac", HostOs.MAC) }, {}, {})
+        val panel = PanelInput {
+            mods.clear()
+            keys.clear()
+        }
+        val session = Session(
+            GestureRecognizer({ GestureConfig() }, sched, scroll, router::on),
+            output,
+            scroll,
+            CaretListener {},
+            panel,
+        )
+        mods.press(PanelMod.SHIFT)
+        keys.press(PanelKey.LEFT)
+        sched.advanceBy(100)
+        assertEquals(Keyboard(Mods.SHIFT, Keys.LEFT_ARROW), link.sent.last())
+        return session to keys
+    }
+
+    @Test
+    fun leavingAPanelReleasesEverything() {
+        val (session, keys) = panelSession()
+        session.leavePanel()
+        keys.release(PanelKey.LEFT)
+        sched.advanceBy(100)
+        assertEquals(Keyboard(0, 0), link.sent.last())
+    }
+
+    @Test
+    fun leavingAPanelStopsInertiaAndTheGesture() {
+        flick()
+        session.leavePanel()
+        assertStill()
+        play("4000:1@10,10")
+        session.leavePanel()
+        play("4050:")
+        assertTrue(link.sent.isEmpty())
+    }
+
+    @Test
+    fun leavingAPanelDoesNotCutTheTyping() {
+        val results = mutableListOf<Boolean>()
+        typing(results)
+        session.leavePanel()
+        sched.advanceBy(1000)
+        assertEquals(listOf(true), results)
+    }
+
+    /** After [end] a key pressed before it can be pressed anew, and nothing is left latched. */
+    private fun assertPanelForgotten(end: Session.() -> Unit) {
+        val (session, keys) = panelSession()
+        session.onState(connected)
+        session.end()
+        session.onState(connected)
+        link.sent.clear()
+        keys.press(PanelKey.LEFT)
+        sched.advanceBy(100)
+        assertEquals(listOf<Any>(Keyboard(0, Keys.LEFT_ARROW)), link.sent.toList<Any>())
+    }
+
+    @Test
+    fun hidingForgetsThePanel() = assertPanelForgotten { onHidden() }
+
+    @Test
+    fun losingTheLinkForgetsThePanel() = assertPanelForgotten { onState(LinkState.Waiting) }
 }

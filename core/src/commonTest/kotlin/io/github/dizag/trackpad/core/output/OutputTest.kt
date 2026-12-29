@@ -597,4 +597,16 @@ class OutputTest {
         assertEquals(setOf<HidReport>(noButtons, none), link.sent.toSet())
         assertEquals(2, link.sent.size)
     }
+
+    @Test
+    fun aKeysOwnModifiersGoUpWithItAndLeaveTheHeldOnes() {
+        out.mod(Mods.CTRL, true)
+        out.key(A, true, Mods.SHIFT)
+        out.key(A, false)
+        sched.advanceBy(100)
+        assertEquals(
+            listOf(Keyboard(Mods.CTRL, 0), Keyboard(Mods.CTRL or Mods.SHIFT, A), Keyboard(Mods.CTRL, 0)),
+            link.sent,
+        )
+    }
 }

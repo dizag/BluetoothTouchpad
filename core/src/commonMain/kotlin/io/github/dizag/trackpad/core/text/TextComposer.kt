@@ -38,6 +38,12 @@ class TextComposer(private val spokenPunctuation: () -> Boolean) : CaretListener
         previous = null
     }
 
+    /** Something else was typed at the caret: the next text goes on after it. */
+    fun typedOutside() {
+        position = Position(capital = false, space = true)
+        previous = null
+    }
+
     fun undoLast() {
         position = previous ?: return
         previous = null

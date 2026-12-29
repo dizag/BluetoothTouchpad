@@ -27,7 +27,8 @@ interface KeyOut {
 
 /** Keys and modifiers that stay down until released. */
 interface HeldKeys {
-    fun key(usage: Int, down: Boolean)
+    /** [withMods] are down exactly as long as the key, apart from those held by [mod]. */
+    fun key(usage: Int, down: Boolean, withMods: Int = 0)
 
     fun mod(mod: Int, down: Boolean)
 }
