@@ -3,7 +3,7 @@ package io.github.dizag.trackpad.bluetooth
 import io.github.dizag.trackpad.core.hid.HostId
 
 /** A device paired with the phone. */
-data class BondedDevice(val host: HostId, val isComputer: Boolean)
+data class BondedDevice(val host: HostId, val name: String, val isComputer: Boolean)
 
 /** The devices paired with the phone. Needs the connect permission. */
 fun interface BondedDevices {

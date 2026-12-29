@@ -113,6 +113,7 @@
     <string name="describe_computer">Кажи какъв е компютърът</string>
     <string name="computer_gone">Този компютър вече не е записан.</string>
     <string name="connect">Свържи</string>
+    <string name="connect_to">Свържи „%1$s“</string>
     <string name="usual_language">Обичаен език</string>
     <string name="language_now">Сега компютърът е на</string>
     <string name="language_bulgarian">български</string>

@@ -8,6 +8,7 @@ import io.github.dizag.trackpad.bluetooth.AndroidBondedDevices
 import io.github.dizag.trackpad.bluetooth.AndroidHidLink
 import io.github.dizag.trackpad.bluetooth.AndroidHidRadio
 import io.github.dizag.trackpad.bluetooth.BluetoothAccess
+import io.github.dizag.trackpad.bluetooth.BondedComputers
 import io.github.dizag.trackpad.bluetooth.HostChoice
 import io.github.dizag.trackpad.bluetooth.HostReports
 import io.github.dizag.trackpad.bluetooth.LinkController
@@ -58,8 +59,10 @@ import io.github.dizag.trackpad.ui.FirstConnect
 import io.github.dizag.trackpad.ui.FirstConnectBridge
 import io.github.dizag.trackpad.ui.FirstConnectHost
 import io.github.dizag.trackpad.ui.LinkStatus
+import io.github.dizag.trackpad.ui.PairedList
 import io.github.dizag.trackpad.ui.ScreenComputers
 import io.github.dizag.trackpad.ui.ScreenHost
+import io.github.dizag.trackpad.ui.ScreenPairedComputers
 import io.github.dizag.trackpad.ui.ScreenValue
 import io.github.dizag.trackpad.ui.panel.PanelActions
 import io.github.dizag.trackpad.ui.panel.PanelsHost
@@ -75,6 +78,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
         BluetoothAccess(this, QueuedReconnectPause(core) { linkController.reconnectPause })
     }
     private val probe by lazy { latencyProbe(core::nowMs) }
+    private val bondedDevices by lazy { AndroidBondedDevices(this) }
     private val hostMemory by lazy { PreferencesHostMemory(this) }
     private val profiles by lazy { JsonProfileStore(File(filesDir, "computers")) }
     private val computer: CurrentComputer by lazy {
@@ -102,7 +106,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     private val linkController: LinkController by lazy {
         val reports = HostReports(listeners)
         val radio = AndroidHidRadio(this, core, access, reports)
-        val picker = HostChoice(access, AndroidBondedDevices(this), hostMemory)
+        val picker = HostChoice(access, bondedDevices, hostMemory)
         LinkController(
             radio,
             core,
@@ -195,6 +199,9 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
         PreferencesSettingsStore { getSharedPreferences("settings", MODE_PRIVATE) }
     }
     override val computers: ComputerList get() = knownComputers
+    override val pairedComputers: PairedList by lazy {
+        ScreenPairedComputers(core, mainExecutor, BondedComputers(access, bondedDevices))
+    }
     override val profileEditor: ProfileEditor get() = knownComputers
     override val linkControl: LinkControl get() = link
     override val newComputerAnswers: FirstConnectAnswers by lazy {

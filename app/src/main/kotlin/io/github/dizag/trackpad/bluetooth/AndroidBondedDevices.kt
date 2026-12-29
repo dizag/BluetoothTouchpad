@@ -14,6 +14,7 @@ class AndroidBondedDevices(context: Context) : BondedDevices {
     override fun bonded(): List<BondedDevice> = adapter?.bondedDevices.orEmpty().map {
         BondedDevice(
             host = HostId(it.address),
+            name = it.name ?: it.address,
             isComputer = it.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.COMPUTER,
         )
     }

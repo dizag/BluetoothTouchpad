@@ -22,9 +22,9 @@ class HostChoiceTest {
         memory = memory,
     )
 
-    private fun computer(host: HostId) = BondedDevice(host, isComputer = true)
+    private fun computer(host: HostId) = BondedDevice(host, "computer", isComputer = true)
 
-    private fun other(host: HostId) = BondedDevice(host, isComputer = false)
+    private fun other(host: HostId) = BondedDevice(host, "other", isComputer = false)
 
     @Test
     fun `the remembered computer wins while it is bonded`() {
