@@ -4,6 +4,10 @@
 
     <string name="new_computer">Нов компютър</string>
 
+    <string name="settings">Настройки</string>
+    <string name="cursor_speed">Скорост на курсора</string>
+    <string name="speed_reset">Върни на 1,0×</string>
+
     <string name="state_starting">Подготовка на Bluetooth…</string>
     <string name="state_unsupported">Този телефон не позволява да работи като Bluetooth мишка. Производителят е изключил тази възможност и приложението не може да я включи.</string>
     <string name="state_bluetooth_off">Bluetooth е изключен.</string>

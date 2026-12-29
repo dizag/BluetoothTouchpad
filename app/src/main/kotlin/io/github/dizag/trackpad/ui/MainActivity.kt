@@ -1,11 +1,13 @@
 package io.github.dizag.trackpad.ui
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.hid.LinkState
+import io.github.dizag.trackpad.ui.settings.SettingsActivity
 
 /** The trackpad, with the state of the link in a thin bar under it. */
 class MainActivity : Activity() {
@@ -18,6 +20,9 @@ class MainActivity : Activity() {
         findViewById<TrackpadView>(R.id.pad).connect(host.touch)
         findViewById<View>(R.id.bar).padForBottomInsets()
         findViewById<View>(R.id.new_computer).setOnClickListener { host.pairing.begin(this) }
+        findViewById<View>(R.id.open_settings).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
     }
 
     override fun onStart() {

@@ -19,11 +19,14 @@ import io.github.dizag.trackpad.core.motion.MotionConfig
 import io.github.dizag.trackpad.core.output.Output
 import io.github.dizag.trackpad.core.session.PointerRouter
 import io.github.dizag.trackpad.core.session.Session
+import io.github.dizag.trackpad.core.settings.SettingsStore
+import io.github.dizag.trackpad.storage.PreferencesSettingsStore
 import io.github.dizag.trackpad.ui.LinkStatus
 import io.github.dizag.trackpad.ui.ScreenHost
+import io.github.dizag.trackpad.ui.settings.SettingsHost
 
 /** Puts the concrete parts together and keeps the link up while a screen is open. */
-class App : Application(), ScreenHost {
+class App : Application(), ScreenHost, SettingsHost {
     private val core by lazy { CoreThread() }
     private val access by lazy { BluetoothAccess(this) }
     private val probe by lazy { latencyProbe(core::nowMs) }
@@ -41,12 +44,16 @@ class App : Application(), ScreenHost {
         val output = Output(probe.link(link), core)
         val gestureConfig = GestureConfig()
         val motionConfig = MotionConfig()
-        val router = PointerRouter(probe.pointer(output), Acceleration { motionConfig })
+        val acceleration = Acceleration { settingsStore.current.applyTo(motionConfig) }
+        val router = PointerRouter(probe.pointer(output), acceleration)
         // Nothing scrolls yet, so there is no inertia.
         val gestures = GestureRecognizer({ gestureConfig }, core, inertia = { false }, emit = router::on)
         Session(gestures, probe.releasable(output))
     }
 
+    override val settingsStore: SettingsStore by lazy {
+        PreferencesSettingsStore { getSharedPreferences("settings", MODE_PRIVATE) }
+    }
     override val status by lazy { LinkStatus(mainExecutor) }
     override val pairing: Pairing get() = access
     override val touch by lazy { CoreTouchInput(core, probe) { session } }

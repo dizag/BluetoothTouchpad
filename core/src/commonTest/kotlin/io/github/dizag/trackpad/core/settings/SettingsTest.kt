@@ -1,0 +1,39 @@
+package io.github.dizag.trackpad.core.settings
+
+import io.github.dizag.trackpad.core.motion.Acceleration
+import io.github.dizag.trackpad.core.motion.MotionConfig
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class SettingsTest {
+    @Test
+    fun theDefaultSpeedIsOne() {
+        assertEquals(1f, Settings().cursorSpeed)
+    }
+
+    @Test
+    fun aSpeedInsideTheRangeIsKept() {
+        assertEquals(2.5f, Settings(cursorSpeed = 2.5f).sanitized().cursorSpeed)
+    }
+
+    @Test
+    fun aSpeedOutsideTheRangeIsBroughtToTheNearestEnd() {
+        assertEquals(0.25f, Settings(cursorSpeed = -3f).sanitized().cursorSpeed)
+        assertEquals(4f, Settings(cursorSpeed = 100f).sanitized().cursorSpeed)
+        assertEquals(4f, Settings(cursorSpeed = Float.POSITIVE_INFINITY).sanitized().cursorSpeed)
+    }
+
+    @Test
+    fun aSpeedThatIsNotANumberBecomesTheDefault() {
+        assertEquals(1f, Settings(cursorSpeed = Float.NaN).sanitized().cursorSpeed)
+    }
+
+    @Test
+    fun aChangedSpeedChangesTheNextMovement() {
+        var settings = Settings()
+        val acceleration = Acceleration { settings.applyTo(MotionConfig()) }
+        assertEquals(10 to 0, acceleration.apply(10f, 0f, 100))
+        settings = Settings(cursorSpeed = 2f)
+        assertEquals(20 to 0, acceleration.apply(10f, 0f, 100))
+    }
+}
