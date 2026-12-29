@@ -190,6 +190,50 @@ class StickyModsTest {
         assertEquals(Keyboard(0, 0), last())
     }
 
+    private fun becomes(os: HostOs) {
+        profile = profile.copy(os = os)
+        mods.wordModChanged()
+        sched.advanceBy(10)
+    }
+
+    @Test
+    fun aLatchedWordModifierIsLetGoWhenTheComputersIsAnother() {
+        tap(PanelMod.SHIFT)
+        tap(PanelMod.WORD)
+        becomes(HostOs.WINDOWS)
+        assertEquals(setOf(PanelMod.SHIFT), lit)
+        assertEquals(Keyboard(Mods.SHIFT, 0), last())
+        arrow()
+        assertEquals(Keyboard(Mods.SHIFT, Keys.LEFT_ARROW), sent()[sent().size - 2])
+        tap(PanelMod.WORD)
+        assertEquals(Keyboard(Mods.SHIFT or Mods.CTRL, 0), last())
+    }
+
+    @Test
+    fun aHeldWordModifierIsLetGoAndItsReleaseDoesNothing() {
+        press(PanelMod.WORD)
+        becomes(HostOs.WINDOWS)
+        assertEquals(emptySet(), lit)
+        assertEquals(Keyboard(0, 0), last())
+        val count = link.sent.size
+        // Still within the time of a tap, which must not latch it.
+        release(PanelMod.WORD)
+        run()
+        assertEquals(emptySet(), lit)
+        assertEquals(count, link.sent.size)
+    }
+
+    @Test
+    fun aChangeThatKeepsTheWordModifierLetsNothingGo() {
+        tap(PanelMod.WORD)
+        val count = link.sent.size
+        profile = profile.copy(name = "Another")
+        mods.wordModChanged()
+        run()
+        assertEquals(setOf(PanelMod.WORD), lit)
+        assertEquals(count, link.sent.size)
+    }
+
     private fun letters(text: String) = Layouts.get(profile.layout).encode(text, false).strokes
         .flatMap { listOf(Keyboard(it.mods, it.usage), Keyboard(0, 0)) }
 

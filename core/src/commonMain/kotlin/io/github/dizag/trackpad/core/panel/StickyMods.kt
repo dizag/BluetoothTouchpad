@@ -56,6 +56,14 @@ class StickyMods(
     /** Another key was pressed: what is under a finger now is being held, not tapped. */
     fun keyUsed() = lit.values.forEach { it.mayLatch = false }
 
+    /** The computer may want another word modifier now: a lit one that sends the old one is let go. */
+    fun wordModChanged() {
+        val on = lit[PanelMod.WORD]?.takeIf { it.bit != wordMod() } ?: return
+        lit.remove(PanelMod.WORD)
+        held.mod(on.bit, false)
+        changed()
+    }
+
     override fun clear() {
         if (lit.isEmpty()) return
         lit.values.forEach { held.mod(it.bit, false) }

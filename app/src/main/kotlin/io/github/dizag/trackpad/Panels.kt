@@ -51,6 +51,9 @@ class Panels(
     /** For the screen's thread. */
     val actions: PanelActions = CorePanelActions(queue) { onCore }
 
+    /** The profile in force is another one. Called on the core thread. */
+    fun wordModChanged() = mods.wordModChanged()
+
     /** [out] for typing that no latched modifier gets into. */
     fun typingOut(out: KeyOut): KeyOut = UnlatchingKeyOut(out, mods)
 

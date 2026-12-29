@@ -62,8 +62,12 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     private val probe by lazy { latencyProbe(core::nowMs) }
     private val hostMemory by lazy { PreferencesHostMemory(this) }
     private val recorder by lazy { ConnectedHostRecorder(hostMemory) }
-    private val computer by lazy {
-        CurrentComputer(JsonProfileStore(File(filesDir, "computers"))) { wordModifier.set(it.wordModInForce()) }
+    private val computer: CurrentComputer by lazy {
+        CurrentComputer(JsonProfileStore(File(filesDir, "computers"))) {
+            // Heard on the core thread. The old modifier is let go before the label changes.
+            panels.wordModChanged()
+            wordModifier.set(it.wordModInForce())
+        }
     }
     private val capsLock = CapsLock()
     private val composer = TextComposer { settingsStore.current.spokenPunctuation }

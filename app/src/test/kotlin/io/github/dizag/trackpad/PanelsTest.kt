@@ -38,11 +38,12 @@ class PanelsTest {
     }
     private val heard = mutableListOf<String>()
     private var lit = emptySet<PanelMod>()
+    private var os = HostOs.WINDOWS
     private val panels = Panels(
         queue,
         clock,
         held,
-        { ComputerProfile(HostId("01"), "PC", HostOs.WINDOWS) },
+        { ComputerProfile(HostId("01"), "PC", os) },
         onCaretMoved = { heard.add("caret") },
         onTyped = { heard.add("typed") },
         leave = { heard.add("leave") },
@@ -111,6 +112,18 @@ class PanelsTest {
         sent.clear()
         panels.typingOut(out).submit(emptyList())
         assertEquals(listOf("mod ${Mods.SHIFT} false", "typing"), sent)
+        assertEquals(emptySet(), lit)
+    }
+
+    @Test
+    fun aLatchedWordModifierDoesNotOutliveItsComputer() {
+        os = HostOs.MAC
+        onCore { panels.actions.modDown(PanelMod.WORD) }
+        onCore { panels.actions.modUp(PanelMod.WORD) }
+        sent.clear()
+        os = HostOs.WINDOWS
+        panels.wordModChanged()
+        assertEquals(listOf("mod ${Mods.ALT} false"), sent)
         assertEquals(emptySet(), lit)
     }
 
