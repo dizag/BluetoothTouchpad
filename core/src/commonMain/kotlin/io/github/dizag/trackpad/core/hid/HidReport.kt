@@ -24,7 +24,7 @@ sealed interface HidReport {
             return EncodedReport(HidDescriptor.MOUSE_ID, data)
         }
 
-        private companion object {
+        internal companion object {
             const val MAX_MOVE = 32767
             const val MAX_SCROLL = 127
         }
@@ -46,7 +46,7 @@ sealed interface HidReport {
             return EncodedReport(HidDescriptor.KEYBOARD_ID, data)
         }
 
-        private companion object {
+        internal companion object {
             const val MAX_KEYS = 6
             const val FIRST_KEY = 2 // after the modifiers and the reserved byte
         }

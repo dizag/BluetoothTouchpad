@@ -1,0 +1,33 @@
+package io.github.dizag.trackpad.core.output
+
+import io.github.dizag.trackpad.core.hid.KeyStroke
+import io.github.dizag.trackpad.core.hid.MouseButton
+
+/** Pointer movement, scrolling and buttons. */
+interface PointerOut {
+    fun move(dx: Int, dy: Int)
+
+    fun wheel(v: Int, h: Int)
+
+    fun button(b: MouseButton, down: Boolean)
+}
+
+sealed interface KeyStep {
+    /** Press and release. */
+    data class Tap(val stroke: KeyStroke) : KeyStep
+
+    data class Pause(val ms: Long) : KeyStep
+}
+
+/** Typing. */
+interface KeyOut {
+    /** Types [batch] as a whole; [onDone] is called exactly once. */
+    fun submit(batch: List<KeyStep>, onDone: (completed: Boolean) -> Unit = {})
+}
+
+/** Keys and modifiers that stay down until released. */
+interface HeldKeys {
+    fun key(usage: Int, down: Boolean)
+
+    fun mod(mod: Int, down: Boolean)
+}
