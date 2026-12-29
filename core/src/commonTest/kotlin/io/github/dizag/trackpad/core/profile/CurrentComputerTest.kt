@@ -11,7 +11,8 @@ import kotlin.test.assertTrue
 class CurrentComputerTest {
     private val pc = ComputerProfile(HostId("01"), "PC", HostOs.WINDOWS)
     private val store = FakeProfileStore(pc)
-    private val computer = CurrentComputer(store)
+    private val told = mutableListOf<ComputerProfile>()
+    private val computer = CurrentComputer(store) { told.add(it) }
 
     private val toPc = LinkState.Connected(pc.id, "PC")
     private val toOther = LinkState.Connected(HostId("02"), "Other")
@@ -96,5 +97,31 @@ class CurrentComputerTest {
         computer.save(ComputerProfile(toOther.host, "Other", HostOs.LINUX_KDE))
         assertEquals(pc, computer.profile())
         assertEquals(HostOs.LINUX_KDE, store.profiles.getValue(toOther.host).os)
+    }
+
+    @Test
+    fun theListenerHearsOfAComputerConnectingAndGoing() {
+        computer.onState(toPc)
+        computer.onState(LinkState.Waiting)
+        assertEquals(listOf(HostOs.WINDOWS, HostOs.MAC), told.map { it.os })
+    }
+
+    @Test
+    fun theListenerHearsOfTheAnswerForTheConnectedComputer() {
+        computer.onState(toOther)
+        told.clear()
+        val linux = ComputerProfile(toOther.host, "Other", HostOs.LINUX_GNOME)
+        computer.save(linux)
+        assertEquals(listOf(linux), told)
+    }
+
+    @Test
+    fun theListenerHearsNothingWhileTheProfileInForceStays() {
+        computer.onState(toPc)
+        told.clear()
+        computer.onState(toPc)
+        computer.save(pc)
+        computer.save(ComputerProfile(toOther.host, "Other", HostOs.LINUX_KDE))
+        assertEquals(emptyList<ComputerProfile>(), told)
     }
 }

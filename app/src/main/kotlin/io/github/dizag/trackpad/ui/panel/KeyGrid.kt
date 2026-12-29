@@ -1,0 +1,31 @@
+package io.github.dizag.trackpad.ui.panel
+
+/** One key: an [id] that means something only to its panel, and how it looks. */
+data class KeySpec(
+    val id: Int,
+    val label: String,
+    /** The width, against the others of its row. */
+    val weight: Float = 1f,
+    /** For a label that is a symbol. */
+    val description: String? = null,
+    val textSp: Float = 24f,
+)
+
+/** Keys side by side; [height] is against the other rows. */
+data class KeyRow(val keys: List<KeySpec>, val height: Float = 1f)
+
+/** Fingers going down on keys and off them. */
+interface KeyListener {
+    fun keyDown(id: Int)
+
+    fun keyUp(id: Int)
+}
+
+/** A surface of keys. */
+interface KeyGrid {
+    fun show(rows: List<KeyRow>, listener: KeyListener)
+
+    fun setLit(id: Int, lit: Boolean)
+
+    fun setLabel(id: Int, label: String)
+}

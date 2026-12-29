@@ -15,7 +15,7 @@ class Session(
     private val output: Releasable,
     private val scrolling: ScrollControl,
     private val caret: CaretListener,
-    private val panel: PanelInput = PanelInput {},
+    private val panel: PanelInput,
 ) : LinkListener, TouchReceiver {
     private var connected = false
 

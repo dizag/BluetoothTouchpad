@@ -5,6 +5,7 @@ enum class PanelId { TRACKPAD, ARROWS, NUMBERS }
 
 /** What a panel's keys keep between a finger going down and up. */
 fun interface PanelInput {
+    /** Forgets it. The caller has already let the output's keys go. */
     fun clear()
 }
 

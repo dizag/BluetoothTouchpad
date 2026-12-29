@@ -17,6 +17,7 @@ import io.github.dizag.trackpad.core.motion.ScrollConfig
 import io.github.dizag.trackpad.core.motion.ScrollMotion
 import io.github.dizag.trackpad.core.motion.ScrollSettings
 import io.github.dizag.trackpad.core.output.Output
+import io.github.dizag.trackpad.core.panel.PanelInput
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.session.Session
@@ -56,6 +57,7 @@ class LinkWatchTest {
             typist.caretMoved()
             composer.caretMoved()
         },
+        PanelInput {},
     )
     private val listeners = LinkListeners { listOf(watch, session) }
 

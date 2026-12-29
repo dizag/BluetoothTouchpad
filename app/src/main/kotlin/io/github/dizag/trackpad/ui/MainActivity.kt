@@ -7,15 +7,18 @@ import android.view.View
 import android.widget.TextView
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.hid.LinkState
+import io.github.dizag.trackpad.ui.panel.PanelScreen
+import io.github.dizag.trackpad.ui.panel.PanelsHost
 import io.github.dizag.trackpad.ui.settings.SettingsActivity
 
-/** The trackpad, with the dictation strip above it and the state of the link under it. */
+/** The trackpad or a panel of keys, with the dictation strip above and the state of the link under. */
 class MainActivity : Activity() {
     private val host get() = application as ScreenHost
     private val dictationHost get() = application as DictationHost
     private val firstConnect by lazy {
         FirstConnectPrompt(this, (application as FirstConnectHost).firstConnect)
     }
+    private lateinit var panels: PanelScreen
     private val showState: (LinkState?) -> Unit = { findViewById<TextView>(R.id.state).text = describe(it) }
 
     private val showDictation: (String) -> Unit = { findViewById<StripView>(R.id.strip).show(it) }
@@ -23,11 +26,27 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        findViewById<TrackpadView>(R.id.pad).connect(host.touch)
-        findViewById<StripView>(R.id.strip).apply {
-            padForTopInsets()
-            connect(StripControls(this@MainActivity, dictationHost.dictation, dictationHost.mic, ::openSettings))
-        }
+        val touch = StaleFingers(host.touch)
+        val pad = findViewById<TrackpadView>(R.id.pad)
+        pad.connect(touch)
+        val strip = findViewById<StripView>(R.id.strip)
+        strip.padForTopInsets()
+        val mic = dictationHost.mic
+        strip.connect(
+            StripControls(dictationHost.dictation, mic::isGranted, { mic.request(this) }, ::openSettings),
+        )
+        val panelsHost = application as PanelsHost
+        panels = PanelScreen(
+            strip,
+            findViewById(R.id.panels),
+            pad,
+            findViewById(R.id.arrows),
+            findViewById(R.id.numbers),
+            panelsHost.panelActions,
+            panelsHost.litModifiers,
+            panelsHost.wordModifier,
+            touch::drop,
+        )
         findViewById<View>(R.id.bar).padForBottomInsets()
         findViewById<View>(R.id.new_computer).setOnClickListener { host.pairing.begin(this) }
         findViewById<View>(R.id.open_settings).setOnClickListener { openSettings() }
@@ -38,6 +57,7 @@ class MainActivity : Activity() {
         host.status.observe(showState)
         dictationHost.dictationStatus.observe(showDictation)
         firstConnect.start()
+        panels.start()
     }
 
     override fun onResume() {
@@ -54,7 +74,13 @@ class MainActivity : Activity() {
         host.status.stopObserving(showState)
         dictationHost.dictationStatus.stopObserving(showDictation)
         firstConnect.stop()
+        panels.stop()
         super.onStop()
+    }
+
+    override fun onDestroy() {
+        panels.close()
+        super.onDestroy()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

@@ -24,6 +24,7 @@ class PreferencesSettingsStore(private val preferences: () -> SharedPreferences)
             .putBoolean(SWIPE_NAVIGATES, valid.swipeNavigates)
             .putBoolean(SPOKEN_PUNCTUATION, valid.spokenPunctuation)
             .putBoolean(NEW_LINE_IS_ENTER, valid.newLineIsEnter)
+            .putBoolean(KEY_VIBRATION, valid.keyVibration)
             .apply()
     }
 
@@ -34,6 +35,7 @@ class PreferencesSettingsStore(private val preferences: () -> SharedPreferences)
             swipeNavigates = stored(default.swipeNavigates) { getBoolean(SWIPE_NAVIGATES, it) },
             spokenPunctuation = stored(default.spokenPunctuation) { getBoolean(SPOKEN_PUNCTUATION, it) },
             newLineIsEnter = stored(default.newLineIsEnter) { getBoolean(NEW_LINE_IS_ENTER, it) },
+            keyVibration = stored(default.keyVibration) { getBoolean(KEY_VIBRATION, it) },
         ).sanitized()
     }
 
@@ -49,5 +51,6 @@ class PreferencesSettingsStore(private val preferences: () -> SharedPreferences)
         const val SWIPE_NAVIGATES = "swipe_navigates"
         const val SPOKEN_PUNCTUATION = "spoken_punctuation"
         const val NEW_LINE_IS_ENTER = "new_line_is_enter"
+        const val KEY_VIBRATION = "key_vibration"
     }
 }

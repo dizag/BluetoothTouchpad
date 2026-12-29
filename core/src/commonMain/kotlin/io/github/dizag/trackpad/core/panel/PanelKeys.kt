@@ -33,8 +33,9 @@ class PanelKeys(
     fun press(k: PanelKey) {
         if (k in pressed) return
         val stroke = strokeOf(k)
+        // Refused while a text is typed; then the text on the computer is not touched either.
+        if (!held.key(stroke.usage, true, stroke.mods)) return
         pressed[k] = stroke
-        held.key(stroke.usage, true, stroke.mods)
         if (k.movesCaret()) onCaretMoved() else onTyped()
     }
 

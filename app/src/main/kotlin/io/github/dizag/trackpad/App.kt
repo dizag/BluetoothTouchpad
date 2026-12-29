@@ -23,14 +23,17 @@ import io.github.dizag.trackpad.core.gesture.GestureConfig
 import io.github.dizag.trackpad.core.gesture.GestureRecognizer
 import io.github.dizag.trackpad.core.hid.CapsLock
 import io.github.dizag.trackpad.core.hid.LinkListeners
+import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.motion.Acceleration
 import io.github.dizag.trackpad.core.motion.MotionConfig
 import io.github.dizag.trackpad.core.motion.ScrollMotion
 import io.github.dizag.trackpad.core.motion.ScrollSettings
 import io.github.dizag.trackpad.core.output.Output
+import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.core.profile.CurrentComputer
 import io.github.dizag.trackpad.core.profile.FirstConnectQuestion
 import io.github.dizag.trackpad.core.profile.HostOs
+import io.github.dizag.trackpad.core.profile.wordModInForce
 import io.github.dizag.trackpad.core.session.PointerRouter
 import io.github.dizag.trackpad.core.session.Session
 import io.github.dizag.trackpad.core.settings.SettingsStore
@@ -45,17 +48,23 @@ import io.github.dizag.trackpad.ui.FirstConnectBridge
 import io.github.dizag.trackpad.ui.FirstConnectHost
 import io.github.dizag.trackpad.ui.LinkStatus
 import io.github.dizag.trackpad.ui.ScreenHost
+import io.github.dizag.trackpad.ui.ScreenValue
+import io.github.dizag.trackpad.ui.panel.PanelActions
+import io.github.dizag.trackpad.ui.panel.PanelsHost
+import io.github.dizag.trackpad.ui.panel.VibratingPanelActions
 import io.github.dizag.trackpad.ui.settings.SettingsHost
 import java.io.File
 
 /** Puts the concrete parts together and keeps the link up while a screen is open. */
-class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnectHost {
+class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnectHost, PanelsHost {
     private val core by lazy { CoreThread() }
     private val access by lazy { BluetoothAccess(this) }
     private val probe by lazy { latencyProbe(core::nowMs) }
     private val hostMemory by lazy { PreferencesHostMemory(this) }
     private val recorder by lazy { ConnectedHostRecorder(hostMemory) }
-    private val computer by lazy { CurrentComputer(JsonProfileStore(File(filesDir, "computers"))) }
+    private val computer by lazy {
+        CurrentComputer(JsonProfileStore(File(filesDir, "computers"))) { wordModifier.set(it.wordModInForce()) }
+    }
     private val capsLock = CapsLock()
     private val composer = TextComposer { settingsStore.current.spokenPunctuation }
     private val firstConnectBridge by lazy { FirstConnectBridge(mainExecutor, core) { question } }
@@ -77,7 +86,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     private val output by lazy { Output(probe.link(link), core) }
     private val typist by lazy {
         Typist(
-            output,
+            panels.typingOut(output),
             computer::profile,
             computer::saveLanguage,
             capsLock::isOn,
@@ -86,6 +95,21 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     private val caret = CaretListener {
         typist.caretMoved()
         composer.caretMoved()
+    }
+    private val panels: Panels by lazy {
+        Panels(
+            core,
+            core,
+            output,
+            computer::profile,
+            onCaretMoved = { caret.caretMoved() },
+            onTyped = {
+                typist.typedOutside()
+                composer.typedOutside()
+            },
+            leave = { session.leavePanel() },
+            onLit = litModifiers::set,
+        )
     }
     private val haptics by lazy { AndroidHaptics(this, mainExecutor) }
     private val dictationParts by lazy {
@@ -114,7 +138,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
         )
         val router = PointerRouter(pointer, acceleration, scroll, haptics, shortcuts, caret)
         val gestures = GestureRecognizer({ gestureConfig }, core, inertia = scroll, emit = router::on)
-        Session(gestures, probe.releasable(output), scroll, caret)
+        Session(gestures, probe.releasable(output), scroll, caret, panels.forSession)
     }
 
     override val settingsStore: SettingsStore by lazy {
@@ -129,6 +153,14 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     override val mic: MicPermission by lazy {
         MicAccess(this) { dictationStatus.show(getString(R.string.mic_refused)) }
     }
+
+    override val panelActions: PanelActions by lazy {
+        VibratingPanelActions(panels.actions, haptics) { settingsStore.current.keyVibration }
+    }
+    override val litModifiers by lazy { ScreenValue(mainExecutor, emptySet<PanelMod>()) }
+
+    // With no computer yet a Mac is assumed.
+    override val wordModifier by lazy { ScreenValue(mainExecutor, Mods.ALT) }
 
     override fun onCreate() {
         super.onCreate()

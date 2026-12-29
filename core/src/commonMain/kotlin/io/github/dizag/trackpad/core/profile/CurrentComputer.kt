@@ -5,8 +5,14 @@ import io.github.dizag.trackpad.core.hid.LinkListener
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.typing.Language
 
-/** The profile of the computer that is connected. Lives on the core thread. */
-class CurrentComputer(private val store: ProfileStore) : LinkListener, ProfileKeeper {
+/**
+ * The profile of the computer that is connected. Lives on the core thread.
+ * [onChange] hears when the profile in force is another one.
+ */
+class CurrentComputer(
+    private val store: ProfileStore,
+    private val onChange: (ComputerProfile) -> Unit = {},
+) : LinkListener, ProfileKeeper {
     private var connection: LinkState.Connected? = null
 
     /** The stored profile of [connection], read when it was made. */
@@ -23,7 +29,7 @@ class CurrentComputer(private val store: ProfileStore) : LinkListener, ProfileKe
     override fun save(p: ComputerProfile) {
         store.save(p)
         // Applies even if the write failed: it is what the user chose.
-        if (p.id == connection?.host) saved = p
+        if (p.id == connection?.host) telling { saved = p }
     }
 
     /**
@@ -36,13 +42,22 @@ class CurrentComputer(private val store: ProfileStore) : LinkListener, ProfileKe
 
     override fun onState(s: LinkState) {
         val next = s as? LinkState.Connected
-        if (next?.host != connection?.host) saved = next?.let { store.load(it.host) }
-        connection = next
+        telling {
+            if (next?.host != connection?.host) saved = next?.let { store.load(it.host) }
+            connection = next
+        }
     }
 
     override fun onFineScroll(enabled: Boolean) = Unit
 
     override fun onCapsLock(on: Boolean) = Unit
+
+    private fun telling(change: () -> Unit) {
+        val before = profile()
+        change()
+        val after = profile()
+        if (after != before) onChange(after)
+    }
 
     private companion object {
         val NOBODY = HostId("")

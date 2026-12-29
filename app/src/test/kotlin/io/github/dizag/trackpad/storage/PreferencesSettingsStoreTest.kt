@@ -72,6 +72,13 @@ class PreferencesSettingsStoreTest {
     }
 
     @Test
+    fun theVibrationChoiceIsReadByTheNextProcess() {
+        assertEquals(true, store().current.keyVibration)
+        store().save(Settings(keyVibration = false))
+        assertEquals(false, store().current.keyVibration)
+    }
+
+    @Test
     fun readingAgainDoesNotTouchTheFile() {
         val store = store()
         repeat(5) { store.current }

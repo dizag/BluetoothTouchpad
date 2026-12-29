@@ -26,7 +26,8 @@ class TrackpadView(context: Context, attrs: AttributeSet?) : View(context, attrs
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
-        if (!hasWindowFocus) input?.onCancel()
+        // A hidden trackpad has no touch to cancel, and a cancel would let go of latched modifiers.
+        if (!hasWindowFocus && isShown) input?.onCancel()
     }
 
     /** A swipe from the side edges moves the cursor instead of going back. */

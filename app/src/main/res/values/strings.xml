@@ -28,6 +28,40 @@
     <string name="talk">ГОВОРИ</string>
     <string name="mic_refused">разреши микрофона в настройките на телефона</string>
 
+    <string name="panel_arrows">Стрелки</string>
+    <string name="panel_arrows_label" translatable="false">←→</string>
+    <string name="panel_numbers">Числа</string>
+    <string name="panel_numbers_label" translatable="false">123</string>
+
+    <string name="key_shift" translatable="false">Shift</string>
+    <string name="key_ctrl" translatable="false">Ctrl</string>
+    <string name="key_option" translatable="false">⌥</string>
+    <string name="key_command" translatable="false">⌘</string>
+    <string name="key_word_description">Придвижване по думи</string>
+    <string name="key_up" translatable="false">↑</string>
+    <string name="key_up_description">Стрелка нагоре</string>
+    <string name="key_down" translatable="false">↓</string>
+    <string name="key_down_description">Стрелка надолу</string>
+    <string name="key_left" translatable="false">←</string>
+    <string name="key_left_description">Стрелка наляво</string>
+    <string name="key_right" translatable="false">→</string>
+    <string name="key_right_description">Стрелка надясно</string>
+    <string name="key_backspace" translatable="false">⌫</string>
+    <string name="key_backspace_description">Изтриване назад</string>
+    <string name="key_divide" translatable="false">/</string>
+    <string name="key_divide_description">Деление</string>
+    <string name="key_times" translatable="false">*</string>
+    <string name="key_times_description">Умножение</string>
+    <string name="key_minus" translatable="false">−</string>
+    <string name="key_minus_description">Минус</string>
+    <string name="key_plus" translatable="false">+</string>
+    <string name="key_plus_description">Плюс</string>
+    <string name="key_comma" translatable="false">,</string>
+    <string name="key_comma_description">Запетая</string>
+    <string name="key_point" translatable="false">.</string>
+    <string name="key_point_description">Точка</string>
+    <string name="key_enter" translatable="false">Enter</string>
+
     <string name="settings">Настройки</string>
     <string name="cursor_speed">Скорост на курсора</string>
     <string name="speed_reset">Върни на 1,0×</string>

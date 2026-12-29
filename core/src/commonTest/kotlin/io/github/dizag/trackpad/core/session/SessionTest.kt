@@ -57,6 +57,7 @@ class SessionTest {
         output,
         scroll,
         CaretListener { caretMoves++ },
+        PanelInput {},
     )
     private var caretMoves = 0
 
@@ -282,8 +283,10 @@ class SessionTest {
         assertEquals(listOf(false), results)
     }
 
+    private var lit = emptySet<PanelMod>()
+
     private fun panelSession(output: Output = this.output): Pair<Session, PanelKeys> {
-        val mods = StickyMods(output, sched, { Mods.ALT }, {})
+        val mods = StickyMods(output, sched, { Mods.ALT }) { lit = it }
         val keys = PanelKeys(output, { ComputerProfile(HostId("00:11"), "Mac", HostOs.MAC) }, {}, {})
         val panel = PanelInput {
             mods.clear()
@@ -310,6 +313,7 @@ class SessionTest {
         keys.release(PanelKey.LEFT)
         sched.advanceBy(100)
         assertEquals(Keyboard(0, 0), link.sent.last())
+        assertEquals(emptySet(), lit)
     }
 
     @Test
@@ -337,12 +341,16 @@ class SessionTest {
         val (session, keys) = panelSession()
         session.onState(connected)
         session.end()
+        assertEquals(emptySet(), lit)
         session.onState(connected)
         link.sent.clear()
         keys.press(PanelKey.LEFT)
         sched.advanceBy(100)
         assertEquals(listOf<Any>(Keyboard(0, Keys.LEFT_ARROW)), link.sent.toList<Any>())
     }
+
+    @Test
+    fun leavingForgetsThePanel() = assertPanelForgotten { leavePanel() }
 
     @Test
     fun hidingForgetsThePanel() = assertPanelForgotten { onHidden() }

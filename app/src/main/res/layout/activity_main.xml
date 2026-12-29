@@ -40,14 +40,58 @@
             android:singleLine="true"
             android:textColor="#B0B4B8"
             android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/arrows_button"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/key_background"
+            android:contentDescription="@string/panel_arrows"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="@string/panel_arrows_label"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/numbers_button"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/key_background"
+            android:contentDescription="@string/panel_numbers"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="@string/panel_numbers_label"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
     </io.github.dizag.trackpad.ui.StripView>
 
-    <io.github.dizag.trackpad.ui.TrackpadView
-        android:id="@+id/pad"
+    <io.github.dizag.trackpad.ui.panel.PanelHost
+        android:id="@+id/panels"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:keepScreenOn="true" />
+        android:keepScreenOn="true">
+
+        <io.github.dizag.trackpad.ui.TrackpadView
+            android:id="@+id/pad"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <io.github.dizag.trackpad.ui.panel.KeyGridView
+            android:id="@+id/arrows"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <io.github.dizag.trackpad.ui.panel.KeyGridView
+            android:id="@+id/numbers"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+    </io.github.dizag.trackpad.ui.panel.PanelHost>
 
     <!-- The state has a line of its own, so a long computer name and a large font still fit. -->
     <LinearLayout

@@ -15,6 +15,8 @@ data class Settings(
     val spokenPunctuation: Boolean = true,
     /** A new line is typed with Enter, which many chats take for "send". */
     val newLineIsEnter: Boolean = false,
+    /** A short vibration for each press on the arrows and numbers panels. */
+    val keyVibration: Boolean = true,
 ) {
     /** The same settings with every value inside what the app accepts. */
     fun sanitized(limits: MotionConfig = MotionConfig()): Settings {

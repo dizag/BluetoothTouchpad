@@ -7,7 +7,7 @@ import io.github.dizag.trackpad.core.output.HeldKeys
 /** [WORD] is the button labelled "Ctrl": the modifier that moves by words. */
 enum class PanelMod { WORD, SHIFT }
 
-/** A tap shorter than this leaves the modifier on. */
+/** A tap no longer than this leaves the modifier on: exactly 200 ms still latches. */
 private const val LATCH_MS = 200L
 
 /**

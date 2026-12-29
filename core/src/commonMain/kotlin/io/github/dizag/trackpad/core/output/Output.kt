@@ -67,9 +67,11 @@ class Output(
         enqueue(Event.Typing(TypingBatch(batch, onDone, computer, keyRelease, scheduler)))
     }
 
-    override fun key(usage: Int, down: Boolean, withMods: Int) {
-        if (down && isTyping()) return
-        if (held.key(usage, down, withMods)) enqueue(Event.Hold(held.report()))
+    override fun key(usage: Int, down: Boolean, withMods: Int): Boolean {
+        if (down && isTyping()) return false
+        val changed = held.key(usage, down, withMods)
+        if (changed) enqueue(Event.Hold(held.report()))
+        return changed
     }
 
     override fun mod(mod: Int, down: Boolean) {

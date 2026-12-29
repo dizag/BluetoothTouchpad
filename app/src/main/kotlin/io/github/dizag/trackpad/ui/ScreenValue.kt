@@ -1,0 +1,28 @@
+package io.github.dizag.trackpad.ui
+
+import java.util.concurrent.Executor
+
+/**
+ * The last of a value, for the screens. Set from any thread; observers are added, removed and
+ * called on the thread of [screens].
+ */
+class ScreenValue<T>(private val screens: Executor, initial: T) {
+    @Volatile
+    private var value = initial
+
+    private val observers = mutableSetOf<(T) -> Unit>()
+
+    fun observe(observer: (T) -> Unit) {
+        observers += observer
+        observer(value)
+    }
+
+    fun stopObserving(observer: (T) -> Unit) {
+        observers -= observer
+    }
+
+    fun set(value: T) {
+        this.value = value
+        screens.execute { observers.forEach { it(this.value) } }
+    }
+}

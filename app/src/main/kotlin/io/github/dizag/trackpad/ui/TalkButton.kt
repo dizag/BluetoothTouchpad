@@ -13,45 +13,38 @@ interface TalkActions {
     fun talkUp()
 }
 
-/** Held down, not clicked: it stays down until the finger lifts, wherever the finger goes. */
+/** Held down, not clicked: it stays down until its finger lifts, wherever the finger goes. */
 class TalkButton(context: Context, attrs: AttributeSet?) : TextView(context, attrs) {
-    private var actions: TalkActions? = null
-    private var held = false
+    private var hold: HoldFinger? = null
 
     fun connect(actions: TalkActions) {
-        this.actions = actions
+        hold = HoldFinger(actions)
     }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        val finger = event.getPointerId(event.actionIndex)
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> hold()
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> letGo()
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> change { down(finger) }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> change { up(finger) }
+            MotionEvent.ACTION_CANCEL -> change { cancel() }
         }
         return true
     }
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
-        if (!hasWindowFocus) letGo()
+        if (!hasWindowFocus) change { cancel() }
     }
 
     override fun onDetachedFromWindow() {
-        letGo()
+        change { cancel() }
         super.onDetachedFromWindow()
     }
 
-    private fun hold() {
-        if (held) return
-        held = true
-        isPressed = true
-        actions?.talkDown()
-    }
-
-    private fun letGo() {
-        if (!held) return
-        held = false
-        isPressed = false
-        actions?.talkUp()
+    private inline fun change(how: HoldFinger.() -> Unit) {
+        val hold = hold ?: return
+        hold.how()
+        isPressed = hold.isHeld
     }
 }

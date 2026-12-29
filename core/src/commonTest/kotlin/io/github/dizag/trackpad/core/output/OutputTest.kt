@@ -18,6 +18,7 @@ import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.hid.MouseButton.LEFT
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class OutputTest {
@@ -608,5 +609,14 @@ class OutputTest {
             listOf(Keyboard(Mods.CTRL, 0), Keyboard(Mods.CTRL or Mods.SHIFT, A), Keyboard(Mods.CTRL, 0)),
             link.sent,
         )
+    }
+
+    @Test
+    fun aPressSaysWhetherItWasTaken() {
+        assertTrue(out.key(A, true))
+        assertFalse(out.key(A, true))
+        assertTrue(out.key(A, false))
+        out.submit(listOf(KeyStep.Tap(KeyStroke(B))))
+        assertFalse(out.key(C, true))
     }
 }

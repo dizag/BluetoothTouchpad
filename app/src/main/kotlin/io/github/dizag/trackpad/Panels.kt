@@ -1,0 +1,72 @@
+package io.github.dizag.trackpad
+
+import io.github.dizag.trackpad.core.Scheduler
+import io.github.dizag.trackpad.core.output.HeldKeys
+import io.github.dizag.trackpad.core.output.KeyOut
+import io.github.dizag.trackpad.core.panel.PanelInput
+import io.github.dizag.trackpad.core.panel.PanelKey
+import io.github.dizag.trackpad.core.panel.PanelKeys
+import io.github.dizag.trackpad.core.panel.PanelMod
+import io.github.dizag.trackpad.core.panel.StickyMods
+import io.github.dizag.trackpad.core.panel.UnlatchingKeyOut
+import io.github.dizag.trackpad.core.profile.ComputerProfile
+import io.github.dizag.trackpad.core.profile.wordModInForce
+import io.github.dizag.trackpad.ui.panel.PanelActions
+
+/**
+ * The parts behind the arrows and numbers panels put together. The callbacks are called on the
+ * core thread, and only when something happens, so their targets may be made after this.
+ */
+class Panels(
+    queue: TaskQueue,
+    scheduler: Scheduler,
+    held: HeldKeys,
+    profile: () -> ComputerProfile,
+    onCaretMoved: () -> Unit,
+    onTyped: () -> Unit,
+    leave: () -> Unit,
+    onLit: (Set<PanelMod>) -> Unit,
+) {
+    private val mods = StickyMods(held, scheduler, { profile().wordModInForce() }, onLit)
+    private val keys = PanelKeys(
+        held,
+        profile,
+        onCaretMoved = {
+            onCaretMoved()
+            mods.keyUsed()
+        },
+        onTyped = {
+            onTyped()
+            mods.keyUsed()
+        },
+    )
+    private val onCore: PanelActions = OnCore(keys, mods, leave)
+
+    /** For the session. */
+    val forSession: PanelInput = PanelInput {
+        mods.clear()
+        keys.clear()
+    }
+
+    /** For the screen's thread. */
+    val actions: PanelActions = CorePanelActions(queue) { onCore }
+
+    /** [out] for typing that no latched modifier gets into. */
+    fun typingOut(out: KeyOut): KeyOut = UnlatchingKeyOut(out, mods)
+
+    private class OnCore(
+        private val keys: PanelKeys,
+        private val mods: StickyMods,
+        private val leave: () -> Unit,
+    ) : PanelActions {
+        override fun keyDown(k: PanelKey) = keys.press(k)
+
+        override fun keyUp(k: PanelKey) = keys.release(k)
+
+        override fun modDown(m: PanelMod) = mods.press(m)
+
+        override fun modUp(m: PanelMod) = mods.release(m)
+
+        override fun left() = leave()
+    }
+}

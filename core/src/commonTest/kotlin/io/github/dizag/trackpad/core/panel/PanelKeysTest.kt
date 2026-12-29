@@ -9,6 +9,7 @@ import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.layout.Layout
 import io.github.dizag.trackpad.core.layout.Layouts
+import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.output.Output
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
@@ -158,6 +159,8 @@ class PanelKeysTest {
         keys.release(PanelKey.UP)
         run()
         assertEquals(listOf(Keyboard(0, Keys.UP_ARROW)), sent())
+        // The caller lets the output's keys go, as clear() expects.
+        output.letGo()
         keys.press(PanelKey.UP)
         assertEquals(listOf("caret", "caret"), heard)
     }
@@ -171,5 +174,20 @@ class PanelKeysTest {
             keys.release(it)
             assertEquals(listOf(if (it in caret) "caret" else "typed"), heard, it.name)
         }
+    }
+
+    @Test
+    fun aKeyTouchedWhileATextIsTypedIsNotAKeyOfThePanel() {
+        output.submit(listOf(KeyStep.Tap(KeyStroke(Keys.A))))
+        keys.press(PanelKey.LEFT)
+        keys.press(PanelKey.N1)
+        run()
+        assertEquals(emptyList<String>(), heard)
+        // The typing is over: the same key is pressed anew, without a release in between.
+        link.sent.clear()
+        keys.press(PanelKey.LEFT)
+        run()
+        assertEquals(Keyboard(0, Keys.LEFT_ARROW), sent().single())
+        assertEquals(listOf("caret"), heard)
     }
 }

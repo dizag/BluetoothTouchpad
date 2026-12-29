@@ -1,0 +1,35 @@
+package io.github.dizag.trackpad.ui.panel
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class KeyGridLayoutTest {
+    private val rows = listOf(
+        KeyRow(listOf(KeySpec(1, "a"), KeySpec(2, "b", weight = 3f))),
+        KeyRow(listOf(KeySpec(3, "c"), KeySpec(4, "d")), height = 3f),
+    )
+    private val rects = keyRects(rows, width = 400f, height = 200f, gap = 4f)
+
+    @Test
+    fun widthsAndHeightsFollowTheWeights() {
+        assertEquals(
+            listOf(
+                KeyRect(1, 2f, 2f, 98f, 48f),
+                KeyRect(2, 102f, 2f, 398f, 48f),
+                KeyRect(3, 2f, 52f, 198f, 198f),
+                KeyRect(4, 202f, 52f, 398f, 198f),
+            ),
+            rects,
+        )
+    }
+
+    @Test
+    fun aPointFindsItsKeyAndTheGapFindsNone() {
+        assertEquals(1, rects.keyAt(50f, 20f))
+        assertEquals(4, rects.keyAt(300f, 100f))
+        assertNull(rects.keyAt(100f, 20f))
+        assertNull(rects.keyAt(50f, 50f))
+        assertNull(rects.keyAt(-1f, 20f))
+    }
+}

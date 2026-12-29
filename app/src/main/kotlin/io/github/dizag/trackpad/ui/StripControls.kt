@@ -1,19 +1,17 @@
 package io.github.dizag.trackpad.ui
 
-import android.app.Activity
-import io.github.dizag.trackpad.audio.MicPermission
 import io.github.dizag.trackpad.core.dictation.DictationActions
 
-/** What the events of the strip do on [activity]'s screen. */
+/** What the events of the strip do. */
 class StripControls(
-    private val activity: Activity,
     private val dictation: DictationActions,
-    private val mic: MicPermission,
+    private val micGranted: () -> Boolean,
+    private val requestMic: () -> Unit,
     private val openSettings: () -> Unit,
 ) : StripListener {
     /** Without the permission the press only asks for it. */
     override fun talkDown() {
-        if (mic.isGranted()) dictation.press() else mic.request(activity)
+        if (micGranted()) dictation.press() else requestMic()
     }
 
     override fun talkUp() = dictation.release()
