@@ -7,7 +7,7 @@ import io.github.dizag.trackpad.core.hid.Keys
 /**
  * Sends each key as the computer of [profile] reads it. A Mac that has taken the phone for a
  * European keyboard exchanges two keys: the one left of "1" types "§" there, and its letter comes
- * from [Keys.EUROPEAN]. The phone is not told which kind the Mac chose, so the user says it.
+ * from [Keys.EUROPEAN]. The phone is not told which kind the Mac chose, so the user can say it.
  */
 class KeyboardKindLink(
     private val link: HidLink,

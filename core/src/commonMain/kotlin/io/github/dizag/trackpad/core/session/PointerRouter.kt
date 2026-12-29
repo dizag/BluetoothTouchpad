@@ -31,7 +31,7 @@ class PointerRouter(
             }
             is Intent.Release -> out.button(i.button, false)
             Intent.HoldArmed -> haptics.play(Buzz.HOLD)
-            is Intent.Scroll -> scroller.scroll(i.dx, i.dy)
+            is Intent.Scroll -> scroller.scroll(i.dx, i.dy, i.dtMs)
             is Intent.ScrollEnd -> scroller.fling(i.vx, i.vy)
             Intent.StopInertia -> scroller.stop()
             is Intent.Swipe -> {

@@ -29,10 +29,13 @@ internal class TypingBatch(
 
     private val actions = ArrayDeque<Action>()
 
+    /** The end of the latest pause in the text. */
+    var pausedUntilMs = Long.MIN_VALUE
+        private set
+
     /** A batch never types on top of anything already down. */
     private var keyboardCleared = false
     private var releaseTried = false
-    private var resumeAtMs = Long.MIN_VALUE
     private var completed = true
     private var sent = 0
 
@@ -53,17 +56,17 @@ internal class TypingBatch(
         if (!keyboardCleared) clearKeyboard()?.let { return it }
         while (true) {
             val now = scheduler.nowMs()
-            if (now < resumeAtMs) return Progress.ResumeAt(resumeAtMs)
+            if (now < pausedUntilMs) return Progress.ResumeAt(pausedUntilMs)
             when (val action = actions.firstOrNull() ?: return Progress.Over) {
                 is Action.Send -> {
-                    if (now < computer.keyReadyAtMs) return Progress.ResumeAt(computer.keyReadyAtMs)
+                    if (now < computer.readyAtMs) return Progress.ResumeAt(computer.readyAtMs)
                     actions.removeFirst()
                     if (!computer.send(action.report)) return abort()
                     if (action.beginsStep) stepSent()
                 }
                 is Action.Wait -> {
                     actions.removeFirst()
-                    resumeAtMs = maxOf(now, computer.keyReadyAtMs) + action.ms
+                    pausedUntilMs = maxOf(now, computer.readyAtMs) + action.ms
                     stepSent()
                 }
             }
@@ -86,7 +89,7 @@ internal class TypingBatch(
                 return Progress.Blocked
             }
             if (releaseTried) return fail()
-            if (scheduler.nowMs() < computer.keyReadyAtMs) return Progress.ResumeAt(computer.keyReadyAtMs)
+            if (scheduler.nowMs() < computer.readyAtMs) return Progress.ResumeAt(computer.readyAtMs)
             releaseTried = true
             if (!computer.send(Computer.IDLE_KEYBOARD)) keyRelease.startIfStuck()
         }

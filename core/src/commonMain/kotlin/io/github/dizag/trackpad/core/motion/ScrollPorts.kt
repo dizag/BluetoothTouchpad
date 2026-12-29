@@ -2,8 +2,8 @@ package io.github.dizag.trackpad.core.motion
 
 /** Scrolling as the fingers ask for it. */
 interface Scroller {
-    /** Movement of the fingers in dp, y growing downwards. */
-    fun scroll(dx: Float, dy: Float)
+    /** Movement of the fingers in dp, y growing downwards, and how long it took. */
+    fun scroll(dx: Float, dy: Float, dtMs: Long)
 
     /** The fingers let go at this speed, in dp/ms. */
     fun fling(vx: Float, vy: Float)

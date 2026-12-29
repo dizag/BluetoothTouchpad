@@ -10,15 +10,13 @@ import io.github.dizag.trackpad.core.hid.MouseButton
  * first in, first out, each after the movement made before it; movement overtakes everything except
  * a waiting button change.
  *
- * Movement is added up and sent once per [motionIntervalMs]. Bluetooth takes about one report in
- * 11 ms, while a finger gives one in 4; sent all, they would queue in the phone and the cursor
- * would fall more and more behind.
+ * Everything shares one pace, a report per [intervalMs]: Bluetooth takes one in about 11 ms. Movement
+ * is added up meanwhile, and takes turns with the keys. Only a button change does not wait.
  */
 class Output(
     link: HidLink,
     private val scheduler: Scheduler,
-    keyIntervalMs: Long = 8,
-    private val motionIntervalMs: Long = 12,
+    private val intervalMs: Long = 12,
 ) : PointerOut, KeyOut, HeldKeys, Releasable {
     private sealed interface Event {
         class Button(val button: MouseButton, val down: Boolean) : Event {
@@ -33,19 +31,19 @@ class Output(
         }
     }
 
-    private val computer = Computer(link, scheduler, keyIntervalMs)
+    private val computer = Computer(link, scheduler, intervalMs)
     private val wakeup = Wakeup(scheduler, ::pump)
     private val held = Held()
     private val queue = ArrayDeque<Event>()
 
     /** Movement that no button change is ahead of. */
     private var motion = Motion()
-    private var motionDueMs = Long.MIN_VALUE
+    private var motionSentAtMs: Long? = null
     private var buttons = 0
 
     private val buttonRelease = ReleaseRetry(
         scheduler,
-        keyIntervalMs,
+        intervalMs,
         isStuck = { computer.hasButtonsDownBeyond(buttons) },
         readyAtMs = { Long.MIN_VALUE },
         resend = { computer.send(HidReport.Mouse(buttons, 0, 0, 0, 0)) },
@@ -53,9 +51,9 @@ class Output(
     )
     private val keyRelease = ReleaseRetry(
         scheduler,
-        keyIntervalMs,
+        intervalMs,
         isStuck = { computer.hasKeysDownBeyond(held.report()) },
-        readyAtMs = { computer.keyReadyAtMs },
+        readyAtMs = { computer.readyAtMs },
         resend = { computer.send(held.report()) },
         afterAttempt = ::wake,
     )
@@ -163,7 +161,7 @@ class Output(
                     sendMotion()
                 }
                 is Event.Hold -> {
-                    if (scheduler.nowMs() < computer.keyReadyAtMs) return wakeup.at(computer.keyReadyAtMs)
+                    if (scheduler.nowMs() < computer.readyAtMs) return wakeup.at(computer.readyAtMs)
                     flushMotion()
                     queue.removeFirst()
                     if (!computer.send(event.report)) keyRelease.startIfStuck()
@@ -190,13 +188,34 @@ class Output(
 
     private fun sendMotion() {
         if (motion.isEmpty) return
-        if (scheduler.nowMs() < motionDueMs) wakeup.at(motionDueMs) else flushMotion()
+        val dueMs = motionDueMs()
+        if (scheduler.nowMs() < dueMs) return wakeup.at(dueMs)
+        sendMotionReport()
+        if (!motion.isEmpty) wakeup.at(motionDueMs())
     }
 
-    private fun flushMotion() {
-        while (true) {
-            computer.send(motion.take(buttons) ?: return)
-            motionDueMs = scheduler.nowMs() + motionIntervalMs
+    /** With keys waiting, the turn after a movement is theirs. */
+    private fun motionDueMs(): Long {
+        val sentAtMs = motionSentAtMs
+        val keysWait = when (val next = queue.firstOrNull()) {
+            is Event.Hold -> true
+            is Event.Typing -> next.batch.pausedUntilMs <= computer.readyAtMs
+            else -> false
         }
+        return if (keysWait && sentAtMs != null) {
+            maxOf(computer.readyAtMs, sentAtMs + 2 * intervalMs)
+        } else {
+            computer.readyAtMs
+        }
+    }
+
+    /** All of it at once, for what must come after it. */
+    private fun flushMotion() {
+        while (!motion.isEmpty) sendMotionReport()
+    }
+
+    private fun sendMotionReport() {
+        val report = motion.take(buttons) ?: return
+        if (computer.send(report)) motionSentAtMs = scheduler.nowMs()
     }
 }

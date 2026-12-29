@@ -44,6 +44,13 @@ class ProfileJsonTest {
         assertEquals(ComputerProfile(HostId("00:11"), "PC", HostOs.WINDOWS), ProfileJson.decode(minimal))
     }
 
+    /** Up to 0.2 it was stored as off without anyone having chosen so. */
+    @Test
+    fun theKeyboardKindStoredByAnOldVersionDoesNotCount() {
+        val old = minimal.dropLast(1) + ""","europeanKeyboard":false}"""
+        assertEquals(true, ProfileJson.decode(old)?.europeanKeyboard)
+    }
+
     @Test
     fun unknownFieldsAreIgnored() {
         val newer = minimal.dropLast(1) + ""","colour":"red","nested":{"a":[1]}}"""
@@ -84,8 +91,8 @@ class ProfileJsonTest {
 
     @Test
     fun theKindOfKeyboardIsKept() {
-        assertRoundTrip(profile.copy(europeanKeyboard = true))
-        assertEquals(false, ProfileJson.decode(minimal)!!.europeanKeyboard)
+        assertRoundTrip(profile.copy(europeanKeyboard = false))
+        assertEquals(true, ProfileJson.decode(minimal)!!.europeanKeyboard)
     }
 
     @Test

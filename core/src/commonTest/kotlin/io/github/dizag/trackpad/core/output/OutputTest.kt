@@ -45,7 +45,7 @@ class OutputTest {
         out.move(1, 0)
         out.button(LEFT, true)
         out.move(1, 0)
-        sched.advanceBy(12)
+        sched.advanceBy(24)
         assertEquals(listOf(Mouse(0, 1, 0, 0, 0), Mouse(1, 0, 0, 0, 0), Mouse(1, 1, 0, 0, 0)), link.sent)
     }
 
@@ -96,21 +96,30 @@ class OutputTest {
 
     @Test
     fun largeMotionIsSplitNotLost() {
-        out.wheel(300, 0)
+        out.wheel(200, 0)
         sched.advanceBy(0)
-        assertEquals(300, link.sent.sumOf { (it as Mouse).wheel })
+        assertEquals(listOf(Mouse(0, 0, 0, 127, 0)), link.sent)
+        sched.advanceBy(12)
+        assertEquals(200, link.sent.sumOf { (it as Mouse).wheel })
+    }
+
+    @Test
+    fun scrollingBeyondWhatTheLinkTakesDoesNotPileUp() {
+        out.wheel(3_000, -3_000)
+        sched.advanceBy(1_000)
+        assertEquals(List(2) { Mouse(0, 0, 0, 127, -127) }, link.sent)
     }
 
     @Test
     fun everyAxisIsSplitNotLost() {
         out.move(70_000, -70_000)
-        out.wheel(-300, 400)
-        sched.advanceBy(0)
+        out.wheel(-200, 250)
+        sched.advanceBy(24)
         val reports = link.sent.map { it as Mouse }
         assertEquals(70_000, reports.sumOf { it.dx })
         assertEquals(-70_000, reports.sumOf { it.dy })
-        assertEquals(-300, reports.sumOf { it.wheel })
-        assertEquals(400, reports.sumOf { it.pan })
+        assertEquals(-200, reports.sumOf { it.wheel })
+        assertEquals(250, reports.sumOf { it.pan })
         assertTrue(reports.all { it.dx in -32767..32767 && it.dy in -32767..32767 })
         assertTrue(reports.all { it.wheel in -127..127 && it.pan in -127..127 })
     }
@@ -141,7 +150,7 @@ class OutputTest {
         sched.advanceBy(0)
         assertEquals(1, link.sent.size)
         for (count in 2..4) {
-            sched.advanceBy(7)
+            sched.advanceBy(11)
             assertEquals(count - 1, link.sent.size)
             sched.advanceBy(1)
             assertEquals(count, link.sent.size)
@@ -152,14 +161,14 @@ class OutputTest {
     fun pauseAddsItsTime() {
         var done: Boolean? = null
         out.submit(taps(A) + KeyStep.Pause(100) + KeyStep.Pause(50) + taps(B)) { done = it }
-        sched.advanceBy(8)
+        sched.advanceBy(12)
         assertEquals(2, link.sent.size)
-        sched.advanceBy(157) // t = 165; the press is due at 8 + 8 + 100 + 50
+        sched.advanceBy(161) // t = 173; the press is due at 12 + 12 + 100 + 50
         assertEquals(2, link.sent.size)
         sched.advanceBy(1)
         assertEquals(Keyboard(0, B), link.sent.last())
         assertEquals(null, done)
-        sched.advanceBy(8)
+        sched.advanceBy(12)
         assertEquals(true, done)
     }
 
@@ -235,7 +244,7 @@ class OutputTest {
         out.move(7, 1)
         out.button(LEFT, true)
         out.move(5, 2)
-        sched.advanceBy(8)
+        sched.advanceBy(12)
         out.button(LEFT, false)
         out.move(3, 0)
         sched.advanceBy(1000)
@@ -301,7 +310,7 @@ class OutputTest {
         out.button(LEFT, true)
         sched.advanceBy(0)
         out.submit(taps(A, B)) { done = it }
-        sched.advanceBy(0)
+        sched.advanceBy(12)
         out.releaseAll()
         sched.advanceBy(1000)
         assertEquals(false, done)
@@ -377,7 +386,7 @@ class OutputTest {
         out.submit(taps(A))
         out.submit(taps(B))
         out.mod(Mods.SHIFT, true)
-        sched.advanceBy(8)
+        sched.advanceBy(12)
         out.key(C, true)
         sched.advanceBy(1000)
         assertEquals(listOf(Keyboard(0, A), Keyboard(0, 0), Keyboard(0, B), Keyboard(0, 0)), link.sent)
@@ -405,7 +414,7 @@ class OutputTest {
         out.submit(taps(A))
         sched.advanceBy(0)
         link.up = false
-        sched.advanceBy(8)
+        sched.advanceBy(12)
         link.up = true
         link.sent.clear()
         out.releaseAll()
@@ -448,7 +457,7 @@ class OutputTest {
         sched.advanceBy(100)
         link.fail { it == none }
         out.key(LEFT_ARROW, false)
-        sched.advanceBy(7)
+        sched.advanceBy(11)
         assertEquals(listOf(Keyboard(0, LEFT_ARROW)), link.sent)
         sched.advanceBy(1000)
         assertEquals(listOf(Keyboard(0, LEFT_ARROW), none), link.sent)
@@ -476,7 +485,7 @@ class OutputTest {
         out.move(1, 0)
         sched.advanceBy(0)
         assertEquals(Mouse(0, 1, 0, 0, 0), link.sent.last())
-        sched.advanceBy(79)
+        sched.advanceBy(119)
         assertEquals(10, link.attempted.count { it == none }) // the first one and nine retries
         sched.advanceBy(1000)
         assertEquals(11, link.attempted.count { it == none })
@@ -524,7 +533,7 @@ class OutputTest {
         var done: Boolean? = null
         link.fail { it == none }
         out.submit(taps(A, B)) { done = it }
-        sched.advanceBy(8)
+        sched.advanceBy(12)
         assertEquals(false, done)
         assertEquals(listOf(Keyboard(0, A)), link.sent)
         sched.advanceBy(1000)
@@ -721,7 +730,7 @@ class OutputTest {
         sched.advanceBy(0)
         out.move(2, 0)
         out.key(A, true, 0)
-        sched.advanceBy(0)
+        sched.advanceBy(12)
         assertEquals(listOf(Mouse(0, 1, 0, 0, 0), Mouse(0, 2, 0, 0, 0), Keyboard(0, A)), link.sent)
     }
 
@@ -731,7 +740,7 @@ class OutputTest {
         sched.advanceBy(0)
         out.move(2, 0)
         out.submit(taps(A))
-        sched.advanceBy(0)
+        sched.advanceBy(24)
         assertEquals(listOf(Mouse(0, 1, 0, 0, 0), Mouse(0, 2, 0, 0, 0), Keyboard(0, A)), link.sent)
     }
 
@@ -746,7 +755,7 @@ class OutputTest {
         kotlin.test.assertEquals(listOf(1, 2), sent.toList())
     }
 
-    /** The key before the batch makes it wait; the movement meanwhile keeps its interval. */
+    /** The key before the batch makes it wait; the movement meanwhile is added up. */
     @Test
     fun movementWhileABatchWaitsKeepsItsInterval() {
         out.submit(taps(A))
@@ -758,6 +767,8 @@ class OutputTest {
             out.move(1, 0)
             sched.advanceBy(1)
         }
-        kotlin.test.assertEquals(1, link.sent.count { it is Mouse })
+        assertTrue(link.sent.none { it is Mouse })
+        sched.advanceBy(8)
+        assertEquals(listOf(Mouse(0, 5, 0, 0, 0)), link.sent.filterIsInstance<Mouse>())
     }
 }

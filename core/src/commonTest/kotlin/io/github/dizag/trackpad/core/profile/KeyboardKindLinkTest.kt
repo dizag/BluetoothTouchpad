@@ -11,7 +11,7 @@ import kotlin.test.assertFalse
 
 class KeyboardKindLinkTest {
     private val computer = FakeLink()
-    private var profile = ComputerProfile(HostId("01"), "Mac", HostOs.MAC, europeanKeyboard = true)
+    private var profile = ComputerProfile(HostId("01"), "Mac", HostOs.MAC)
     private val link = KeyboardKindLink(computer) { profile }
 
     private fun afterSending(vararg keys: Int): List<Int> {

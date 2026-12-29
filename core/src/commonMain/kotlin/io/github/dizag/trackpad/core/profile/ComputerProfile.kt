@@ -7,6 +7,7 @@ import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.typing.Language
 import io.github.dizag.trackpad.core.typing.LanguageSwitch
 import io.github.dizag.trackpad.core.typing.LayoutId
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /** What the app knows about one computer. */
@@ -25,8 +26,12 @@ data class ComputerProfile(
     val overrides: Map<SystemCommand, KeyStroke> = emptyMap(),
     /** The modifier that moves by words; null for the system's own. */
     val wordMod: Int? = null,
-    /** A Mac has taken the phone for a European keyboard, see [KeyboardKindLink]. */
-    val europeanKeyboard: Boolean = false,
+    /**
+     * Whether a Mac takes the phone for a European keyboard, as it usually does, see [KeyboardKindLink].
+     * Stored under a new name: up to 0.2 the old one was written as off without the user choosing so.
+     */
+    @SerialName("macSeesEuropeanKeyboard")
+    val europeanKeyboard: Boolean = true,
 )
 
 fun ComputerProfile.wordModInForce(): Int =

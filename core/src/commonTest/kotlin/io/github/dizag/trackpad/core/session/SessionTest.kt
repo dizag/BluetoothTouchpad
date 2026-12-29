@@ -239,7 +239,7 @@ class SessionTest {
 
     private fun scrollOneNotch() {
         link.sent.clear()
-        scroll.scroll(0f, 40f)
+        scroll.scroll(0f, 40f, 8)
         sched.advanceBy(10)
     }
 

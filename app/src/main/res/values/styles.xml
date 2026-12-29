@@ -36,4 +36,15 @@
         <item name="android:textColor">@color/note_text</item>
         <item name="android:textSize">14sp</item>
     </style>
+
+    <!-- The field at the side of a phone held sideways: narrow, so it is tall and long texts get smaller letters. -->
+    <style name="StripField.Side">
+        <item name="android:autoSizeMaxTextSize">15sp</item>
+        <item name="android:autoSizeMinTextSize">11sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:maxLines">4</item>
+        <item name="android:paddingHorizontal">10dp</item>
+        <item name="android:paddingVertical">4dp</item>
+    </style>
 </resources>

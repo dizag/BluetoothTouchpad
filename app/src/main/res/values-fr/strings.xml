@@ -10,8 +10,8 @@
     <string name="layout_phonetic_traditional">Phonétique (traditionnelle)</string>
     <string name="layout_phonetic_new">Phonétique (nouvelle)</string>
     <string name="layout_bds">BDS (norme bulgare)</string>
-    <string name="european_keyboard">« § » apparaît à la place d’une lettre</string>
-    <string name="european_keyboard_note">activez si un Mac écrit « § » au lieu de « ч » ou « ю »</string>
+    <string name="european_keyboard">Clavier européen</string>
+    <string name="european_keyboard_note">changez de position si un Mac écrit « § » au lieu de « ч » ou « ю »</string>
     <string name="computer_switch">Comment l’ordinateur change de langue</string>
     <string name="switch_manual">À la main</string>
 

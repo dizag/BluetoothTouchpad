@@ -68,17 +68,17 @@ class SettingsReadersTest {
 
     @Test
     fun theScrollSpeedIsReadForEveryMovement() {
-        scroll.scroll(0f, 24f)
+        scroll.scroll(0f, 24f, 8)
         assertEquals(2, wheel)
         settings = Settings(scrollSpeed = 2f)
-        scroll.scroll(0f, 24f)
+        scroll.scroll(0f, 24f, 8)
         assertEquals(6, wheel)
     }
 
     @Test
     fun theScrollDirectionCanBeTurnedAround() {
         settings = Settings(scrollInvert = true)
-        scroll.scroll(0f, 24f)
+        scroll.scroll(0f, 24f, 8)
         assertEquals(-2, wheel)
     }
 

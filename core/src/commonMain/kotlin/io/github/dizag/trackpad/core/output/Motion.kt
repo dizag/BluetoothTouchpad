@@ -17,8 +17,8 @@ internal class Motion {
     }
 
     fun scroll(v: Int, h: Int) {
-        wheel += v
-        pan += h
+        wheel = (wheel + v).coerceIn(-MOST_SCROLL, MOST_SCROLL)
+        pan = (pan + h).coerceIn(-MOST_SCROLL, MOST_SCROLL)
     }
 
     /** Takes as much as fits in one report, or null when nothing is left. */
@@ -36,5 +36,13 @@ internal class Motion {
         wheel -= report.wheel
         pan -= report.pan
         return report
+    }
+
+    private companion object {
+        /**
+         * Two reports' worth. Scrolling faster than the link takes would otherwise go on after the
+         * fingers, and hold the cursor and the keys back.
+         */
+        const val MOST_SCROLL = 2 * Mouse.MAX_SCROLL
     }
 }

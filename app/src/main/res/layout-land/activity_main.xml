@@ -6,7 +6,7 @@
     android:baselineAligned="false"
     android:orientation="horizontal">
 
-    <!-- A column under the left hand. The talk buttons share the height that is left. -->
+    <!-- A column under the left hand. The talk buttons and the field share the height that is left. -->
     <io.github.dizag.trackpad.ui.StripView
         android:id="@+id/strip"
         android:layout_width="wrap_content"
@@ -70,7 +70,7 @@
 
         <LinearLayout
             android:layout_width="@dimen/strip_side_width"
-            android:layout_height="@dimen/strip_row_height"
+            android:layout_height="@dimen/touch_target"
             android:layout_marginTop="6dp"
             android:baselineAligned="false"
             android:gravity="center_vertical"
@@ -98,10 +98,11 @@
 
         <io.github.dizag.trackpad.ui.FieldView
             android:id="@+id/field"
-            style="@style/StripField"
+            style="@style/StripField.Side"
             android:layout_width="@dimen/strip_side_width"
-            android:layout_height="@dimen/touch_target"
-            android:layout_marginTop="6dp" />
+            android:layout_height="0dp"
+            android:layout_marginTop="6dp"
+            android:layout_weight="1.3" />
     </io.github.dizag.trackpad.ui.StripView>
 
     <include

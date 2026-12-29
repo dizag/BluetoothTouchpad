@@ -36,8 +36,8 @@ class PointerRouterTest {
         }
     }
     private val scroller = object : Scroller {
-        override fun scroll(dx: Float, dy: Float) {
-            calls.add("scroll $dx $dy")
+        override fun scroll(dx: Float, dy: Float, dtMs: Long) {
+            calls.add("scroll $dx $dy $dtMs")
         }
 
         override fun fling(vx: Float, vy: Float) {
@@ -97,7 +97,7 @@ class PointerRouterTest {
         router.on(Intent.Scroll(1.5f, 2.5f, 8))
         router.on(Intent.ScrollEnd(0.5f, 1.5f))
         router.on(Intent.StopInertia)
-        assertEquals(listOf("scroll 1.5 2.5", "fling 0.5 1.5", "stop"), calls)
+        assertEquals(listOf("scroll 1.5 2.5 8", "fling 0.5 1.5", "stop"), calls)
     }
 
     @Test

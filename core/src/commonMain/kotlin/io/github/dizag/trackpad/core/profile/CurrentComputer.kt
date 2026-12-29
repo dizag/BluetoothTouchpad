@@ -21,9 +21,16 @@ class CurrentComputer(
     /** The connected computer, if any. */
     val connectedHost: HostId? get() = connection?.host
 
-    /** A computer without a profile, or none at all, is taken for a Mac. */
-    fun profile(): ComputerProfile =
-        saved ?: ComputerProfile(connection?.host ?: NOBODY, connection?.name.orEmpty(), HostOs.MAC)
+    /**
+     * A computer without a profile, or none at all, is taken for a Mac. Its keys are not exchanged
+     * though: on any other computer that would type a wrong letter.
+     */
+    fun profile(): ComputerProfile = saved ?: ComputerProfile(
+        connection?.host ?: NOBODY,
+        connection?.name.orEmpty(),
+        HostOs.MAC,
+        europeanKeyboard = false,
+    )
 
     /** For the connected computer the answer comes from memory, not from the store. */
     override fun isKnown(host: HostId): Boolean =

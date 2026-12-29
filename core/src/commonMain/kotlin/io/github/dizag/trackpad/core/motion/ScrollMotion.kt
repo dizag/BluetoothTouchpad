@@ -32,10 +32,12 @@ class ScrollMotion(
 
     override fun isRunning() = inertia != null
 
-    override fun scroll(dx: Float, dy: Float) {
+    override fun scroll(dx: Float, dy: Float, dtMs: Long) {
+        // Both axes share what the whole movement gives, so a little drift stays little.
+        val length = hypot(dx, dy)
+        if (length == 0f) return
         val s = settings()
-        val c = config()
-        val perDp = s.speed * if (fine) HidDescriptor.WHEEL_UNITS / c.fineNotchDp else 1f / c.coarseStepDp
+        val perDp = curve().units(length * s.speed, dtMs) / length
         val direction = if (hostIsMac() != s.invert) -1f else 1f
         val v = wheel.take(dy * perDp * direction)
         val h = pan.take(-dx * perDp * direction)
@@ -65,9 +67,18 @@ class ScrollMotion(
             if (hypot(vx, vy) * decay < c.stopDpPerMs) {
                 stop()
             } else {
-                scroll(vx * decay * c.stepMs, vy * decay * c.stepMs)
+                scroll(vx * decay * c.stepMs, vy * decay * c.stepMs, c.stepMs)
                 coast(vx, vy, startMs, afterMs + c.stepMs)
             }
+        }
+    }
+
+    private fun curve(): WheelCurve {
+        val c = config()
+        return when {
+            fine -> EvenWheel(HidDescriptor.WHEEL_UNITS / c.fineNotchDp)
+            hostIsMac() -> AcceleratedWheel(c.mac)
+            else -> EvenWheel(1f / c.coarseStepDp)
         }
     }
 

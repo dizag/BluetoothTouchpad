@@ -34,7 +34,7 @@ class CurrentComputerTest {
     @Test
     fun anUnknownComputerIsTakenForAMac() {
         computer.onState(toOther)
-        assertEquals(ComputerProfile(toOther.host, "Other", HostOs.MAC), computer.profile())
+        assertEquals(ComputerProfile(toOther.host, "Other", HostOs.MAC, europeanKeyboard = false), computer.profile())
         assertFalse(computer.isKnown(toOther.host))
     }
 
@@ -224,5 +224,10 @@ class CurrentComputerTest {
         assertEquals(pc.id, computer.connectedHost)
         computer.onState(LinkState.Waiting)
         assertNull(computer.connectedHost)
+    }
+
+    @Test
+    fun noKeysAreExchangedForAComputerNobodyHasNamed() {
+        assertEquals(false, CurrentComputer(store).profile().europeanKeyboard)
     }
 }

@@ -36,29 +36,29 @@ class ScrollMotionTest {
     @Test
     fun fineScrollUsesHighResolution() {
         s.fine = true
-        s.scroll(0f, 40f)
+        s.scroll(0f, 40f, 8)
         assertEquals(120, out.wheelSum)
     }
 
     @Test
     fun byDefaultAStepTakes24DpAndAFineNotch80() {
         config = ScrollConfig()
-        s.scroll(0f, 48f)
+        s.scroll(0f, 48f, 8)
         assertEquals(2, out.wheelSum)
         s.fine = true
-        s.scroll(0f, 80f)
+        s.scroll(0f, 80f, 8)
         assertEquals(122, out.wheelSum)
     }
 
     @Test
     fun coarseKeepsRemainder() {
-        repeat(4) { s.scroll(0f, 6f) }
+        repeat(4) { s.scroll(0f, 6f, 8) }
         assertEquals(2, out.wheelSum)
     }
 
     @Test
     fun windowsAndLinuxFollowTheFingers() {
-        s.scroll(12f, 12f)
+        s.scroll(12f, 12f, 8)
         assertEquals(1, out.wheelSum)
         assertEquals(-1, out.panSum)
     }
@@ -66,7 +66,7 @@ class ScrollMotionTest {
     @Test
     fun macReversesBothAxes() {
         mac = true
-        s.scroll(12f, 12f)
+        s.scroll(60f, 60f, 8)
         assertEquals(-1, out.wheelSum)
         assertEquals(1, out.panSum)
     }
@@ -74,7 +74,7 @@ class ScrollMotionTest {
     @Test
     fun invertReversesBothAxes() {
         settings = ScrollSettings(invert = true)
-        s.scroll(12f, 12f)
+        s.scroll(12f, 12f, 8)
         assertEquals(-1, out.wheelSum)
         assertEquals(1, out.panSum)
     }
@@ -82,45 +82,45 @@ class ScrollMotionTest {
     @Test
     fun speedMultipliesTheDistance() {
         settings = ScrollSettings(speed = 2f)
-        s.scroll(0f, 12f)
+        s.scroll(0f, 12f, 8)
         assertEquals(2, out.wheelSum)
     }
 
     @Test
     fun lessThanAStepSendsNothing() {
-        s.scroll(5f, 5f)
+        s.scroll(5f, 5f, 8)
         assertEquals(0, out.reports)
     }
 
     @Test
     fun aChangeOfDirectionOwesNothingToTheOldOne() {
-        s.scroll(0f, 11f)
-        s.scroll(0f, -12f)
+        s.scroll(0f, 11f, 8)
+        s.scroll(0f, -12f, 8)
         assertEquals(-1, out.wheelSum)
     }
 
     @Test
     fun theRemainderDoesNotCrossToTheFineSteps() {
-        s.scroll(0f, 11f)
+        s.scroll(0f, 11f, 8)
         s.fine = true
-        s.scroll(0f, 1f)
+        s.scroll(0f, 1f, 8)
         assertEquals(3, out.wheelSum)
     }
 
     @Test
     fun theRemainderDoesNotCrossToTheCoarseSteps() {
         s.fine = true
-        s.scroll(0f, 0.3f) // 0.9 of a unit
+        s.scroll(0f, 0.3f, 8) // 0.9 of a unit
         s.fine = false
-        s.scroll(0f, 2f)
+        s.scroll(0f, 2f, 8)
         assertEquals(0, out.wheelSum)
     }
 
     @Test
     fun aScrollDoesNotInheritTheRemainderOfTheOneBefore() {
-        s.scroll(0f, 11f)
+        s.scroll(0f, 11f, 8)
         s.fling(0f, 0f)
-        s.scroll(0f, 2f)
+        s.scroll(0f, 2f, 8)
         assertEquals(0, out.wheelSum)
     }
 
@@ -184,10 +184,10 @@ class ScrollMotionTest {
     @Test
     fun theStepsComeFromTheConfig() {
         config = ScrollConfig(coarseStepDp = 6f, fineNotchDp = 20f)
-        s.scroll(0f, 12f)
+        s.scroll(0f, 12f, 8)
         assertEquals(2, out.wheelSum)
         s.fine = true
-        s.scroll(0f, 20f)
+        s.scroll(0f, 20f, 8)
         assertEquals(122, out.wheelSum)
     }
 

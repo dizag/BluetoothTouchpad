@@ -16,8 +16,8 @@
     <string name="layout_phonetic_traditional">Phonetic (traditional)</string>
     <string name="layout_phonetic_new">Phonetic (new)</string>
     <string name="layout_bds">BDS (Bulgarian standard)</string>
-    <string name="european_keyboard">“§” appears instead of a letter</string>
-    <string name="european_keyboard_note">turn on if a Mac writes “§” instead of “ч” or “ю”</string>
+    <string name="european_keyboard">European keyboard</string>
+    <string name="european_keyboard_note">switch the other way if a Mac writes “§” instead of “ч” or “ю”</string>
     <string name="computer_switch">How the computer switches language</string>
     <string name="switch_manual">By hand</string>
     <string name="switch_win_space" translatable="false">Win+Space</string>

@@ -4,16 +4,21 @@ import io.github.dizag.trackpad.core.Scheduler
 import io.github.dizag.trackpad.core.hid.HidLink
 import io.github.dizag.trackpad.core.hid.HidReport
 
-/** The far end of the link: what is down there and when it can take the next keyboard report. */
+/**
+ * The far end of the link: what is down there and when it can take the next report. Bluetooth takes
+ * one report in about 11 ms, of whatever kind. Given more, the phone loses some without a word, and
+ * a key whose release is lost goes on typing.
+ */
 internal class Computer(
     private val link: HidLink,
     private val scheduler: Scheduler,
-    private val keyIntervalMs: Long,
+    private val intervalMs: Long,
 ) {
     private var buttons = 0
     private var keyboard = IDLE_KEYBOARD
 
-    var keyReadyAtMs = Long.MIN_VALUE
+    /** Later by one interval for each report that left, also for one that did not wait. */
+    var readyAtMs = 0L
         private set
 
     val isKeyboardIdle: Boolean get() = keyboard == IDLE_KEYBOARD
@@ -26,14 +31,13 @@ internal class Computer(
         keyboard.mods and wanted.mods.inv() != 0 || !wanted.usages.containsAll(keyboard.usages)
 
     fun send(report: HidReport.Mouse): Boolean {
-        val sent = link.send(report)
+        val sent = give(report)
         if (sent) buttons = report.buttons
         return sent
     }
 
     fun send(report: HidReport.Keyboard): Boolean {
-        keyReadyAtMs = scheduler.nowMs() + keyIntervalMs
-        val sent = link.send(report)
+        val sent = give(report)
         if (sent) keyboard = report
         return sent
     }
@@ -56,6 +60,12 @@ internal class Computer(
     fun forget() {
         buttons = 0
         keyboard = IDLE_KEYBOARD
+    }
+
+    private fun give(report: HidReport): Boolean {
+        val sent = link.send(report)
+        if (sent) readyAtMs = maxOf(readyAtMs, scheduler.nowMs()) + intervalMs
+        return sent
     }
 
     companion object {
