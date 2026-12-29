@@ -2,6 +2,12 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+// Neither is in git: tools/fetch-speech.sh puts them in place.
+val sherpaLibrary = "libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar"
+val speechFiles = listOf(sherpaLibrary) +
+    listOf("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")
+        .map { "src/main/assets/speech/$it" }
+
 android {
     namespace = "io.github.dizag.trackpad"
     compileSdk {
@@ -19,6 +25,11 @@ android {
         ndk { abiFilters += "arm64-v8a" }
     }
 
+    // The model is read straight from the APK.
+    androidResources { noCompress += "onnx" }
+    // The native libraries come ready; there is no NDK here to strip them with.
+    packaging { jniLibs { keepDebugSymbols += "**/*.so" } }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
@@ -31,6 +42,7 @@ kotlin {
 
 dependencies {
     implementation(project(":core"))
+    implementation(files(sherpaLibrary))
 
     testImplementation(libs.kotlin.test.junit)
 
@@ -39,3 +51,18 @@ dependencies {
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.junit)
 }
+
+val checkSpeechFiles = tasks.register("checkSpeechFiles") {
+    val files = speechFiles.map { layout.projectDirectory.file(it).asFile }
+    doLast {
+        val missing = files.filterNot { it.isFile }
+        if (missing.isNotEmpty()) {
+            throw GradleException(
+                "Missing speech files:\n${missing.joinToString("\n")}\n" +
+                    "Run tools/fetch-speech.sh <folder with the model files>.",
+            )
+        }
+    }
+}
+
+tasks.named("preBuild") { dependsOn(checkSpeechFiles) }
