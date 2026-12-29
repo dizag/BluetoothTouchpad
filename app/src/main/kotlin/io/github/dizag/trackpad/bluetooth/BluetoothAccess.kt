@@ -1,0 +1,64 @@
+package io.github.dizag.trackpad.bluetooth
+
+import android.Manifest
+import android.app.Activity
+import android.bluetooth.BluetoothAdapter
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+
+/** What a screen needs in order to show this phone to a new computer. */
+interface Pairing {
+    /** Asks for the missing permissions, or makes the phone visible if none are missing. */
+    fun begin(activity: Activity)
+
+    /** Continues after the user answered the permission question. */
+    fun onPermissionResult(activity: Activity, requestCode: Int)
+}
+
+/** The Bluetooth permissions and the system question about visibility. */
+class BluetoothAccess(private val context: Context) : Pairing {
+    /** Whether a connection to a computer is allowed. */
+    fun canConnect(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S || granted(Manifest.permission.BLUETOOTH_CONNECT)
+
+    override fun begin(activity: Activity) {
+        val missing = missing()
+        if (missing.isEmpty()) {
+            makeDiscoverable(activity)
+        } else {
+            activity.requestPermissions(missing.toTypedArray(), REQUEST_PERMISSIONS)
+        }
+    }
+
+    override fun onPermissionResult(activity: Activity, requestCode: Int) {
+        if (requestCode == REQUEST_PERMISSIONS && missing().isEmpty()) makeDiscoverable(activity)
+    }
+
+    private fun missing(): List<String> = PERMISSIONS.filterNot(::granted)
+
+    private fun granted(permission: String) =
+        context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+    private fun makeDiscoverable(activity: Activity) {
+        val request = Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
+            .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, DISCOVERABLE_SECONDS)
+        // Started for a result so that the system knows which app asks.
+        activity.startActivityForResult(request, REQUEST_DISCOVERABLE)
+    }
+
+    companion object {
+        /** The runtime permissions of this Android version; before 12 there are none. */
+        val PERMISSIONS: Array<String> =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_ADVERTISE)
+            } else {
+                emptyArray()
+            }
+
+        private const val REQUEST_PERMISSIONS = 1
+        private const val REQUEST_DISCOVERABLE = 2
+        private const val DISCOVERABLE_SECONDS = 120
+    }
+}

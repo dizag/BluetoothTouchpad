@@ -5,3 +5,43 @@ interface HidLink {
     /** Returns false if the report could not be sent. Must not call back into the sender. */
     fun send(report: HidReport): Boolean
 }
+
+/** A computer, named by its Bluetooth address. */
+data class HostId(val address: String)
+
+sealed interface LinkState {
+    /** The phone cannot act as a Bluetooth mouse at all. */
+    data object Unsupported : LinkState
+    data object BluetoothOff : LinkState
+    data object NoPermission : LinkState
+
+    /** Another app holds the HID profile. */
+    data object Busy : LinkState
+
+    /** Registered and not connected to any computer. */
+    data object Waiting : LinkState
+    data class Connecting(val host: HostId) : LinkState
+    data class Connected(val host: HostId, val name: String) : LinkState
+}
+
+/** What the link reports. Never called from inside [HidLink.send]. */
+interface LinkListener {
+    fun onState(s: LinkState)
+
+    /** The computer switched fine scrolling (the Resolution Multiplier) on or off. */
+    fun onFineScroll(enabled: Boolean)
+
+    fun onCapsLock(on: Boolean)
+}
+
+interface LinkControl {
+    /**
+     * Makes the computers able to reach this device and connects to [lastHost], if any.
+     * Calling it again while running retries whatever blocked the link and otherwise does nothing.
+     */
+    fun start(lastHost: HostId?)
+
+    fun connect(host: HostId)
+
+    fun stop()
+}
