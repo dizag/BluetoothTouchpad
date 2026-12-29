@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The trackpad or a panel of keys, and the state of the link under it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <io.github.dizag.trackpad.ui.panel.PanelHost
+        android:id="@+id/panels"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:keepScreenOn="true">
+
+        <!-- One child for the trackpad: its surface and the visible buttons under it. -->
+        <LinearLayout
+            android:id="@+id/trackpad"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <io.github.dizag.trackpad.ui.TrackpadView
+                android:id="@+id/pad"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="@drawable/pad_background" />
+
+            <io.github.dizag.trackpad.ui.ButtonBarView
+                android:id="@+id/buttons"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_bar_height"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/button_left"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/key_background"
+                    android:contentDescription="@string/left_button"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/left_button_label"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/button_right"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/key_background"
+                    android:contentDescription="@string/right_button"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/right_button_label"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp" />
+            </io.github.dizag.trackpad.ui.ButtonBarView>
+        </LinearLayout>
+
+        <io.github.dizag.trackpad.ui.panel.KeyGridView
+            android:id="@+id/arrows"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <io.github.dizag.trackpad.ui.panel.KeyGridView
+            android:id="@+id/numbers"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+    </io.github.dizag.trackpad.ui.panel.PanelHost>
+
+    <LinearLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#1C1F22"
+        android:orientation="vertical"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
+
+        <!-- Hidden as a whole. The bar stays, to keep the panel above the system bars. -->
+        <LinearLayout
+            android:id="@+id/bar_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/state"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:padding="8dp"
+                android:textColor="@color/note_text"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/new_computer"
+                style="?android:attr/buttonBarButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/new_computer"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

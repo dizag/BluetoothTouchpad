@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The parts of the strip look the same above the panel and at its side; the layouts place them. -->
+    <style name="StripButton">
+        <item name="android:background">@drawable/key_background</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="StripButton.Talk">
+        <item name="android:background">@drawable/talk_background</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="StripMic">
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:src">@drawable/ic_mic</item>
+    </style>
+
+    <style name="StripSettings">
+        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+        <item name="android:contentDescription">@string/settings</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:src">@drawable/ic_settings</item>
+    </style>
+
+    <style name="StripField">
+        <item name="android:background">@drawable/field_background</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:paddingHorizontal">12dp</item>
+        <item name="android:textColor">@color/note_text</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+</resources>

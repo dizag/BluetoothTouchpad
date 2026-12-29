@@ -22,7 +22,7 @@ class LayoutProbe(
         val strokes = Layouts.get(id).encode("$number ${Layouts.PROBE}", capitals).strokes +
             // A new line that sends nothing in a chat, whatever the setting for dictation says.
             KeyStroke(Keys.ENTER, Mods.SHIFT)
-        out.submit(strokes.map { KeyStep.Tap(it) }, onDone)
+        out.submit(strokes.map { KeyStep.Tap(it) }, onDone = onDone)
     }
 
     companion object {

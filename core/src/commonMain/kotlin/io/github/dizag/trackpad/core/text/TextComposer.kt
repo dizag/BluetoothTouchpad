@@ -1,8 +1,9 @@
 package io.github.dizag.trackpad.core.text
 
 import io.github.dizag.trackpad.core.CaretListener
+import io.github.dizag.trackpad.core.typing.SpokenLanguage
 
-/** Turns recognised speech (lower case, no marks) into the text to type. */
+/** Turns recognised speech into the text to type, going on from what is already there. */
 class TextComposer(private val spokenPunctuation: () -> Boolean) : CaretListener {
     /** What the next text owes to what is already there. */
     private data class Position(val capital: Boolean, val space: Boolean)
@@ -12,7 +13,23 @@ class TextComposer(private val spokenPunctuation: () -> Boolean) : CaretListener
     /** The position before the last [compose], while it can be taken back. */
     private var previous: Position? = null
 
-    fun compose(raw: String): String {
+    fun compose(raw: String, spoken: SpokenLanguage): String = when (spoken) {
+        SpokenLanguage.BULGARIAN -> composeWords(raw)
+        SpokenLanguage.ENGLISH, SpokenLanguage.FRENCH -> composeWritten(raw)
+    }
+
+    /** The model already gives capitals and marks; only the space before is missing. */
+    private fun composeWritten(raw: String): String {
+        val text = raw.trim()
+        if (text.isEmpty()) return ""
+        previous = position
+        val space = if (position.space) " " else ""
+        position = Position(capital = text.last() in SENTENCE_ENDS, space = true)
+        return space + text
+    }
+
+    /** The model gives words in lower case with no marks. */
+    private fun composeWords(raw: String): String {
         val words = raw.split(' ').filter { it.isNotEmpty() }
         if (words.isEmpty()) return ""
         previous = position
@@ -62,6 +79,7 @@ class TextComposer(private val spokenPunctuation: () -> Boolean) : CaretListener
 
     private companion object {
         val START = Position(capital = true, space = false)
+        const val SENTENCE_ENDS = ".?!"
         val MARKS = listOf(
             Mark(listOf("точка"), '.'),
             Mark(listOf("запетая"), ',', endsSentence = false),

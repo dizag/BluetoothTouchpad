@@ -76,7 +76,7 @@ class SettingsTest {
     fun theTouchAndScrollChoicesStartAsTheyWere() {
         val defaults = Settings()
         assertEquals(true, defaults.holdDrag)
-        assertEquals(false, defaults.fastDrag)
+        assertEquals(true, defaults.tapDrag)
         assertEquals(false, defaults.visibleButtons)
         assertEquals(1f, defaults.scrollSpeed)
         assertEquals(true, defaults.scrollInertia)

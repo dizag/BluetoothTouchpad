@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The strip is above the panel, or at its left when the phone is held sideways. -->
+    <bool name="strip_at_side">false</bool>
+</resources>

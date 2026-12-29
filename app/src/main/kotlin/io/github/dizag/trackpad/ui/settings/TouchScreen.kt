@@ -26,8 +26,8 @@ class TouchScreen(private val store: SettingsStore) : SettingsScreen {
         rows.addSwitchRow(R.string.hold_drag, now.holdDrag) {
             store.save(store.current.copy(holdDrag = it))
         }
-        rows.addSwitchRow(R.string.fast_drag, now.fastDrag, R.string.fast_drag_note) {
-            store.save(store.current.copy(fastDrag = it))
+        rows.addSwitchRow(R.string.tap_drag, now.tapDrag, R.string.tap_drag_note) {
+            store.save(store.current.copy(tapDrag = it))
         }
         rows.addSwitchRow(R.string.visible_buttons, now.visibleButtons) {
             store.save(store.current.copy(visibleButtons = it))

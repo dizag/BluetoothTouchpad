@@ -31,7 +31,8 @@ class QueuedRecognizerTest {
     @Test
     fun loadsOnceOnTheWorkerAndAnswersInOrderOnTheCore() {
         val recognizer = recognizer()
-        assertEquals(0, loads)
+        worker.runAll()
+        assertEquals(0, loads) // nothing was said yet
 
         recognizer.hear(loud(1600))
         recognizer.hear(loud(3200))
@@ -41,6 +42,20 @@ class QueuedRecognizerTest {
 
         assertEquals(1, loads)
         assertEquals(listOf<Recognition>(Text("дължина 1600"), Text("дължина 3200")), texts)
+    }
+
+    @Test
+    fun aPreparedEngineIsLoadedBeforeTheFirstRecordingAndOnlyOnce() {
+        val recognizer = recognizer()
+        recognizer.prepare()
+        assertEquals(0, loads)
+        worker.runAll()
+        assertEquals(1, loads)
+
+        recognizer.hear(loud(1600))
+        runAll()
+        assertEquals(1, loads)
+        assertEquals(listOf<Recognition>(Text("дължина 1600")), texts)
     }
 
     @Test

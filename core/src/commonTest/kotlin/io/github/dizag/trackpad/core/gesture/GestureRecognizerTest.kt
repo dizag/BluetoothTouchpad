@@ -276,53 +276,56 @@ class GestureRecognizerTest {
     }
 
     @Test
-    fun fastDragDelaysOnlyWhenOn() {
-        config = GestureConfig(fastDrag = true)
-        play("0:1@10,10 50: 150:1@10,10 160:1@30,10 170:1@40,10 180:")
-        pass(500)
-        expect(Press(LEFT), "Move", Release(LEFT))
-    }
-
-    @Test
-    fun fastDragSingleTapStillClicks() {
-        config = GestureConfig(fastDrag = true)
+    fun aTouchRightAfterATapDragsAndTheClickDoesNotWait() {
         play("0:1@10,10 50:")
-        pass(199)
-        expect()
-        pass(1)
         expect(Click(LEFT))
-    }
-
-    @Test
-    fun withFastDragTwoTapsAreTwoClicks() {
-        config = GestureConfig(fastDrag = true)
-        play("0:1@10,10 50: 150:1@10,10 200:")
-        expect(Click(LEFT), Click(LEFT))
+        play("150:1@10,10 160:1@30,10 170:1@40,10 180:")
         pass(500)
-        expect(Click(LEFT), Click(LEFT))
+        expect(Click(LEFT), Press(LEFT), "Move", Release(LEFT))
     }
 
     @Test
-    fun withFastDragATapThenAHoldClicksBeforeItArms() {
-        config = GestureConfig(fastDrag = true)
+    fun aTouchLongerAfterATapOnlyMoves() {
+        play("0:1@10,10 50: 250:1@10,10 260:1@30,10 270:")
+        expect(Click(LEFT), Press(LEFT), "Move")
+        pass(500)
+        intents.clear()
+        play("1000:1@10,10 1050: 1251:1@10,10 1260:1@30,10 1270:")
+        expect(Click(LEFT), "Move")
+    }
+
+    @Test
+    fun withTapDragOffATouchAfterATapOnlyMoves() {
+        config = GestureConfig(tapDrag = false)
+        play("0:1@10,10 50: 150:1@10,10 160:1@30,10 180:")
+        expect(Click(LEFT), "Move")
+    }
+
+    @Test
+    fun onlyTheTouchNextToTheTapDrags() {
+        play("0:1@10,10 50: 60:1@10,10;2@60,10 100: 120:1@10,10 130:1@30,10 140:")
+        expect(Click(LEFT), Click(RIGHT), "Move")
+    }
+
+    @Test
+    fun aTapThenAHoldIsARightClick() {
         play("0:1@10,10 50: 150:1@10,10 500:")
         expect(Click(LEFT), HoldArmed, Click(RIGHT))
     }
 
     @Test
-    fun withFastDragATapThenTwoFingersKeepsTheClick() {
-        config = GestureConfig(fastDrag = true)
-        play("0:1@10,10 50: 150:1@10,10 160:1@10,10;2@60,10 200:")
-        expect(Click(LEFT), Click(RIGHT))
+    fun aTapThenAHoldDoesNotDragWhenHoldingDoesNot() {
+        config = GestureConfig(holdDrag = false)
+        play("0:1@10,10 50: 150:1@10,10 500:1@40,10 510:")
+        expect(Click(LEFT), HoldArmed, "Move")
     }
 
     @Test
-    fun cancelDropsAClickStillWaiting() {
-        config = GestureConfig(fastDrag = true)
+    fun aCancelledTapIsNoneThatADragFollows() {
         play("0:1@10,10 50:")
         recognizer.cancel()
-        pass(500)
-        expect()
+        play("150:1@10,10 160:1@30,10 170:")
+        expect(Click(LEFT), "Move")
     }
 
     @Test
@@ -560,15 +563,12 @@ class GestureRecognizerTest {
     }
 
     @Test
-    fun withFastDragATouchThatStopsInertiaLeavesNoClickWaiting() {
-        config = GestureConfig(fastDrag = true)
+    fun aTapThatStopsInertiaIsNoneThatADragFollows() {
         inertia = true
         play("0:1@10,10 50:")
-        pass(500)
-        expect(StopInertia)
-        play("600:1@10,10 650:")
-        pass(500)
-        expect(StopInertia, Click(LEFT))
+        inertia = false
+        play("150:1@10,10 160:1@30,10 170:")
+        expect(StopInertia, "Move")
     }
 
     @Test

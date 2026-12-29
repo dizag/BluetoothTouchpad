@@ -5,7 +5,7 @@ import android.util.AttributeSet
 import android.view.View
 import android.widget.FrameLayout
 
-/** The place under the strip: shows exactly one of its children. */
+/** The place beside the strip: shows exactly one of its children. */
 class PanelHost(context: Context, attrs: AttributeSet?) : FrameLayout(context, attrs) {
     fun show(panel: View) {
         for (i in 0 until childCount) {

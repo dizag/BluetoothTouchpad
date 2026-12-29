@@ -7,15 +7,7 @@ import kotlin.test.assertTrue
 
 class HoldFingerTest {
     private val said = mutableListOf<String>()
-    private val hold = HoldFinger(object : TalkActions {
-        override fun talkDown() {
-            said.add("down")
-        }
-
-        override fun talkUp() {
-            said.add("up")
-        }
-    })
+    private val hold = HoldFinger({ said.add("down") }, { said.add("up") }, { said.add("cancelled") })
 
     @Test
     fun heldFromTheFingersLandingToItsLifting() {
@@ -56,11 +48,12 @@ class HoldFingerTest {
     }
 
     @Test
-    fun cancelLetsGoOnce() {
+    fun anInterruptedHoldIsCancelledOnceAndNotLetGo() {
         hold.down(0)
         hold.cancel()
         hold.cancel()
         hold.up(0)
-        assertEquals(listOf("down", "up"), said)
+        assertFalse(hold.isHeld)
+        assertEquals(listOf("down", "cancelled"), said)
     }
 }

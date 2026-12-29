@@ -12,10 +12,13 @@ interface FieldActions {
     fun swipedRight()
 
     fun held()
+
+    fun tapped()
 }
 
 /**
- * Tells what one finger on the field means: a swipe to a side or a hold, at most one per touch.
+ * Tells what one finger on the field means: a tap, a swipe to a side or a hold, at most one
+ * per touch.
  * Positions and [slop] are in dp.
  */
 class FieldGesture(
@@ -28,6 +31,9 @@ class FieldGesture(
 
     /** The touch can still mean something. */
     private var undecided = false
+
+    /** The finger has not left the place it landed on. */
+    private var inPlace = false
     private var hold: Cancellable? = null
 
     fun down(x: Float, y: Float) {
@@ -35,6 +41,7 @@ class FieldGesture(
         startX = x
         startY = y
         undecided = true
+        inPlace = true
         hold = scheduler.at(scheduler.nowMs() + HOLD_MS) { act(actions::held) }
     }
 
@@ -42,7 +49,10 @@ class FieldGesture(
         if (!undecided) return
         val dx = x - startX
         val dy = y - startY
-        if (hypot(dx, dy) > slop) hold?.cancel()
+        if (hypot(dx, dy) > slop) {
+            inPlace = false
+            hold?.cancel()
+        }
         if (abs(dx) >= SWIPE_DP && abs(dx) > abs(dy)) {
             act(if (dx < 0) actions::swipedLeft else actions::swipedRight)
         }
@@ -50,6 +60,7 @@ class FieldGesture(
 
     fun up(x: Float, y: Float) {
         move(x, y)
+        if (undecided && inPlace) act(actions::tapped)
         cancel()
     }
 

@@ -5,7 +5,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.dizag.trackpad.audio.SampleBuffer
 import io.github.dizag.trackpad.core.dictation.Recognition
-import io.github.dizag.trackpad.speech.SherpaRecognizer
+import io.github.dizag.trackpad.core.typing.SpokenLanguage
+import io.github.dizag.trackpad.speech.sherpaRecognizer
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.CountDownLatch
@@ -19,7 +20,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SherpaRecognizerTest {
     private val app = ApplicationProvider.getApplicationContext<App>()
-    private val recognizer = SherpaRecognizer(app.assets, CoreThread())
+    private val recognizer = sherpaRecognizer(app.assets, CoreThread())
 
     @Test
     fun recognisesKnownPhrase() {
@@ -38,7 +39,7 @@ class SherpaRecognizerTest {
     private fun recognise(samples: FloatArray): String {
         val done = CountDownLatch(1)
         var result: Recognition? = null
-        recognizer.recognize(samples) {
+        recognizer.recognize(samples, SpokenLanguage.BULGARIAN) {
             result = it
             done.countDown()
         }

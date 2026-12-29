@@ -1,6 +1,5 @@
 package io.github.dizag.trackpad.ui.settings
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -8,11 +7,12 @@ import android.view.ViewGroup
 import android.widget.TextView
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.hid.HostId
+import io.github.dizag.trackpad.ui.TranslatedActivity
 import io.github.dizag.trackpad.ui.padForSystemBars
 import io.github.dizag.trackpad.ui.showPermissionRefused
 
 /** The list of the settings screens, or with [EXTRA_SCREEN] one of them. */
-class SettingsActivity : Activity(), SettingsNavigation {
+class SettingsActivity : TranslatedActivity(), SettingsNavigation {
     private val host get() = application as SettingsHost
     private var live: LiveScreen? = null
 
@@ -77,6 +77,8 @@ class SettingsActivity : Activity(), SettingsNavigation {
         setTitle(title)
         findViewById<TextView>(R.id.settings_title).text = title
     }
+
+    override fun languageChanged() = recreate()
 
     override fun close() = finish()
 

@@ -1,6 +1,7 @@
 package io.github.dizag.trackpad.ui
 
 import io.github.dizag.trackpad.ManualQueue
+import io.github.dizag.trackpad.core.dictation.DictationNote
 import java.util.concurrent.Executor
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,26 +9,28 @@ import kotlin.test.assertEquals
 class DictationStatusTest {
     private val screens = ManualQueue()
     private val status = DictationStatus(Executor { screens.post(it::run) })
-    private val seen = mutableListOf<String>()
-    private val observer: (String) -> Unit = { seen.add(it) }
+    private val one = DictationNote.Text("едно")
+    private val two = DictationNote.Listening
+    private val seen = mutableListOf<DictationNote?>()
+    private val observer: (DictationNote?) -> Unit = { seen.add(it) }
 
     @Test
-    fun aScreenSeesTheLastTextAndEachNewOne() {
-        status.show("едно")
+    fun aScreenSeesTheLastNoteAndEachNewOne() {
+        status.show(one)
         screens.runAll()
         status.observe(observer)
-        status.show("две")
-        assertEquals(listOf("едно"), seen)
+        status.show(two)
+        assertEquals(listOf<DictationNote?>(one), seen)
         screens.runAll()
-        assertEquals(listOf("едно", "две"), seen)
+        assertEquals(listOf<DictationNote?>(one, two), seen)
     }
 
     @Test
     fun aScreenThatStoppedHearsNothing() {
         status.observe(observer)
         status.stopObserving(observer)
-        status.show("едно")
+        status.show(one)
         screens.runAll()
-        assertEquals(listOf(""), seen)
+        assertEquals(listOf<DictationNote?>(null), seen)
     }
 }

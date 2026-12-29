@@ -131,7 +131,11 @@ class PanelsTest {
         tapShift()
         assertEquals(setOf(PanelMod.SHIFT), lit)
         val out = object : KeyOut {
-            override fun submit(batch: List<KeyStep>, onDone: (completed: Boolean) -> Unit) {
+            override fun submit(
+                batch: List<KeyStep>,
+                onSent: (steps: Int) -> Unit,
+                onDone: (completed: Boolean) -> Unit,
+            ) {
                 sent.add("typing")
             }
         }

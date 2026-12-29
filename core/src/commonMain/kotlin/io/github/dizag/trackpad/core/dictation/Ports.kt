@@ -1,5 +1,7 @@
 package io.github.dizag.trackpad.core.dictation
 
+import io.github.dizag.trackpad.core.typing.SpokenLanguage
+
 /** The microphone. */
 interface Recorder {
     /**
@@ -24,10 +26,10 @@ sealed interface Recognition {
 /** Speech to text. */
 interface SpeechRecognizer {
     /** [onResult] is called on the core thread, in the order of the calls to [recognize]. */
-    fun recognize(samples: FloatArray, onResult: (Recognition) -> Unit)
+    fun recognize(samples: FloatArray, spoken: SpokenLanguage, onResult: (Recognition) -> Unit)
 }
 
-/** The one-line field that says how the dictation goes. */
+/** The field that says how the dictation goes. */
 interface StatusSink {
-    fun show(text: String)
+    fun show(note: DictationNote)
 }

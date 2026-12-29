@@ -14,7 +14,11 @@ class LayoutProbeTest {
     private var caps = false
     private var switch: LanguageSwitch = LanguageSwitch.Toggle(KeyStroke(Keys.SPACE, Mods.GUI))
     private val out = object : KeyOut {
-        override fun submit(batch: List<KeyStep>, onDone: (completed: Boolean) -> Unit) {
+        override fun submit(
+            batch: List<KeyStep>,
+            onSent: (steps: Int) -> Unit,
+            onDone: (completed: Boolean) -> Unit,
+        ) {
             batches += batch
             onDone(true)
         }

@@ -8,3 +8,4 @@ local.properties
 .superpowers/
 app/libs/
 app/src/main/assets/speech/
+app/src/main/assets/speech-latin/

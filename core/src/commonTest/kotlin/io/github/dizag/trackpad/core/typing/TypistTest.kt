@@ -30,28 +30,38 @@ class TypistTest {
     /** With [atOnce] a batch is over before submit returns, otherwise when [finish] says. */
     private var atOnce = true
     private val batches = mutableListOf<List<KeyStep>>()
-    private val pending = ArrayDeque<(Boolean) -> Unit>()
+    private val pending = ArrayDeque<(Boolean, Int) -> Unit>()
     private val out = object : KeyOut {
-        override fun submit(batch: List<KeyStep>, onDone: (completed: Boolean) -> Unit) {
+        override fun submit(
+            batch: List<KeyStep>,
+            onSent: (steps: Int) -> Unit,
+            onDone: (completed: Boolean) -> Unit,
+        ) {
             batches += batch
-            if (atOnce) onDone(true) else pending += onDone
+            val end = { completed: Boolean, sent: Int ->
+                onSent(sent)
+                onDone(completed)
+            }
+            if (atOnce) end(true, batch.size) else pending += end
         }
     }
     private val typist = Typist(
         out,
         { profile },
-        {
-            saved += it
-            profile = profile.copy(current = it)
+        { id, language ->
+            assertEquals(profile.id, id)
+            if (language != profile.current) saved += language
+            profile = profile.copy(current = language)
         },
         { caps },
         { settings.newLineStroke() },
     )
     private val results = mutableListOf<Pair<String, TypeResult>>()
 
-    private fun type(text: String) = typist.type(text) { results += text to it }
+    private fun type(text: String) = typist.type(text, BULGARIAN) { results += text to it }
 
-    private fun finish(completed: Boolean = true) = pending.removeFirst()(completed)
+    private fun finish(completed: Boolean = true, sent: Int = if (completed) Int.MAX_VALUE else 0) =
+        pending.removeFirst()(completed, sent)
 
     private fun tap(s: KeyStroke) = KeyStep.Tap(s)
 
@@ -157,6 +167,56 @@ class TypistTest {
         typist.caretMoved()
         assertFalse(typist.undo())
         assertFalse(typist.retypeInOtherLanguage())
+    }
+
+    /** One toggle was sent, the one back was not. */
+    @Test
+    fun aTextCutShortLeavesTheComputerInItsLanguage() {
+        atOnce = false
+        type("да")
+        finish(completed = false, sent = 3)
+        assertEquals(BULGARIAN, profile.current)
+        type("не")
+        assertEquals(letters("не") + tap(next), batches.last())
+        finish()
+        assertEquals(OTHER, profile.current)
+    }
+
+    @Test
+    fun aTextCutShortBeforeTheSwitchChangesNothing() {
+        atOnce = false
+        type("да")
+        finish(completed = false, sent = 0)
+        assertEquals(OTHER, profile.current)
+    }
+
+    @Test
+    fun aTextCutShortAfterTheSwitchBackIsInTheUsualLanguage() {
+        atOnce = false
+        type("да")
+        finish(completed = false, sent = batches.single().size)
+        assertEquals(OTHER, profile.current)
+    }
+
+    /** The two deletions come before the switch. */
+    @Test
+    fun aRetypeCutShortKnowsWhetherItSwitched() {
+        profile = profile.copy(usual = BULGARIAN, current = BULGARIAN)
+        type("да")
+        atOnce = false
+        assertTrue(typist.retypeInOtherLanguage())
+        finish(completed = false, sent = 2)
+        assertEquals(OTHER, profile.current)
+    }
+
+    @Test
+    fun aRetypeCutShortAfterItsSwitchIsInTheNewLanguage() {
+        profile = profile.copy(usual = BULGARIAN, current = BULGARIAN)
+        type("да")
+        atOnce = false
+        assertTrue(typist.retypeInOtherLanguage())
+        finish(completed = false, sent = 3)
+        assertEquals(BULGARIAN, profile.current)
     }
 
     @Test
@@ -269,7 +329,7 @@ class TypistTest {
     @Test
     fun typingFromInsideOnDone() {
         profile = profile.copy(switch = LanguageSwitch.Manual)
-        typist.type("да") {
+        typist.type("да", BULGARIAN) {
             assertTrue(it.completed)
             type("не")
         }
@@ -296,5 +356,28 @@ class TypistTest {
         typist.typedOutside()
         assertFalse(typist.undo())
         assertFalse(typist.retypeInOtherLanguage())
+    }
+
+    @Test
+    fun aKeyWaitsItsTurnAndEndsTheCorrections() {
+        atOnce = false
+        type("да")
+        var pressed = false
+        typist.press(KeyStroke(Keys.ENTER)) { pressed = it }
+        assertEquals(1, batches.size)
+        finish()
+        assertEquals(listOf(tap(KeyStroke(Keys.ENTER))), batches.last())
+        finish()
+        assertTrue(pressed)
+        assertFalse(typist.undo())
+    }
+
+    @Test
+    fun aRetypeStaysInTheLanguageOfTheText() {
+        profile = profile.copy(current = OTHER, usual = OTHER)
+        typist.type("hi", OTHER) {}
+        assertTrue(typist.retypeInOtherLanguage())
+        val hi = listOf(tap(KeyStroke(Keys.H)), tap(KeyStroke(Keys.I)))
+        assertEquals(listOf(hi, backspaces(2) + tap(next) + KeyStep.Pause(120) + hi), batches)
     }
 }

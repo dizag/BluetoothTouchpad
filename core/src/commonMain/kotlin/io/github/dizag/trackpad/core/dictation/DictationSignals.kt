@@ -11,34 +11,38 @@ internal class DictationSignals(
     private val haptics: Haptics,
     private val status: StatusSink,
 ) {
-    fun listening() = tell(Buzz.LISTENING, "слушам")
+    fun listening() = tell(Buzz.LISTENING, DictationNote.Listening)
 
-    fun nothingHeard() = tell(Buzz.NOTHING_HEARD, "не чух нищо")
+    fun nothingHeard() = tell(Buzz.NOTHING_HEARD, DictationNote.NothingHeard)
 
-    fun noModel() = tell(Buzz.NOTHING_HEARD, "моделът за реч не е зареден")
+    fun interrupted() = tell(Buzz.NOTHING_HEARD, DictationNote.Interrupted)
 
-    fun micUnavailable() = tell(Buzz.NOTHING_HEARD, "микрофонът не е достъпен")
+    fun noModel() = tell(Buzz.NOTHING_HEARD, DictationNote.NoModel)
 
-    fun noLink() = tell(Buzz.NO_LINK, "няма връзка")
+    fun micUnavailable() = tell(Buzz.NOTHING_HEARD, DictationNote.MicUnavailable)
+
+    fun noLink() = tell(Buzz.NO_LINK, DictationNote.NoLink)
 
     /** A text that will not be typed, left in the field to be read. */
-    fun notTyped(text: String) = tell(Buzz.NO_LINK, text)
+    fun notTyped(text: String) = tell(Buzz.NO_LINK, DictationNote.Text(text))
 
     /** Typing stopped half way; the field keeps the text. */
     fun cutOff() = haptics.play(Buzz.NO_LINK)
 
-    fun typing(text: String) = status.show(text)
+    fun typing(text: String) = status.show(DictationNote.Text(text))
 
-    fun skipped(characters: String) = status.show("пропуснати: $characters")
+    fun entered() = status.show(DictationNote.Entered)
 
-    fun deleted() = status.show("изтрито")
+    fun skipped(characters: String) = status.show(DictationNote.Skipped(characters))
 
-    fun stillTyping() = status.show("още се въвежда")
+    fun deleted() = status.show(DictationNote.Deleted)
 
-    fun caretElsewhere() = status.show("мястото на курсора е сменено")
+    fun stillTyping() = status.show(DictationNote.StillTyping)
 
-    private fun tell(buzz: Buzz, text: String) {
+    fun caretElsewhere() = status.show(DictationNote.CaretElsewhere)
+
+    private fun tell(buzz: Buzz, note: DictationNote) {
         haptics.play(buzz)
-        status.show(text)
+        status.show(note)
     }
 }

@@ -9,6 +9,8 @@ internal class Motion {
     private var wheel = 0
     private var pan = 0
 
+    val isEmpty get() = dx == 0 && dy == 0 && wheel == 0 && pan == 0
+
     fun move(x: Int, y: Int) {
         dx += x
         dy += y
@@ -21,7 +23,7 @@ internal class Motion {
 
     /** Takes as much as fits in one report, or null when nothing is left. */
     fun take(buttons: Int): Mouse? {
-        if (dx == 0 && dy == 0 && wheel == 0 && pan == 0) return null
+        if (isEmpty) return null
         val report = Mouse(
             buttons,
             dx.coerceIn(-Mouse.MAX_MOVE, Mouse.MAX_MOVE),

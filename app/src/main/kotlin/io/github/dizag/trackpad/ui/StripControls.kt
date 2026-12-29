@@ -1,6 +1,7 @@
 package io.github.dizag.trackpad.ui
 
 import io.github.dizag.trackpad.core.dictation.DictationActions
+import io.github.dizag.trackpad.core.typing.SpokenLanguage
 
 /** What the events of the strip do. */
 class StripControls(
@@ -10,15 +11,19 @@ class StripControls(
     private val openSettings: () -> Unit,
 ) : StripListener {
     /** Without the permission the press only asks for it. */
-    override fun talkDown() {
-        if (micGranted()) dictation.press() else requestMic()
+    override fun talkDown(spoken: SpokenLanguage) {
+        if (micGranted()) dictation.press(spoken) else requestMic()
     }
 
-    override fun talkUp() = dictation.release()
+    override fun talkUp(spoken: SpokenLanguage) = dictation.release(spoken)
+
+    override fun talkCancelled(spoken: SpokenLanguage) = dictation.cancel(spoken)
 
     override fun swipedLeft() = dictation.undo()
 
     override fun swipedRight() = dictation.retype()
 
     override fun held() = openSettings()
+
+    override fun tapped() = dictation.enter()
 }

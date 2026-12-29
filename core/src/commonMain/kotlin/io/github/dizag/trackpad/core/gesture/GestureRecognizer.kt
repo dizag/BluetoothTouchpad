@@ -4,7 +4,7 @@ import io.github.dizag.trackpad.core.Scheduler
 
 /**
  * Chooses which gesture leads the touch. A finger starts out resting; moving makes it move the
- * pointer, or drag after a hold; company makes it a gesture of several fingers. While a drag holds
+ * pointer, or drag after a hold or a tap; company makes it a gesture of several fingers. While a drag holds
  * the button, every touch belongs to it. A finger that lands while [inertia] runs stops it, and
  * that touch clicks nothing.
  */
@@ -14,7 +14,7 @@ class GestureRecognizer(
     private val inertia: InertiaQuery,
     private val emit: (Intent) -> Unit,
 ) : Gestures {
-    private val tapClick = TapClick(config, scheduler, ::tell)
+    private val tapClick = TapClick(config, ::tell)
     private val drag = Drag(config, scheduler, ::tell)
     private val travelFor = travels(config, ::tell)
 
@@ -30,15 +30,15 @@ class GestureRecognizer(
         if (f.fingers.isEmpty()) {
             leader?.onLift(f.timeMs)
             leader = null
-            // A tap that only stopped the inertia leaves no click waiting.
-            if (stoppedInertia) tapClick.drop()
+            // A tap that only stopped the inertia is none that a drag could follow.
+            if (stoppedInertia) tapClick.forget()
         } else {
             leader = (leader ?: land(f)).onFrame(f)
         }
     }
 
     override fun cancel() {
-        tapClick.drop()
+        tapClick.forget()
         drag.cancel()
         leader?.let {
             it.cancel()
@@ -64,7 +64,7 @@ class GestureRecognizer(
     /** Who leads a touch that begins with [f]. */
     private fun land(f: TouchFrame): Gesture {
         if (drag.isHeld) return drag
-        tapClick.await()
+        tapClick.land(f.timeMs)
         val first = f.fingers.first()
         if (f.fingers.size > 1) return several(first, f.timeMs, still = true)
         return resting(first, f.timeMs)
@@ -73,8 +73,7 @@ class GestureRecognizer(
     private fun resting(start: Finger, downMs: Long): Gesture = RestingFinger(
         start, downMs, config, scheduler, tapClick, ::tell,
         onMoved = { armed, first, follower ->
-            // Movement right after a waiting tap is the fast drag.
-            val dragging = tapClick.drop() || armed && config().holdDrag
+            val dragging = tapClick.take() || armed && config().holdDrag
             if (dragging) {
                 drag.begin(first, follower)
             } else {
@@ -85,7 +84,7 @@ class GestureRecognizer(
     )
 
     private fun several(first: Finger, downMs: Long, still: Boolean): Gesture {
-        tapClick.flush()
+        tapClick.forget()
         return SeveralFingers(first, downMs, still, config, travelFor, ::tell)
     }
 }

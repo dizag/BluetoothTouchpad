@@ -24,8 +24,15 @@ sealed interface KeyStep {
 
 /** Typing. */
 interface KeyOut {
-    /** Types [batch] as a whole; [onDone] is called exactly once. */
-    fun submit(batch: List<KeyStep>, onDone: (completed: Boolean) -> Unit = {})
+    /**
+     * Types [batch] as a whole; [onDone] is called exactly once. [onSent] hears after each step how
+     * many have reached the computer, and must not submit anything.
+     */
+    fun submit(
+        batch: List<KeyStep>,
+        onSent: (steps: Int) -> Unit = {},
+        onDone: (completed: Boolean) -> Unit = {},
+    )
 }
 
 /** Keys and modifiers that stay down until released. */

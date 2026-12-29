@@ -56,13 +56,14 @@ class SettingsReadersTest {
     }
 
     @Test
-    fun fastDragCanBeTurnedOn() {
-        play("0:1@10,10 50:")
-        assertEquals(listOf<Intent>(Intent.Click(MouseButton.LEFT)), intents)
+    fun tapDragCanBeTurnedOff() {
+        play("0:1@10,10 50: 150:1@10,10 160:1@30,10 170:")
+        assertTrue(pressed())
+        sched.advanceBy(1000)
         intents.clear()
-        settings = Settings(fastDrag = true)
-        play("1000:1@10,10 1050:")
-        assertEquals(emptyList<Intent>(), intents)
+        settings = Settings(tapDrag = false)
+        play("2000:1@10,10 2050: 2150:1@10,10 2160:1@30,10 2170:")
+        assertFalse(pressed())
     }
 
     @Test

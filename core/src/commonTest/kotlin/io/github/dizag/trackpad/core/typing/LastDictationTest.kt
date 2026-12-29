@@ -6,7 +6,7 @@ import kotlin.test.assertNull
 
 class LastDictationTest {
     private val last = LastDictation()
-    private val typed = Dictation("а", 1)
+    private val typed = Dictation("а", Language.BULGARIAN, 1)
 
     @Test
     fun aTypedTextIsRememberedUntilTaken() {

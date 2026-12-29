@@ -23,6 +23,7 @@ import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.session.Session
 import io.github.dizag.trackpad.core.text.TextComposer
 import io.github.dizag.trackpad.core.typing.Typist
+import io.github.dizag.trackpad.core.typing.SpokenLanguage.BULGARIAN
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -41,7 +42,7 @@ class LinkWatchTest {
     private val profile = ComputerProfile(HostId("01"), "PC", HostOs.MAC)
     private val composer = TextComposer { true }
     private val typist =
-        Typist(output, { profile }, {}, { false }, { KeyStroke(Keys.ENTER, Mods.SHIFT) })
+        Typist(output, { profile }, { _, _ -> }, { false }, { KeyStroke(Keys.ENTER, Mods.SHIFT) })
     private val watch: LinkWatch = LinkWatch { flow.linkLost() }
     private val flow: DictationFlow = DictationFlow(
         recorder, recognizer, composer, typist, haptics, status, scheduler, watch::isConnected,
@@ -64,9 +65,9 @@ class LinkWatchTest {
     private val connected = LinkState.Connected(HostId("01"), "PC")
 
     private fun dictate(text: String) {
-        flow.press()
+        flow.press(BULGARIAN)
         scheduler.advanceBy(200)
-        flow.release()
+        flow.release(BULGARIAN)
         recognizer.answer(text)
     }
 
@@ -116,7 +117,7 @@ class LinkWatchTest {
     fun hidingTypesNothingMoreAndBuzzesOnce() {
         listeners.onState(connected)
         dictate(long)
-        flow.press()
+        flow.press(BULGARIAN)
         scheduler.advanceBy(200)
         flow.linkLost()
         session.onHidden()

@@ -23,8 +23,8 @@ data class Settings(
     val keyVibration: Boolean = true,
     /** A finger that is held and then moved drags. */
     val holdDrag: Boolean = GestureConfig().holdDrag,
-    /** A tap and at once a second touch drags; every click then waits for that touch. */
-    val fastDrag: Boolean = GestureConfig().fastDrag,
+    /** A tap and at once a second touch that moves drags; no click waits for it. */
+    val tapDrag: Boolean = GestureConfig().tapDrag,
     /** A left and a right button are shown under the trackpad. */
     val visibleButtons: Boolean = false,
     /** Multiplies the scrolling. */
@@ -55,7 +55,7 @@ data class Settings(
         base.copy(speed = cursorSpeed, acceleration = cursorAcceleration)
 
     /** [base] as the user wants it. */
-    fun applyTo(base: GestureConfig): GestureConfig = base.copy(holdDrag = holdDrag, fastDrag = fastDrag)
+    fun applyTo(base: GestureConfig): GestureConfig = base.copy(holdDrag = holdDrag, tapDrag = tapDrag)
 
     fun scrollSettings() = ScrollSettings(scrollSpeed, scrollInertia, scrollInvert)
 }

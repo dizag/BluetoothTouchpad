@@ -1,51 +1,37 @@
 package io.github.dizag.trackpad.core.gesture
 
-import io.github.dizag.trackpad.core.Cancellable
-import io.github.dizag.trackpad.core.Scheduler
 import io.github.dizag.trackpad.core.hid.MouseButton
 
 /**
- * The click of a one finger tap: at once, or with fast drag only when it is clear that no second
- * touch is going to drag.
+ * The click of a one finger tap, sent at once, and the memory of it: a touch that lands soon after
+ * a tap drags if it moves. The computer has then heard a click and a press, a double click whose
+ * button stays down, so in a text the drag selects whole words.
  */
 internal class TapClick(
     private val config: () -> GestureConfig,
-    private val scheduler: Scheduler,
     private val emit: (Intent) -> Unit,
 ) {
-    private var waiting = false
-    private var timeout: Cancellable? = null
+    private var tappedMs: Long? = null
+    private var follows = false
 
     fun tap(timeMs: Long) {
-        when {
-            // The second of two taps: both click now.
-            waiting -> {
-                flush()
-                click()
-            }
-            config().fastDrag -> {
-                waiting = true
-                timeout = scheduler.at(timeMs + config().fastDragWaitMs, ::flush)
-            }
-            else -> click()
-        }
+        tappedMs = timeMs
+        emit(Intent.Click(MouseButton.LEFT))
     }
 
-    /** Another touch has begun; it decides what becomes of a waiting click. */
-    fun await() {
-        timeout?.cancel()
+    /** Another touch begins at [timeMs]. */
+    fun land(timeMs: Long) {
+        val tapped = tappedMs
+        tappedMs = null
+        follows = config().tapDrag && tapped != null && timeMs - tapped <= config().tapDragMs
     }
 
-    /** A waiting click was a click after all. */
-    fun flush() {
-        if (drop()) click()
-    }
+    /** True once if the touch landed soon after a tap. */
+    fun take(): Boolean = follows.also { forget() }
 
-    /** Forgets a waiting click; true if there was one. */
-    fun drop(): Boolean {
-        timeout?.cancel()
-        return waiting.also { waiting = false }
+    /** The touch is something else, or the tap did not count. */
+    fun forget() {
+        tappedMs = null
+        follows = false
     }
-
-    private fun click() = emit(Intent.Click(MouseButton.LEFT))
 }

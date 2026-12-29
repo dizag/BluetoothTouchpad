@@ -1,6 +1,7 @@
 package io.github.dizag.trackpad.core.dictation
 
 import io.github.dizag.trackpad.core.text.TextComposer
+import io.github.dizag.trackpad.core.typing.Language
 import io.github.dizag.trackpad.core.typing.Typist
 
 /** Takes the last dictation back, or types it again in the other language. */
@@ -28,6 +29,6 @@ internal class Corrections(
         if (!start()) return signals.caretElsewhere()
         typing = true
         // An empty text types nothing and takes its turn after the correction: that is its end.
-        typist.type("") { typing = false }
+        typist.type("", Language.BULGARIAN) { typing = false }
     }
 }

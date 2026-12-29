@@ -72,7 +72,7 @@ class SettingsTest {
             newLineIsEnter = true,
             keyVibration = false,
             holdDrag = false,
-            fastDrag = true,
+            tapDrag = false,
             visibleButtons = true,
             scrollSpeed = 0.5f,
             scrollInertia = false,

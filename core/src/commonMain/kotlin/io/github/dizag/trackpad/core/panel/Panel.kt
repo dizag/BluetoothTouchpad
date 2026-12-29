@@ -30,7 +30,7 @@ class PanelSwitch(
         if (current != PanelId.TRACKPAD) onLeave()
     }
 
-    private fun show(next: PanelId) {
+    fun show(next: PanelId) {
         if (next == current) return
         onLeave()
         current = next

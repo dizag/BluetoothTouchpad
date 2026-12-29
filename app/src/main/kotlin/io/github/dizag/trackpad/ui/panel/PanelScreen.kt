@@ -38,6 +38,11 @@ class PanelScreen(
         appHidden.observe(showTrackpad)
     }
 
+    val shown: PanelId get() = switch.current
+
+    /** Shows [panel] again on a screen that replaces another, such as after a turn of the phone. */
+    fun restore(panel: PanelId) = switch.show(panel)
+
     fun start() {
         lit.observe(showLit)
         wordMod.observe(showWordMod)

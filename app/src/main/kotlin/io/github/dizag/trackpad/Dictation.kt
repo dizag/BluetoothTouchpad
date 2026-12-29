@@ -12,9 +12,9 @@ import io.github.dizag.trackpad.core.dictation.StatusSink
 import io.github.dizag.trackpad.core.hid.LinkListener
 import io.github.dizag.trackpad.core.text.TextComposer
 import io.github.dizag.trackpad.core.typing.Typist
-import io.github.dizag.trackpad.speech.SherpaRecognizer
+import io.github.dizag.trackpad.speech.sherpaRecognizer
 
-/** The parts of dictation put together. Creating it starts loading the speech model. */
+/** The parts of dictation put together. Creating it starts loading the Bulgarian speech model. */
 class Dictation(
     context: Context,
     queue: TaskQueue,
@@ -27,7 +27,7 @@ class Dictation(
     private val watch: LinkWatch = LinkWatch { flow.linkLost() }
     private val flow: DictationFlow = DictationFlow(
         MicRecorder({ AndroidPcmSource.open(context) }, queue),
-        SherpaRecognizer(context.assets, queue),
+        sherpaRecognizer(context.assets, queue),
         composer,
         typist,
         haptics,

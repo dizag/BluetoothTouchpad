@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="new_computer">Нов компютър</string>
+
+    <string name="first_connect_title">Нов компютър: %1$s</string>
+    <string name="save">Запази</string>
+    <string name="not_now">Не сега</string>
+    <string name="computer_system">Система</string>
+    <string name="computer_layout">Българска подредба</string>
+    <string name="layout_phonetic_traditional">Фонетична (традиционна)</string>
+    <string name="layout_phonetic_new">Фонетична (нова)</string>
+    <string name="layout_bds">БДС</string>
+    <string name="european_keyboard">Вместо буква излиза „§“</string>
+    <string name="european_keyboard_note">включи, ако Mac пише „§“ вместо „ч“ или „ю“</string>
+    <string name="computer_switch">Как компютърът сменя езика</string>
+    <string name="switch_manual">Ръчно</string>
+
+    <string name="talk_bulgarian_description">Задръж и говори на български</string>
+    <string name="talk_english_description">Задръж и говори на английски</string>
+    <string name="talk_french_description">Задръж и говори на френски</string>
+
+    <string name="note_listening">слушам</string>
+    <string name="note_nothing_heard">не чух нищо</string>
+    <string name="note_interrupted">прекъснато, кажете го пак</string>
+    <string name="note_no_model">моделът за реч не е зареден</string>
+    <string name="note_mic_unavailable">микрофонът не е достъпен</string>
+    <string name="note_mic_refused">разреши микрофона в настройките на телефона</string>
+    <string name="note_no_link">няма връзка</string>
+    <string name="note_skipped">пропуснати: %1$s</string>
+    <string name="note_deleted">изтрито</string>
+    <string name="note_still_typing">още се въвежда</string>
+    <string name="note_caret_elsewhere">мястото на курсора е сменено</string>
+
+    <string name="panel_arrows">Стрелки</string>
+    <string name="panel_numbers">Числа</string>
+
+    <string name="key_word_description">Придвижване по думи</string>
+    <string name="key_up_description">Стрелка нагоре</string>
+    <string name="key_down_description">Стрелка надолу</string>
+    <string name="key_left_description">Стрелка наляво</string>
+    <string name="key_right_description">Стрелка надясно</string>
+    <string name="key_backspace_description">Изтриване назад</string>
+    <string name="key_divide_description">Деление</string>
+    <string name="key_times_description">Умножение</string>
+    <string name="key_minus_description">Минус</string>
+    <string name="key_plus_description">Плюс</string>
+    <string name="key_comma_description">Запетая</string>
+    <string name="key_point_description">Точка</string>
+
+    <string name="settings">Настройки</string>
+    <string name="cursor_speed">Скорост на курсора</string>
+    <string name="cursor_acceleration">Ускорение на курсора</string>
+    <string name="speed_reset">Върни на %1$s</string>
+
+    <string name="settings_touch">Докосване</string>
+    <string name="hold_drag">Влачене със задържане</string>
+    <string name="tap_drag">Чукване и влачене</string>
+    <string name="tap_drag_note">чукни, веднага докосни пак и движи: влачи, а в текст избира цели думи</string>
+    <string name="visible_buttons">Видими ляв и десен бутон</string>
+    <string name="three_fingers">Три пръста настрани</string>
+    <string name="three_fingers_desktops">Смяна на десктопа</string>
+    <string name="three_fingers_navigate">Назад и напред</string>
+    <string name="key_vibration">Вибрация при клавиш</string>
+
+    <string name="settings_scroll">Скрол</string>
+    <string name="scroll_speed">Скорост на скрола</string>
+    <string name="scroll_inertia">Инерция</string>
+    <string name="scroll_invert">Обратна посока</string>
+
+    <string name="settings_dictation">Диктовка</string>
+    <string name="spoken_punctuation">Изговорени знаци на български</string>
+    <string name="new_line">Нов ред</string>
+    <string name="new_line_enter_note">в чат може да изпрати съобщението</string>
+
+    <string name="settings_language">Език / Language</string>
+    <string name="app_language">Език на приложението</string>
+
+    <string name="left_button">Ляв бутон</string>
+    <string name="left_button_label">Ляв</string>
+    <string name="right_button">Десен бутон</string>
+    <string name="right_button_label">Десен</string>
+
+    <string name="state_starting">Подготовка на Bluetooth…</string>
+    <string name="state_unsupported">Този телефон не позволява да работи като Bluetooth мишка. Производителят е изключил тази възможност и приложението не може да я включи.</string>
+    <string name="state_bluetooth_off">Bluetooth е изключен.</string>
+    <string name="state_no_permission">Няма разрешение за Bluetooth. Натиснете „Нов компютър“.</string>
+    <string name="state_busy">Друго приложение вече работи като Bluetooth мишка или клавиатура. Затворете го и отворете „Touchpad“ отново.</string>
+    <string name="state_waiting">Няма свързан компютър.</string>
+    <string name="state_connecting">Свързване с компютъра…</string>
+    <string name="state_connected">Свързан с %1$s.</string>
+
+    <string name="settings_computers">Компютри</string>
+    <string name="settings_computer">Компютър</string>
+    <string name="settings_probe">Пробен текст</string>
+
+    <string name="no_computers">Още няма запазен компютър. Натиснете „Нов компютър“ и изберете телефона от Bluetooth настройките на компютъра.</string>
+    <string name="computer_connected">%1$s · свързан</string>
+    <string name="computer_without_profile">За свързания компютър „%1$s“ още няма настройки.</string>
+    <string name="describe_computer">Кажи какъв е компютърът</string>
+    <string name="computer_gone">Този компютър вече не е записан.</string>
+    <string name="connect">Свържи</string>
+    <string name="connect_to">Свържи „%1$s“</string>
+    <string name="usual_language">Обичаен език</string>
+    <string name="language_now">Сега компютърът е на</string>
+    <string name="language_bulgarian">български</string>
+    <string name="language_other">друг</string>
+
+    <string name="switch_own">Своя комбинация</string>
+    <string name="switch_direct">Пряко на български (препоръчително)</string>
+    <string name="switch_to_bulgarian">Комбинация за български</string>
+    <string name="switch_back">Комбинация за връщане</string>
+    <string name="combination_row">Комбинация: %1$s</string>
+    <string name="to_bulgarian_row">За български: %1$s</string>
+    <string name="back_row">За връщане: %1$s</string>
+    <string name="none">няма</string>
+    <string name="no_back">Без връщане</string>
+    <string name="no_key">без клавиш</string>
+    <string name="key_choice">Клавиш</string>
+    <string name="cancel">Отказ</string>
+
+    <string name="word_button">Бутонът за думи при стрелките изпраща</string>
+
+    <string name="own_keys">Клавиши за жестовете</string>
+    <string name="key_row_default">%1$s: %2$s (по подразбиране)</string>
+    <string name="key_row_own">%1$s: %2$s (свой)</string>
+    <string name="key_default">%1$s: върни по подразбиране (%2$s)</string>
+    <string name="command_desktop_left">Десктоп наляво</string>
+    <string name="command_desktop_right">Десктоп надясно</string>
+    <string name="command_overview">Всички прозорци</string>
+    <string name="command_show_desktop">Покажи десктопа</string>
+    <string name="command_back">Назад</string>
+    <string name="command_forward">Напред</string>
+    <string name="command_zoom_in">Увеличаване</string>
+    <string name="command_zoom_out">Намаляване</string>
+
+    <string name="forget_computer">Забрави компютъра</string>
+    <string name="forget_title">Да се забрави ли „%1$s“?</string>
+    <string name="forget_message">Изтрива се само записаното в приложението. Самото сдвояване се премахва от Bluetooth настройките на телефона.</string>
+    <string name="forget">Забрави</string>
+
+    <string name="probe_not_connected">Няма свързан компютър. Пробният текст се пише само на свързан компютър.</string>
+    <string name="probe_instruction">Включи български на компютъра и отвори празен документ.</string>
+    <string name="probe_type">Напиши трите варианта</string>
+    <string name="probe_typing">Пише се…</string>
+    <string name="probe_dictating">В момента се пише диктовка. Изчакайте и опитайте пак.</string>
+    <string name="probe_question">Кой ред излезе правилно?</string>
+    <string name="probe_saved">Записана подредба: %1$s.</string>
+
+    <string name="permission_refused">Разрешението за Bluetooth е отказано. Разрешете „Устройства наблизо“ от страницата на приложението в настройките на телефона.</string>
+    <string name="open_app_settings">Към настройките</string>
+    <string name="field_description">Поле на диктовката</string>
+    <string name="open_settings_action">Отвори настройките</string>
+    <string name="press_enter_action">Натисни Enter на компютъра</string>
+</resources>

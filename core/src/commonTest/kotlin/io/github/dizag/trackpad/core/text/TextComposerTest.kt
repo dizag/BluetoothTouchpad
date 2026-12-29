@@ -1,5 +1,8 @@
 package io.github.dizag.trackpad.core.text
 
+import io.github.dizag.trackpad.core.typing.SpokenLanguage.BULGARIAN
+import io.github.dizag.trackpad.core.typing.SpokenLanguage.ENGLISH
+import io.github.dizag.trackpad.core.typing.SpokenLanguage.FRENCH
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -7,99 +10,117 @@ class TextComposerTest {
     private var on = true
     private val c = TextComposer { on }
 
-    @Test fun spokenMarks() = assertEquals("Здравей, как си? Добре.", c.compose("здравей запетая как си въпросителен знак добре точка"))
+    @Test fun spokenMarks() = assertEquals("Здравей, как си? Добре.", c.compose("здравей запетая как си въпросителен знак добре точка", BULGARIAN))
 
-    @Test fun newLineCapitalises() = assertEquals("Едно\nДве!", c.compose("едно нов ред две удивителен знак"))
+    @Test fun newLineCapitalises() = assertEquals("Едно\nДве!", c.compose("едно нов ред две удивителен знак", BULGARIAN))
 
     @Test fun spaceGoesBeforeTheNext() {
-        assertEquals("Едно", c.compose("едно"))
-        assertEquals(" две", c.compose("две"))
+        assertEquals("Едно", c.compose("едно", BULGARIAN))
+        assertEquals(" две", c.compose("две", BULGARIAN))
     }
 
     @Test fun noSpaceBeforePunctuation() {
-        c.compose("едно")
-        assertEquals(". Две", c.compose("точка две"))
+        c.compose("едно", BULGARIAN)
+        assertEquals(". Две", c.compose("точка две", BULGARIAN))
     }
 
     @Test fun afterClickStartsFresh() {
-        c.compose("едно")
+        c.compose("едно", BULGARIAN)
         c.caretMoved()
-        assertEquals("Две", c.compose("две"))
+        assertEquals("Две", c.compose("две", BULGARIAN))
     }
 
     @Test fun undoRestoresStart() {
-        c.compose("едно точка")
-        c.compose("две")
+        c.compose("едно точка", BULGARIAN)
+        c.compose("две", BULGARIAN)
         c.undoLast()
-        assertEquals(" Три", c.compose("три"))
+        assertEquals(" Три", c.compose("три", BULGARIAN))
     }
 
     @Test fun offLeavesWords() {
         on = false
-        assertEquals("Точка", c.compose("точка"))
+        assertEquals("Точка", c.compose("точка", BULGARIAN))
     }
 
-    @Test fun wordsContainingMarksStay() = assertEquals("Точката е тук", c.compose("точката е тук"))
+    @Test fun wordsContainingMarksStay() = assertEquals("Точката е тук", c.compose("точката е тук", BULGARIAN))
 
-    @Test fun extraSpacesDoNoHarm() = assertEquals("Едно, две", c.compose("  едно   запетая  две "))
+    @Test fun extraSpacesDoNoHarm() = assertEquals("Едно, две", c.compose("  едно   запетая  две ", BULGARIAN))
 
-    @Test fun halfAMarkStaysAsWords() = assertEquals("Нов въпросителен ред знак", c.compose("нов въпросителен ред знак"))
+    @Test fun halfAMarkStaysAsWords() = assertEquals("Нов въпросителен ред знак", c.compose("нов въпросителен ред знак", BULGARIAN))
 
     @Test fun noSpaceAfterANewLine() {
-        assertEquals("Едно\n", c.compose("едно нов ред"))
-        assertEquals("Две", c.compose("две"))
+        assertEquals("Едно\n", c.compose("едно нов ред", BULGARIAN))
+        assertEquals("Две", c.compose("две", BULGARIAN))
     }
 
     @Test fun emptyInputChangesNothing() {
-        c.compose("едно")
-        assertEquals("", c.compose("   "))
+        c.compose("едно", BULGARIAN)
+        assertEquals("", c.compose("   ", BULGARIAN))
         c.undoLast()
-        assertEquals("Две", c.compose("две"))
+        assertEquals("Две", c.compose("две", BULGARIAN))
     }
 
     @Test fun undoWorksOncePerCompose() {
-        c.compose("едно")
-        c.compose("две")
+        c.compose("едно", BULGARIAN)
+        c.compose("две", BULGARIAN)
         c.undoLast()
         c.undoLast()
-        assertEquals(" три", c.compose("три"))
+        assertEquals(" три", c.compose("три", BULGARIAN))
     }
 
     @Test fun undoDoesNotUndoALaterCaretMove() {
-        c.compose("едно")
-        c.compose("две")
+        c.compose("едно", BULGARIAN)
+        c.compose("две", BULGARIAN)
         c.caretMoved()
         c.undoLast()
-        assertEquals("Три", c.compose("три"))
+        assertEquals("Три", c.compose("три", BULGARIAN))
     }
 
     @Test fun offStillCapitalisesAndSpaces() {
         on = false
-        assertEquals("Едно нов ред", c.compose("едно нов ред"))
-        assertEquals(" две", c.compose("две"))
+        assertEquals("Едно нов ред", c.compose("едно нов ред", BULGARIAN))
+        assertEquals(" две", c.compose("две", BULGARIAN))
     }
 
     @Test fun digitThenDictation() {
-        c.compose("едно точка")
+        c.compose("едно точка", BULGARIAN)
         c.typedOutside()
-        assertEquals(" лева", c.compose("лева"))
+        assertEquals(" лева", c.compose("лева", BULGARIAN))
     }
 
     @Test fun arrowThenDictation() {
         c.typedOutside()
         c.caretMoved()
-        assertEquals("Лева", c.compose("лева"))
+        assertEquals("Лева", c.compose("лева", BULGARIAN))
     }
 
     @Test fun typedOutsideBeforeAnyDictation() {
         c.typedOutside()
-        assertEquals(" лева", c.compose("лева"))
+        assertEquals(" лева", c.compose("лева", BULGARIAN))
     }
 
     @Test fun undoDoesNotUndoLaterTyping() {
-        c.compose("едно точка")
+        c.compose("едно точка", BULGARIAN)
         c.typedOutside()
         c.undoLast()
-        assertEquals(" три", c.compose("три"))
+        assertEquals(" три", c.compose("три", BULGARIAN))
+    }
+
+    @Test fun writtenTextIsLeftAsItIs() {
+        assertEquals("Hello, point.", c.compose(" Hello, point. ", ENGLISH))
+        assertEquals(" Ça va ?", c.compose("Ça va ?", FRENCH))
+    }
+
+    @Test fun bulgarianGoesOnAfterWrittenText() {
+        c.compose("Hello.", ENGLISH)
+        assertEquals(" Да", c.compose("да", BULGARIAN))
+        c.compose("and then", ENGLISH)
+        assertEquals(" не", c.compose("не", BULGARIAN))
+    }
+
+    @Test fun writtenTextIsTakenBack() {
+        c.compose("Hello.", ENGLISH)
+        c.undoLast()
+        assertEquals("Bye.", c.compose("Bye.", ENGLISH))
     }
 }

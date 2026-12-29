@@ -1,19 +1,20 @@
 package io.github.dizag.trackpad.ui
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import io.github.dizag.trackpad.R
+import io.github.dizag.trackpad.core.dictation.DictationNote
 import io.github.dizag.trackpad.core.hid.LinkState
+import io.github.dizag.trackpad.core.panel.PanelId
 import io.github.dizag.trackpad.ui.panel.PanelScreen
 import io.github.dizag.trackpad.ui.panel.PanelsHost
 import io.github.dizag.trackpad.ui.settings.SettingsActivity
 import io.github.dizag.trackpad.ui.settings.SettingsHost
 
-/** The trackpad or a panel of keys, with the dictation strip above and the state of the link under. */
-class MainActivity : Activity() {
+/** The trackpad or a panel of keys, with the strip above or beside it and the state of the link under. */
+class MainActivity : TranslatedActivity() {
     private val host get() = application as ScreenHost
     private val dictationHost get() = application as DictationHost
     private val firstConnect by lazy {
@@ -26,7 +27,9 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.bar_content).visibility = if (it is LinkState.Connected) View.GONE else View.VISIBLE
     }
 
-    private val showDictation: (String) -> Unit = { findViewById<StripView>(R.id.strip).show(it) }
+    private val showDictation: (DictationNote?) -> Unit = {
+        findViewById<StripView>(R.id.strip).show(describe(it))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,7 +39,6 @@ class MainActivity : Activity() {
         pad.connect(touch)
         findViewById<ButtonBarView>(R.id.buttons).connect(host.buttons)
         val strip = findViewById<StripView>(R.id.strip)
-        strip.padForTopInsets()
         val mic = dictationHost.mic
         strip.connect(
             StripControls(dictationHost.dictation, mic::isGranted, { mic.request(this) }, ::openSettings),
@@ -54,9 +56,16 @@ class MainActivity : Activity() {
             panelsHost.appHidden,
             touch::drop,
         )
-        findViewById<View>(R.id.bar).padForBottomInsets()
+        savedInstanceState?.getString(PANEL)?.let { panels.restore(PanelId.valueOf(it)) }
+        strip.connectSettings(::openSettings)
+        padForSystemBars()
         findViewById<View>(R.id.new_computer).setOnClickListener { host.pairing.begin(this) }
-        findViewById<View>(R.id.open_settings).setOnClickListener { openSettings() }
+    }
+
+    /** A turn of the phone makes the screen anew; the panel in use stays. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(PANEL, panels.shown.name)
     }
 
     override fun onStart() {
@@ -106,6 +115,14 @@ class MainActivity : Activity() {
         dictationHost.mic.onPermissionResult(requestCode, grantResults)
     }
 
+    /** Each part keeps clear of the bars and the cutout only at the sides of the screen it touches. */
+    private fun padForSystemBars() {
+        val beside = resources.getBoolean(R.bool.strip_at_side)
+        findViewById<View>(R.id.strip).padForSystemBars(atRight = !beside, atBottom = beside)
+        findViewById<View>(R.id.panels).padForSystemBars(atLeft = !beside, atTop = beside, atBottom = false)
+        findViewById<View>(R.id.bar).padForSystemBars(atLeft = !beside, atTop = false)
+    }
+
     private fun showButtons() {
         val wanted = (application as SettingsHost).settingsStore.current.visibleButtons
         findViewById<View>(R.id.buttons).visibility = if (wanted) View.VISIBLE else View.GONE
@@ -115,4 +132,8 @@ class MainActivity : Activity() {
     private fun openSettings() = startActivity(
         Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
     )
+
+    private companion object {
+        const val PANEL = "panel"
+    }
 }

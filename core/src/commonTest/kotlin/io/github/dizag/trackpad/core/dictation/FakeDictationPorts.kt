@@ -4,6 +4,7 @@ import io.github.dizag.trackpad.core.Buzz
 import io.github.dizag.trackpad.core.Haptics
 import io.github.dizag.trackpad.core.output.KeyOut
 import io.github.dizag.trackpad.core.output.KeyStep
+import io.github.dizag.trackpad.core.typing.SpokenLanguage
 
 /** A microphone the test drives: [ready] and [fail] answer the latest start. */
 class FakeRecorder : Recorder {
@@ -32,13 +33,15 @@ class FakeRecorder : Recorder {
 /** Keeps every request; the test answers them by number, the first being 0. */
 class FakeRecognizer : SpeechRecognizer {
     val heard = mutableListOf<FloatArray>()
+    val languages = mutableListOf<SpokenLanguage>()
     private val answers = mutableListOf<(Recognition) -> Unit>()
 
     /** When set, a request is answered before [recognize] returns. */
     var atOnce: String? = null
 
-    override fun recognize(samples: FloatArray, onResult: (Recognition) -> Unit) {
+    override fun recognize(samples: FloatArray, spoken: SpokenLanguage, onResult: (Recognition) -> Unit) {
         heard += samples
+        languages += spoken
         answers += onResult
         atOnce?.let { onResult(Recognition.Text(it)) }
     }
@@ -49,11 +52,13 @@ class FakeRecognizer : SpeechRecognizer {
 }
 
 class FakeStatus : StatusSink {
-    val shown = mutableListOf<String>()
-    val field: String? get() = shown.lastOrNull()
+    val shown = mutableListOf<DictationNote>()
 
-    override fun show(text: String) {
-        shown += text
+    /** The last note; a dictated text as itself, which is easier to compare. */
+    val field: Any? get() = shown.lastOrNull().let { if (it is DictationNote.Text) it.text else it }
+
+    override fun show(note: DictationNote) {
+        shown += note
     }
 }
 
@@ -71,7 +76,11 @@ class FakeKeyOut : KeyOut {
     val batches = mutableListOf<List<KeyStep>>()
     private val pending = ArrayDeque<(Boolean) -> Unit>()
 
-    override fun submit(batch: List<KeyStep>, onDone: (completed: Boolean) -> Unit) {
+    override fun submit(
+        batch: List<KeyStep>,
+        onSent: (steps: Int) -> Unit,
+        onDone: (completed: Boolean) -> Unit,
+    ) {
         batches += batch
         if (atOnce) onDone(true) else pending += onDone
     }

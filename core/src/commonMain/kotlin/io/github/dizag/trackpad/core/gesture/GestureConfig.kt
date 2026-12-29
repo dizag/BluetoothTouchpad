@@ -7,8 +7,8 @@ package io.github.dizag.trackpad.core.gesture
  * a longer silence it was still, so its speed is not judged over the whole silence.
  *
  * A finger that rests for [holdMs] is held; with [holdDrag] it then drags. A drag survives a lift
- * of up to [dragLiftGraceMs]. With [fastDrag] a tap waits [fastDragWaitMs] for a second touch that
- * drags. Several fingers that are up within [multiTapMaxMs] without moving have tapped; three
+ * of up to [dragLiftGraceMs]. With [tapDrag] a touch that lands within [tapDragMs] of a tap
+ * drags too. Several fingers that are up within [multiTapMaxMs] without moving have tapped; three
  * swipe after [swipeDp]; two pinch after their distance changes by [pinchStartDp] and zoom a step
  * for every [zoomStepDp], or scroll after both move [scrollStartDp] the same way. The speed a scroll
  * ends with is judged over the last [velocityWindowMs].
@@ -27,6 +27,6 @@ data class GestureConfig(
     val scrollStartDp: Float = 8f,
     val velocityWindowMs: Long = 40,
     val holdDrag: Boolean = true,
-    val fastDrag: Boolean = false,
-    val fastDragWaitMs: Long = 200,
+    val tapDrag: Boolean = true,
+    val tapDragMs: Long = 200,
 )

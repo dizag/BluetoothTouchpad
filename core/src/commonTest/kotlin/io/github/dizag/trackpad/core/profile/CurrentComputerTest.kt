@@ -79,16 +79,26 @@ class CurrentComputerTest {
     @Test
     fun theLanguageOfAStoredComputerIsSaved() {
         computer.onState(toPc)
-        computer.saveLanguage(Language.BULGARIAN)
+        computer.saveLanguage(pc.id, Language.BULGARIAN)
         assertEquals(Language.BULGARIAN, computer.profile().current)
         assertEquals(pc.copy(current = Language.BULGARIAN), store.profiles[pc.id])
     }
 
+    /** Typing cut short by a lost link says so only after the computer is gone. */
+    @Test
+    fun theLanguageOfAComputerThatIsGoneIsStillSaved() {
+        computer.onState(toPc)
+        computer.onState(LinkState.Waiting)
+        computer.saveLanguage(pc.id, Language.BULGARIAN)
+        computer.onState(toPc)
+        assertEquals(Language.BULGARIAN, computer.profile().current)
+    }
+
     @Test
     fun noProfileIsStoredJustForALanguage() {
-        computer.saveLanguage(Language.BULGARIAN)
+        computer.saveLanguage(toOther.host, Language.BULGARIAN)
         computer.onState(toOther)
-        computer.saveLanguage(Language.BULGARIAN)
+        computer.saveLanguage(toOther.host, Language.BULGARIAN)
         assertFalse(computer.isKnown(toOther.host))
         assertEquals(setOf(pc.id), store.profiles.keys.toSet())
     }
@@ -130,7 +140,7 @@ class CurrentComputerTest {
     @Test
     fun anEditChangesWhatIsStoredNow() {
         computer.onState(toPc)
-        computer.saveLanguage(Language.BULGARIAN)
+        computer.saveLanguage(pc.id, Language.BULGARIAN)
         computer.edit(pc.id) { it.copy(os = HostOs.LINUX_KDE) }
         val expected = pc.copy(os = HostOs.LINUX_KDE, current = Language.BULGARIAN)
         assertEquals(expected, computer.profile())
@@ -186,7 +196,7 @@ class CurrentComputerTest {
     fun aLanguageGuessDoesNotBringAForgottenComputerBack() {
         computer.onState(toPc)
         computer.forget(pc.id)
-        computer.saveLanguage(Language.BULGARIAN)
+        computer.saveLanguage(pc.id, Language.BULGARIAN)
         assertEquals(emptySet<HostId>(), store.profiles.keys.toSet())
     }
 

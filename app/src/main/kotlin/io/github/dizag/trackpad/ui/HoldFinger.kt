@@ -1,7 +1,14 @@
 package io.github.dizag.trackpad.ui
 
-/** A button held by one finger: the one that pressed it. Others change nothing. */
-class HoldFinger(private val actions: TalkActions) {
+/**
+ * A button held by one finger: the one that pressed it. Others change nothing. A hold ends either
+ * with [onUp], when that finger lifts, or with [onCancel], when something else interrupts it.
+ */
+class HoldFinger(
+    private val onDown: () -> Unit,
+    private val onUp: () -> Unit,
+    private val onCancel: () -> Unit,
+) {
     private var finger: Int? = null
 
     val isHeld: Boolean get() = finger != null
@@ -9,16 +16,19 @@ class HoldFinger(private val actions: TalkActions) {
     fun down(id: Int) {
         if (isHeld) return
         finger = id
-        actions.talkDown()
+        onDown()
     }
 
     fun up(id: Int) {
-        if (id == finger) cancel()
+        if (id == finger) end(onUp)
     }
 
     fun cancel() {
-        if (!isHeld) return
+        if (isHeld) end(onCancel)
+    }
+
+    private fun end(tell: () -> Unit) {
         finger = null
-        actions.talkUp()
+        tell()
     }
 }

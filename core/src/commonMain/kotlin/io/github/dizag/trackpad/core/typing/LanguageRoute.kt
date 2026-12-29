@@ -4,7 +4,7 @@ import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.output.KeyStep
 
 /**
- * What goes around a Bulgarian text: [before] it and [after] it. [leaves] is the language the
+ * What goes around a text in one language: [before] it and [after] it. [leaves] is the language the
  * computer is then in, or null if nothing can be said about it.
  */
 internal data class LanguageRoute(
@@ -16,31 +16,45 @@ internal data class LanguageRoute(
 /** The computer takes a moment to change its language. */
 private const val SWITCH_PAUSE_MS = 120L
 
-internal fun LanguageSwitch.route(current: Language, usual: Language): LanguageRoute {
-    val returns = usual != Language.BULGARIAN
-    return when (this) {
-        LanguageSwitch.Manual -> LanguageRoute(emptyList(), emptyList(), null)
-        is LanguageSwitch.Toggle -> LanguageRoute(
-            before = if (current != Language.BULGARIAN) toBulgarianSteps(stroke) else emptyList(),
-            after = if (returns) listOf(KeyStep.Tap(stroke)) else emptyList(),
-            leaves = usual,
-        )
-        // The combination does nothing if Bulgarian is already on, so when the computer is not
-        // usually in Bulgarian it is sent without trusting the guess.
-        is LanguageSwitch.Direct -> {
-            val wayBack = back.takeIf { returns }
-            LanguageRoute(
-                before = if (returns || current != Language.BULGARIAN) {
-                    toBulgarianSteps(toBulgarian)
-                } else {
-                    emptyList()
-                },
-                after = listOfNotNull(wayBack?.let { KeyStep.Tap(it) }),
-                leaves = if (wayBack != null) usual else Language.BULGARIAN,
-            )
-        }
-    }
+/** The way to [target] and back to the [usual] language, [current] being where it is thought to be now. */
+internal fun LanguageSwitch.route(
+    target: Language,
+    current: Language,
+    usual: Language,
+): LanguageRoute = when (this) {
+    LanguageSwitch.Manual -> NO_ROUTE
+    is LanguageSwitch.Toggle -> LanguageRoute(
+        before = if (current != target) switchSteps(stroke) else emptyList(),
+        after = if (usual != target) listOf(KeyStep.Tap(stroke)) else emptyList(),
+        leaves = usual,
+    )
+    is LanguageSwitch.Direct -> directRoute(target, usual)
 }
 
-private fun toBulgarianSteps(stroke: KeyStroke) =
+private val NO_ROUTE = LanguageRoute(emptyList(), emptyList(), null)
+
+/**
+ * A combination of its own does nothing if its language is already on, so it is always sent, whatever
+ * the guess. Without a combination back from Bulgarian there is no way to the other language: the
+ * owner switches by hand.
+ */
+private fun LanguageSwitch.Direct.directRoute(
+    target: Language,
+    usual: Language,
+): LanguageRoute {
+    val there = strokeTo(target) ?: return NO_ROUTE
+    val wayBack = if (usual != target) strokeTo(usual) else null
+    return LanguageRoute(
+        before = switchSteps(there),
+        after = listOfNotNull(wayBack?.let { KeyStep.Tap(it) }),
+        leaves = if (wayBack != null) usual else target,
+    )
+}
+
+private fun LanguageSwitch.Direct.strokeTo(language: Language): KeyStroke? = when (language) {
+    Language.BULGARIAN -> toBulgarian
+    Language.OTHER -> back
+}
+
+private fun switchSteps(stroke: KeyStroke) =
     listOf(KeyStep.Tap(stroke), KeyStep.Pause(SWITCH_PAUSE_MS))

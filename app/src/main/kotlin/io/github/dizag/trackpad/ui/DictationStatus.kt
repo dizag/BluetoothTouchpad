@@ -1,29 +1,19 @@
 package io.github.dizag.trackpad.ui
 
+import io.github.dizag.trackpad.core.dictation.DictationNote
 import io.github.dizag.trackpad.core.dictation.StatusSink
 import java.util.concurrent.Executor
 
 /**
- * The last text about dictation, for the screens. Shown from any thread; observers are added,
- * removed and called on the thread of [screens].
+ * The last note about dictation, for the screens; null before the first one. Shown from any
+ * thread; observers are added, removed and called on the thread of [screens].
  */
-class DictationStatus(private val screens: Executor) : StatusSink {
-    @Volatile
-    private var text = ""
+class DictationStatus(screens: Executor) : StatusSink {
+    private val last = ScreenValue<DictationNote?>(screens, null)
 
-    private val observers = mutableSetOf<(String) -> Unit>()
+    fun observe(observer: (DictationNote?) -> Unit) = last.observe(observer)
 
-    fun observe(observer: (String) -> Unit) {
-        observers += observer
-        observer(text)
-    }
+    fun stopObserving(observer: (DictationNote?) -> Unit) = last.stopObserving(observer)
 
-    fun stopObserving(observer: (String) -> Unit) {
-        observers -= observer
-    }
-
-    override fun show(text: String) {
-        this.text = text
-        screens.execute { observers.forEach { it(this.text) } }
-    }
+    override fun show(note: DictationNote) = last.set(note)
 }

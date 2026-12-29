@@ -36,8 +36,7 @@ class CurrentComputer(
     }
 
     override fun edit(id: HostId, change: (ComputerProfile) -> ComputerProfile) {
-        val now = (if (id == connection?.host) saved else store.load(id)) ?: return
-        save(change(now))
+        save(change(stored(id) ?: return))
     }
 
     override fun forget(id: HostId) {
@@ -47,11 +46,12 @@ class CurrentComputer(
     }
 
     /**
-     * Keeps the guess of the connected computer's language. Without a stored profile nothing
+     * Keeps the guess of the language of [id], connected or not. Without a stored profile nothing
      * happens: storing one would keep the first-connect question from ever being asked.
      */
-    fun saveLanguage(language: Language) {
-        saved?.let { save(it.copy(current = language)) }
+    fun saveLanguage(id: HostId, language: Language) {
+        val now = stored(id) ?: return
+        if (now.current != language) save(now.copy(current = language))
     }
 
     override fun onState(s: LinkState) {
@@ -65,6 +65,9 @@ class CurrentComputer(
     override fun onFineScroll(enabled: Boolean) = Unit
 
     override fun onCapsLock(on: Boolean) = Unit
+
+    private fun stored(id: HostId): ComputerProfile? =
+        if (id == connection?.host) saved else store.load(id)
 
     private fun telling(change: () -> Unit) {
         val before = profile()

@@ -26,6 +26,9 @@ interface SettingsNavigation {
 
     fun rename(title: CharSequence)
 
+    /** Everything seen is to be written again in the language just chosen. */
+    fun languageChanged()
+
     fun close()
 }
 
@@ -69,6 +72,9 @@ val settingsEntries = listOf(
             host.computers,
             host.newComputerAnswers,
         )
+    },
+    SettingsEntry("language", R.string.settings_language) { host, request ->
+        LanguageScreen(host.languageStore, request.navigation)
     },
     SettingsEntry(COMPUTER_SCREEN, R.string.settings_computer, listed = false) { host, request ->
         ComputerScreen(

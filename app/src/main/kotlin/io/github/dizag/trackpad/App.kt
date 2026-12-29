@@ -21,6 +21,7 @@ import io.github.dizag.trackpad.core.command.CommandTable
 import io.github.dizag.trackpad.core.command.GestureShortcuts
 import io.github.dizag.trackpad.core.command.SwipeMapping
 import io.github.dizag.trackpad.core.dictation.DictationActions
+import io.github.dizag.trackpad.core.dictation.DictationNote
 import io.github.dizag.trackpad.core.gesture.GestureConfig
 import io.github.dizag.trackpad.core.gesture.GestureRecognizer
 import io.github.dizag.trackpad.core.hid.CapsLock
@@ -51,6 +52,7 @@ import io.github.dizag.trackpad.core.typing.ProbeRun
 import io.github.dizag.trackpad.core.typing.ProbeState
 import io.github.dizag.trackpad.core.typing.Typist
 import io.github.dizag.trackpad.storage.JsonProfileStore
+import io.github.dizag.trackpad.storage.PreferencesLanguageStore
 import io.github.dizag.trackpad.storage.PreferencesSettingsStore
 import io.github.dizag.trackpad.ui.AnswersFromSettings
 import io.github.dizag.trackpad.ui.ComputerList
@@ -60,6 +62,7 @@ import io.github.dizag.trackpad.ui.FirstConnect
 import io.github.dizag.trackpad.ui.FirstConnectBridge
 import io.github.dizag.trackpad.ui.FirstConnectHost
 import io.github.dizag.trackpad.ui.HiddenSignal
+import io.github.dizag.trackpad.ui.LanguageStore
 import io.github.dizag.trackpad.ui.LinkStatus
 import io.github.dizag.trackpad.ui.PairedList
 import io.github.dizag.trackpad.ui.ScreenComputers
@@ -201,6 +204,9 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     override val settingsStore: SettingsStore by lazy {
         PreferencesSettingsStore { getSharedPreferences("settings", MODE_PRIVATE) }
     }
+    override val languageStore: LanguageStore by lazy {
+        PreferencesLanguageStore { getSharedPreferences("language", MODE_PRIVATE) }
+    }
     override val computers: ComputerList get() = knownComputers
     override val pairedComputers: PairedList by lazy {
         ScreenPairedComputers(core, mainExecutor, BondedComputers(access, bondedDevices))
@@ -219,7 +225,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     override val dictation: DictationActions get() = dictationParts.input
     override val dictationStatus by lazy { DictationStatus(mainExecutor) }
     override val mic: MicPermission by lazy {
-        MicAccess(this) { dictationStatus.show(getString(R.string.mic_refused)) }
+        MicAccess(this) { dictationStatus.show(DictationNote.MicRefused) }
     }
 
     override val panelActions: PanelActions get() = panels.actions

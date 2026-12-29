@@ -11,6 +11,9 @@ class TrackpadView(context: Context, attrs: AttributeSet?) : View(context, attrs
     private var input: TouchInput? = null
     private var converter: TouchConverter? = null
 
+    /** Fingers are on this surface. */
+    private var touched = false
+
     fun connect(input: TouchInput) {
         this.input = input
         converter = TouchConverter(resources.displayMetrics.density, input)
@@ -20,6 +23,7 @@ class TrackpadView(context: Context, attrs: AttributeSet?) : View(context, attrs
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) requestUnbufferedDispatch(event)
+        touched = event.actionMasked != MotionEvent.ACTION_UP && event.actionMasked != MotionEvent.ACTION_CANCEL
         converter?.accept(MotionEventSource(event))
         return true
     }
@@ -28,6 +32,13 @@ class TrackpadView(context: Context, attrs: AttributeSet?) : View(context, attrs
         super.onWindowFocusChanged(hasWindowFocus)
         // Only the surface that is shown has a touch to cancel.
         if (!hasWindowFocus && isShown) input?.onCancel()
+    }
+
+    /** Turning the phone takes the surface away from under the fingers. */
+    override fun onDetachedFromWindow() {
+        if (touched) input?.onCancel()
+        touched = false
+        super.onDetachedFromWindow()
     }
 
     /** A swipe from the side edges moves the cursor instead of going back. */

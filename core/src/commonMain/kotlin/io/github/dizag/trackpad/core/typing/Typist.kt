@@ -1,18 +1,20 @@
 package io.github.dizag.trackpad.core.typing
 
 import io.github.dizag.trackpad.core.CaretListener
+import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.output.KeyOut
+import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 
 /** How a text went; [skipped] are the characters the layout has no key for. */
 data class TypeResult(val completed: Boolean, val skipped: String)
 
-/** Types Bulgarian text on the computer, one batch at a time, and takes the last one back. */
+/** Types text on the computer, one batch at a time, and takes the last one back. */
 class Typist(
     private val out: KeyOut,
     private val profile: () -> ComputerProfile,
-    private val saveLanguage: (Language) -> Unit,
+    private val saveLanguage: (HostId, Language) -> Unit,
     capsLock: () -> Boolean,
     newLine: () -> KeyStroke,
 ) : CaretListener {
@@ -23,10 +25,21 @@ class Typist(
     /** False while a text is typed or taken back, or waits for that. */
     val isIdle: Boolean get() = turns.isIdle
 
-    fun type(text: String, onDone: (TypeResult) -> Unit) = turns.add(
+    fun type(text: String, language: Language, onDone: (TypeResult) -> Unit) = turns.add(
         Turn(
-            start = { over -> send(text, profile(), erase = 0, over, onDone) },
+            start = { over -> send(text, language, profile(), erase = 0, over, onDone) },
             drop = { onDone(TypeResult(completed = false, skipped = "")) },
+        ),
+    )
+
+    /** Presses [stroke] in its turn. It takes the caret away from the last dictation. */
+    fun press(stroke: KeyStroke, onDone: (completed: Boolean) -> Unit) = turns.add(
+        Turn(
+            start = { over ->
+                last.caretMoved()
+                out.submit(listOf(KeyStep.Tap(stroke))) { completed -> over(completed) { onDone(completed) } }
+            },
+            drop = { onDone(false) },
         ),
     )
 
@@ -52,7 +65,7 @@ class Typist(
                 start = { over ->
                     val now = profile()
                     val guess = now.copy(current = now.current.other())
-                    send(dictation.text, guess, erase = dictation.typed, over) {}
+                    send(dictation.text, dictation.language, guess, erase = dictation.typed, over) {}
                 },
                 drop = {},
             ),
@@ -67,20 +80,22 @@ class Typist(
 
     private fun send(
         text: String,
+        language: Language,
         target: ComputerProfile,
         erase: Int,
         over: TurnOver,
         onDone: (TypeResult) -> Unit,
     ) {
-        val plan = planner.plan(text, target, erase)
+        val plan = planner.plan(text, language, target, erase)
         if (plan.typed == 0) {
             return over(true) { onDone(TypeResult(completed = true, plan.skipped)) }
         }
         last.started()
-        out.submit(plan.steps) { completed ->
-            last.ended(Dictation(text, plan.typed).takeIf { completed })
-            val leaves = plan.leaves
-            if (completed && leaves != null && leaves != profile().current) saveLanguage(leaves)
+        var sent = 0
+        out.submit(plan.steps, onSent = { sent = it }) { completed ->
+            last.ended(Dictation(text, language, plan.typed).takeIf { completed })
+            // Also when cut short; the computer may be gone by then, so it is named.
+            plan.languageAfter(sent)?.let { saveLanguage(target.id, it) }
             over(completed) { onDone(TypeResult(completed, plan.skipped)) }
         }
     }

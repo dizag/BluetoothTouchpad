@@ -1,6 +1,9 @@
 package io.github.dizag.trackpad
 
 import io.github.dizag.trackpad.core.dictation.DictationActions
+import io.github.dizag.trackpad.core.typing.SpokenLanguage
+import io.github.dizag.trackpad.core.typing.SpokenLanguage.ENGLISH
+import io.github.dizag.trackpad.core.typing.SpokenLanguage.FRENCH
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -9,12 +12,20 @@ class CoreDictationInputTest {
     private val queue = ManualQueue()
     private var asked = 0
     private val target = object : DictationActions {
-        override fun press() {
-            calls.add("press")
+        override fun press(spoken: SpokenLanguage) {
+            calls.add("press $spoken")
         }
 
-        override fun release() {
-            calls.add("release")
+        override fun release(spoken: SpokenLanguage) {
+            calls.add("release $spoken")
+        }
+
+        override fun cancel(spoken: SpokenLanguage) {
+            calls.add("cancel $spoken")
+        }
+
+        override fun enter() {
+            calls.add("enter")
         }
 
         override fun undo() {
@@ -32,13 +43,15 @@ class CoreDictationInputTest {
 
     @Test
     fun everythingIsDoneOnTheQueueInOrder() {
-        input.press()
-        input.release()
+        input.press(ENGLISH)
+        input.release(FRENCH)
+        input.cancel(ENGLISH)
+        input.enter()
         input.undo()
         input.retype()
         assertEquals(emptyList(), calls)
         assertEquals(0, asked) // the target belongs to the queue's thread
         queue.runAll()
-        assertEquals(listOf("press", "release", "undo", "retype"), calls)
+        assertEquals(listOf("press ENGLISH", "release FRENCH", "cancel ENGLISH", "enter", "undo", "retype"), calls)
     }
 }

@@ -10,7 +10,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 import io.github.dizag.trackpad.R
 
-/** The one-line field: shows a text and follows the first finger put on it. */
+/** The field: shows a text and follows the first finger put on it. */
 class FieldView(context: Context, attrs: AttributeSet?) : TextView(context, attrs) {
     private var gesture: FieldGesture? = null
     private var actions: FieldActions? = null
@@ -24,26 +24,29 @@ class FieldView(context: Context, attrs: AttributeSet?) : TextView(context, attr
         this.actions = actions
     }
 
-    // The hold is timed from the touches; a screen reader gets it as a named action.
+    // Taps and holds are told from the touches; a screen reader gets them as named actions.
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
         if (text.isEmpty()) info.contentDescription = context.getString(R.string.field_description)
+        info.isClickable = true
+        info.addNamed(AccessibilityNodeInfo.ACTION_CLICK, R.string.press_enter_action)
         info.isLongClickable = true
-        info.addAction(
-            AccessibilityNodeInfo.AccessibilityAction(
-                AccessibilityNodeInfo.ACTION_LONG_CLICK,
-                context.getString(R.string.open_settings_action),
-            ),
-        )
+        info.addNamed(AccessibilityNodeInfo.ACTION_LONG_CLICK, R.string.open_settings_action)
     }
 
+    private fun AccessibilityNodeInfo.addNamed(action: Int, name: Int) =
+        addAction(AccessibilityNodeInfo.AccessibilityAction(action, context.getString(name)))
+
     override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
-        if (action != AccessibilityNodeInfo.ACTION_LONG_CLICK) return super.performAccessibilityAction(action, arguments)
-        actions?.held()
+        when (action) {
+            AccessibilityNodeInfo.ACTION_CLICK -> actions?.tapped()
+            AccessibilityNodeInfo.ACTION_LONG_CLICK -> actions?.held()
+            else -> return super.performAccessibilityAction(action, arguments)
+        }
         return true
     }
 
-    // Swipes and holds are not clicks.
+    // The gesture tells a tap from a swipe and a hold.
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {

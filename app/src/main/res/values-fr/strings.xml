@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="new_computer">Nouvel ordinateur</string>
+
+    <string name="first_connect_title">Nouvel ordinateur : %1$s</string>
+    <string name="save">Enregistrer</string>
+    <string name="not_now">Plus tard</string>
+    <string name="computer_system">Système</string>
+    <string name="computer_layout">Disposition bulgare</string>
+    <string name="layout_phonetic_traditional">Phonétique (traditionnelle)</string>
+    <string name="layout_phonetic_new">Phonétique (nouvelle)</string>
+    <string name="layout_bds">BDS (norme bulgare)</string>
+    <string name="european_keyboard">« § » apparaît à la place d’une lettre</string>
+    <string name="european_keyboard_note">activez si un Mac écrit « § » au lieu de « ч » ou « ю »</string>
+    <string name="computer_switch">Comment l’ordinateur change de langue</string>
+    <string name="switch_manual">À la main</string>
+
+    <string name="talk_bulgarian_description">Maintenir et parler en bulgare</string>
+    <string name="talk_english_description">Maintenir et parler en anglais</string>
+    <string name="talk_french_description">Maintenir et parler en français</string>
+
+    <string name="note_listening">j’écoute</string>
+    <string name="note_nothing_heard">rien entendu</string>
+    <string name="note_interrupted">interrompu, répétez</string>
+    <string name="note_no_model">le modèle vocal n’est pas chargé</string>
+    <string name="note_mic_unavailable">le micro n’est pas disponible</string>
+    <string name="note_mic_refused">autorisez le micro dans les réglages du téléphone</string>
+    <string name="note_no_link">pas de connexion</string>
+    <string name="note_skipped">ignorés : %1$s</string>
+    <string name="note_deleted">effacé</string>
+    <string name="note_still_typing">saisie en cours</string>
+    <string name="note_caret_elsewhere">le curseur a été déplacé</string>
+
+    <string name="panel_arrows">Flèches</string>
+    <string name="panel_numbers">Chiffres</string>
+
+    <string name="key_word_description">Se déplacer par mots</string>
+    <string name="key_up_description">Flèche haut</string>
+    <string name="key_down_description">Flèche bas</string>
+    <string name="key_left_description">Flèche gauche</string>
+    <string name="key_right_description">Flèche droite</string>
+    <string name="key_backspace_description">Effacer en arrière</string>
+    <string name="key_divide_description">Diviser</string>
+    <string name="key_times_description">Multiplier</string>
+    <string name="key_minus_description">Moins</string>
+    <string name="key_plus_description">Plus</string>
+    <string name="key_comma_description">Virgule</string>
+    <string name="key_point_description">Point</string>
+
+    <string name="settings">Réglages</string>
+    <string name="cursor_speed">Vitesse du curseur</string>
+    <string name="cursor_acceleration">Accélération du curseur</string>
+    <string name="speed_reset">Rétablir %1$s</string>
+
+    <string name="settings_touch">Toucher</string>
+    <string name="hold_drag">Maintenir pour glisser</string>
+    <string name="tap_drag">Toucher, puis glisser</string>
+    <string name="tap_drag_note">touchez, retouchez aussitôt et bougez : glisse, et dans un texte sélectionne des mots entiers</string>
+    <string name="visible_buttons">Boutons gauche et droit visibles</string>
+    <string name="three_fingers">Trois doigts sur le côté</string>
+    <string name="three_fingers_desktops">Changer de bureau</string>
+    <string name="three_fingers_navigate">Précédent et suivant</string>
+    <string name="key_vibration">Vibrer à chaque touche</string>
+
+    <string name="settings_scroll">Défilement</string>
+    <string name="scroll_speed">Vitesse de défilement</string>
+    <string name="scroll_inertia">Inertie</string>
+    <string name="scroll_invert">Sens inverse</string>
+
+    <string name="settings_dictation">Dictée</string>
+    <string name="spoken_punctuation">Ponctuation dictée en bulgare</string>
+    <string name="new_line">Nouvelle ligne</string>
+    <string name="new_line_enter_note">peut envoyer le message dans une discussion</string>
+
+    <string name="settings_language">Langue / Language</string>
+    <string name="app_language">Langue de l’application</string>
+
+    <string name="left_button">Bouton gauche</string>
+    <string name="left_button_label">Gauche</string>
+    <string name="right_button">Bouton droit</string>
+    <string name="right_button_label">Droit</string>
+
+    <string name="state_starting">Préparation du Bluetooth…</string>
+    <string name="state_unsupported">Ce téléphone ne peut pas servir de souris Bluetooth. Le fabricant a désactivé cette fonction et l’application ne peut pas l’activer.</string>
+    <string name="state_bluetooth_off">Le Bluetooth est désactivé.</string>
+    <string name="state_no_permission">Pas d’autorisation Bluetooth. Appuyez sur « Nouvel ordinateur ».</string>
+    <string name="state_busy">Une autre application sert déjà de souris ou de clavier Bluetooth. Fermez-la et rouvrez « Touchpad ».</string>
+    <string name="state_waiting">Aucun ordinateur connecté.</string>
+    <string name="state_connecting">Connexion à l’ordinateur…</string>
+    <string name="state_connected">Connecté à %1$s.</string>
+
+    <string name="settings_computers">Ordinateurs</string>
+    <string name="settings_computer">Ordinateur</string>
+    <string name="settings_probe">Texte d’essai</string>
+
+    <string name="no_computers">Aucun ordinateur enregistré. Appuyez sur « Nouvel ordinateur » et choisissez le téléphone dans les réglages Bluetooth de l’ordinateur.</string>
+    <string name="computer_connected">%1$s · connecté</string>
+    <string name="computer_without_profile">L’ordinateur connecté « %1$s » n’a pas encore de réglages.</string>
+    <string name="describe_computer">Indiquer le type d’ordinateur</string>
+    <string name="computer_gone">Cet ordinateur n’est plus enregistré.</string>
+    <string name="connect">Connecter</string>
+    <string name="connect_to">Connecter « %1$s »</string>
+    <string name="usual_language">Langue habituelle</string>
+    <string name="language_now">L’ordinateur est maintenant en</string>
+    <string name="language_bulgarian">bulgare</string>
+    <string name="language_other">une autre langue</string>
+
+    <string name="switch_own">Combinaison personnalisée</string>
+    <string name="switch_direct">Directement en bulgare (recommandé)</string>
+    <string name="switch_to_bulgarian">Combinaison pour le bulgare</string>
+    <string name="switch_back">Combinaison de retour</string>
+    <string name="combination_row">Combinaison : %1$s</string>
+    <string name="to_bulgarian_row">Vers le bulgare : %1$s</string>
+    <string name="back_row">Retour : %1$s</string>
+    <string name="none">aucune</string>
+    <string name="no_back">Sans retour</string>
+    <string name="no_key">sans touche</string>
+    <string name="key_choice">Touche</string>
+    <string name="cancel">Annuler</string>
+
+    <string name="word_button">Le bouton des mots près des flèches envoie</string>
+
+    <string name="own_keys">Touches des gestes</string>
+    <string name="key_row_default">%1$s : %2$s (par défaut)</string>
+    <string name="key_row_own">%1$s : %2$s (personnalisé)</string>
+    <string name="key_default">%1$s : rétablir par défaut (%2$s)</string>
+    <string name="command_desktop_left">Bureau de gauche</string>
+    <string name="command_desktop_right">Bureau de droite</string>
+    <string name="command_overview">Toutes les fenêtres</string>
+    <string name="command_show_desktop">Afficher le bureau</string>
+    <string name="command_back">Précédent</string>
+    <string name="command_forward">Suivant</string>
+    <string name="command_zoom_in">Agrandir</string>
+    <string name="command_zoom_out">Réduire</string>
+
+    <string name="forget_computer">Oublier l’ordinateur</string>
+    <string name="forget_title">Oublier « %1$s » ?</string>
+    <string name="forget_message">Seules les données de l’application sont effacées. L’association elle-même se supprime dans les réglages Bluetooth du téléphone.</string>
+    <string name="forget">Oublier</string>
+
+    <string name="probe_not_connected">Aucun ordinateur connecté. Le texte d’essai n’est saisi que sur un ordinateur connecté.</string>
+    <string name="probe_instruction">Passez l’ordinateur en bulgare et ouvrez un document vide.</string>
+    <string name="probe_type">Saisir les trois variantes</string>
+    <string name="probe_typing">Saisie…</string>
+    <string name="probe_dictating">Une dictée est en cours de saisie. Attendez et réessayez.</string>
+    <string name="probe_question">Quelle ligne est correcte ?</string>
+    <string name="probe_saved">Disposition enregistrée : %1$s.</string>
+
+    <string name="permission_refused">L’autorisation Bluetooth a été refusée. Autorisez « Appareils à proximité » sur la page de l’application dans les réglages du téléphone.</string>
+    <string name="open_app_settings">Vers les réglages</string>
+    <string name="field_description">Champ de dictée</string>
+    <string name="open_settings_action">Ouvrir les réglages</string>
+    <string name="press_enter_action">Appuyer sur Entrée sur l’ordinateur</string>
+</resources>

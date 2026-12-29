@@ -20,7 +20,8 @@ fun ViewGroup.addSpeedRow(
     val row = LayoutInflater.from(context).inflate(R.layout.row_speed, this, false)
     row.findViewById<TextView>(R.id.speed_name).setText(name)
     val slider = row.findViewById<SeekBar>(R.id.speed)
-    fun show(value: Float) = row.showSpeed(slider, context.getString(name), speedText(value))
+    val locale = resources.configuration.locales[0]
+    fun show(value: Float) = row.showSpeed(slider, context.getString(name), speedText(value, locale))
 
     slider.isSaveEnabled = false
     slider.max = scale.steps
@@ -38,7 +39,7 @@ fun ViewGroup.addSpeedRow(
         override fun onStopTrackingTouch(bar: SeekBar) = Unit
     })
     val reset = row.findViewById<Button>(R.id.speed_reset)
-    reset.text = context.getString(R.string.speed_reset, speedText(default))
+    reset.text = context.getString(R.string.speed_reset, speedText(default, locale))
     reset.setOnClickListener {
         slider.progress = scale.stepOf(default)
         // The step only comes close to it, and the slider may have been there already.

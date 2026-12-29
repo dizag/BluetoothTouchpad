@@ -2,26 +2,24 @@ package io.github.dizag.trackpad.speech
 
 import io.github.dizag.trackpad.TaskQueue
 import io.github.dizag.trackpad.core.dictation.Recognition
-import io.github.dizag.trackpad.core.dictation.SpeechRecognizer
 
 /**
- * Loads the engine once on [worker] and gives it the recordings there one by one. Each gets one
- * answer on [core], "" when there is nothing or the recognition failed. [report] gets the failures,
+ * Loads the engine once on [worker], when it is first needed or [prepare]d, and gives it the
+ * recordings there one by one. Each gets one answer on [core], "" when there is nothing or the recognition failed. [report] gets the failures,
  * never the words or the sound.
  */
 class QueuedRecognizer(
-    load: () -> SpeechEngine,
+    private val load: () -> SpeechEngine,
     private val worker: TaskQueue,
     private val core: TaskQueue,
     private val report: (String) -> Unit,
     private val quiet: QuietCheck = QuietCheck(),
-) : SpeechRecognizer {
+) : ModelRecognizer {
     /** Only the worker touches it. */
-    private var engine: SpeechEngine? = null
+    private val engine by lazy(LazyThreadSafetyMode.NONE) { attempt("Speech model not loaded", load) }
 
-    init {
-        worker.post { engine = attempt("Speech model not loaded", load) }
-    }
+    /** Loads the engine before anything is said. */
+    fun prepare() = worker.post { engine }
 
     override fun recognize(samples: FloatArray, onResult: (Recognition) -> Unit) = worker.post {
         val result = engine?.let { Recognition.Text(textOf(samples, it)) } ?: Recognition.NoModel

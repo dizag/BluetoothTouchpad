@@ -12,6 +12,7 @@ import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.profile.wordModInForce
 import io.github.dizag.trackpad.core.typing.LanguageSwitch
+import io.github.dizag.trackpad.core.typing.Language
 import io.github.dizag.trackpad.core.typing.Typist
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -28,7 +29,7 @@ class StickyModsTest {
     private val typist = Typist(
         UnlatchingKeyOut(output, mods),
         { profile },
-        {},
+        { _, _ -> },
         { false },
         { error("no new line") },
     )
@@ -241,7 +242,7 @@ class StickyModsTest {
     fun dictationClearsTheLatch() {
         tap(PanelMod.SHIFT)
         link.sent.clear()
-        typist.type("да") {}
+        typist.type("да", Language.BULGARIAN) {}
         sched.advanceBy(1000)
         assertEquals(listOf(Keyboard(0, 0)) + letters("да"), sent())
         assertEquals(emptySet(), lit)
@@ -249,7 +250,7 @@ class StickyModsTest {
 
     @Test
     fun undoAndRetypeClearTheLatch() {
-        typist.type("да") {}
+        typist.type("да", Language.BULGARIAN) {}
         sched.advanceBy(1000)
         tap(PanelMod.SHIFT)
         typist.retypeInOtherLanguage()
@@ -266,7 +267,7 @@ class StickyModsTest {
     @Test
     fun aModifierHeldThroughADictationGoesOutAndItsReleaseSendsNothing() {
         press(PanelMod.SHIFT)
-        typist.type("да") {}
+        typist.type("да", Language.BULGARIAN) {}
         assertEquals(emptySet(), lit)
         sched.advanceBy(1000)
         val count = link.sent.size
@@ -277,7 +278,7 @@ class StickyModsTest {
 
     @Test
     fun aModifierTouchedWhileADictationIsTypedDoesNotStayLit() {
-        typist.type("да") {}
+        typist.type("да", Language.BULGARIAN) {}
         sched.advanceBy(0)
         tap(PanelMod.SHIFT)
         sched.advanceBy(1000)

@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.ui.settings
 
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -37,15 +38,15 @@ class SpeedScaleTest {
 
     @Test
     fun neighbouringStepsReadDifferently() {
-        val values = (0..scale.steps).map { speedText(scale.speedAt(it)) }
+        val values = (0..scale.steps).map { speedText(scale.speedAt(it), Locale.ENGLISH) }
         assertEquals(values.size, values.distinct().size)
     }
 
     @Test
-    fun theValueIsWrittenWithADecimalComma() {
-        assertEquals("1,0×", speedText(1f))
-        assertEquals("0,25×", speedText(0.25f))
-        assertEquals("4,0×", speedText(4f))
-        assertEquals("1,03×", speedText(1.0281f))
+    fun theValueIsWrittenAsTheLanguageDoes() {
+        assertEquals("1.0×", speedText(1f, Locale.ENGLISH))
+        assertEquals("0.25×", speedText(0.25f, Locale.ENGLISH))
+        assertEquals("4,0×", speedText(4f, Locale.forLanguageTag("bg")))
+        assertEquals("1,03×", speedText(1.0281f, Locale.FRENCH))
     }
 }

@@ -46,6 +46,10 @@ class FieldGestureTest {
         override fun held() {
             done.add("held")
         }
+
+        override fun tapped() {
+            done.add("tapped")
+        }
     }
     private val gesture = FieldGesture(clock, slop = 8f, actions = actions)
 
@@ -100,20 +104,29 @@ class FieldGestureTest {
     }
 
     @Test
-    fun leavingTheSlopEndsTheHoldEvenIfTheFingerComesBack() {
+    fun leavingTheSlopEndsTheHoldAndTheTapEvenIfTheFingerComesBack() {
         gesture.down(100f, 10f)
         gesture.move(109f, 10f)
         gesture.move(100f, 10f)
         clock.advanceBy(1000)
+        gesture.up(100f, 10f)
         assertEquals(emptyList(), done)
     }
 
     @Test
-    fun aLiftedFingerIsNotHeld() {
+    fun aFingerLiftedInPlaceBeforeTheHoldIsATap() {
         gesture.down(100f, 10f)
         clock.advanceBy(100)
-        gesture.up(100f, 10f)
+        gesture.up(104f, 12f)
+        assertEquals(listOf("tapped"), done)
         clock.advanceBy(1000)
+        assertEquals(listOf("tapped"), done)
+    }
+
+    @Test
+    fun aFingerLiftedOutsideTheSlopIsNotATap() {
+        gesture.down(100f, 10f)
+        gesture.up(100f, 30f)
         assertEquals(emptyList(), done)
     }
 

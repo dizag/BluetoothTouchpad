@@ -4,9 +4,10 @@ plugins {
 
 // Neither is in git: tools/fetch-speech.sh puts them in place.
 val sherpaLibrary = "libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar"
-val speechFiles = listOf(sherpaLibrary) +
+val speechFiles = listOf(sherpaLibrary) + listOf("speech", "speech-latin").flatMap { model ->
     listOf("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")
-        .map { "src/main/assets/speech/$it" }
+        .map { "src/main/assets/$model/$it" }
+}
 
 android {
     namespace = "io.github.dizag.trackpad"
@@ -19,13 +20,13 @@ android {
         applicationId = "io.github.dizag.trackpad"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += "arm64-v8a" }
     }
 
-    // The model is read straight from the APK.
+    // The models are read straight from the APK.
     androidResources { noCompress += "onnx" }
     // The native libraries come ready; there is no NDK here to strip them with.
     packaging { jniLibs { keepDebugSymbols += "**/*.so" } }
@@ -59,7 +60,7 @@ val checkSpeechFiles = tasks.register("checkSpeechFiles") {
         if (missing.isNotEmpty()) {
             throw GradleException(
                 "Missing speech files:\n${missing.joinToString("\n")}\n" +
-                    "Run tools/fetch-speech.sh <folder with the model files>.",
+                    "Run tools/fetch-speech.sh <Bulgarian model folder> <shared model folder>.",
             )
         }
     }

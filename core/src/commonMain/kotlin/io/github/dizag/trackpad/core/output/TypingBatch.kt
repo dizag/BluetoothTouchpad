@@ -6,6 +6,7 @@ import io.github.dizag.trackpad.core.hid.HidReport
 /** One batch on its way to the computer, resumable between reports. */
 internal class TypingBatch(
     batch: List<KeyStep>,
+    private val onSent: (steps: Int) -> Unit,
     private val onDone: (completed: Boolean) -> Unit,
     private val computer: Computer,
     private val keyRelease: ReleaseRetry,
@@ -21,7 +22,7 @@ internal class TypingBatch(
     }
 
     private sealed interface Action {
-        class Send(val report: HidReport.Keyboard) : Action
+        class Send(val report: HidReport.Keyboard, val beginsStep: Boolean) : Action
 
         class Wait(val ms: Long) : Action
     }
@@ -33,13 +34,14 @@ internal class TypingBatch(
     private var releaseTried = false
     private var resumeAtMs = Long.MIN_VALUE
     private var completed = true
+    private var sent = 0
 
     init {
         batch.forEach { step ->
             when (step) {
                 is KeyStep.Tap -> {
-                    actions.add(Action.Send(HidReport.Keyboard(step.stroke.mods, step.stroke.usage)))
-                    actions.add(Action.Send(Computer.IDLE_KEYBOARD))
+                    actions.add(Action.Send(HidReport.Keyboard(step.stroke.mods, step.stroke.usage), beginsStep = true))
+                    actions.add(Action.Send(Computer.IDLE_KEYBOARD, beginsStep = false))
                 }
                 is KeyStep.Pause -> actions.add(Action.Wait(step.ms))
             }
@@ -57,10 +59,12 @@ internal class TypingBatch(
                     if (now < computer.keyReadyAtMs) return Progress.ResumeAt(computer.keyReadyAtMs)
                     actions.removeFirst()
                     if (!computer.send(action.report)) return abort()
+                    if (action.beginsStep) stepSent()
                 }
                 is Action.Wait -> {
                     actions.removeFirst()
                     resumeAtMs = maxOf(now, computer.keyReadyAtMs) + action.ms
+                    stepSent()
                 }
             }
         }
@@ -71,6 +75,8 @@ internal class TypingBatch(
 
     /** Reports that the batch will not be continued. */
     fun drop() = onDone(false)
+
+    private fun stepSent() = onSent(++sent)
 
     /** Returns null once nothing is down, otherwise how the batch has to wait or end. */
     private fun clearKeyboard(): Progress? {

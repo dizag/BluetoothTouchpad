@@ -45,8 +45,53 @@ class OutputTest {
         out.move(1, 0)
         out.button(LEFT, true)
         out.move(1, 0)
-        sched.advanceBy(0)
+        sched.advanceBy(12)
         assertEquals(listOf(Mouse(0, 1, 0, 0, 0), Mouse(1, 0, 0, 0, 0), Mouse(1, 1, 0, 0, 0)), link.sent)
+    }
+
+    /** Faster than Bluetooth takes them, reports would wait in the phone and the cursor would lag. */
+    @Test
+    fun aFastFingerSendsOneReportPerIntervalAndLosesNothing() {
+        repeat(250) {
+            out.move(1, 0)
+            out.wheel(0, 1)
+            sched.advanceBy(4)
+        }
+        sched.advanceBy(12)
+        val reports = link.sent.map { it as Mouse }
+        assertTrue(reports.size <= 1000 / 12 + 2, "${reports.size} reports in a second")
+        assertEquals(250, reports.sumOf { it.dx })
+        assertEquals(250, reports.sumOf { it.pan })
+    }
+
+    @Test
+    fun movementAfterARestIsSentAtOnce() {
+        out.move(1, 0)
+        sched.advanceBy(12)
+        out.move(2, 0)
+        sched.advanceBy(0)
+        assertEquals(listOf(Mouse(0, 1, 0, 0, 0), Mouse(0, 2, 0, 0, 0)), link.sent)
+    }
+
+    @Test
+    fun aClickDoesNotWaitForTheMovementsInterval() {
+        out.move(1, 0)
+        sched.advanceBy(4)
+        out.move(2, 0)
+        out.button(LEFT, true)
+        sched.advanceBy(0)
+        assertEquals(listOf(Mouse(0, 1, 0, 0, 0), Mouse(0, 2, 0, 0, 0), Mouse(1, 0, 0, 0, 0)), link.sent)
+    }
+
+    @Test
+    fun movementWaitingForItsIntervalIsDroppedWithTheRest() {
+        out.move(1, 0)
+        sched.advanceBy(4)
+        out.move(2, 0)
+        sched.advanceBy(0)
+        out.linkLost()
+        sched.advanceBy(100)
+        assertEquals(listOf(Mouse(0, 1, 0, 0, 0)), link.sent)
     }
 
     @Test
@@ -74,7 +119,7 @@ class OutputTest {
     fun failedMotionIsNotRetried() {
         link.up = false
         out.move(1, 0)
-        sched.advanceBy(0)
+        sched.advanceBy(12)
         link.up = true
         out.move(0, 1)
         sched.advanceBy(0)
@@ -667,5 +712,52 @@ class OutputTest {
         assertTrue(out.key(A, false))
         out.submit(listOf(KeyStep.Tap(KeyStroke(B))))
         assertFalse(out.key(C, true))
+    }
+
+    /** The second movement is still waiting for its interval when the key comes. */
+    @Test
+    fun aKeyGoesAfterTheMovementBeforeIt() {
+        out.move(1, 0)
+        sched.advanceBy(0)
+        out.move(2, 0)
+        out.key(A, true, 0)
+        sched.advanceBy(0)
+        assertEquals(listOf(Mouse(0, 1, 0, 0, 0), Mouse(0, 2, 0, 0, 0), Keyboard(0, A)), link.sent)
+    }
+
+    @Test
+    fun aBatchGoesAfterTheMovementBeforeIt() {
+        out.move(1, 0)
+        sched.advanceBy(0)
+        out.move(2, 0)
+        out.submit(taps(A))
+        sched.advanceBy(0)
+        assertEquals(listOf(Mouse(0, 1, 0, 0, 0), Mouse(0, 2, 0, 0, 0), Keyboard(0, A)), link.sent)
+    }
+
+    @Test
+    fun aBatchTellsHowManyStepsWereSent() {
+        val sent = mutableListOf<Int>()
+        out.submit(taps(A) + KeyStep.Pause(100) + taps(B), onSent = { sent.add(it) })
+        sched.advanceBy(50)
+        kotlin.test.assertEquals(listOf(1, 2), sent.toList())
+        out.releaseAll()
+        sched.advanceBy(500)
+        kotlin.test.assertEquals(listOf(1, 2), sent.toList())
+    }
+
+    /** The key before the batch makes it wait; the movement meanwhile keeps its interval. */
+    @Test
+    fun movementWhileABatchWaitsKeepsItsInterval() {
+        out.submit(taps(A))
+        sched.advanceBy(0)
+        out.submit(taps(B))
+        out.move(1, 0)
+        sched.advanceBy(0)
+        repeat(4) {
+            out.move(1, 0)
+            sched.advanceBy(1)
+        }
+        kotlin.test.assertEquals(1, link.sent.count { it is Mouse })
     }
 }

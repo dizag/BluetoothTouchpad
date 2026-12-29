@@ -11,6 +11,8 @@ import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.text.TextComposer
+import io.github.dizag.trackpad.core.typing.SpokenLanguage.BULGARIAN
+import io.github.dizag.trackpad.core.typing.SpokenLanguage.ENGLISH
 import io.github.dizag.trackpad.core.typing.Typist
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -29,13 +31,13 @@ class DictationFlowTest {
     private val profile = ComputerProfile(HostId("01"), "PC", HostOs.MAC)
     private val composer = TextComposer { true }
     private val typist =
-        Typist(out, { profile }, {}, { false }, { KeyStroke(Keys.ENTER, Mods.SHIFT) })
+        Typist(out, { profile }, { _, _ -> }, { false }, { KeyStroke(Keys.ENTER, Mods.SHIFT) })
     private val flow = DictationFlow(
         recorder, recognizer, composer, typist, haptics, status, scheduler, { connected },
     )
 
     private fun hold() {
-        flow.press()
+        flow.press(BULGARIAN)
         scheduler.advanceBy(200)
     }
 
@@ -43,7 +45,7 @@ class DictationFlowTest {
     private fun say() {
         hold()
         recorder.ready()
-        flow.release()
+        flow.release(BULGARIAN)
     }
 
     private fun dictate(text: String) {
@@ -70,9 +72,9 @@ class DictationFlowTest {
 
     @Test
     fun shortPressDoesNothing() {
-        flow.press()
+        flow.press(BULGARIAN)
         scheduler.advanceBy(150)
-        flow.release()
+        flow.release(BULGARIAN)
         scheduler.advanceBy(1000)
         assertEquals(0, recorder.starts)
         assertEquals(emptyList(), buzzes())
@@ -86,7 +88,7 @@ class DictationFlowTest {
         assertEquals(emptyList(), buzzes())
         recorder.ready()
         assertEquals(listOf(Buzz.LISTENING), buzzes())
-        assertEquals("слушам", status.field)
+        assertEquals(DictationNote.Listening, status.field)
     }
 
     @Test
@@ -101,10 +103,42 @@ class DictationFlowTest {
     }
 
     @Test
+    fun anInterruptedHoldTypesNothing() {
+        hold()
+        recorder.ready()
+        flow.cancel(BULGARIAN)
+        flow.release(BULGARIAN)
+        assertEquals(1, recorder.stops)
+        assertEquals(0, recognizer.heard.size)
+        assertEquals(Buzz.NOTHING_HEARD, buzzes().last())
+        assertEquals(DictationNote.Interrupted, status.field)
+        dictate("да")
+        assertEquals(listOf(keys("Да")), typed())
+    }
+
+    @Test
+    fun aHoldInterruptedBeforeTheMicrophoneStartsNeverStartsIt() {
+        flow.press(BULGARIAN)
+        scheduler.advanceBy(150)
+        flow.cancel(BULGARIAN)
+        scheduler.advanceBy(1000)
+        assertEquals(0, recorder.starts)
+        assertEquals(emptyList(), status.shown.toList())
+    }
+
+    @Test
+    fun cancellingAnotherButtonChangesNothing() {
+        hold()
+        flow.cancel(ENGLISH)
+        flow.release(BULGARIAN)
+        assertEquals(1, recognizer.heard.size)
+    }
+
+    @Test
     fun emptyResult() {
         dictate("")
         assertEquals(Buzz.NOTHING_HEARD, buzzes().last())
-        assertEquals("не чух нищо", status.field)
+        assertEquals(DictationNote.NothingHeard, status.field)
         assertEquals(emptyList(), typed())
     }
 
@@ -113,7 +147,7 @@ class DictationFlowTest {
         say()
         recognizer.noModel()
         assertEquals(Buzz.NOTHING_HEARD, buzzes().last())
-        assertEquals("моделът за реч не е зареден", status.field)
+        assertEquals(DictationNote.NoModel, status.field)
         assertEquals(emptyList(), typed())
     }
 
@@ -130,9 +164,9 @@ class DictationFlowTest {
     fun noLinkMeansNoRecording() {
         connected = false
         hold()
-        flow.release()
+        flow.release(BULGARIAN)
         assertEquals(listOf(Buzz.NO_LINK), buzzes())
-        assertEquals("няма връзка", status.field)
+        assertEquals(DictationNote.NoLink, status.field)
         assertEquals(0, recorder.starts)
         assertEquals(0, recorder.stops)
     }
@@ -165,8 +199,8 @@ class DictationFlowTest {
         flow.linkLost()
         assertEquals(1, recorder.stops)
         assertEquals(listOf(Buzz.LISTENING, Buzz.NO_LINK), buzzes())
-        assertEquals("няма връзка", status.field)
-        flow.release()
+        assertEquals(DictationNote.NoLink, status.field)
+        flow.release(BULGARIAN)
         scheduler.advanceBy(60_000)
         assertEquals(1, recorder.stops)
         assertEquals(0, recognizer.heard.size)
@@ -182,7 +216,7 @@ class DictationFlowTest {
         assertEquals(1, recorder.stops)
         recognizer.answer("да")
         assertEquals(listOf(keys("Да")), typed())
-        flow.release()
+        flow.release(BULGARIAN)
         assertEquals(1, recorder.stops)
         assertEquals(1, recognizer.heard.size)
     }
@@ -191,9 +225,9 @@ class DictationFlowTest {
     fun micErrorIsShown() {
         hold()
         recorder.fail()
-        assertEquals("микрофонът не е достъпен", status.field)
+        assertEquals(DictationNote.MicUnavailable, status.field)
         assertEquals(listOf(Buzz.NOTHING_HEARD), buzzes())
-        flow.release()
+        flow.release(BULGARIAN)
         scheduler.advanceBy(60_000)
         assertEquals(0, recorder.stops)
         assertEquals(0, recognizer.heard.size)
@@ -203,7 +237,7 @@ class DictationFlowTest {
     @Test
     fun skippedCharactersAreShown() {
         dictate("а€")
-        assertEquals("пропуснати: €", status.field)
+        assertEquals(DictationNote.Skipped("€"), status.field)
     }
 
     @Test
@@ -213,15 +247,15 @@ class DictationFlowTest {
         composer.caretMoved()
         flow.undo()
         assertEquals(listOf(keys("Да")), typed())
-        assertEquals("мястото на курсора е сменено", status.field)
+        assertEquals(DictationNote.CaretElsewhere, status.field)
     }
 
     @Test
     fun shortPressWithNoLinkIsSilent() {
         connected = false
-        flow.press()
+        flow.press(BULGARIAN)
         scheduler.advanceBy(150)
-        flow.release()
+        flow.release(BULGARIAN)
         scheduler.advanceBy(1000)
         assertEquals(emptyList(), buzzes())
         assertEquals(emptyList(), status.shown.toList())
@@ -229,19 +263,19 @@ class DictationFlowTest {
 
     @Test
     fun aSecondPressWhileHeldIsIgnored() {
-        flow.press()
+        flow.press(BULGARIAN)
         scheduler.advanceBy(150)
-        flow.press()
+        flow.press(BULGARIAN)
         scheduler.advanceBy(50)
         assertEquals(1, recorder.starts)
-        flow.press()
+        flow.press(BULGARIAN)
         scheduler.advanceBy(1000)
         assertEquals(1, recorder.starts)
     }
 
     @Test
     fun releaseWithoutARecordingDoesNothing() {
-        flow.release()
+        flow.release(BULGARIAN)
         assertEquals(0, recorder.stops)
         assertEquals(emptyList(), status.shown.toList())
     }
@@ -250,7 +284,7 @@ class DictationFlowTest {
     fun aReleaseBeforeReadyIsAnOrdinaryOne() {
         recorder.samples = floatArrayOf()
         hold()
-        flow.release()
+        flow.release(BULGARIAN)
         assertEquals(1, recorder.stops)
         assertEquals(0, recognizer.heard.single().size)
         recorder.ready()
@@ -265,7 +299,7 @@ class DictationFlowTest {
         assertEquals(listOf(Buzz.LISTENING), buzzes())
         recorder.ready(start = 1)
         assertEquals(listOf(Buzz.LISTENING), buzzes())
-        flow.release()
+        flow.release(BULGARIAN)
         assertEquals(2, recorder.stops)
     }
 
@@ -285,9 +319,9 @@ class DictationFlowTest {
         out.atOnce = false
         dictate("едно")
         dictate(" ")
-        assertFalse("не чух нищо" in status.shown)
+        assertFalse(DictationNote.NothingHeard in status.shown)
         out.finish()
-        assertEquals("не чух нищо", status.field)
+        assertEquals(DictationNote.NothingHeard, status.field)
         assertEquals(Buzz.NOTHING_HEARD, buzzes().last())
     }
 
@@ -297,7 +331,7 @@ class DictationFlowTest {
         dictate("а€")
         assertEquals("А€", status.field)
         out.finish()
-        assertEquals("пропуснати: €", status.field)
+        assertEquals(DictationNote.Skipped("€"), status.field)
     }
 
     @Test
@@ -380,10 +414,10 @@ class DictationFlowTest {
     private fun assertBusy() {
         val before = out.batches.size
         flow.undo()
-        assertEquals("още се въвежда", status.field)
-        status.show("")
+        assertEquals(DictationNote.StillTyping, status.field)
+        status.shown.clear()
         flow.retype()
-        assertEquals("още се въвежда", status.field)
+        assertEquals(DictationNote.StillTyping, status.field)
         assertEquals(before, out.batches.size)
     }
 
@@ -392,14 +426,14 @@ class DictationFlowTest {
         dictate("да")
         hold()
         assertBusy()
-        flow.release()
+        flow.release(BULGARIAN)
         assertBusy()
         out.atOnce = false
         recognizer.answer("не")
         assertBusy()
         out.finish()
         flow.undo()
-        assertEquals("изтрито", status.field)
+        assertEquals(DictationNote.Deleted, status.field)
     }
 
     @Test
@@ -408,7 +442,7 @@ class DictationFlowTest {
         dictate("не")
         flow.undo()
         assertEquals(backspaces(3), out.batches.last())
-        assertEquals("изтрито", status.field)
+        assertEquals(DictationNote.Deleted, status.field)
         dictate("те")
         assertEquals(keys(" те"), out.batches.last())
     }
@@ -426,7 +460,7 @@ class DictationFlowTest {
     @Test
     fun aRefusedRetypeSaysSo() {
         flow.retype()
-        assertEquals("мястото на курсора е сменено", status.field)
+        assertEquals(DictationNote.CaretElsewhere, status.field)
         assertEquals(emptyList(), typed())
     }
 
@@ -438,11 +472,11 @@ class DictationFlowTest {
         assertBusy()
         out.finish()
         flow.undo()
-        assertEquals("изтрито", status.field)
+        assertEquals(DictationNote.Deleted, status.field)
         assertBusy()
         out.finish()
         flow.undo()
-        assertEquals("мястото на курсора е сменено", status.field)
+        assertEquals(DictationNote.CaretElsewhere, status.field)
     }
 
     @Test
@@ -452,6 +486,79 @@ class DictationFlowTest {
         flow.retype()
         out.finish(completed = false)
         flow.undo()
-        assertEquals("мястото на курсора е сменено", status.field)
+        assertEquals(DictationNote.CaretElsewhere, status.field)
+    }
+
+    @Test
+    fun aSecondTalkButtonDoesNothingWhileTheFirstIsHeld() {
+        hold()
+        recorder.ready()
+        flow.press(ENGLISH)
+        scheduler.advanceBy(300)
+        flow.release(ENGLISH)
+        assertEquals(1, recorder.starts)
+        assertEquals(0, recorder.stops)
+        flow.release(BULGARIAN)
+        assertEquals(listOf(BULGARIAN), recognizer.languages)
+    }
+
+    @Test
+    fun englishIsRecognisedAndTypedAsEnglish() {
+        flow.press(ENGLISH)
+        scheduler.advanceBy(200)
+        flow.release(ENGLISH)
+        assertEquals(listOf(ENGLISH), recognizer.languages)
+        recognizer.answer("Hi")
+        assertEquals("Hi", status.field)
+        val hi = listOf(KeyStroke(Keys.H, Mods.SHIFT), KeyStroke(Keys.I)).map { KeyStep.Tap(it) }
+        assertEquals(listOf<List<KeyStep>>(hi), typed())
+    }
+
+    private val enter = listOf<KeyStep>(KeyStep.Tap(KeyStroke(Keys.ENTER)))
+
+    @Test
+    fun enterStartsANewSentence() {
+        dictate("да")
+        flow.enter()
+        assertEquals(DictationNote.Entered, status.field)
+        dictate("не")
+        assertEquals(listOf(keys("Да"), enter, keys("Не")), typed())
+    }
+
+    @Test
+    fun enterWaitsForWhatWasSaidBeforeIt() {
+        say()
+        flow.enter()
+        say()
+        assertEquals(emptyList(), typed())
+        recognizer.answer("да", request = 0)
+        recognizer.answer("не", request = 1)
+        assertEquals(listOf(keys("Да"), enter, keys("Не")), typed())
+    }
+
+    @Test
+    fun afterEnterTheLastDictationIsNotDeleted() {
+        dictate("да")
+        flow.enter()
+        flow.undo()
+        assertEquals(DictationNote.CaretElsewhere, status.field)
+    }
+
+    @Test
+    fun enterWithoutALinkSaysSo() {
+        connected = false
+        flow.enter()
+        assertEquals(DictationNote.NoLink, status.field)
+        assertEquals(emptyList(), typed())
+    }
+
+    @Test
+    fun enterFromBeforeALostLinkIsForgotten() {
+        say()
+        flow.enter()
+        loseLink()
+        recognizer.answer("да")
+        assertEquals("да", status.field)
+        assertEquals(emptyList(), typed())
     }
 }

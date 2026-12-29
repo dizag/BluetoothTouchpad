@@ -10,7 +10,11 @@ import kotlin.test.assertEquals
 class GestureShortcutsTest {
     private val batches = mutableListOf<List<KeyStep>>()
     private val keys = object : KeyOut {
-        override fun submit(batch: List<KeyStep>, onDone: (completed: Boolean) -> Unit) {
+        override fun submit(
+            batch: List<KeyStep>,
+            onSent: (steps: Int) -> Unit,
+            onDone: (completed: Boolean) -> Unit,
+        ) {
             batches.add(batch)
         }
     }

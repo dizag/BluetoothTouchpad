@@ -4,4 +4,8 @@
     <!-- Leaves 48 dp for each visible button inside its margins. -->
     <dimen name="button_bar_height">56dp</dimen>
     <dimen name="row_gap">8dp</dimen>
+    <dimen name="talk_height">64dp</dimen>
+    <dimen name="strip_row_height">56dp</dimen>
+    <!-- The strip at the side of a phone held sideways, without its padding. -->
+    <dimen name="strip_side_width">168dp</dimen>
 </resources>

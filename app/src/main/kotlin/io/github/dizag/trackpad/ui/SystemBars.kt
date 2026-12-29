@@ -20,45 +20,27 @@ fun Window.hideSystemBars() {
     }
 }
 
-/** Keeps a view at the bottom of the screen clear of the camera cutout and any bar still shown. */
-fun View.padForBottomInsets() {
+/** Keeps the content of a view clear of the bars and the camera cutout, at the sides named. */
+fun View.padForSystemBars(
+    atLeft: Boolean = true,
+    atTop: Boolean = true,
+    atRight: Boolean = true,
+    atBottom: Boolean = true,
+) {
     // Older versions lay the window out inside the bars by themselves.
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-    val start = paddingLeft
-    val end = paddingRight
+    val left = paddingLeft
+    val top = paddingTop
+    val right = paddingRight
     val bottom = paddingBottom
     setOnApplyWindowInsetsListener { view, insets ->
         val taken = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-        view.setPadding(start + taken.left, view.paddingTop, end + taken.right, bottom + taken.bottom)
-        insets
-    }
-}
-
-/** Keeps a view at the top of the screen clear of the camera cutout and any bar still shown. */
-fun View.padForTopInsets() {
-    // Older versions lay the window out inside the bars by themselves.
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-    val start = paddingLeft
-    val top = paddingTop
-    val end = paddingRight
-    setOnApplyWindowInsetsListener { view, insets ->
-        val taken = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-        view.setPadding(start + taken.left, top + taken.top, end + taken.right, view.paddingBottom)
-        insets
-    }
-}
-
-/** Keeps the whole content of a screen clear of the bars and the camera cutout. */
-fun View.padForSystemBars() {
-    // Older versions lay the window out inside the bars by themselves.
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-    val start = paddingLeft
-    val top = paddingTop
-    val end = paddingRight
-    val bottom = paddingBottom
-    setOnApplyWindowInsetsListener { view, insets ->
-        val taken = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-        view.setPadding(start + taken.left, top + taken.top, end + taken.right, bottom + taken.bottom)
+        view.setPadding(
+            left + if (atLeft) taken.left else 0,
+            top + if (atTop) taken.top else 0,
+            right + if (atRight) taken.right else 0,
+            bottom + if (atBottom) taken.bottom else 0,
+        )
         insets
     }
 }

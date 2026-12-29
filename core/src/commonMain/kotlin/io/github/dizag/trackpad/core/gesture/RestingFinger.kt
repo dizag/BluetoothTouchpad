@@ -24,7 +24,7 @@ internal class RestingFinger(
     private var armed = false
     private val hold = scheduler.at(downMs + config().holdMs) {
         armed = true
-        tapClick.flush()
+        tapClick.forget()
         emit(Intent.HoldArmed)
     }
 
@@ -56,7 +56,6 @@ internal class RestingFinger(
         when {
             armed -> rightClicked()
             timeMs - downMs <= config().tapMaxMs -> tapClick.tap(timeMs)
-            else -> tapClick.flush()
         }
     }
 
@@ -70,7 +69,6 @@ internal class RestingFinger(
 
     private fun dropped(): Gesture {
         hold.cancel()
-        tapClick.flush()
         return Silent
     }
 }

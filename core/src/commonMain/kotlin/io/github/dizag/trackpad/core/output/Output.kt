@@ -7,12 +7,18 @@ import io.github.dizag.trackpad.core.hid.MouseButton
 
 /**
  * The single way to the computer. Decides the order: batches, button changes and held keys go
- * first in, first out; movement overtakes everything except a waiting button change.
+ * first in, first out, each after the movement made before it; movement overtakes everything except
+ * a waiting button change.
+ *
+ * Movement is added up and sent once per [motionIntervalMs]. Bluetooth takes about one report in
+ * 11 ms, while a finger gives one in 4; sent all, they would queue in the phone and the cursor
+ * would fall more and more behind.
  */
 class Output(
     link: HidLink,
     private val scheduler: Scheduler,
     keyIntervalMs: Long = 8,
+    private val motionIntervalMs: Long = 12,
 ) : PointerOut, KeyOut, HeldKeys, Releasable {
     private sealed interface Event {
         class Button(val button: MouseButton, val down: Boolean) : Event {
@@ -21,7 +27,10 @@ class Output(
 
         class Hold(val report: HidReport.Keyboard) : Event
 
-        class Typing(val batch: TypingBatch) : Event
+        class Typing(val batch: TypingBatch) : Event {
+            /** Whether its turn has come and the movement made before it is sent. */
+            var isNext = false
+        }
     }
 
     private val computer = Computer(link, scheduler, keyIntervalMs)
@@ -31,6 +40,7 @@ class Output(
 
     /** Movement that no button change is ahead of. */
     private var motion = Motion()
+    private var motionDueMs = Long.MIN_VALUE
     private var buttons = 0
 
     private val buttonRelease = ReleaseRetry(
@@ -62,9 +72,13 @@ class Output(
 
     override fun button(b: MouseButton, down: Boolean) = enqueue(Event.Button(b, down))
 
-    override fun submit(batch: List<KeyStep>, onDone: (completed: Boolean) -> Unit) {
+    override fun submit(
+        batch: List<KeyStep>,
+        onSent: (steps: Int) -> Unit,
+        onDone: (completed: Boolean) -> Unit,
+    ) {
         held.clear()
-        enqueue(Event.Typing(TypingBatch(batch, onDone, computer, keyRelease, scheduler)))
+        enqueue(Event.Typing(TypingBatch(batch, onSent, onDone, computer, keyRelease, scheduler)))
     }
 
     override fun key(usage: Int, down: Boolean, withMods: Int): Boolean {
@@ -140,6 +154,8 @@ class Output(
         while (true) {
             when (val event = queue.firstOrNull() ?: return) {
                 is Event.Button -> {
+                    // The button must act where the finger brought the cursor.
+                    flushMotion()
                     queue.removeFirst()
                     buttons = if (event.down) buttons or event.button.bit else buttons and event.button.bit.inv()
                     if (!computer.send(HidReport.Mouse(buttons, 0, 0, 0, 0))) buttonRelease.startIfStuck()
@@ -148,17 +164,24 @@ class Output(
                 }
                 is Event.Hold -> {
                     if (scheduler.nowMs() < computer.keyReadyAtMs) return wakeup.at(computer.keyReadyAtMs)
+                    flushMotion()
                     queue.removeFirst()
                     if (!computer.send(event.report)) keyRelease.startIfStuck()
                 }
-                is Event.Typing -> when (val progress = event.batch.advance()) {
-                    is TypingBatch.Progress.ResumeAt -> return wakeup.at(progress.timeMs)
-                    TypingBatch.Progress.Blocked -> return
-                    TypingBatch.Progress.Over -> {
-                        queue.removeFirst()
-                        // The callback may change the queue, so it goes last and the rest runs later.
-                        wake()
-                        return event.batch.finish()
+                is Event.Typing -> {
+                    if (!event.isNext) {
+                        event.isNext = true
+                        flushMotion()
+                    }
+                    when (val progress = event.batch.advance()) {
+                        is TypingBatch.Progress.ResumeAt -> return wakeup.at(progress.timeMs)
+                        TypingBatch.Progress.Blocked -> return
+                        TypingBatch.Progress.Over -> {
+                            queue.removeFirst()
+                            // The callback may change the queue, so it goes last and the rest runs later.
+                            wake()
+                            return event.batch.finish()
+                        }
                     }
                 }
             }
@@ -166,8 +189,14 @@ class Output(
     }
 
     private fun sendMotion() {
+        if (motion.isEmpty) return
+        if (scheduler.nowMs() < motionDueMs) wakeup.at(motionDueMs) else flushMotion()
+    }
+
+    private fun flushMotion() {
         while (true) {
             computer.send(motion.take(buttons) ?: return)
+            motionDueMs = scheduler.nowMs() + motionIntervalMs
         }
     }
 }

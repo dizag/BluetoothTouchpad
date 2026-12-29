@@ -63,4 +63,12 @@ class PanelSwitchTest {
         assertEquals(emptyList<String>(), heard)
         assertEquals(TRACKPAD, panels.current)
     }
+
+    @Test
+    fun aPanelNamedIsShownAndStaysWhenNamedAgain() {
+        panels.show(NUMBERS)
+        panels.show(NUMBERS)
+        assertEquals(listOf("leave", "NUMBERS"), heard)
+        assertEquals(NUMBERS, panels.current)
+    }
 }

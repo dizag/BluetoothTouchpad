@@ -20,8 +20,8 @@ class LanguageRouteTest {
 
     @Test
     fun manualDoesNothingAndKnowsNothing() {
-        for (current in Language.entries) for (usual in Language.entries) {
-            assertEquals(route(emptyList(), emptyList(), null), LanguageSwitch.Manual.route(current, usual))
+        for (target in Language.entries) for (current in Language.entries) for (usual in Language.entries) {
+            assertEquals(route(emptyList(), emptyList(), null), LanguageSwitch.Manual.route(target, current, usual))
         }
     }
 
@@ -29,32 +29,57 @@ class LanguageRouteTest {
     fun toggle() {
         val toggle = LanguageSwitch.Toggle(next)
         val switch = listOf(tap(next), pause)
-        assertEquals(route(switch, listOf(tap(next)), OTHER), toggle.route(OTHER, OTHER))
-        assertEquals(route(emptyList(), listOf(tap(next)), OTHER), toggle.route(BULGARIAN, OTHER))
-        assertEquals(route(switch, emptyList(), BULGARIAN), toggle.route(OTHER, BULGARIAN))
-        assertEquals(route(emptyList(), emptyList(), BULGARIAN), toggle.route(BULGARIAN, BULGARIAN))
+        assertEquals(route(switch, listOf(tap(next)), OTHER), toggle.route(BULGARIAN, OTHER, OTHER))
+        assertEquals(route(emptyList(), listOf(tap(next)), OTHER), toggle.route(BULGARIAN, BULGARIAN, OTHER))
+        assertEquals(route(switch, emptyList(), BULGARIAN), toggle.route(BULGARIAN, OTHER, BULGARIAN))
+        assertEquals(route(emptyList(), emptyList(), BULGARIAN), toggle.route(BULGARIAN, BULGARIAN, BULGARIAN))
     }
 
     @Test
     fun directWithAUsualOtherLanguageSwitchesWhateverTheGuess() {
         val direct = LanguageSwitch.Direct(toBg, back)
         val expected = route(listOf(tap(toBg), pause), listOf(tap(back)), OTHER)
-        assertEquals(expected, direct.route(OTHER, OTHER))
-        assertEquals(expected, direct.route(BULGARIAN, OTHER))
+        assertEquals(expected, direct.route(BULGARIAN, OTHER, OTHER))
+        assertEquals(expected, direct.route(BULGARIAN, BULGARIAN, OTHER))
     }
 
     @Test
-    fun directInAUsualBulgarianSwitchesOnlyWhenNeededAndNeverBack() {
+    fun directInAUsualBulgarianSwitchesWhateverTheGuessAndNeverBack() {
         val direct = LanguageSwitch.Direct(toBg, back)
-        assertEquals(route(listOf(tap(toBg), pause), emptyList(), BULGARIAN), direct.route(OTHER, BULGARIAN))
-        assertEquals(route(emptyList(), emptyList(), BULGARIAN), direct.route(BULGARIAN, BULGARIAN))
+        val expected = route(listOf(tap(toBg), pause), emptyList(), BULGARIAN)
+        assertEquals(expected, direct.route(BULGARIAN, OTHER, BULGARIAN))
+        assertEquals(expected, direct.route(BULGARIAN, BULGARIAN, BULGARIAN))
     }
 
     @Test
     fun directWithoutBackStaysInBulgarian() {
         assertEquals(
             route(listOf(tap(toBg), pause), emptyList(), BULGARIAN),
-            LanguageSwitch.Direct(toBg, null).route(OTHER, OTHER),
+            LanguageSwitch.Direct(toBg, null).route(BULGARIAN, OTHER, OTHER),
         )
+    }
+
+    @Test
+    fun toggleToTheOtherLanguage() {
+        val toggle = LanguageSwitch.Toggle(next)
+        val switch = listOf(tap(next), pause)
+        assertEquals(route(emptyList(), emptyList(), OTHER), toggle.route(OTHER, OTHER, OTHER))
+        assertEquals(route(switch, emptyList(), OTHER), toggle.route(OTHER, BULGARIAN, OTHER))
+        assertEquals(route(switch, listOf(tap(next)), BULGARIAN), toggle.route(OTHER, BULGARIAN, BULGARIAN))
+    }
+
+    @Test
+    fun directToTheOtherLanguageUsesItsOwnCombination() {
+        val direct = LanguageSwitch.Direct(toBg, back)
+        val expected = route(listOf(tap(back), pause), listOf(tap(toBg)), BULGARIAN)
+        assertEquals(expected, direct.route(OTHER, BULGARIAN, BULGARIAN))
+        assertEquals(expected, direct.route(OTHER, OTHER, BULGARIAN))
+        assertEquals(route(listOf(tap(back), pause), emptyList(), OTHER), direct.route(OTHER, OTHER, OTHER))
+    }
+
+    @Test
+    fun directWithoutBackHasNoWayToTheOtherLanguage() {
+        val direct = LanguageSwitch.Direct(toBg, null)
+        assertEquals(route(emptyList(), emptyList(), null), direct.route(OTHER, BULGARIAN, BULGARIAN))
     }
 }
