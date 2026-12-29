@@ -15,6 +15,7 @@ import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.settings.Settings
 import io.github.dizag.trackpad.storage.PreferencesSettingsStore
 import io.github.dizag.trackpad.ui.MainActivity
+import io.github.dizag.trackpad.ui.settings.COMPUTER_SCREEN
 import io.github.dizag.trackpad.ui.settings.SettingsActivity
 import io.github.dizag.trackpad.ui.settings.settingsEntries
 import org.junit.After
@@ -95,6 +96,8 @@ class SettingsTest {
             lateinit var main: MainActivity
             scenario.onActivity { main = it }
             (listOf(null) + settingsEntries.map { it.key }).forEach { openAndClose(main, it) }
+            // A computer that is not stored: the screen is opened and nothing is written.
+            openAndClose(main, COMPUTER_SCREEN, "00:00:00:00:00:00")
             instrumentation.runOnMainSync { app.status.stopObserving(observer) }
             assertTrue("link states: $seen", seen.all(::up))
         }
@@ -127,11 +130,12 @@ class SettingsTest {
     private fun MainActivity.height(id: Int) = findViewById<View>(id).height
 
     /** Opens the list, or the screen of [key], over [main] and goes back. */
-    private fun openAndClose(main: MainActivity, key: String?) {
+    private fun openAndClose(main: MainActivity, key: String?, computer: String? = null) {
         val monitor = Instrumentation.ActivityMonitor(SettingsActivity::class.java.name, null, false)
         instrumentation.addMonitor(monitor)
         val intent = Intent(main, SettingsActivity::class.java)
         if (key != null) intent.putExtra(SettingsActivity.EXTRA_SCREEN, key)
+        if (computer != null) intent.putExtra(SettingsActivity.EXTRA_COMPUTER, computer)
         instrumentation.runOnMainSync { main.startActivity(intent) }
         val screen = monitor.waitForActivityWithTimeout(5_000)
         instrumentation.removeMonitor(monitor)

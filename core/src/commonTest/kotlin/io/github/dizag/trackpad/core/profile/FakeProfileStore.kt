@@ -16,5 +16,9 @@ class FakeProfileStore(vararg stored: ComputerProfile) : ProfileStore {
         profiles[p.id] = p
     }
 
+    override fun forget(id: HostId) {
+        profiles.remove(id)
+    }
+
     override fun all(): List<ComputerProfile> = profiles.values.toList()
 }

@@ -10,4 +10,7 @@ interface ProfileStore {
     fun save(p: ComputerProfile)
 
     fun all(): List<ComputerProfile>
+
+    /** Nothing happens without a profile for [id]. */
+    fun forget(id: HostId)
 }

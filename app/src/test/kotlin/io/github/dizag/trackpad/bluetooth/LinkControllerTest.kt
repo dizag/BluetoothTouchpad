@@ -245,6 +245,23 @@ class LinkControllerTest {
     }
 
     @Test
+    fun `when the chosen computer cannot be reached the first can be chosen again`() {
+        register(mac)
+        connected(mac)
+
+        link.connect(pc)
+        profile.events.onConnection(mac, "Mac", ConnectionPhase.DISCONNECTED)
+        profile.events.onConnection(pc, "PC", ConnectionPhase.CONNECTING)
+        profile.events.onConnection(pc, "PC", ConnectionPhase.DISCONNECTED)
+        assertEquals(LinkState.Waiting, state)
+
+        link.connect(mac)
+        assertEquals("connect AA", profile.calls.last())
+        connected(mac)
+        assertEquals(LinkState.Connected(mac, "Mac"), state)
+    }
+
+    @Test
     fun `switching computers disconnects the first before connecting the second`() {
         register(mac)
         connected(mac)

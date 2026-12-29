@@ -12,11 +12,14 @@ import io.github.dizag.trackpad.core.typing.Language
 class CurrentComputer(
     private val store: ProfileStore,
     private val onChange: (ComputerProfile) -> Unit = {},
-) : LinkListener, ProfileKeeper {
+) : LinkListener, ProfileKeeper, ProfileEditor {
     private var connection: LinkState.Connected? = null
 
     /** The stored profile of [connection], read when it was made. */
     private var saved: ComputerProfile? = null
+
+    /** The connected computer, if any. */
+    val connectedHost: HostId? get() = connection?.host
 
     /** A computer without a profile, or none at all, is taken for a Mac. */
     fun profile(): ComputerProfile =
@@ -30,6 +33,17 @@ class CurrentComputer(
         store.save(p)
         // Applies even if the write failed: it is what the user chose.
         if (p.id == connection?.host) telling { saved = p }
+    }
+
+    override fun edit(id: HostId, change: (ComputerProfile) -> ComputerProfile) {
+        val now = if (id == connection?.host) profile() else store.load(id) ?: return
+        save(change(now))
+    }
+
+    override fun forget(id: HostId) {
+        store.forget(id)
+        // The copy goes too, or the next language guess would store it again.
+        if (id == connection?.host) telling { saved = null }
     }
 
     /**

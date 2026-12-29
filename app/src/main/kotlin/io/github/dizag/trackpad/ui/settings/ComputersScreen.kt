@@ -1,0 +1,63 @@
+package io.github.dizag.trackpad.ui.settings
+
+import android.view.ViewGroup
+import io.github.dizag.trackpad.R
+import io.github.dizag.trackpad.core.hid.LinkState
+import io.github.dizag.trackpad.core.profile.ComputerProfile
+import io.github.dizag.trackpad.ui.ComputerList
+import io.github.dizag.trackpad.ui.LinkStatus
+import io.github.dizag.trackpad.ui.describe
+import io.github.dizag.trackpad.ui.ordered
+
+/** The known computers, the connected one on top. */
+class ComputersScreen(
+    private val computers: ComputerList,
+    private val status: LinkStatus,
+    private val navigation: SettingsNavigation,
+) : SettingsScreen, LiveScreen {
+    private lateinit var rows: ViewGroup
+    private var known: List<ComputerProfile>? = null
+    private var state: LinkState? = null
+    private val showKnown: (List<ComputerProfile>?) -> Unit = {
+        known = it
+        draw()
+    }
+    private val showState: (LinkState?) -> Unit = {
+        state = it
+        draw()
+    }
+
+    override fun show(rows: ViewGroup) {
+        this.rows = rows
+    }
+
+    override fun start() {
+        status.observe(showState)
+        computers.observe(showKnown)
+    }
+
+    override fun stop() {
+        status.stopObserving(showState)
+        computers.stopObserving(showKnown)
+    }
+
+    private fun draw() {
+        val context = rows.context
+        rows.removeAllViews()
+        rows.addTextRow(context.describe(state))
+        val list = known
+        if (list != null) {
+            if (list.isEmpty()) rows.addTextRow(context.getString(R.string.no_computers))
+            val connected = (state as? LinkState.Connected)?.host
+            ordered(list, connected).forEach { computer ->
+                val name = if (computer.id == connected) {
+                    context.getString(R.string.computer_connected, computer.name)
+                } else {
+                    computer.name
+                }
+                rows.addLinkRow(name) { navigation.openComputer(computer.id) }
+            }
+        }
+        rows.addLinkRow(R.string.new_computer) { navigation.pair() }
+    }
+}

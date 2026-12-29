@@ -20,7 +20,11 @@ class MainActivity : Activity() {
         FirstConnectPrompt(this, (application as FirstConnectHost).firstConnect)
     }
     private lateinit var panels: PanelScreen
-    private val showState: (LinkState?) -> Unit = { findViewById<TextView>(R.id.state).text = describe(it) }
+    private val showState: (LinkState?) -> Unit = {
+        findViewById<TextView>(R.id.state).text = describe(it)
+        // The design has only the strip and one panel: the bar is for getting a computer.
+        findViewById<View>(R.id.bar_content).visibility = if (it is LinkState.Connected) View.GONE else View.VISIBLE
+    }
 
     private val showDictation: (String) -> Unit = { findViewById<StripView>(R.id.strip).show(it) }
 
@@ -89,7 +93,9 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         host.retryLink()
-        host.pairing.onPermissionResult(this, requestCode)
+        val canPair = host.pairing.onPermissionResult(this, requestCode)
+        // No answers at all means the question was interrupted, not refused.
+        if (!canPair && grantResults.isNotEmpty()) showPermissionRefused(this)
         dictationHost.mic.onPermissionResult(requestCode, grantResults)
     }
 

@@ -1,0 +1,31 @@
+package io.github.dizag.trackpad.ui
+
+import io.github.dizag.trackpad.R
+import io.github.dizag.trackpad.core.profile.HostOs
+import io.github.dizag.trackpad.core.typing.LayoutId
+import io.github.dizag.trackpad.core.typing.SwitchShortcut
+
+/** The layouts in the order they are offered. */
+internal val offeredLayouts = listOf(LayoutId.PHONETIC_TRADITIONAL, LayoutId.PHONETIC_NEW, LayoutId.BDS)
+
+internal fun label(os: HostOs) = when (os) {
+    HostOs.MAC -> R.string.os_mac
+    HostOs.WINDOWS -> R.string.os_windows
+    HostOs.LINUX_GNOME -> R.string.os_linux_gnome
+    HostOs.LINUX_KDE -> R.string.os_linux_kde
+}
+
+internal fun label(layout: LayoutId) = when (layout) {
+    LayoutId.PHONETIC_TRADITIONAL -> R.string.layout_phonetic_traditional
+    LayoutId.PHONETIC_NEW -> R.string.layout_phonetic_new
+    LayoutId.BDS -> R.string.layout_bds
+}
+
+internal fun label(shortcut: SwitchShortcut, os: HostOs) = when (shortcut) {
+    SwitchShortcut.MANUAL -> R.string.switch_manual
+    SwitchShortcut.GUI_SPACE -> if (os == HostOs.MAC) R.string.switch_cmd_space else R.string.switch_win_space
+    SwitchShortcut.ALT_SHIFT -> R.string.switch_alt_shift
+    SwitchShortcut.CTRL_SHIFT -> R.string.switch_ctrl_shift
+    SwitchShortcut.CTRL_SPACE -> R.string.switch_ctrl_space
+    SwitchShortcut.CAPS_LOCK -> R.string.switch_caps_lock
+}

@@ -22,8 +22,7 @@ internal class TypingPlanner(
     /** [erase] characters are deleted before the text. */
     fun plan(text: String, profile: ComputerProfile, erase: Int = 0): TypingPlan {
         val layout = Layouts.get(profile.layout)
-        // A computer that switches with Caps Lock does not use it for capitals.
-        val capitals = capsLock() && !profile.switch.usesCapsLock()
+        val capitals = capsLock() && !profile.switch.takesCapsLock()
         val strokes = mutableListOf<KeyStroke>()
         val skipped = StringBuilder()
         text.split('\n').forEachIndexed { index, line ->
@@ -42,7 +41,4 @@ internal class TypingPlanner(
     }
 
     fun erase(count: Int): List<KeyStep> = List(count) { KeyStep.Tap(KeyStroke(Keys.BACKSPACE)) }
-
-    private fun LanguageSwitch.usesCapsLock(): Boolean =
-        this is LanguageSwitch.Toggle && stroke.usage == Keys.CAPS_LOCK
 }

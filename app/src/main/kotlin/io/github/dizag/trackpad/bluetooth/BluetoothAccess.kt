@@ -13,8 +13,11 @@ interface Pairing {
     /** Asks for the missing permissions, or makes the phone visible if none are missing. */
     fun begin(activity: Activity)
 
-    /** Continues after the user answered the permission question. */
-    fun onPermissionResult(activity: Activity, requestCode: Int)
+    /**
+     * Continues after the user answered the permission question. False if the permission is
+     * refused for good, so that [begin] can do nothing more.
+     */
+    fun onPermissionResult(activity: Activity, requestCode: Int): Boolean
 }
 
 /** Whether a connection to a computer is allowed. */
@@ -36,8 +39,15 @@ class BluetoothAccess(private val context: Context) : Pairing, ConnectPermission
         }
     }
 
-    override fun onPermissionResult(activity: Activity, requestCode: Int) {
-        if (requestCode == REQUEST_PERMISSIONS && missing().isEmpty()) makeDiscoverable(activity)
+    override fun onPermissionResult(activity: Activity, requestCode: Int): Boolean {
+        if (requestCode != REQUEST_PERMISSIONS) return true
+        val missing = missing()
+        if (missing.isEmpty()) {
+            makeDiscoverable(activity)
+            return true
+        }
+        // The system would still explain and ask once more.
+        return missing.any(activity::shouldShowRequestPermissionRationale)
     }
 
     private fun missing(): List<String> = PERMISSIONS.filterNot(::granted)

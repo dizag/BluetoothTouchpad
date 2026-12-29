@@ -101,4 +101,64 @@
     <string name="state_waiting">Няма свързан компютър.</string>
     <string name="state_connecting">Свързване с компютъра…</string>
     <string name="state_connected">Свързан с %1$s.</string>
+
+    <string name="settings_computers">Компютри</string>
+    <string name="settings_computer">Компютър</string>
+    <string name="settings_probe">Пробен текст</string>
+
+    <string name="no_computers">Още няма запазен компютър. Натиснете „Нов компютър“ и изберете телефона от Bluetooth настройките на компютъра.</string>
+    <string name="computer_connected">%1$s · свързан</string>
+    <string name="computer_gone">Този компютър вече не е записан.</string>
+    <string name="connect">Свържи</string>
+    <string name="usual_language">Обичаен език</string>
+    <string name="language_now">Сега компютърът е на</string>
+    <string name="language_bulgarian">български</string>
+    <string name="language_other">друг</string>
+
+    <string name="switch_own">Своя комбинация</string>
+    <string name="switch_direct">Пряко на български (препоръчително)</string>
+    <string name="switch_to_bulgarian">Комбинация за български</string>
+    <string name="switch_back">Комбинация за връщане</string>
+    <string name="combination_row">Комбинация: %1$s</string>
+    <string name="to_bulgarian_row">За български: %1$s</string>
+    <string name="back_row">За връщане: %1$s</string>
+    <string name="none">няма</string>
+    <string name="no_back">Без връщане</string>
+    <string name="no_key">без клавиш</string>
+    <string name="key_choice">Клавиш</string>
+    <string name="cancel">Отказ</string>
+
+    <string name="word_button">Бутонът за думи при стрелките изпраща</string>
+
+    <string name="own_keys">Клавиши за жестовете</string>
+    <string name="key_row_default">%1$s: %2$s (по подразбиране)</string>
+    <string name="key_row_own">%1$s: %2$s (свой)</string>
+    <string name="key_default">%1$s: върни по подразбиране (%2$s)</string>
+    <string name="command_desktop_left">Десктоп наляво</string>
+    <string name="command_desktop_right">Десктоп надясно</string>
+    <string name="command_overview">Всички прозорци</string>
+    <string name="command_show_desktop">Покажи десктопа</string>
+    <string name="command_back">Назад</string>
+    <string name="command_forward">Напред</string>
+    <string name="command_zoom_in">Увеличаване</string>
+    <string name="command_zoom_out">Намаляване</string>
+
+    <string name="forget_computer">Забрави компютъра</string>
+    <string name="forget_title">Да се забрави ли „%1$s“?</string>
+    <string name="forget_message">Изтрива се само записаното в приложението. Самото сдвояване се премахва от Bluetooth настройките на телефона.</string>
+    <string name="forget">Забрави</string>
+
+    <string name="probe_not_connected">Няма свързан компютър. Пробният текст се пише само на свързан компютър.</string>
+    <string name="probe_instruction">Включи български на компютъра и отвори празен документ.</string>
+    <string name="probe_type">Напиши трите варианта</string>
+    <string name="probe_typing">Пише се…</string>
+    <string name="probe_dictating">В момента се пише диктовка. Изчакайте и опитайте пак.</string>
+    <string name="probe_question">Кой ред излезе правилно?</string>
+    <string name="probe_variant">%1$d — %2$s</string>
+    <string name="probe_saved">Записана подредба: %1$s.</string>
+
+    <string name="permission_refused">Разрешението за Bluetooth е отказано. Разрешете „Устройства наблизо“ от страницата на приложението в настройките на телефона.</string>
+    <string name="open_app_settings">Към настройките</string>
+    <string name="field_description">Поле на диктовката</string>
+    <string name="open_settings_action">Отвори настройките</string>
 </resources>

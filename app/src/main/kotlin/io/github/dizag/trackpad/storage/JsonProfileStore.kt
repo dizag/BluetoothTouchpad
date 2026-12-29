@@ -31,6 +31,10 @@ class JsonProfileStore(private val directory: File) : ProfileStore {
         .filter { it.name.endsWith(SUFFIX) }
         .mapNotNull(::read)
 
+    override fun forget(id: HostId) {
+        file(id).delete()
+    }
+
     private fun file(id: HostId) = File(directory, id.address.replace(UNSAFE, "_") + SUFFIX)
 
     private fun read(file: File): ComputerProfile? = try {

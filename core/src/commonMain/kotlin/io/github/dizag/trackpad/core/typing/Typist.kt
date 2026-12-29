@@ -20,6 +20,9 @@ class Typist(
     private val turns = Turns()
     private val last = LastDictation()
 
+    /** False while a text is typed or taken back, or waits for that. */
+    val isIdle: Boolean get() = turns.isIdle
+
     fun type(text: String, onDone: (TypeResult) -> Unit) = turns.add(
         Turn(
             start = { over -> send(text, profile(), erase = 0, over, onDone) },

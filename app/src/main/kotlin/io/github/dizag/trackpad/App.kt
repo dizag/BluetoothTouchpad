@@ -22,6 +22,7 @@ import io.github.dizag.trackpad.core.dictation.DictationActions
 import io.github.dizag.trackpad.core.gesture.GestureConfig
 import io.github.dizag.trackpad.core.gesture.GestureRecognizer
 import io.github.dizag.trackpad.core.hid.CapsLock
+import io.github.dizag.trackpad.core.hid.LinkControl
 import io.github.dizag.trackpad.core.hid.LinkListeners
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.motion.Acceleration
@@ -35,25 +36,32 @@ import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.core.profile.CurrentComputer
 import io.github.dizag.trackpad.core.profile.FirstConnectQuestion
 import io.github.dizag.trackpad.core.profile.HostOs
+import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.profile.wordModInForce
 import io.github.dizag.trackpad.core.session.PointerRouter
 import io.github.dizag.trackpad.core.session.Session
 import io.github.dizag.trackpad.core.settings.SettingsStore
 import io.github.dizag.trackpad.core.text.TextComposer
+import io.github.dizag.trackpad.core.typing.LayoutProbe
+import io.github.dizag.trackpad.core.typing.ProbeRun
+import io.github.dizag.trackpad.core.typing.ProbeState
 import io.github.dizag.trackpad.core.typing.Typist
 import io.github.dizag.trackpad.storage.JsonProfileStore
 import io.github.dizag.trackpad.storage.PreferencesSettingsStore
+import io.github.dizag.trackpad.ui.ComputerList
 import io.github.dizag.trackpad.ui.DictationHost
 import io.github.dizag.trackpad.ui.DictationStatus
 import io.github.dizag.trackpad.ui.FirstConnect
 import io.github.dizag.trackpad.ui.FirstConnectBridge
 import io.github.dizag.trackpad.ui.FirstConnectHost
 import io.github.dizag.trackpad.ui.LinkStatus
+import io.github.dizag.trackpad.ui.ScreenComputers
 import io.github.dizag.trackpad.ui.ScreenHost
 import io.github.dizag.trackpad.ui.ScreenValue
 import io.github.dizag.trackpad.ui.panel.PanelActions
 import io.github.dizag.trackpad.ui.panel.PanelsHost
 import io.github.dizag.trackpad.ui.panel.VibratingPanelActions
+import io.github.dizag.trackpad.ui.settings.ProbeControl
 import io.github.dizag.trackpad.ui.settings.SettingsHost
 import java.io.File
 
@@ -64,12 +72,17 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     private val probe by lazy { latencyProbe(core::nowMs) }
     private val hostMemory by lazy { PreferencesHostMemory(this) }
     private val recorder by lazy { ConnectedHostRecorder(hostMemory) }
+    private val profiles by lazy { JsonProfileStore(File(filesDir, "computers")) }
     private val computer: CurrentComputer by lazy {
-        CurrentComputer(JsonProfileStore(File(filesDir, "computers"))) {
+        CurrentComputer(profiles) {
             // Heard on the core thread. The old modifier is let go before the label changes.
             panels.wordModChanged()
             wordModifier.set(it.wordModInForce())
+            knownComputers.refresh()
         }
+    }
+    private val knownComputers by lazy {
+        ScreenComputers(core, mainExecutor, { computer }) { profiles.all() }
     }
     private val capsLock = CapsLock()
     private val composer = TextComposer { settingsStore.current.spokenPunctuation }
@@ -117,6 +130,16 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
             onLit = litModifiers::set,
         )
     }
+    private val probeState by lazy { ScreenValue(mainExecutor, ProbeState.IDLE) }
+    private val probeRun by lazy {
+        ProbeRun(
+            LayoutProbe(panels.typingOut(output), capsLock::isOn) { computer.profile().switch },
+            connected = { computer.connectedHost != null },
+            dictating = { !typist.isIdle },
+            caret = caret,
+            onState = probeState::set,
+        )
+    }
     /** The buttons are held by the gestures and by the visible ones. Core thread only. */
     private val sharedButtons by lazy {
         SharedButtons(probe.pointer(output), probe.releasable(output))
@@ -159,6 +182,10 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     override val settingsStore: SettingsStore by lazy {
         PreferencesSettingsStore { getSharedPreferences("settings", MODE_PRIVATE) }
     }
+    override val computers: ComputerList get() = knownComputers
+    override val profileEditor: ProfileEditor get() = knownComputers
+    override val linkControl: LinkControl get() = link
+    override val layoutProbe: ProbeControl by lazy { CoreProbe(core, probeState) { probeRun } }
     override val firstConnect: FirstConnect get() = firstConnectBridge
     override val status by lazy { LinkStatus(mainExecutor) }
     override val pairing: Pairing get() = access

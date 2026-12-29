@@ -91,4 +91,21 @@ class JsonProfileStoreTest {
         store().save(mac)
         assertEquals(listOf("AA_BB_CC_00_11_22.json"), files())
     }
+
+    @Test
+    fun aForgottenProfileIsGoneAndTheOthersStay() {
+        store().save(mac)
+        store().save(pc)
+        store().forget(mac.id)
+        assertNull(store().load(mac.id))
+        assertEquals(listOf(pc), store().all())
+    }
+
+    @Test
+    fun forgettingWhatIsNotStoredDoesNothing() {
+        store().forget(mac.id)
+        store().save(pc)
+        store().forget(mac.id)
+        assertEquals(listOf(pc), store().all())
+    }
 }

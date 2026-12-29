@@ -8,7 +8,7 @@ import io.github.dizag.trackpad.core.typing.LayoutId
 /** The Bulgarian layouts, written as what each key types. */
 object Layouts {
     /** Typed on the computer so that the user can see whether the chosen layout is right. */
-    const val PROBE = "чшщъьюяжв йцф ЧШЩ .,?!"
+    const val PROBE = "чшщъьѝюяжв йцф ЧШЩ .,?!"
 
     fun get(id: LayoutId): Layout = when (id) {
         LayoutId.BDS -> bds

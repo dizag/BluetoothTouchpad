@@ -2,18 +2,69 @@ package io.github.dizag.trackpad.ui.settings
 
 import android.view.ViewGroup
 import io.github.dizag.trackpad.R
+import io.github.dizag.trackpad.core.hid.HostId
 
 /** One screen of the settings: it puts its rows into the place given to it. */
 interface SettingsScreen {
     fun show(rows: ViewGroup)
 }
 
-/** A screen as the list knows it; [key] names it in the intent that opens it. */
-class SettingsEntry(val key: String, val title: Int, val create: (SettingsHost) -> SettingsScreen)
+/** A screen that follows what changes while it is seen. */
+interface LiveScreen {
+    fun start()
+
+    fun stop()
+}
+
+/** Where a screen can take the user. */
+interface SettingsNavigation {
+    /** The screen of one computer. */
+    fun openComputer(id: HostId)
+
+    /** Shows this phone to a new computer. */
+    fun pair()
+
+    fun rename(title: CharSequence)
+
+    fun close()
+}
+
+/** What a screen was opened with; [computer] is for the screen of one computer. */
+class SettingsRequest(val computer: HostId?, val navigation: SettingsNavigation)
+
+/**
+ * A screen as the settings know it; [key] names it in the intent that opens it. One that is not
+ * [listed] is reached from another screen.
+ */
+class SettingsEntry(
+    val key: String,
+    val title: Int,
+    val listed: Boolean = true,
+    val create: (SettingsHost, SettingsRequest) -> SettingsScreen,
+)
+
+/** The key of the screen of one computer. */
+const val COMPUTER_SCREEN = "computer"
 
 /** The screens in the order of the list. */
 val settingsEntries = listOf(
-    SettingsEntry("touch", R.string.settings_touch) { TouchScreen(it.settingsStore) },
-    SettingsEntry("scroll", R.string.settings_scroll) { ScrollScreen(it.settingsStore) },
-    SettingsEntry("dictation", R.string.settings_dictation) { DictationScreen(it.settingsStore) },
+    SettingsEntry("touch", R.string.settings_touch) { host, _ -> TouchScreen(host.settingsStore) },
+    SettingsEntry("scroll", R.string.settings_scroll) { host, _ -> ScrollScreen(host.settingsStore) },
+    SettingsEntry("dictation", R.string.settings_dictation) { host, _ -> DictationScreen(host.settingsStore) },
+    SettingsEntry("computers", R.string.settings_computers) { host, request ->
+        ComputersScreen(host.computers, host.status, request.navigation)
+    },
+    SettingsEntry("probe", R.string.settings_probe) { host, _ ->
+        LayoutProbeScreen(host.status, host.layoutProbe, host.profileEditor)
+    },
+    SettingsEntry(COMPUTER_SCREEN, R.string.settings_computer, listed = false) { host, request ->
+        ComputerScreen(
+            request.computer,
+            host.computers,
+            host.profileEditor,
+            host.status,
+            host.linkControl,
+            request.navigation,
+        )
+    },
 )

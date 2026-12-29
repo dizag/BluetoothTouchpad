@@ -63,6 +63,16 @@ class TypistTest {
     private fun backspaces(n: Int) = List(n) { tap(KeyStroke(Keys.BACKSPACE)) }
 
     @Test
+    fun itIsIdleOnlyWithNothingToType() {
+        atOnce = false
+        assertTrue(typist.isIdle)
+        type("да")
+        assertFalse(typist.isIdle)
+        finish()
+        assertTrue(typist.isIdle)
+    }
+
+    @Test
     fun togglesAroundText() {
         type("да")
         assertEquals(listOf(switched("да")), batches.toList())

@@ -9,6 +9,7 @@ import io.github.dizag.trackpad.core.typing.LayoutId.PHONETIC_NEW
 import io.github.dizag.trackpad.core.typing.LayoutId.PHONETIC_TRADITIONAL
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 private const val ALPHABET = "абвгдежзийклмнопрстуфхцчшщъьюя"
 
@@ -41,6 +42,11 @@ class LayoutsTest {
     @Test
     fun theProbeTextIsTypedByEveryLayout() {
         for (id in LayoutId.entries) assertEquals("", encode(id, Layouts.PROBE).skipped)
+    }
+
+    @Test
+    fun theProbeTextShowsTheAccentedI() {
+        assertTrue('ѝ' in Layouts.PROBE)
     }
 
     @Test

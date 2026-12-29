@@ -3,9 +3,11 @@ package io.github.dizag.trackpad.core.profile
 import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.typing.Language
+import io.github.dizag.trackpad.core.typing.LayoutId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CurrentComputerTest {
@@ -123,5 +125,92 @@ class CurrentComputerTest {
         computer.save(pc)
         computer.save(ComputerProfile(toOther.host, "Other", HostOs.LINUX_KDE))
         assertEquals(emptyList<ComputerProfile>(), told)
+    }
+
+    @Test
+    fun anEditChangesWhatIsStoredNow() {
+        computer.onState(toPc)
+        computer.saveLanguage(Language.BULGARIAN)
+        computer.edit(pc.id) { it.copy(os = HostOs.LINUX_KDE) }
+        val expected = pc.copy(os = HostOs.LINUX_KDE, current = Language.BULGARIAN)
+        assertEquals(expected, computer.profile())
+        assertEquals(expected, store.profiles[pc.id])
+        assertEquals(expected, told.last())
+    }
+
+    @Test
+    fun anEditOfAnotherComputerLeavesTheCurrentOne() {
+        computer.onState(toOther)
+        computer.edit(pc.id) { it.copy(layout = LayoutId.BDS) }
+        assertEquals(LayoutId.BDS, store.profiles.getValue(pc.id).layout)
+        assertEquals(toOther.host, computer.profile().id)
+    }
+
+    @Test
+    fun anEditOfAComputerWithoutAProfileStoresNothing() {
+        computer.edit(toOther.host) { it.copy(layout = LayoutId.BDS) }
+        assertEquals(setOf(pc.id), store.profiles.keys.toSet())
+    }
+
+    @Test
+    fun anEditOfTheConnectedComputerWithoutAProfileStoresOne() {
+        computer.onState(toOther)
+        computer.edit(toOther.host) { it.copy(layout = LayoutId.BDS) }
+        assertEquals(LayoutId.BDS, computer.profile().layout)
+        assertEquals(LayoutId.BDS, store.profiles.getValue(toOther.host).layout)
+    }
+
+    @Test
+    fun forgettingAnotherComputerLeavesTheCurrentOne() {
+        computer.onState(toPc)
+        computer.save(ComputerProfile(toOther.host, "Other", HostOs.LINUX_KDE))
+        computer.forget(toOther.host)
+        assertEquals(setOf(pc.id), store.profiles.keys.toSet())
+        assertEquals(pc, computer.profile())
+    }
+
+    @Test
+    fun forgettingTheConnectedComputerDropsItsProfileAtOnce() {
+        computer.onState(toPc)
+        told.clear()
+        computer.forget(pc.id)
+        assertEquals(emptySet<HostId>(), store.profiles.keys.toSet())
+        assertEquals(HostOs.MAC, computer.profile().os)
+        assertFalse(computer.isKnown(pc.id))
+        assertEquals(listOf(computer.profile()), told)
+    }
+
+    @Test
+    fun aLanguageGuessDoesNotBringAForgottenComputerBack() {
+        computer.onState(toPc)
+        computer.forget(pc.id)
+        computer.saveLanguage(Language.BULGARIAN)
+        assertEquals(emptySet<HostId>(), store.profiles.keys.toSet())
+    }
+
+    @Test
+    fun theQuestionAboutAForgottenComputerWaitsForTheNextConnection() {
+        val asked = mutableListOf<LinkState.Connected?>()
+        val question = FirstConnectQuestion(computer) { asked.add(it) }
+        fun state(s: LinkState) {
+            computer.onState(s)
+            question.onState(s)
+        }
+        state(toPc)
+        computer.forget(pc.id)
+        state(toPc)
+        assertEquals(emptyList<LinkState.Connected?>(), asked)
+        state(LinkState.Waiting)
+        state(toPc)
+        assertEquals(listOf<LinkState.Connected?>(toPc), asked)
+    }
+
+    @Test
+    fun theConnectedComputerIsNamed() {
+        assertNull(computer.connectedHost)
+        computer.onState(toPc)
+        assertEquals(pc.id, computer.connectedHost)
+        computer.onState(LinkState.Waiting)
+        assertNull(computer.connectedHost)
     }
 }

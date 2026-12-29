@@ -1,6 +1,7 @@
 package io.github.dizag.trackpad.core.typing
 
 import io.github.dizag.trackpad.core.hid.KeyStroke
+import io.github.dizag.trackpad.core.hid.Keys
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -22,3 +23,7 @@ sealed interface LanguageSwitch {
     @SerialName("direct")
     data class Direct(val toBulgarian: KeyStroke, val back: KeyStroke?) : LanguageSwitch
 }
+
+/** A computer that switches with Caps Lock does not use it for capitals. */
+internal fun LanguageSwitch.takesCapsLock(): Boolean =
+    this is LanguageSwitch.Toggle && stroke.usage == Keys.CAPS_LOCK
