@@ -38,7 +38,7 @@ class GestureRecognizerTest {
     @Test
     fun movesCarryTheTimeTheyTook() {
         play("0:1@0,0 8:1@2,0 16:1@5,0 24:1@9,0 32:")
-        assertEquals(listOf<Intent>(Move(5f, 0f, 16), Move(4f, 0f, 8)), intents)
+        assertEquals(listOf<Intent>(Move(5f, 0f, 13), Move(4f, 0f, 8)), intents)
     }
 
     @Test
@@ -126,5 +126,34 @@ class GestureRecognizerTest {
         recognizer.cancel()
         play("0:1@10,10 30:")
         assertEquals(listOf<Intent>(Click(LEFT)), intents)
+    }
+
+    private fun firstMove() = intents.filterIsInstance<Move>().first()
+
+    private fun speed(move: Move) = move.dx / move.dtMs
+
+    @Test
+    fun aFlickAfterARestIsTimedFromTheLastSampleInsideTheSlop() {
+        play("0:1@0,0 992:1@1,0 1000:1@13,0")
+        assertEquals(Move(13f, 0f, 9), firstMove()) // 12 dp in the last 8 ms, the whole 13 dp kept
+    }
+
+    @Test
+    fun aRestWithoutSamplesDoesNotSlowTheFlick() {
+        play("0:1@0,0 1000:1@12,0")
+        assertEquals(Move(12f, 0f, 16), firstMove())
+    }
+
+    @Test
+    fun aSlowStartDoesNotJump() {
+        play("0:1@0,0 100:1@1,0 200:1@2,0 300:1@2.9,0 308:1@3.1,0")
+        assertEquals(3.1f, firstMove().dx)
+        assertTrue(speed(firstMove()) <= 0.1f, "${firstMove()}")
+    }
+
+    @Test
+    fun aFlickAfterAPauseInTheMiddleOfAMoveIsNotSlowed() {
+        play("0:1@0,0 8:1@8,0 1000:1@20,0")
+        assertEquals(Move(12f, 0f, 16), intents.filterIsInstance<Move>().last())
     }
 }

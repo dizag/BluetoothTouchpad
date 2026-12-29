@@ -3,6 +3,7 @@ package io.github.dizag.trackpad
 import io.github.dizag.trackpad.core.hid.HidLink
 import io.github.dizag.trackpad.core.hid.HidReport
 import io.github.dizag.trackpad.core.output.PointerOut
+import io.github.dizag.trackpad.core.output.Releasable
 
 /**
  * Times every report that moves the cursor, from the oldest touch frame whose movement it
@@ -16,16 +17,20 @@ class LatencyLog(
     private var frameMs = 0L
     private var waitingSinceMs = NOTHING
 
+    /** The movement still waiting, added up: at zero there will be no report for it. */
+    private var waitingX = 0
+    private var waitingY = 0
+
     override fun touched(eventTimeMs: Long) {
         frameMs = eventTimeMs
     }
 
     override fun pointer(out: PointerOut): PointerOut = object : PointerOut by out {
         override fun move(dx: Int, dy: Int) {
-            // Movement that was dropped instead of sent must not age the next one.
-            if (waitingSinceMs == NOTHING || frameMs - waitingSinceMs > LatencyWindow.PAUSE_MS) {
-                waitingSinceMs = frameMs
-            }
+            if (waitingSinceMs == NOTHING) waitingSinceMs = frameMs
+            waitingX += dx
+            waitingY += dy
+            if (waitingX == 0 && waitingY == 0) forget()
             out.move(dx, dy)
         }
     }
@@ -38,10 +43,28 @@ class LatencyLog(
                     val now = nowMs()
                     window.add((now - waitingSinceMs).toInt(), now)
                 }
-                waitingSinceMs = NOTHING
+                forget()
             }
             return sent
         }
+    }
+
+    override fun releasable(output: Releasable): Releasable = object : Releasable {
+        override fun releaseAll() {
+            forget()
+            output.releaseAll()
+        }
+
+        override fun linkLost() {
+            forget()
+            output.linkLost()
+        }
+    }
+
+    private fun forget() {
+        waitingSinceMs = NOTHING
+        waitingX = 0
+        waitingY = 0
     }
 
     private companion object {

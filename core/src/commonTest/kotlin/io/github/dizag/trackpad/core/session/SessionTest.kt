@@ -48,8 +48,8 @@ class SessionTest {
 
     @Test
     fun aMoveReachesTheComputer() {
-        play("0:1@0,0 100:1@10,0 110:")
-        assertEquals(listOf<Any>(Mouse(0, 10, 0, 0, 0)), link.sent.toList<Any>())
+        play("0:1@0,0 16:1@1.5,0 32:1@3,0 48:1@4.5,0 56:")
+        assertEquals(listOf<Any>(Mouse(0, 4, 0, 0, 0)), link.sent.toList<Any>())
     }
 
     @Test

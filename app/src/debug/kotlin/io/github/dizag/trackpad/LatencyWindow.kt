@@ -45,7 +45,7 @@ class LatencyWindow(private val write: (String) -> Unit) {
 
     companion object {
         /** A longer silence means the movement was not continuous. */
-        const val PAUSE_MS = 1000L
+        private const val PAUSE_MS = 1000L
         private const val LENGTH_MS = 60_000L
         private const val SLOWEST_MS = 200
     }

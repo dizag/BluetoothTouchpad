@@ -10,12 +10,12 @@ import io.github.dizag.trackpad.core.output.Releasable
 class Session(
     private val gestures: Gestures,
     private val output: Releasable,
-) : LinkListener {
+) : LinkListener, TouchReceiver {
     private var connected = false
 
-    fun onTouch(f: TouchFrame) = gestures.onFrame(f)
+    override fun onTouch(f: TouchFrame) = gestures.onFrame(f)
 
-    fun onTouchCancelled() {
+    override fun onTouchCancelled() {
         gestures.cancel()
         output.releaseAll()
     }

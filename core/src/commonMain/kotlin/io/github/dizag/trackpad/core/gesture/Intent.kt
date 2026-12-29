@@ -10,7 +10,7 @@ data class TouchFrame(val timeMs: Long, val fingers: List<Finger>)
 
 /** What the user wants from the computer. */
 sealed interface Intent {
-    /** Finger movement in dp that took [dtMs]. */
+    /** Finger movement in dp; [dtMs] is how long it takes at the finger's speed. */
     data class Move(val dx: Float, val dy: Float, val dtMs: Long) : Intent
 
     data class Click(val button: MouseButton) : Intent

@@ -4,6 +4,7 @@ import io.github.dizag.trackpad.core.hid.HidLink
 import io.github.dizag.trackpad.core.hid.HidReport
 import io.github.dizag.trackpad.core.hid.MouseButton
 import io.github.dizag.trackpad.core.output.PointerOut
+import io.github.dizag.trackpad.core.output.Releasable
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -84,5 +85,57 @@ class LatencyLogTest {
     fun aLatencyBeyondTheHistogramIsStillTheWorst() {
         move { i -> if (i == 5) 500 else 1 }
         assertEquals("60 s of movement: p50 1 ms, p95 1 ms, worst 500 ms, 601 samples", lines.single())
+    }
+
+    /** One sample to open the window, then the movement to check, then 60 s of the rest. */
+    private fun worstAfter(neverSent: () -> Unit) {
+        sample(0, 2)
+        neverSent()
+        for (i in 5..605) sample(i * 100L, i * 100L + 2)
+    }
+
+    private val allTwo = "60 s of movement: p50 2 ms, p95 2 ms, worst 2 ms, 597 samples"
+
+    @Test
+    fun movementThatAddsUpToNothingDoesNotAgeTheNextSample() {
+        worstAfter {
+            log.touched(100)
+            pointer.move(3, -1)
+            pointer.move(-3, 1)
+        }
+        assertEquals(allTwo, lines.single())
+    }
+
+    private val released = mutableListOf<String>()
+    private val releasable = log.releasable(object : Releasable {
+        override fun releaseAll() {
+            released.add("all")
+        }
+
+        override fun linkLost() {
+            released.add("lost")
+        }
+    })
+
+    @Test
+    fun movementDroppedByAReleaseDoesNotAgeTheNextSample() {
+        worstAfter {
+            log.touched(100)
+            pointer.move(1, 0)
+            releasable.releaseAll()
+        }
+        assertEquals(allTwo, lines.single())
+        assertEquals(listOf("all"), released)
+    }
+
+    @Test
+    fun movementDroppedWithTheLinkDoesNotAgeTheNextSample() {
+        worstAfter {
+            log.touched(100)
+            pointer.move(1, 0)
+            releasable.linkLost()
+        }
+        assertEquals(allTwo, lines.single())
+        assertEquals(listOf("lost"), released)
     }
 }
