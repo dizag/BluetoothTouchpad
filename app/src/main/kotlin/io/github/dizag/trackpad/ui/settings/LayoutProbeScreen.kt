@@ -3,20 +3,28 @@ package io.github.dizag.trackpad.ui.settings
 import android.view.ViewGroup
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.hid.LinkState
+import io.github.dizag.trackpad.core.profile.ComputerProfile
+import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.typing.LayoutId
 import io.github.dizag.trackpad.core.typing.LayoutProbe
 import io.github.dizag.trackpad.core.typing.ProbeState
+import io.github.dizag.trackpad.ui.ComputerList
 import io.github.dizag.trackpad.ui.LinkStatus
 import io.github.dizag.trackpad.ui.label
+import io.github.dizag.trackpad.ui.withoutProfile
 
 /** Finds the layout of the connected computer by typing a sample in each. */
 class LayoutProbeScreen(
     private val status: LinkStatus,
     private val probe: ProbeControl,
     private val editor: ProfileEditor,
+    private val computers: ComputerList,
+    private val answers: FirstConnectAnswers,
 ) : SettingsScreen, LiveScreen {
     private lateinit var rows: ViewGroup
+    private val dialog = ScreenDialog()
+    private var known: List<ComputerProfile>? = null
     private var state: LinkState? = null
     private var progress = ProbeState.IDLE
 
@@ -33,6 +41,11 @@ class LayoutProbeScreen(
         draw()
     }
 
+    private val showKnown: (List<ComputerProfile>?) -> Unit = {
+        known = it
+        draw()
+    }
+
     override fun show(rows: ViewGroup) {
         this.rows = rows
     }
@@ -40,9 +53,12 @@ class LayoutProbeScreen(
     override fun start() {
         status.observe(showState)
         probe.observe(showProgress)
+        computers.observe(showKnown)
     }
 
     override fun stop() {
+        dialog.dismiss()
+        computers.stopObserving(showKnown)
         status.stopObserving(showState)
         probe.stopObserving(showProgress)
     }
@@ -53,6 +69,13 @@ class LayoutProbeScreen(
         val connected = state as? LinkState.Connected
         if (connected == null) {
             rows.addTextRow(context.getString(R.string.probe_not_connected))
+            return
+        }
+        // Until the list is read it is not known whether a picked layout could be kept.
+        if (known == null) return
+        val unknown = withoutProfile(connected, known)
+        if (unknown != null) {
+            rows.addNewComputerRows(unknown, dialog, answers)
             return
         }
         rows.addTextRow(context.getString(R.string.probe_instruction))

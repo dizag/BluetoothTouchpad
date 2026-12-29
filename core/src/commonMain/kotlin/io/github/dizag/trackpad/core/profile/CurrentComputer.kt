@@ -36,7 +36,7 @@ class CurrentComputer(
     }
 
     override fun edit(id: HostId, change: (ComputerProfile) -> ComputerProfile) {
-        val now = if (id == connection?.host) profile() else store.load(id) ?: return
+        val now = (if (id == connection?.host) saved else store.load(id)) ?: return
         save(change(now))
     }
 

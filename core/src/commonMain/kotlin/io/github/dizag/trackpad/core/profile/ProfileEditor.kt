@@ -6,7 +6,7 @@ import io.github.dizag.trackpad.core.hid.HostId
 interface ProfileEditor {
     /**
      * [change] gets the profile as it is now, not as a screen last saw it. A computer without
-     * one stays without, unless it is the connected one.
+     * one stays without: only the answers to the first-connect question make a profile.
      */
     fun edit(id: HostId, change: (ComputerProfile) -> ComputerProfile)
 

@@ -21,6 +21,7 @@
     <string name="switch_win_space">Win+Space</string>
     <string name="switch_cmd_space">Cmd+Space</string>
     <string name="switch_alt_shift">Alt+Shift</string>
+    <string name="switch_option_shift">Option+Shift</string>
     <string name="switch_ctrl_shift">Ctrl+Shift</string>
     <string name="switch_ctrl_space">Ctrl+Space</string>
     <string name="switch_caps_lock">Caps Lock</string>
@@ -108,6 +109,8 @@
 
     <string name="no_computers">Още няма запазен компютър. Натиснете „Нов компютър“ и изберете телефона от Bluetooth настройките на компютъра.</string>
     <string name="computer_connected">%1$s · свързан</string>
+    <string name="computer_without_profile">За свързания компютър „%1$s“ още няма настройки.</string>
+    <string name="describe_computer">Кажи какъв е компютърът</string>
     <string name="computer_gone">Този компютър вече не е записан.</string>
     <string name="connect">Свържи</string>
     <string name="usual_language">Обичаен език</string>

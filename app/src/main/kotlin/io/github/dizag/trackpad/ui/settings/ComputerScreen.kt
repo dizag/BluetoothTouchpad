@@ -9,6 +9,7 @@ import io.github.dizag.trackpad.core.hid.LinkControl
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.profile.ComputerProfile
+import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.profile.wordModInForce
@@ -26,6 +27,7 @@ class ComputerScreen(
     private val editor: ProfileEditor,
     private val status: LinkStatus,
     private val link: LinkControl,
+    private val answers: FirstConnectAnswers,
     private val navigation: SettingsNavigation,
 ) : SettingsScreen, LiveScreen {
     private lateinit var rows: ViewGroup
@@ -65,7 +67,12 @@ class ComputerScreen(
         rows.removeAllViews()
         val now = profile
         if (now == null) {
-            if (read) rows.addTextRow(rows.context.getString(R.string.computer_gone))
+            val connected = (state as? LinkState.Connected)?.takeIf { it.host == id }
+            if (read && connected != null) {
+                rows.addNewComputerRows(connected, dialog, answers)
+            } else if (read) {
+                rows.addTextRow(rows.context.getString(R.string.computer_gone))
+            }
             return
         }
         navigation.rename(now.name)

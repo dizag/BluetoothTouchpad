@@ -2,12 +2,14 @@ package io.github.dizag.trackpad.ui
 
 import io.github.dizag.trackpad.TaskQueue
 import io.github.dizag.trackpad.core.hid.HostId
+import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import java.util.concurrent.Executor
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class ScreenComputersTest {
     private val pc = ComputerProfile(HostId("BB"), "PC", HostOs.WINDOWS)
@@ -71,5 +73,15 @@ class ScreenComputersTest {
         val zed = ComputerProfile(HostId("CC"), "Zed", HostOs.MAC)
         assertEquals(listOf(zed, mac, pc), ordered(listOf(pc, zed, mac), zed.id))
         assertEquals(listOf(mac, pc, zed), ordered(listOf(pc, zed, mac), null))
+    }
+
+    @Test
+    fun onlyAConnectedComputerThatIsKnownToHaveNoProfileIsAskedAbout() {
+        val toPc = LinkState.Connected(pc.id, "PC")
+        val toNew = LinkState.Connected(HostId("CC"), "New")
+        assertEquals(toNew, withoutProfile(toNew, listOf(pc)))
+        assertNull(withoutProfile(toPc, listOf(pc)))
+        assertNull(withoutProfile(toNew, null))
+        assertNull(withoutProfile(LinkState.Waiting, listOf(pc)))
     }
 }

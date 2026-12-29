@@ -4,18 +4,22 @@ import android.view.ViewGroup
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.profile.ComputerProfile
+import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.ui.ComputerList
 import io.github.dizag.trackpad.ui.LinkStatus
 import io.github.dizag.trackpad.ui.describe
 import io.github.dizag.trackpad.ui.ordered
+import io.github.dizag.trackpad.ui.withoutProfile
 
 /** The known computers, the connected one on top. */
 class ComputersScreen(
     private val computers: ComputerList,
     private val status: LinkStatus,
+    private val answers: FirstConnectAnswers,
     private val navigation: SettingsNavigation,
 ) : SettingsScreen, LiveScreen {
     private lateinit var rows: ViewGroup
+    private val dialog = ScreenDialog()
     private var known: List<ComputerProfile>? = null
     private var state: LinkState? = null
     private val showKnown: (List<ComputerProfile>?) -> Unit = {
@@ -37,6 +41,7 @@ class ComputersScreen(
     }
 
     override fun stop() {
+        dialog.dismiss()
         status.stopObserving(showState)
         computers.stopObserving(showKnown)
     }
@@ -46,6 +51,7 @@ class ComputersScreen(
         rows.removeAllViews()
         rows.addTextRow(context.describe(state))
         val list = known
+        withoutProfile(state, list)?.let { rows.addNewComputerRows(it, dialog, answers) }
         if (list != null) {
             if (list.isEmpty()) rows.addTextRow(context.getString(R.string.no_computers))
             val connected = (state as? LinkState.Connected)?.host

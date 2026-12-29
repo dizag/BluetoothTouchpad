@@ -52,10 +52,16 @@ val settingsEntries = listOf(
     SettingsEntry("scroll", R.string.settings_scroll) { host, _ -> ScrollScreen(host.settingsStore) },
     SettingsEntry("dictation", R.string.settings_dictation) { host, _ -> DictationScreen(host.settingsStore) },
     SettingsEntry("computers", R.string.settings_computers) { host, request ->
-        ComputersScreen(host.computers, host.status, request.navigation)
+        ComputersScreen(host.computers, host.status, host.newComputerAnswers, request.navigation)
     },
     SettingsEntry("probe", R.string.settings_probe) { host, _ ->
-        LayoutProbeScreen(host.status, host.layoutProbe, host.profileEditor)
+        LayoutProbeScreen(
+            host.status,
+            host.layoutProbe,
+            host.profileEditor,
+            host.computers,
+            host.newComputerAnswers,
+        )
     },
     SettingsEntry(COMPUTER_SCREEN, R.string.settings_computer, listed = false) { host, request ->
         ComputerScreen(
@@ -64,6 +70,7 @@ val settingsEntries = listOf(
             host.profileEditor,
             host.status,
             host.linkControl,
+            host.newComputerAnswers,
             request.navigation,
         )
     },

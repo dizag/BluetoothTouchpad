@@ -34,6 +34,7 @@ import io.github.dizag.trackpad.core.output.Output
 import io.github.dizag.trackpad.core.output.SharedButtons
 import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.core.profile.CurrentComputer
+import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.core.profile.FirstConnectQuestion
 import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.profile.ProfileEditor
@@ -48,6 +49,7 @@ import io.github.dizag.trackpad.core.typing.ProbeState
 import io.github.dizag.trackpad.core.typing.Typist
 import io.github.dizag.trackpad.storage.JsonProfileStore
 import io.github.dizag.trackpad.storage.PreferencesSettingsStore
+import io.github.dizag.trackpad.ui.AnswersFromSettings
 import io.github.dizag.trackpad.ui.ComputerList
 import io.github.dizag.trackpad.ui.DictationHost
 import io.github.dizag.trackpad.ui.DictationStatus
@@ -185,6 +187,9 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     override val computers: ComputerList get() = knownComputers
     override val profileEditor: ProfileEditor get() = knownComputers
     override val linkControl: LinkControl get() = link
+    override val newComputerAnswers: FirstConnectAnswers by lazy {
+        AnswersFromSettings(firstConnectBridge, knownComputers::refresh)
+    }
     override val layoutProbe: ProbeControl by lazy { CoreProbe(core, probeState) { probeRun } }
     override val firstConnect: FirstConnect get() = firstConnectBridge
     override val status by lazy { LinkStatus(mainExecutor) }

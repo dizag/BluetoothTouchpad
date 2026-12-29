@@ -24,7 +24,7 @@ internal fun label(layout: LayoutId) = when (layout) {
 internal fun label(shortcut: SwitchShortcut, os: HostOs) = when (shortcut) {
     SwitchShortcut.MANUAL -> R.string.switch_manual
     SwitchShortcut.GUI_SPACE -> if (os == HostOs.MAC) R.string.switch_cmd_space else R.string.switch_win_space
-    SwitchShortcut.ALT_SHIFT -> R.string.switch_alt_shift
+    SwitchShortcut.ALT_SHIFT -> if (os == HostOs.MAC) R.string.switch_option_shift else R.string.switch_alt_shift
     SwitchShortcut.CTRL_SHIFT -> R.string.switch_ctrl_shift
     SwitchShortcut.CTRL_SPACE -> R.string.switch_ctrl_space
     SwitchShortcut.CAPS_LOCK -> R.string.switch_caps_lock

@@ -2,6 +2,7 @@ package io.github.dizag.trackpad.ui.settings
 
 import io.github.dizag.trackpad.bluetooth.Pairing
 import io.github.dizag.trackpad.core.hid.LinkControl
+import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.settings.SettingsStore
 import io.github.dizag.trackpad.ui.ComputerList
@@ -12,6 +13,7 @@ interface SettingsHost {
     val settingsStore: SettingsStore
     val computers: ComputerList
     val profileEditor: ProfileEditor
+    val newComputerAnswers: FirstConnectAnswers
     val status: LinkStatus
     val linkControl: LinkControl
     val layoutProbe: ProbeControl

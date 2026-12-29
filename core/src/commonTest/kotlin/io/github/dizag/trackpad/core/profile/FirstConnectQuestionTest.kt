@@ -3,8 +3,10 @@ package io.github.dizag.trackpad.core.profile
 import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.LinkListeners
 import io.github.dizag.trackpad.core.hid.LinkState
+import io.github.dizag.trackpad.core.typing.LayoutId
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class FirstConnectQuestionTest {
@@ -87,5 +89,45 @@ class FirstConnectQuestionTest {
         link.onState(toNew)
         assertNull(asked.last())
         assertEquals(HostOs.WINDOWS, computer.profile().os)
+    }
+
+    private fun pickBds() = computer.edit(toNew.host) { it.copy(layout = LayoutId.BDS) }
+
+    @Test
+    fun anEditDoesNotAnswerAPendingQuestion() {
+        link.onState(toNew)
+        pickBds()
+        assertFalse(computer.isKnown(toNew.host))
+        assertEquals(listOf<LinkState.Connected?>(toNew), asked)
+    }
+
+    @Test
+    fun anEditAfterADismissalLeavesTheQuestionForTheNextConnection() {
+        link.onState(toNew)
+        question.dismiss(toNew.host)
+        pickBds()
+        link.onState(LinkState.Waiting)
+        link.onState(toNew)
+        assertEquals(listOf(toNew, null, toNew), asked)
+    }
+
+    @Test
+    fun anEditAfterForgettingLeavesTheQuestionForTheNextConnection() {
+        link.onState(toKnown)
+        computer.forget(known.id)
+        computer.edit(known.id) { it.copy(layout = LayoutId.BDS) }
+        link.onState(LinkState.Waiting)
+        link.onState(toKnown)
+        assertEquals(listOf<LinkState.Connected?>(toKnown), asked)
+    }
+
+    @Test
+    fun aLayoutPickedAfterTheAnswerKeepsTheAnsweredSystem() {
+        link.onState(toNew)
+        question.dismiss(toNew.host)
+        question.save(ComputerProfile(toNew.host, "New", HostOs.WINDOWS))
+        pickBds()
+        assertEquals(HostOs.WINDOWS, computer.profile().os)
+        assertEquals(LayoutId.BDS, computer.profile().layout)
     }
 }

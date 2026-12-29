@@ -153,11 +153,13 @@ class CurrentComputerTest {
     }
 
     @Test
-    fun anEditOfTheConnectedComputerWithoutAProfileStoresOne() {
+    fun anEditOfTheConnectedComputerWithoutAProfileStoresNothing() {
         computer.onState(toOther)
+        told.clear()
         computer.edit(toOther.host) { it.copy(layout = LayoutId.BDS) }
-        assertEquals(LayoutId.BDS, computer.profile().layout)
-        assertEquals(LayoutId.BDS, store.profiles.getValue(toOther.host).layout)
+        assertFalse(computer.isKnown(toOther.host))
+        assertEquals(setOf(pc.id), store.profiles.keys.toSet())
+        assertEquals(emptyList<ComputerProfile>(), told)
     }
 
     @Test

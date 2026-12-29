@@ -2,6 +2,7 @@ package io.github.dizag.trackpad.ui
 
 import io.github.dizag.trackpad.TaskQueue
 import io.github.dizag.trackpad.core.hid.HostId
+import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import java.util.concurrent.Executor
@@ -51,3 +52,12 @@ class ScreenComputers(
 /** The connected computer on top, the others by name. */
 fun ordered(computers: List<ComputerProfile>, connected: HostId?): List<ComputerProfile> =
     computers.sortedWith(compareBy<ComputerProfile> { it.id != connected }.thenBy { it.name.lowercase() })
+
+/**
+ * The connected computer, if it is known to have no profile: there is nothing to edit until the
+ * first-connect question about it is answered.
+ */
+fun withoutProfile(state: LinkState?, computers: List<ComputerProfile>?): LinkState.Connected? {
+    val connected = state as? LinkState.Connected ?: return null
+    return connected.takeIf { computers != null && computers.none { it.id == connected.host } }
+}
