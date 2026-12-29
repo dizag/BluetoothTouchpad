@@ -3,7 +3,10 @@ package io.github.dizag.trackpad.core.output
 import io.github.dizag.trackpad.core.Scheduler
 import io.github.dizag.trackpad.core.hid.HidReport
 
-/** One batch on its way to the computer, resumable between reports. */
+/**
+ * One batch on its way to the computer, resumable between steps. A key goes down and up at once: the
+ * link may stand still at any moment, and a computer repeats a key whose release comes late.
+ */
 internal class TypingBatch(
     batch: List<KeyStep>,
     private val onSent: (steps: Int) -> Unit,
@@ -22,7 +25,7 @@ internal class TypingBatch(
     }
 
     private sealed interface Action {
-        class Send(val report: HidReport.Keyboard, val beginsStep: Boolean) : Action
+        class Tap(val down: HidReport.Keyboard) : Action
 
         class Wait(val ms: Long) : Action
     }
@@ -42,10 +45,7 @@ internal class TypingBatch(
     init {
         batch.forEach { step ->
             when (step) {
-                is KeyStep.Tap -> {
-                    actions.add(Action.Send(HidReport.Keyboard(step.stroke.mods, step.stroke.usage), beginsStep = true))
-                    actions.add(Action.Send(Computer.IDLE_KEYBOARD, beginsStep = false))
-                }
+                is KeyStep.Tap -> actions.add(Action.Tap(HidReport.Keyboard(step.stroke.mods, step.stroke.usage)))
                 is KeyStep.Pause -> actions.add(Action.Wait(step.ms))
             }
         }
@@ -58,11 +58,13 @@ internal class TypingBatch(
             val now = scheduler.nowMs()
             if (now < pausedUntilMs) return Progress.ResumeAt(pausedUntilMs)
             when (val action = actions.firstOrNull() ?: return Progress.Over) {
-                is Action.Send -> {
+                is Action.Tap -> {
                     if (now < computer.readyAtMs) return Progress.ResumeAt(computer.readyAtMs)
                     actions.removeFirst()
-                    if (!computer.send(action.report)) return abort()
-                    if (action.beginsStep) stepSent()
+                    if (!computer.send(action.down)) return abort()
+                    val released = computer.send(Computer.IDLE_KEYBOARD)
+                    stepSent()
+                    if (!released) return abort()
                 }
                 is Action.Wait -> {
                     actions.removeFirst()

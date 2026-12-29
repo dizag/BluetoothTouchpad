@@ -43,7 +43,7 @@ class LinkPaceTest {
         assertEquals(typed, keyboard())
     }
 
-    /** Neither the text nor the cursor stands still for the other. */
+    /** Neither the text nor the cursor stands still for the other; a key is two reports, a movement one. */
     @Test
     fun theTextAndTheMovementTakeTurns() {
         out.submit(text) {}
@@ -52,8 +52,8 @@ class LinkPaceTest {
             sched.advanceBy(4)
         }
         val moves = link.taken.filterIsInstance<Mouse>().size
-        assertTrue(moves in 35..50, "moves: $moves")
-        assertTrue(keyboard().size in 35..50, "keys: ${keyboard().size}")
+        assertTrue(moves in 25..35, "moves: $moves")
+        assertTrue(keyboard().size in 50..70, "keys: ${keyboard().size}")
     }
 
     /** Fine steps at a high speed ask for more than one report can carry. */

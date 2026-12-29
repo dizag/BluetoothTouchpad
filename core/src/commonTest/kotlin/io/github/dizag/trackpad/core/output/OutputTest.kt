@@ -144,17 +144,13 @@ class OutputTest {
     }
 
     @Test
-    fun keyboardReportsAreSpacedAcrossBatches() {
+    fun aKeyGoesDownAndUpAtOnceAndTheNextOneWaitsForBoth() {
         out.submit(taps(A))
         out.submit(taps(B))
-        sched.advanceBy(0)
-        assertEquals(1, link.sent.size)
-        for (count in 2..4) {
-            sched.advanceBy(11)
-            assertEquals(count - 1, link.sent.size)
-            sched.advanceBy(1)
-            assertEquals(count, link.sent.size)
-        }
+        sched.advanceBy(23)
+        assertEquals(listOf(Keyboard(0, A), Keyboard(0, 0)), link.sent)
+        sched.advanceBy(1)
+        assertEquals(listOf(Keyboard(0, A), Keyboard(0, 0), Keyboard(0, B), Keyboard(0, 0)), link.sent)
     }
 
     @Test
@@ -166,9 +162,7 @@ class OutputTest {
         sched.advanceBy(161) // t = 173; the press is due at 12 + 12 + 100 + 50
         assertEquals(2, link.sent.size)
         sched.advanceBy(1)
-        assertEquals(Keyboard(0, B), link.sent.last())
-        assertEquals(null, done)
-        sched.advanceBy(12)
+        assertEquals(listOf(Keyboard(0, B), Keyboard(0, 0)), link.sent.drop(2))
         assertEquals(true, done)
     }
 
@@ -219,7 +213,7 @@ class OutputTest {
     @Test
     fun droppedCallbackMayResubmit() {
         var done: Boolean? = null
-        out.submit(taps(A)) { out.submit(taps(B)) { done = it } }
+        out.submit(taps(A, A)) { out.submit(taps(B)) { done = it } }
         sched.advanceBy(0)
         out.releaseAll()
         sched.advanceBy(1000)
@@ -320,7 +314,7 @@ class OutputTest {
     }
 
     @Test
-    fun releaseAllDuringPressReleasesAtOnce() {
+    fun releaseAllAfterATypedKeySendsNoSecondRelease() {
         out.submit(taps(A))
         sched.advanceBy(0)
         out.releaseAll()
@@ -411,11 +405,9 @@ class OutputTest {
 
     @Test
     fun keyLeftDownByFailedSendsIsReleasedLater() {
+        link.fail { it == Keyboard(0, 0) }
         out.submit(taps(A))
         sched.advanceBy(0)
-        link.up = false
-        sched.advanceBy(12)
-        link.up = true
         link.sent.clear()
         out.releaseAll()
         assertEquals(listOf(Keyboard(0, 0)), link.sent)
@@ -533,7 +525,7 @@ class OutputTest {
         var done: Boolean? = null
         link.fail { it == none }
         out.submit(taps(A, B)) { done = it }
-        sched.advanceBy(12)
+        sched.advanceBy(0)
         assertEquals(false, done)
         assertEquals(listOf(Keyboard(0, A)), link.sent)
         sched.advanceBy(1000)
@@ -599,7 +591,7 @@ class OutputTest {
         sched.advanceBy(999)
         assertEquals(1, link.sent.size)
         sched.advanceBy(1)
-        assertEquals(Keyboard(0, A), link.sent.last())
+        assertEquals(listOf(Keyboard(0, A), none), link.sent.drop(1))
     }
 
     @Test
@@ -741,7 +733,7 @@ class OutputTest {
         out.move(2, 0)
         out.submit(taps(A))
         sched.advanceBy(24)
-        assertEquals(listOf(Mouse(0, 1, 0, 0, 0), Mouse(0, 2, 0, 0, 0), Keyboard(0, A)), link.sent)
+        assertEquals(listOf(Mouse(0, 1, 0, 0, 0), Mouse(0, 2, 0, 0, 0), Keyboard(0, A), none), link.sent)
     }
 
     @Test
@@ -758,7 +750,7 @@ class OutputTest {
     /** The key before the batch makes it wait; the movement meanwhile is added up. */
     @Test
     fun movementWhileABatchWaitsKeepsItsInterval() {
-        out.submit(taps(A))
+        out.submit(taps(A, A))
         sched.advanceBy(0)
         out.submit(taps(B))
         out.move(1, 0)
@@ -768,7 +760,7 @@ class OutputTest {
             sched.advanceBy(1)
         }
         assertTrue(link.sent.none { it is Mouse })
-        sched.advanceBy(8)
+        sched.advanceBy(20)
         assertEquals(listOf(Mouse(0, 5, 0, 0, 0)), link.sent.filterIsInstance<Mouse>())
     }
 }
