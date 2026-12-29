@@ -1,6 +1,8 @@
 package io.github.dizag.trackpad.core.session
 
+import io.github.dizag.trackpad.core.Buzz
 import io.github.dizag.trackpad.core.FakeScheduler
+import io.github.dizag.trackpad.core.Haptics
 import io.github.dizag.trackpad.core.gesture.GestureConfig
 import io.github.dizag.trackpad.core.gesture.GestureRecognizer
 import io.github.dizag.trackpad.core.gesture.Intent
@@ -22,7 +24,10 @@ class SessionTest {
     private val link = FakeLink()
     private val sched = FakeScheduler()
     private val output = Output(link, sched)
-    private val router = PointerRouter(output, Acceleration { MotionConfig() })
+    private val silentHaptics = object : Haptics {
+        override fun play(b: Buzz) = Unit
+    }
+    private val router = PointerRouter(output, Acceleration { MotionConfig() }, silentHaptics)
     private val session = Session(
         GestureRecognizer({ GestureConfig() }, sched, { false }, router::on),
         output,
@@ -98,5 +103,44 @@ class SessionTest {
         session.onState(connected)
         play("50:")
         assertEquals(2, link.sent.size)
+    }
+
+    /** A hold, then a move: the left button is down and the finger still on the pad. */
+    private fun startDrag() {
+        session.onState(connected)
+        play("0:1@10,10")
+        sched.advanceBy(300)
+        play("310:1@30,10")
+        assertEquals(1, (link.sent.last() as Mouse).buttons)
+    }
+
+    @Test
+    fun hidingDuringADragReleases() {
+        startDrag()
+        session.onHidden()
+        sched.advanceBy(500)
+        assertEquals(Mouse(0, 0, 0, 0, 0), link.sent.last())
+    }
+
+    @Test
+    fun aCancelledTouchReleasesADragBetweenTouches() {
+        startDrag()
+        play("320:")
+        session.onTouchCancelled()
+        sched.advanceBy(500)
+        assertEquals(Mouse(0, 0, 0, 0, 0), link.sent.last())
+    }
+
+    @Test
+    fun losingTheLinkDuringADragLeavesNothingPressed() {
+        startDrag()
+        session.onState(LinkState.Waiting)
+        session.onState(connected)
+        link.sent.clear()
+        play("320:1@60,10 330:")
+        sched.advanceBy(500)
+        play("900:1@10,10 930:")
+        // Only the new tap: nothing of the drag is left to send.
+        assertEquals(listOf<Any>(Mouse(1, 0, 0, 0, 0), Mouse(0, 0, 0, 0, 0)), link.sent.toList<Any>())
     }
 }

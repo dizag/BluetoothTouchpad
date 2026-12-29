@@ -1,5 +1,8 @@
 package io.github.dizag.trackpad.core.session
 
+import io.github.dizag.trackpad.core.Buzz
+import io.github.dizag.trackpad.core.Haptics
+import io.github.dizag.trackpad.core.gesture.Direction
 import io.github.dizag.trackpad.core.gesture.Intent
 import io.github.dizag.trackpad.core.hid.MouseButton
 import io.github.dizag.trackpad.core.hid.MouseButton.LEFT
@@ -25,7 +28,12 @@ class PointerRouterTest {
             calls.add("$b $down")
         }
     }
-    private val router = PointerRouter(out, Acceleration { MotionConfig() })
+    private val haptics = object : Haptics {
+        override fun play(b: Buzz) {
+            calls.add("buzz $b")
+        }
+    }
+    private val router = PointerRouter(out, Acceleration { MotionConfig() }, haptics)
 
     @Test
     fun aMoveIsAccelerated() {
@@ -50,5 +58,18 @@ class PointerRouterTest {
         router.on(Intent.Press(RIGHT))
         router.on(Intent.Release(RIGHT))
         assertEquals(listOf("RIGHT true", "RIGHT false"), calls)
+    }
+
+    @Test
+    fun anArmedHoldBuzzes() {
+        router.on(Intent.HoldArmed)
+        assertEquals(listOf("buzz HOLD"), calls)
+    }
+
+    @Test
+    fun swipesAndZoomsSendNothingYet() {
+        router.on(Intent.Swipe(Direction.LEFT))
+        router.on(Intent.Zoom(1))
+        assertEquals(emptyList(), calls)
     }
 }

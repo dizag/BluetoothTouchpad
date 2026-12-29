@@ -18,4 +18,14 @@ sealed interface Intent {
     data class Press(val button: MouseButton) : Intent
 
     data class Release(val button: MouseButton) : Intent
+
+    /** A finger has rested long enough: lifting it now means something else than a tap. */
+    data object HoldArmed : Intent
+
+    data class Swipe(val direction: Direction) : Intent
+
+    /** Positive [steps] zoom in, negative zoom out. */
+    data class Zoom(val steps: Int) : Intent
 }
+
+enum class Direction { LEFT, RIGHT, UP, DOWN }

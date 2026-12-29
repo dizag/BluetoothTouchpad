@@ -45,7 +45,8 @@ class App : Application(), ScreenHost, SettingsHost {
         val gestureConfig = GestureConfig()
         val motionConfig = MotionConfig()
         val acceleration = Acceleration { settingsStore.current.applyTo(motionConfig) }
-        val router = PointerRouter(probe.pointer(output), acceleration)
+        val haptics = AndroidHaptics(this, mainExecutor)
+        val router = PointerRouter(probe.pointer(output), acceleration, haptics)
         // Nothing scrolls yet, so there is no inertia.
         val gestures = GestureRecognizer({ gestureConfig }, core, inertia = { false }, emit = router::on)
         Session(gestures, probe.releasable(output))
