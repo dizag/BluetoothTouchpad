@@ -18,6 +18,9 @@ interface Pairing {
      * refused for good, so that [begin] can do nothing more.
      */
     fun onPermissionResult(activity: Activity, requestCode: Int): Boolean
+
+    /** Continues after the user answered the question about visibility. */
+    fun onActivityResult(requestCode: Int, resultCode: Int)
 }
 
 /** Whether a connection to a computer is allowed. */
@@ -25,8 +28,14 @@ fun interface ConnectPermission {
     fun canConnect(): Boolean
 }
 
-/** The Bluetooth permissions and the system question about visibility. */
-class BluetoothAccess(private val context: Context) : Pairing, ConnectPermission {
+/**
+ * The Bluetooth permissions and the system question about visibility. While the phone is visible
+ * [reconnecting] is paused: calling another computer would get in the way of the new one.
+ */
+class BluetoothAccess(
+    private val context: Context,
+    private val reconnecting: ReconnectPause,
+) : Pairing, ConnectPermission {
     override fun canConnect(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S || granted(Manifest.permission.BLUETOOTH_CONNECT)
 
@@ -50,6 +59,14 @@ class BluetoothAccess(private val context: Context) : Pairing, ConnectPermission
         return missing.any(activity::shouldShowRequestPermissionRationale)
     }
 
+    override fun onActivityResult(requestCode: Int, resultCode: Int) {
+        if (requestCode != REQUEST_DISCOVERABLE) return
+        // The visible time starts with the answer, not with the question.
+        if (resultCode == Activity.RESULT_CANCELED) reconnecting.resume() else pauseReconnecting()
+    }
+
+    private fun pauseReconnecting() = reconnecting.pause(DISCOVERABLE_SECONDS * 1000L)
+
     private fun missing(): List<String> = PERMISSIONS.filterNot(::granted)
 
     private fun granted(permission: String) =
@@ -58,6 +75,7 @@ class BluetoothAccess(private val context: Context) : Pairing, ConnectPermission
     private fun makeDiscoverable(activity: Activity) {
         val request = Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
             .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, DISCOVERABLE_SECONDS)
+        pauseReconnecting()
         // Started for a result so that the system knows which app asks.
         activity.startActivityForResult(request, REQUEST_DISCOVERABLE)
     }

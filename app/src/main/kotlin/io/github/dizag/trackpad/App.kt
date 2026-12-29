@@ -1,18 +1,19 @@
 package io.github.dizag.trackpad
 
 import android.app.Application
+import android.util.Log
 import io.github.dizag.trackpad.audio.MicAccess
 import io.github.dizag.trackpad.audio.MicPermission
 import io.github.dizag.trackpad.bluetooth.AndroidBondedDevices
 import io.github.dizag.trackpad.bluetooth.AndroidHidLink
 import io.github.dizag.trackpad.bluetooth.AndroidHidRadio
 import io.github.dizag.trackpad.bluetooth.BluetoothAccess
-import io.github.dizag.trackpad.bluetooth.ConnectedHostRecorder
 import io.github.dizag.trackpad.bluetooth.HostChoice
 import io.github.dizag.trackpad.bluetooth.HostReports
 import io.github.dizag.trackpad.bluetooth.LinkController
 import io.github.dizag.trackpad.bluetooth.Pairing
 import io.github.dizag.trackpad.bluetooth.PreferencesHostMemory
+import io.github.dizag.trackpad.bluetooth.QueuedReconnectPause
 import io.github.dizag.trackpad.core.CaretListener
 import io.github.dizag.trackpad.core.command.CommandKeys
 import io.github.dizag.trackpad.core.command.CommandTable
@@ -70,10 +71,11 @@ import java.io.File
 /** Puts the concrete parts together and keeps the link up while a screen is open. */
 class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnectHost, PanelsHost {
     private val core by lazy { CoreThread() }
-    private val access by lazy { BluetoothAccess(this) }
+    private val access by lazy {
+        BluetoothAccess(this, QueuedReconnectPause(core) { linkController.reconnectPause })
+    }
     private val probe by lazy { latencyProbe(core::nowMs) }
     private val hostMemory by lazy { PreferencesHostMemory(this) }
-    private val recorder by lazy { ConnectedHostRecorder(hostMemory) }
     private val profiles by lazy { JsonProfileStore(File(filesDir, "computers")) }
     private val computer: CurrentComputer by lazy {
         CurrentComputer(profiles) {
@@ -95,15 +97,23 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     // The computer goes first: the others ask it about the state they are hearing of.
     // The dictation goes before the session, which drops the typing when the link is lost.
     private val listeners = LinkListeners {
-        listOf(computer, capsLock, question, status, dictationParts.linkListener, session, recorder)
+        listOf(computer, capsLock, question, status, dictationParts.linkListener, session)
     }
-    private val link: AndroidHidLink by lazy {
+    private val linkController: LinkController by lazy {
         val reports = HostReports(listeners)
         val radio = AndroidHidRadio(this, core, access, reports)
         val picker = HostChoice(access, AndroidBondedDevices(this), hostMemory)
-        val controller = LinkController(radio, core, listeners, reports, picker)
-        AndroidHidLink(core, sender = controller, control = controller)
+        LinkController(
+            radio,
+            core,
+            listeners,
+            reports,
+            picker,
+            remember = hostMemory::remember,
+            log = { Log.i("Link", it) },
+        )
     }
+    private val link by lazy { AndroidHidLink(core, sender = linkController, control = linkController) }
     private val output by lazy { Output(probe.link(link), core) }
     private val typist by lazy {
         Typist(

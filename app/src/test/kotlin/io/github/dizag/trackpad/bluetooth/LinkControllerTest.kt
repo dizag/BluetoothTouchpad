@@ -16,7 +16,17 @@ class LinkControllerTest {
     private val scheduler = ManualScheduler()
     private val listener = RecordingListener()
     private val picker = FakePicker()
-    private val link = LinkController(radio, scheduler, listener, HostReports(listener), picker)
+    private val remembered = mutableListOf<HostId>()
+    private val logged = mutableListOf<String>()
+    private val link = LinkController(
+        radio,
+        scheduler,
+        listener,
+        HostReports(listener),
+        picker,
+        remember = { remembered += it },
+        log = { logged += it },
+    )
     private val move = HidReport.Mouse(0, 50, 0, 0, 0)
 
     private val state get() = listener.states.lastOrNull()
@@ -30,6 +40,10 @@ class LinkControllerTest {
 
     private fun connected(host: HostId, on: FakeProfile = profile) =
         on.events.onConnection(host, "Mac", ConnectionPhase.CONNECTED)
+
+    private fun lost(host: HostId) = profile.events.onConnection(host, "Mac", ConnectionPhase.DISCONNECTED)
+
+    private fun connects(host: HostId) = profile.calls.count { it == "connect ${host.address}" }
 
     @Test
     fun `a known computer is connected to after registration`() {
@@ -233,15 +247,269 @@ class LinkControllerTest {
     }
 
     @Test
-    fun `a refused connect leaves the link waiting`() {
-        link.start(null)
-        profile.events.onReady()
+    fun `a refused connect leaves the link waiting and is tried again`() {
+        register()
         profile.connects = false
-        profile.events.onRegistration(true)
 
         link.connect(mac)
-
         assertEquals(LinkState.Waiting, state)
+        assertEquals(1, connects(mac))
+
+        scheduler.advance(1_000)
+        assertEquals(2, connects(mac))
+        profile.connects = true
+        scheduler.advance(2_000)
+        assertEquals(LinkState.Connecting(mac), state)
+        assertEquals(listOf(LinkState.Waiting, LinkState.Connecting(mac)), listener.states)
+    }
+
+    @Test
+    fun `a computer that drops the connect is tried again, each time later`() {
+        register(mac)
+        for ((count, delay) in listOf(1L, 2, 5, 10, 20, 30, 30).withIndex()) {
+            lost(mac)
+            assertEquals(LinkState.Waiting, state)
+            scheduler.advance(delay * 1000 - 1)
+            assertEquals(count + 1, connects(mac))
+            scheduler.advance(1)
+            assertEquals(count + 2, connects(mac))
+        }
+    }
+
+    @Test
+    fun `a lost link comes back by itself, with the delays from the beginning`() {
+        register(mac)
+        repeat(3) {
+            lost(mac)
+            scheduler.advance(5_000)
+        }
+        connected(mac)
+        val before = connects(mac)
+
+        lost(mac)
+        scheduler.advance(1_000)
+
+        assertEquals(before + 1, connects(mac))
+        connected(mac)
+        assertEquals(LinkState.Connected(mac, "Mac"), state)
+    }
+
+    @Test
+    fun `a connect nobody answers is tried again`() {
+        register(mac)
+
+        scheduler.advance(16_000)
+
+        assertEquals(listOf("register", "connect AA", "disconnect AA", "connect AA"), profile.calls)
+        assertEquals(LinkState.Connecting(mac), state)
+    }
+
+    @Test
+    fun `stopping during a delay ends the tries`() {
+        register(mac)
+        lost(mac)
+
+        link.stop()
+        scheduler.advance(120_000)
+
+        assertEquals(1, connects(mac))
+        assertEquals(1, radio.profiles.size)
+    }
+
+    @Test
+    fun `a registration lost during a delay ends the tries`() {
+        register(mac)
+        lost(mac)
+
+        profile.events.onRegistration(false)
+        scheduler.advance(120_000)
+
+        assertEquals(1, connects(mac))
+        assertEquals(LinkState.Busy, state)
+    }
+
+    @Test
+    fun `bluetooth going off during a delay ends the tries and coming on connects at once`() {
+        register(mac)
+        lost(mac)
+        val old = profile
+
+        radio.power(false)
+        scheduler.advance(120_000)
+        assertEquals(1, old.calls.count { it == "connect AA" })
+
+        radio.power(true)
+        profile.events.onReady()
+        profile.events.onRegistration(true)
+        assertEquals(1, connects(mac))
+    }
+
+    @Test
+    fun `another computer chosen during a delay is tried at once and becomes the target`() {
+        register(mac)
+        lost(mac)
+
+        link.connect(pc)
+        assertEquals(LinkState.Connecting(pc), state)
+        lost(pc)
+        scheduler.advance(2_000)
+
+        assertEquals(1, connects(mac))
+        assertEquals(2, connects(pc))
+    }
+
+    @Test
+    fun `another computer that connects during a delay ends the tries`() {
+        register(mac)
+        lost(mac)
+
+        connected(pc)
+        scheduler.advance(120_000)
+
+        assertEquals(LinkState.Connected(pc, "Mac"), state)
+        assertEquals(1, connects(mac))
+    }
+
+    @Test
+    fun `nobody is tried while a computer is connecting by itself`() {
+        register(mac)
+        lost(mac)
+
+        profile.events.onConnection(pc, "PC", ConnectionPhase.CONNECTING)
+        scheduler.advance(5_000)
+        assertEquals(1, connects(mac))
+        lost(pc)
+        scheduler.advance(2_000)
+
+        assertEquals(2, connects(mac))
+    }
+
+    @Test
+    fun `the screen coming back tries at once`() {
+        register(mac)
+        repeat(4) {
+            lost(mac)
+            scheduler.advance(10_000)
+        }
+        lost(mac)
+        val before = connects(mac)
+
+        link.start(null)
+        assertEquals(before + 1, connects(mac))
+        link.start(null)
+        assertEquals(before + 1, connects(mac))
+    }
+
+    @Test
+    fun `with no computer to pick nothing is tried until there is one`() {
+        register()
+        scheduler.advance(120_000)
+        assertEquals(listOf("register"), profile.calls)
+
+        picker.known = mac
+        link.start(null)
+
+        assertEquals(1, connects(mac))
+    }
+
+    @Test
+    fun `pairing holds the tries, also against the screen coming back`() {
+        register(mac)
+        lost(mac)
+
+        link.reconnectPause.pause(120_000)
+        link.start(null)
+        scheduler.advance(119_999)
+        assertEquals(1, connects(mac))
+
+        scheduler.advance(1)
+        assertEquals(2, connects(mac))
+    }
+
+    @Test
+    fun `pairing holds the first try of a new registration`() {
+        link.reconnectPause.pause(120_000)
+        register(mac)
+        assertEquals(0, connects(mac))
+
+        link.reconnectPause.resume()
+        assertEquals(1, connects(mac))
+    }
+
+    @Test
+    fun `a computer chosen while pairing is tried at once`() {
+        register(mac)
+        lost(mac)
+        link.reconnectPause.pause(120_000)
+
+        link.connect(pc)
+
+        assertEquals(1, connects(pc))
+        lost(pc)
+        scheduler.advance(2_000)
+        assertEquals(2, connects(pc))
+        assertEquals(1, connects(mac))
+    }
+
+    @Test
+    fun `the new computer that connects ends the pairing`() {
+        register()
+        link.reconnectPause.pause(120_000)
+        connected(pc)
+
+        lost(pc)
+        scheduler.advance(1_000)
+
+        assertEquals(1, connects(pc))
+    }
+
+    @Test
+    fun `each try and its outcome is logged without saying which computer`() {
+        register(mac)
+        lost(mac)
+        scheduler.advance(16_000)
+        profile.connects = false
+        scheduler.advance(2_000)
+        profile.connects = true
+        scheduler.advance(5_000)
+        connected(mac)
+        lost(mac)
+
+        assertEquals(
+            listOf(
+                "connect: asked", "connect: failed",
+                "connect: asked", "no answer in 15 s",
+                "connect: refused",
+                "connect: asked", "connected", "link lost",
+            ),
+            logged,
+        )
+    }
+
+    @Test
+    fun `a computer connected for a moment during a switch is not remembered`() {
+        register(mac)
+        link.connect(pc)
+
+        connected(mac)
+        lost(mac)
+        assertEquals(emptyList(), remembered)
+
+        profile.events.onConnection(pc, "PC", ConnectionPhase.CONNECTED)
+        assertEquals(listOf(pc), remembered)
+    }
+
+    @Test
+    fun `each connected computer is remembered, a failed one is not`() {
+        register(mac)
+        lost(mac)
+        assertEquals(emptyList(), remembered)
+
+        connected(mac)
+        lost(mac)
+        connected(pc)
+
+        assertEquals(listOf(mac, pc), remembered)
     }
 
     @Test

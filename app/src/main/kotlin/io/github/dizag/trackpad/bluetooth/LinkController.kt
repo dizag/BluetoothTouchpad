@@ -19,6 +19,9 @@ class LinkController(
     private val listener: LinkListener,
     private val reports: HostReports,
     private val picker: HostPicker,
+    /** Hears of each computer that got connected and was meant to. */
+    private val remember: (HostId) -> Unit,
+    private val log: (String) -> Unit,
 ) : HidLink, LinkControl {
     /** Present from [start] to [stop]. */
     private var power: Cancellable? = null
@@ -30,15 +33,23 @@ class LinkController(
     /** The latest computer of this process, offered to the [picker] after registration. */
     private var wanted: HostId? = null
 
+    private val reconnect = Reconnect(scheduler) { attempt?.connectPicked() }
+
+    /** For whoever needs the radio left alone. Core thread only, like the rest. */
+    val reconnectPause: ReconnectPause get() = reconnect
+
     override fun start(lastHost: HostId?) {
         if (power == null) power = radio.watchPower(::onPower)
-        if (attempt != null) return
+        if (attempt != null) return reconnect.now()
         wanted = lastHost ?: wanted
         open()
     }
 
     override fun connect(host: HostId) {
         wanted = host
+        // The person's word ends the wait and the pause: this computer is called at once.
+        reconnect.drop()
+        reconnect.resume()
         attempt?.connect(host)
     }
 
@@ -63,6 +74,7 @@ class LinkController(
     private fun drop() {
         val dropped = attempt ?: return
         attempt = null
+        reconnect.reset()
         dropped.close()
         reports.reset()
     }
@@ -75,6 +87,14 @@ class LinkController(
     private fun fail(blocked: LinkState) {
         drop()
         emit(blocked)
+    }
+
+    /** Whichever computer this is, there is nobody left to call. */
+    private fun settled(host: HostId) {
+        wanted = host
+        remember(host)
+        reconnect.reset()
+        reconnect.resume()
     }
 
     private fun onPower(on: Boolean) {
@@ -104,7 +124,15 @@ class LinkController(
             val opened = radio.open(this) ?: return fail(LinkState.Unsupported)
             profile = opened
             registration = Registration(opened, scheduler, this)
-            connection = Connection(opened, scheduler, reports, ::emit) { wanted = it }
+            connection = Connection(
+                opened,
+                scheduler,
+                reports,
+                onState = ::emit,
+                onConnected = ::settled,
+                onAlone = reconnect::later,
+                log,
+            )
             timer = scheduler.at(scheduler.nowMs() + PROFILE_TIMEOUT_MS) { fail(LinkState.Unsupported) }
         }
 
@@ -117,6 +145,11 @@ class LinkController(
 
         fun connect(target: HostId) {
             if (registration?.registered == true) connection?.connect(target)
+        }
+
+        /** Does nothing while a computer is connecting or connected. */
+        fun connectPicked() {
+            if (connection?.idle == true && registration?.registered == true) picker.pick(wanted)?.let(::connect)
         }
 
         fun send(report: HidReport): Boolean = connection?.send(report) ?: false
@@ -144,7 +177,7 @@ class LinkController(
 
         override fun onRegistered() {
             emit(LinkState.Waiting)
-            picker.pick(wanted)?.let(::connect)
+            reconnect.now()
         }
 
         override fun onRefused() = giveUp()

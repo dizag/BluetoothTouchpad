@@ -15,7 +15,11 @@ class Connection(
     private val scheduler: Scheduler,
     private val reports: HostReports,
     private val onState: (LinkState) -> Unit,
+    /** Not called for a computer that is only on the way to another one. */
     private val onConnected: (HostId) -> Unit,
+    /** Nobody is connected and nobody is next. */
+    private val onAlone: () -> Unit,
+    private val log: (String) -> Unit,
 ) {
     private var timer: Cancellable? = null
 
@@ -25,6 +29,9 @@ class Connection(
 
     /** The computer to connect to once [host] is gone. */
     private var next: HostId? = null
+
+    /** Nobody is connecting or connected. */
+    val idle get() = host == null
 
     fun connect(target: HostId) {
         val current = host
@@ -59,6 +66,7 @@ class Connection(
                 onState(LinkState.Connecting(from))
             }
             ConnectionPhase.CONNECTED -> {
+                log("connected")
                 timer?.cancel()
                 host = from
                 connected = true
@@ -66,7 +74,10 @@ class Connection(
                 if (next == null) onConnected(from)
                 onState(LinkState.Connected(from, name))
             }
-            ConnectionPhase.DISCONNECTED -> if (from == host) gone()
+            ConnectionPhase.DISCONNECTED -> if (from == host) {
+                log(if (connected) "link lost" else "connect: failed")
+                gone()
+            }
         }
     }
 
@@ -76,7 +87,12 @@ class Connection(
     }
 
     private fun connectNow(target: HostId) {
-        if (!profile.connect(target)) return onState(LinkState.Waiting)
+        if (!profile.connect(target)) {
+            log("connect: refused")
+            onState(LinkState.Waiting)
+            return onAlone()
+        }
+        log("connect: asked")
         host = target
         awaitAnswer()
         onState(LinkState.Connecting(target))
@@ -88,15 +104,15 @@ class Connection(
         connected = false
         reports.reset()
         onState(LinkState.Waiting)
-        next?.let {
-            next = null
-            connectNow(it)
-        }
+        val target = next ?: return onAlone()
+        next = null
+        connectNow(target)
     }
 
     private fun awaitAnswer() {
         timer?.cancel()
         timer = scheduler.at(scheduler.nowMs() + TIMEOUT_MS) {
+            log("no answer in ${TIMEOUT_MS / 1000} s")
             host?.let(profile::disconnect)
             gone()
         }
