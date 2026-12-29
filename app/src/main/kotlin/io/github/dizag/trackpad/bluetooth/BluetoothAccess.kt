@@ -17,10 +17,14 @@ interface Pairing {
     fun onPermissionResult(activity: Activity, requestCode: Int)
 }
 
+/** Whether a connection to a computer is allowed. */
+fun interface ConnectPermission {
+    fun canConnect(): Boolean
+}
+
 /** The Bluetooth permissions and the system question about visibility. */
-class BluetoothAccess(private val context: Context) : Pairing {
-    /** Whether a connection to a computer is allowed. */
-    fun canConnect(): Boolean =
+class BluetoothAccess(private val context: Context) : Pairing, ConnectPermission {
+    override fun canConnect(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S || granted(Manifest.permission.BLUETOOTH_CONNECT)
 
     override fun begin(activity: Activity) {

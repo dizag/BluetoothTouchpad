@@ -11,7 +11,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import io.github.dizag.trackpad.CoreThread
+import io.github.dizag.trackpad.TaskQueue
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.Cancellable
 import io.github.dizag.trackpad.core.hid.EncodedReport
@@ -26,8 +26,8 @@ import java.util.concurrent.Executor
 @SuppressLint("MissingPermission")
 class AndroidHidRadio(
     private val context: Context,
-    private val core: CoreThread,
-    private val access: BluetoothAccess,
+    private val core: TaskQueue,
+    private val permission: ConnectPermission,
     private val reports: HostReports,
 ) : HidRadio {
     private val adapter: BluetoothAdapter? =
@@ -35,7 +35,7 @@ class AndroidHidRadio(
 
     override fun availability(): Availability = when {
         adapter == null -> Availability.NO_ADAPTER
-        !access.canConnect() -> Availability.NO_PERMISSION
+        !permission.canConnect() -> Availability.NO_PERMISSION
         !adapter.isEnabled -> Availability.OFF
         else -> Availability.READY
     }
@@ -72,11 +72,14 @@ class AndroidHidRadio(
         private var proxy: BluetoothHidDevice? = null
         private var closed = false
 
+        /** Unregistering acts on the whole app, so only a profile that asked to register may do it. */
+        private var asked = false
+
         val service = object : BluetoothProfile.ServiceListener {
             override fun onServiceConnected(profile: Int, connected: BluetoothProfile) = core.post {
                 val device = connected as BluetoothHidDevice
                 if (closed) {
-                    release(device)
+                    closeProxy(device)
                 } else {
                     proxy = device
                     events.onReady()
@@ -98,26 +101,32 @@ class AndroidHidRadio(
                 HidDescriptor.build(fineScroll = true),
             )
             val onCore = Executor { task -> core.post { task.run() } }
-            return proxy?.registerApp(sdp, null, null, onCore, callback) ?: false
+            val device = proxy ?: return false
+            asked = true
+            return device.registerApp(sdp, null, null, onCore, callback)
         }
 
         override fun connect(host: HostId): Boolean = proxy?.connect(device(host)) ?: false
 
-        override fun disconnect(host: HostId) {
-            proxy?.disconnect(device(host))
+        override fun unregister() {
+            proxy?.unregisterApp()
         }
+
+        override fun disconnect(host: HostId): Boolean = proxy?.disconnect(device(host)) ?: false
 
         override fun send(host: HostId, report: EncodedReport): Boolean =
             proxy?.sendReport(device(host), report.id, report.data) ?: false
 
         override fun close() {
             closed = true
-            proxy?.let(::release)
+            proxy?.let {
+                if (asked) it.unregisterApp()
+                closeProxy(it)
+            }
             proxy = null
         }
 
-        private fun release(device: BluetoothHidDevice) {
-            device.unregisterApp()
+        private fun closeProxy(device: BluetoothHidDevice) {
             adapter.closeProfileProxy(BluetoothProfile.HID_DEVICE, device)
         }
 

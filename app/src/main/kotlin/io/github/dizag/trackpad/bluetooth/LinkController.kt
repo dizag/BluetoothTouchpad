@@ -9,7 +9,10 @@ import io.github.dizag.trackpad.core.hid.LinkControl
 import io.github.dizag.trackpad.core.hid.LinkListener
 import io.github.dizag.trackpad.core.hid.LinkState
 
-/** The life of the link: registration and the one connected computer. Single-threaded. */
+/**
+ * The life of the link from start to stop: opening the profile, giving it up and saying what
+ * state that leaves. Single-threaded.
+ */
 class LinkController(
     private val radio: HidRadio,
     private val scheduler: Scheduler,
@@ -23,7 +26,7 @@ class LinkController(
     private var attempt: Attempt? = null
     private var state: LinkState? = null
 
-    /** The computer to connect to after registration. */
+    /** The computer to connect to after registration: the latest one, for as long as this lives. */
     private var wanted: HostId? = null
 
     override fun start(lastHost: HostId?) {
@@ -88,57 +91,39 @@ class LinkController(
      * One use of the HID profile. Its callbacks count only while it is the current one,
      * so nothing from an earlier start can touch a later one.
      */
-    private inner class Attempt : HidEvents {
+    private inner class Attempt : HidEvents, RegistrationOutcome {
         private var profile: HidProfile? = null
         private var timer: Cancellable? = null
-        private var retriesLeft = REGISTER_RETRIES
-        private var registered = false
-
-        /** The computer connecting or connected. */
-        private var host: HostId? = null
-        private var connected = false
-
-        /** The computer to connect to once [host] is gone. */
-        private var next: HostId? = null
+        private var registration: Registration? = null
+        private var connection: Connection? = null
 
         private val current get() = attempt === this
 
         fun open() {
-            profile = radio.open(this) ?: return fail(LinkState.Unsupported)
-            timer = after(PROFILE_TIMEOUT_MS) { fail(LinkState.Unsupported) }
+            val opened = radio.open(this) ?: return fail(LinkState.Unsupported)
+            profile = opened
+            registration = Registration(opened, scheduler, this)
+            connection = Connection(opened, scheduler, reports, ::emit) { wanted = it }
+            timer = scheduler.at(scheduler.nowMs() + PROFILE_TIMEOUT_MS) { fail(LinkState.Unsupported) }
         }
 
         fun close() {
             timer?.cancel()
-            host?.let { profile?.disconnect(it) }
+            registration?.cancel()
+            connection?.close()
             profile?.close()
         }
 
         fun connect(target: HostId) {
-            if (!registered) return
-            val busyWith = host
-            when (busyWith) {
-                null -> connectNow(target)
-                target -> next = null
-                else -> {
-                    next = target
-                    profile?.disconnect(busyWith)
-                }
-            }
+            if (registration?.registered == true) connection?.connect(target)
         }
 
-        fun send(report: HidReport): Boolean {
-            val target = host?.takeIf { connected } ?: return false
-            val encoded = report.encode()
-            val sent = profile?.send(target, encoded) ?: false
-            if (sent) reports.sent(encoded)
-            return sent
-        }
+        fun send(report: HidReport): Boolean = connection?.send(report) ?: false
 
         override fun onReady() {
             if (!current) return
             timer?.cancel()
-            register()
+            registration?.begin()
         }
 
         override fun onLost() {
@@ -149,65 +134,30 @@ class LinkController(
         }
 
         override fun onRegistration(registered: Boolean) {
-            if (!current) return
-            if (!registered) {
-                val off = radio.availability() == Availability.OFF
-                return fail(if (off) LinkState.BluetoothOff else LinkState.Busy)
-            }
-            this.registered = true
+            if (current) registration?.answer(registered)
+        }
+
+        override fun onConnection(host: HostId, name: String, phase: ConnectionPhase) {
+            if (current) connection?.changed(host, name, phase)
+        }
+
+        override fun onRegistered() {
             emit(LinkState.Waiting)
             wanted?.let(::connect)
         }
 
-        override fun onConnection(host: HostId, name: String, phase: ConnectionPhase) {
-            if (!current) return
-            when (phase) {
-                ConnectionPhase.CONNECTING -> {
-                    this.host = host
-                    connected = false
-                    emit(LinkState.Connecting(host))
-                }
-                ConnectionPhase.CONNECTED -> {
-                    this.host = host
-                    connected = true
-                    if (next == null) wanted = host
-                    emit(LinkState.Connected(host, name))
-                }
-                ConnectionPhase.DISCONNECTED -> if (host == this.host) disconnected()
-            }
-        }
+        override fun onRefused() = giveUp()
 
-        private fun disconnected() {
-            host = null
-            connected = false
-            reports.reset()
-            emit(LinkState.Waiting)
-            next?.let {
-                next = null
-                connectNow(it)
-            }
-        }
+        override fun onRevoked() = giveUp()
 
-        private fun connectNow(target: HostId) {
-            if (profile?.connect(target) != true) return emit(LinkState.Waiting)
-            host = target
-            emit(LinkState.Connecting(target))
+        /** Another app has the profile, unless it is Bluetooth itself that is going. */
+        private fun giveUp() {
+            val off = radio.availability() == Availability.OFF
+            fail(if (off) LinkState.BluetoothOff else LinkState.Busy)
         }
-
-        /** A refusal right after our own unregistration passes in a moment; one that stays is not ours. */
-        private fun register() {
-            if (profile?.register() == true) return
-            if (retriesLeft-- == 0) return fail(LinkState.Busy)
-            timer = after(REGISTER_RETRY_MS) { register() }
-        }
-
-        private fun after(ms: Long, block: () -> Unit) =
-            scheduler.at(scheduler.nowMs() + ms) { if (current) block() }
     }
 
     private companion object {
         const val PROFILE_TIMEOUT_MS = 3_000L
-        const val REGISTER_RETRY_MS = 250L
-        const val REGISTER_RETRIES = 4
     }
 }

@@ -8,11 +8,11 @@ import io.github.dizag.trackpad.core.Cancellable
 import io.github.dizag.trackpad.core.Scheduler
 
 /** The one thread of the core. It lives as long as the process. */
-class CoreThread : Scheduler {
+class CoreThread : Scheduler, TaskQueue {
     private val thread = HandlerThread("core", Process.THREAD_PRIORITY_URGENT_DISPLAY).apply { start() }
     private val handler = Handler(thread.looper)
 
-    fun post(block: () -> Unit) {
+    override fun post(block: () -> Unit) {
         handler.post(block)
     }
 

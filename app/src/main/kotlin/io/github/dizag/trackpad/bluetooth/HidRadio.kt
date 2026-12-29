@@ -22,14 +22,21 @@ interface HidRadio {
     fun open(events: HidEvents): HidProfile?
 }
 
-/** One use of the HID device profile, from the request until [close]. */
-interface HidProfile {
+/** Putting this app on the HID device profile and taking it off. */
+interface Registrar {
     /** True only means the request was taken; the answer is [HidEvents.onRegistration]. */
     fun register(): Boolean
 
+    /** Also forgets a request that was not answered or was refused. */
+    fun unregister()
+}
+
+/** One use of the HID device profile, from the request until [close]. */
+interface HidProfile : Registrar {
     fun connect(host: HostId): Boolean
 
-    fun disconnect(host: HostId)
+    /** False if there is nothing to disconnect; no callback follows then. */
+    fun disconnect(host: HostId): Boolean
 
     fun send(host: HostId, report: EncodedReport): Boolean
 

@@ -88,6 +88,7 @@ class FakeRadio : HidRadio {
 class FakeProfile(val events: HidEvents, private val registerAnswers: ArrayDeque<Boolean>) : HidProfile {
     val calls = mutableListOf<String>()
     var connects = true
+    var disconnects = true
     var sends = true
 
     override fun register(): Boolean {
@@ -100,8 +101,13 @@ class FakeProfile(val events: HidEvents, private val registerAnswers: ArrayDeque
         return connects
     }
 
-    override fun disconnect(host: HostId) {
+    override fun unregister() {
+        calls += "unregister"
+    }
+
+    override fun disconnect(host: HostId): Boolean {
         calls += "disconnect ${host.address}"
+        return disconnects
     }
 
     override fun send(host: HostId, report: EncodedReport): Boolean {

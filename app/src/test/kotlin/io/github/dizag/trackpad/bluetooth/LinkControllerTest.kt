@@ -234,6 +234,78 @@ class LinkControllerTest {
     }
 
     @Test
+    fun `a refused disconnect still connects the next computer`() {
+        register(mac)
+        connected(mac)
+        profile.disconnects = false
+
+        link.connect(pc)
+
+        assertEquals("connect BB", profile.calls.last())
+        assertEquals(LinkState.Connecting(pc), state)
+    }
+
+    @Test
+    fun `a disconnect nobody confirms still connects the next computer`() {
+        register(mac)
+        connected(mac)
+        link.connect(pc)
+
+        scheduler.advance(15_000)
+
+        assertEquals("connect BB", profile.calls.last())
+        assertEquals(LinkState.Connecting(pc), state)
+    }
+
+    @Test
+    fun `a connect nobody answers ends in waiting and can be tried again`() {
+        register(mac)
+
+        scheduler.advance(15_000)
+        assertEquals(LinkState.Waiting, state)
+        link.connect(mac)
+
+        assertEquals(listOf("register", "connect AA", "disconnect AA", "connect AA"), profile.calls)
+        assertEquals(LinkState.Connecting(mac), state)
+    }
+
+    @Test
+    fun `a connection that was made does not time out`() {
+        register(mac)
+        connected(mac)
+
+        scheduler.advance(60_000)
+
+        assertEquals(LinkState.Connected(mac, "Mac"), state)
+        assertEquals(listOf("register", "connect AA"), profile.calls)
+    }
+
+    @Test
+    fun `another computer is ignored while one is connected`() {
+        register()
+        connected(mac)
+
+        profile.events.onConnection(pc, "PC", ConnectionPhase.CONNECTING)
+        profile.events.onConnection(pc, "PC", ConnectionPhase.CONNECTED)
+        profile.events.onConnection(pc, "PC", ConnectionPhase.DISCONNECTED)
+
+        assertEquals(LinkState.Connected(mac, "Mac"), state)
+        assertTrue(link.send(move))
+        assertEquals("send AA 1", profile.calls.last())
+    }
+
+    @Test
+    fun `the computer is remembered over stop and start`() {
+        register()
+        connected(mac)
+        link.stop()
+
+        register()
+
+        assertEquals("connect AA", profile.calls.last())
+    }
+
+    @Test
     fun `reports go only to a connected computer`() {
         register()
         assertFalse(link.send(move))
