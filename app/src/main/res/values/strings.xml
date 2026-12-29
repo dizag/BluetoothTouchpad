@@ -16,6 +16,8 @@
     <string name="layout_phonetic_traditional">Фонетична (традиционна)</string>
     <string name="layout_phonetic_new">Фонетична (нова)</string>
     <string name="layout_bds">БДС</string>
+    <string name="european_keyboard">Вместо буква излиза „§“</string>
+    <string name="european_keyboard_note">включи, ако Mac пише „§“ вместо „ч“ или „ю“</string>
     <string name="computer_switch">Как компютърът сменя езика</string>
     <string name="switch_manual">Ръчно</string>
     <string name="switch_win_space">Win+Space</string>

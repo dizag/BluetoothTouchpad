@@ -85,6 +85,11 @@ class LayoutProbeScreen(
         }
         if (progress == ProbeState.TYPING) rows.addTextRow(context.getString(R.string.probe_typing))
         if (progress == ProbeState.DICTATION && asked) rows.addTextRow(context.getString(R.string.probe_dictating))
+        known?.find { it.id == connected.host }?.let { computer ->
+            rows.addKeyboardKind(computer) { european ->
+                editor.edit(connected.host) { it.copy(europeanKeyboard = european) }
+            }
+        }
         rows.addHeading(R.string.probe_question)
         LayoutProbe.VARIANTS.forEachIndexed { index, id ->
             rows.addLinkRow(context.getString(R.string.probe_variant, index + 1, context.getString(label(id)))) {

@@ -97,4 +97,7 @@ object Keys {
     const val KEYPAD_MULTIPLY = 0x55
     const val KEYPAD_MINUS = 0x56
     const val KEYPAD_PLUS = 0x57
+
+    /** The key European keyboards have between the left Shift and Z; US ones do not have it. */
+    const val EUROPEAN = 0x64
 }

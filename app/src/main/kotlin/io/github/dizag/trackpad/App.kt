@@ -39,6 +39,7 @@ import io.github.dizag.trackpad.core.profile.CurrentComputer
 import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.core.profile.FirstConnectQuestion
 import io.github.dizag.trackpad.core.profile.HostOs
+import io.github.dizag.trackpad.core.profile.KeyboardKindLink
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.profile.wordModInForce
 import io.github.dizag.trackpad.core.session.PointerRouter
@@ -118,7 +119,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
         )
     }
     private val link by lazy { AndroidHidLink(core, sender = linkController, control = linkController) }
-    private val output by lazy { Output(probe.link(link), core) }
+    private val output by lazy { Output(KeyboardKindLink(probe.link(link), computer::profile), core) }
     private val typist by lazy {
         Typist(
             panels.typingOut(output),

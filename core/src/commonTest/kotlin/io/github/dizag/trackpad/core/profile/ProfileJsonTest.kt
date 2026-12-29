@@ -83,6 +83,12 @@ class ProfileJsonTest {
     }
 
     @Test
+    fun theKindOfKeyboardIsKept() {
+        assertRoundTrip(profile.copy(europeanKeyboard = true))
+        assertEquals(false, ProfileJson.decode(minimal)!!.europeanKeyboard)
+    }
+
+    @Test
     fun theWordModifierInForce() {
         val mac = profile.copy(os = HostOs.MAC)
         assertEquals(Mods.ALT, mac.wordModInForce())

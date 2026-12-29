@@ -101,6 +101,7 @@ class ComputerScreen(
         rows.addRadioRow(R.string.computer_layout, offeredLayouts, now.layout, { context.getString(label(it)) }) { id ->
             edit { it.copy(layout = id) }
         }
+        rows.addKeyboardKind(now) { european -> edit { it.copy(europeanKeyboard = european) } }
     }
 
     private fun addLanguage(name: Int, chosen: Language, onPick: (Language) -> Unit) = rows.addChoiceRow(

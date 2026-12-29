@@ -25,7 +25,12 @@ data class ComputerProfile(
     val overrides: Map<SystemCommand, KeyStroke> = emptyMap(),
     /** The modifier that moves by words; null for the system's own. */
     val wordMod: Int? = null,
+    /** A Mac has taken the phone for a European keyboard, see [KeyboardKindLink]. */
+    val europeanKeyboard: Boolean = false,
 )
 
 fun ComputerProfile.wordModInForce(): Int =
     wordMod ?: if (os == HostOs.MAC) Mods.ALT else Mods.CTRL
+
+/** Whether [ComputerProfile.europeanKeyboard] means anything for this computer: only a Mac exchanges keys. */
+val ComputerProfile.asksKeyboardKind: Boolean get() = os == HostOs.MAC
