@@ -185,6 +185,46 @@ class OutputTest {
     }
 
     @Test
+    fun aClickWhileTypingLandsWhereItWasMadeAndMovementAfterItWaitsWithIt() {
+        out.submit(taps(A, B))
+        out.move(7, 1)
+        out.button(LEFT, true)
+        out.move(5, 2)
+        sched.advanceBy(8)
+        out.button(LEFT, false)
+        out.move(3, 0)
+        sched.advanceBy(1000)
+        assertEquals(
+            listOf(
+                Mouse(0, 7, 1, 0, 0),
+                Keyboard(0, A), Keyboard(0, 0), Keyboard(0, B), Keyboard(0, 0),
+                Mouse(1, 0, 0, 0, 0), Mouse(1, 5, 2, 0, 0),
+                Mouse(0, 0, 0, 0, 0), Mouse(0, 3, 0, 0, 0),
+            ),
+            link.sent,
+        )
+    }
+
+    @Test
+    fun aButtonPressedBeforeTypingAndReleasedDuringItGoesUpAfterTheText() {
+        out.button(LEFT, true)
+        sched.advanceBy(0)
+        out.submit(taps(A))
+        out.move(4, 0)
+        out.button(LEFT, false)
+        out.move(2, 0)
+        sched.advanceBy(1000)
+        assertEquals(
+            listOf(
+                Mouse(1, 0, 0, 0, 0), Mouse(1, 4, 0, 0, 0),
+                Keyboard(0, A), Keyboard(0, 0),
+                Mouse(0, 0, 0, 0, 0), Mouse(0, 2, 0, 0, 0),
+            ),
+            link.sent,
+        )
+    }
+
+    @Test
     fun batchSubmittedAfterClickRunsAfterIt() {
         out.submit(taps(A))
         out.button(LEFT, true)
