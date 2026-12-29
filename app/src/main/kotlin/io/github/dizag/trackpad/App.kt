@@ -122,7 +122,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
         )
     }
     private val link by lazy { AndroidHidLink(core, sender = linkController, control = linkController) }
-    private val output by lazy { Output(KeyboardKindLink(probe.link(link), computer::profile), core) }
+    private val output by lazy { Output(KeyboardKindLink(timedKeys(probe.link(link), core), computer::profile), core) }
     private val typist by lazy {
         Typist(
             panels.typingOut(output),
