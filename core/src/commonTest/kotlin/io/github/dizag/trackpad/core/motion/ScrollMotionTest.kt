@@ -29,7 +29,8 @@ class ScrollMotionTest {
     private val sched = FakeScheduler()
     private var settings = ScrollSettings()
     private var mac = false
-    private var config = ScrollConfig()
+    /** Round numbers of its own, so that tuning the defaults does not touch these tests. */
+    private var config = ScrollConfig(coarseStepDp = 12f, fineNotchDp = 40f)
     private val s = ScrollMotion(out, sched, { config }, { settings }, { mac })
 
     @Test
@@ -37,6 +38,16 @@ class ScrollMotionTest {
         s.fine = true
         s.scroll(0f, 40f)
         assertEquals(120, out.wheelSum)
+    }
+
+    @Test
+    fun byDefaultAStepTakes24DpAndAFineNotch80() {
+        config = ScrollConfig()
+        s.scroll(0f, 48f)
+        assertEquals(2, out.wheelSum)
+        s.fine = true
+        s.scroll(0f, 80f)
+        assertEquals(122, out.wheelSum)
     }
 
     @Test

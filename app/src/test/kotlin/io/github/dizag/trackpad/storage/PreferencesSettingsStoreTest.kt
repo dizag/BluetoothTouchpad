@@ -49,6 +49,16 @@ class PreferencesSettingsStoreTest {
     }
 
     @Test
+    fun theAccelerationIsReadByTheNextProcessApartFromTheSpeed() {
+        store().save(Settings(cursorAcceleration = 2.5f))
+        assertEquals(Settings(cursorAcceleration = 2.5f), store().current)
+        preferences.values["cursor_acceleration"] = 70f
+        assertEquals(4f, store().current.cursorAcceleration)
+        preferences.values["cursor_acceleration"] = "fast"
+        assertEquals(1f, store().current.cursorAcceleration)
+    }
+
+    @Test
     fun aSavedSwipeChoiceIsReadByTheNextProcess() {
         assertEquals(false, store().current.swipeNavigates)
         store().save(Settings(swipeNavigates = true))

@@ -3,16 +3,20 @@ package io.github.dizag.trackpad.core.motion
 /**
  * The curve of the pointer. A finger slower than [slowDpPerMs] moves the cursor [slowGain] counts
  * per dp, one faster than [fastDpPerMs] moves it [fastGain]; in between the gain rises linearly.
- * [speed] is the user's setting and multiplies the result.
+ * The user has two settings: [acceleration] multiplies only the rise above [slowGain], so slow and
+ * precise movement stays as it is, and [speed] multiplies the whole result.
  */
 data class MotionConfig(
-    val slowDpPerMs: Float = 0.1f,
-    val slowGain: Float = 1.0f,
-    val fastDpPerMs: Float = 1.5f,
-    val fastGain: Float = 3.5f,
+    val slowDpPerMs: Float = 0.03f,
+    val slowGain: Float = 1.5f,
+    val fastDpPerMs: Float = 0.6f,
+    val fastGain: Float = 5f,
     val speed: Float = 1f,
     val minSpeed: Float = 0.25f,
     val maxSpeed: Float = 4f,
+    val acceleration: Float = 1f,
+    val minAcceleration: Float = 0.25f,
+    val maxAcceleration: Float = 4f,
     val scroll: ScrollConfig = ScrollConfig(),
 )
 
@@ -23,8 +27,8 @@ data class MotionConfig(
  * under [stopDpPerMs]. The user's speed is kept from [minSpeed] to [maxSpeed].
  */
 data class ScrollConfig(
-    val coarseStepDp: Float = 12f,
-    val fineNotchDp: Float = 40f,
+    val coarseStepDp: Float = 24f,
+    val fineNotchDp: Float = 80f,
     val stepMs: Long = 8,
     val decayMs: Float = 325f,
     val startDpPerMs: Float = 0.15f,

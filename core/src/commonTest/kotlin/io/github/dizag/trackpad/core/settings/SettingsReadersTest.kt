@@ -32,8 +32,10 @@ class SettingsReadersTest {
 
         override fun button(b: MouseButton, down: Boolean) = Unit
     }
+    // Numbers of its own, so that tuning the defaults does not touch these tests.
+    private val steps = ScrollConfig(coarseStepDp = 12f, fineNotchDp = 40f)
     private val scroll =
-        ScrollMotion(out, sched, { ScrollConfig() }, { settings.scrollSettings() }, hostIsMac = { false })
+        ScrollMotion(out, sched, { steps }, { settings.scrollSettings() }, hostIsMac = { false })
 
     private fun play(record: String) = frames(record).forEach {
         sched.advanceBy(it.timeMs - sched.nowMs())

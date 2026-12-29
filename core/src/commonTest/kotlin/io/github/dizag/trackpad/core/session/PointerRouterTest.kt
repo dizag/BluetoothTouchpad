@@ -57,7 +57,9 @@ class PointerRouterTest {
             calls.add("zoom $steps")
         }
     }
-    private val router = PointerRouter(out, Acceleration { MotionConfig() }, scroller, haptics, shortcuts, CaretListener { calls.add("caret") })
+    // Numbers of its own, so that tuning the defaults does not touch these tests.
+    private val curve = MotionConfig(slowDpPerMs = 0.1f, slowGain = 1f, fastDpPerMs = 1.5f, fastGain = 3.5f)
+    private val router = PointerRouter(out, Acceleration { curve }, scroller, haptics, shortcuts, CaretListener { calls.add("caret") })
 
     @Test
     fun aMoveIsAccelerated() {

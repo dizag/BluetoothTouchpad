@@ -45,13 +45,16 @@ class SessionTest {
     private val silentHaptics = object : Haptics {
         override fun play(b: Buzz) = Unit
     }
-    private val scroll = ScrollMotion(output, sched, { ScrollConfig() }, { ScrollSettings() }, { false })
+    // Numbers of its own, so that tuning the defaults does not touch these tests.
+    private val curve = MotionConfig(slowDpPerMs = 0.1f, slowGain = 1f, fastDpPerMs = 1.5f, fastGain = 3.5f)
+    private val steps = ScrollConfig(coarseStepDp = 12f, fineNotchDp = 40f)
+    private val scroll = ScrollMotion(output, sched, { steps }, { ScrollSettings() }, { false })
     private val noShortcuts = object : SystemGestures {
         override fun swipe(direction: Direction) = Unit
 
         override fun zoom(steps: Int) = Unit
     }
-    private val router = PointerRouter(output, Acceleration { MotionConfig() }, scroll, silentHaptics, noShortcuts, CaretListener {})
+    private val router = PointerRouter(output, Acceleration { curve }, scroll, silentHaptics, noShortcuts, CaretListener {})
     private val session = Session(
         GestureRecognizer({ GestureConfig() }, sched, scroll, router::on),
         output,

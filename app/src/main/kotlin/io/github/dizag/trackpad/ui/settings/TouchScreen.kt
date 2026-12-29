@@ -17,6 +17,12 @@ class TouchScreen(private val store: SettingsStore) : SettingsScreen {
             Settings().cursorSpeed,
             SpeedScale(limits.minSpeed, limits.maxSpeed),
         ) { store.save(store.current.copy(cursorSpeed = it)) }
+        rows.addSpeedRow(
+            R.string.cursor_acceleration,
+            now.cursorAcceleration,
+            Settings().cursorAcceleration,
+            SpeedScale(limits.minAcceleration, limits.maxAcceleration),
+        ) { store.save(store.current.copy(cursorAcceleration = it)) }
         rows.addSwitchRow(R.string.hold_drag, now.holdDrag) {
             store.save(store.current.copy(holdDrag = it))
         }

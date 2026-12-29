@@ -35,9 +35,28 @@ class SettingsTest {
     fun aChangedSpeedChangesTheNextMovement() {
         var settings = Settings()
         val acceleration = Acceleration { settings.applyTo(MotionConfig()) }
-        assertEquals(10 to 0, acceleration.apply(10f, 0f, 100))
+        assertEquals(15 to 0, acceleration.apply(10f, 0f, 1000))
         settings = Settings(cursorSpeed = 2f)
-        assertEquals(20 to 0, acceleration.apply(10f, 0f, 100))
+        assertEquals(30 to 0, acceleration.apply(10f, 0f, 1000))
+    }
+
+    @Test
+    fun theAccelerationChangesFastMovementAndNotTheSpeed() {
+        var settings = Settings()
+        val acceleration = Acceleration { settings.applyTo(MotionConfig()) }
+        assertEquals(50 to 0, acceleration.apply(10f, 0f, 10))
+        settings = Settings(cursorAcceleration = 2f)
+        assertEquals(85 to 0, acceleration.apply(10f, 0f, 10))
+        assertEquals(15 to 0, acceleration.apply(10f, 0f, 1000))
+    }
+
+    @Test
+    fun anAccelerationIsKeptInsideItsRange() {
+        assertEquals(1f, Settings().cursorAcceleration)
+        assertEquals(2.5f, Settings(cursorAcceleration = 2.5f).sanitized().cursorAcceleration)
+        assertEquals(0.25f, Settings(cursorAcceleration = -3f).sanitized().cursorAcceleration)
+        assertEquals(4f, Settings(cursorAcceleration = Float.POSITIVE_INFINITY).sanitized().cursorAcceleration)
+        assertEquals(1f, Settings(cursorAcceleration = Float.NaN).sanitized().cursorAcceleration)
     }
 
     @Test

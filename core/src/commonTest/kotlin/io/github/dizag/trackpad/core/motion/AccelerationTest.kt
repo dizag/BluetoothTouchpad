@@ -2,9 +2,12 @@ package io.github.dizag.trackpad.core.motion
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class AccelerationTest {
-    private var config = MotionConfig()
+    /** Round numbers of its own, so that tuning the defaults does not touch these tests. */
+    private val curve = MotionConfig(slowDpPerMs = 0.1f, slowGain = 1f, fastDpPerMs = 1.5f, fastGain = 3.5f)
+    private var config = curve
     private val acc = Acceleration { config }
 
     @Test
@@ -55,11 +58,43 @@ class AccelerationTest {
 
     @Test
     fun speedSettingMultipliesAndIsLimited() {
-        config = MotionConfig(speed = 2f)
+        config = curve.copy(speed = 2f)
         assertEquals(20 to 0, acc.apply(10f, 0f, 100))
-        config = MotionConfig(speed = 100f)
+        config = curve.copy(speed = 100f)
         assertEquals(40 to 0, acc.apply(10f, 0f, 100))
-        config = MotionConfig(speed = 0f)
+        config = curve.copy(speed = 0f)
         assertEquals(2 to 0, acc.apply(8f, 0f, 100))
+    }
+
+    @Test
+    fun accelerationRaisesOnlyWhatIsAboveTheSlowEnd() {
+        config = curve.copy(acceleration = 2f)
+        assertEquals(10 to 0, acc.apply(10f, 0f, 100)) // the slow end stays
+        assertEquals(280 to 0, acc.apply(80f, 0f, 100)) // half way: 1 + 2 * 1.25
+        assertEquals(72 to 0, acc.apply(12f, 0f, 8)) // the fast end: 1 + 2 * 2.5
+    }
+
+    @Test
+    fun accelerationIsLimited() {
+        config = curve.copy(acceleration = 100f)
+        assertEquals(132 to 0, acc.apply(12f, 0f, 8)) // 1 + 4 * 2.5
+        config = curve.copy(acceleration = 0f)
+        assertEquals(13 to 0, acc.apply(8f, 0f, 5)) // 1 + 0.25 * 2.5
+    }
+
+    @Test
+    fun aShortMoveGoesFarByDefault() {
+        config = MotionConfig()
+        // About 10 mm in 200 ms, in steps of 8 ms: over three counts per dp.
+        var x = 0
+        repeat(25) { x += acc.apply(2.5f, 0f, 8).first }
+        assertTrue(x in 190..215, "$x")
+    }
+
+    @Test
+    fun theDefaultCurveEndsAtFive() {
+        config = MotionConfig()
+        assertEquals(15 to 0, acc.apply(10f, 0f, 1000))
+        assertEquals(60 to 0, acc.apply(12f, 0f, 20))
     }
 }

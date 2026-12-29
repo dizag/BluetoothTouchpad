@@ -21,6 +21,7 @@ class Acceleration(private val config: () -> MotionConfig) {
 
     private fun gain(c: MotionConfig, dpPerMs: Float): Float {
         val position = ((dpPerMs - c.slowDpPerMs) / (c.fastDpPerMs - c.slowDpPerMs)).coerceIn(0f, 1f)
-        return c.slowGain + position * (c.fastGain - c.slowGain)
+        val acceleration = c.acceleration.coerceIn(c.minAcceleration, c.maxAcceleration)
+        return c.slowGain + position * (c.fastGain - c.slowGain) * acceleration
     }
 }

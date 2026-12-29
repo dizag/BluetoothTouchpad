@@ -21,6 +21,7 @@ class PreferencesSettingsStore(private val preferences: () -> SharedPreferences)
         cached = valid
         preferences().edit()
             .putFloat(CURSOR_SPEED, valid.cursorSpeed)
+            .putFloat(CURSOR_ACCELERATION, valid.cursorAcceleration)
             .putBoolean(SWIPE_NAVIGATES, valid.swipeNavigates)
             .putBoolean(SPOKEN_PUNCTUATION, valid.spokenPunctuation)
             .putBoolean(NEW_LINE_IS_ENTER, valid.newLineIsEnter)
@@ -38,6 +39,7 @@ class PreferencesSettingsStore(private val preferences: () -> SharedPreferences)
         val default = Settings()
         return Settings(
             cursorSpeed = stored(default.cursorSpeed) { getFloat(CURSOR_SPEED, it) },
+            cursorAcceleration = stored(default.cursorAcceleration) { getFloat(CURSOR_ACCELERATION, it) },
             swipeNavigates = stored(default.swipeNavigates) { getBoolean(SWIPE_NAVIGATES, it) },
             spokenPunctuation = stored(default.spokenPunctuation) { getBoolean(SPOKEN_PUNCTUATION, it) },
             newLineIsEnter = stored(default.newLineIsEnter) { getBoolean(NEW_LINE_IS_ENTER, it) },
@@ -60,6 +62,7 @@ class PreferencesSettingsStore(private val preferences: () -> SharedPreferences)
 
     private companion object {
         const val CURSOR_SPEED = "cursor_speed"
+        const val CURSOR_ACCELERATION = "cursor_acceleration"
         const val SWIPE_NAVIGATES = "swipe_navigates"
         const val SPOKEN_PUNCTUATION = "spoken_punctuation"
         const val NEW_LINE_IS_ENTER = "new_line_is_enter"

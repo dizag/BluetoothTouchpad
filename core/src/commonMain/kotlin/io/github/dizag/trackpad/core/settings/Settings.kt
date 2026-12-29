@@ -11,6 +11,8 @@ import io.github.dizag.trackpad.core.motion.ScrollSettings
 data class Settings(
     /** Multiplies the movement of the cursor. */
     val cursorSpeed: Float = MotionConfig().speed,
+    /** Multiplies how much more the cursor gains from faster movement. */
+    val cursorAcceleration: Float = MotionConfig().acceleration,
     /** A swipe to the side goes back and forward instead of changing the desktop. */
     val swipeNavigates: Boolean = false,
     /** Spoken names of punctuation marks become the marks. */
@@ -36,9 +38,11 @@ data class Settings(
     fun sanitized(limits: MotionConfig = MotionConfig()): Settings {
         val default = Settings()
         val cursor = if (cursorSpeed.isNaN()) default.cursorSpeed else cursorSpeed
+        val acceleration = if (cursorAcceleration.isNaN()) default.cursorAcceleration else cursorAcceleration
         val scroll = if (scrollSpeed.isNaN()) default.scrollSpeed else scrollSpeed
         return copy(
             cursorSpeed = cursor.coerceIn(limits.minSpeed, limits.maxSpeed),
+            cursorAcceleration = acceleration.coerceIn(limits.minAcceleration, limits.maxAcceleration),
             scrollSpeed = scroll.coerceIn(limits.scroll.minSpeed, limits.scroll.maxSpeed),
         )
     }
@@ -47,7 +51,8 @@ data class Settings(
         KeyStroke(Keys.ENTER, if (newLineIsEnter) 0 else Mods.SHIFT)
 
     /** [base] as the user wants it. */
-    fun applyTo(base: MotionConfig): MotionConfig = base.copy(speed = cursorSpeed)
+    fun applyTo(base: MotionConfig): MotionConfig =
+        base.copy(speed = cursorSpeed, acceleration = cursorAcceleration)
 
     /** [base] as the user wants it. */
     fun applyTo(base: GestureConfig): GestureConfig = base.copy(holdDrag = holdDrag, fastDrag = fastDrag)
