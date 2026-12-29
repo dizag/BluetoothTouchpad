@@ -51,7 +51,13 @@ class App : Application(), ScreenHost, SettingsHost {
         val pointer = probe.pointer(output)
         val scrollSettings = ScrollSettings()
         // Until there are computer profiles every computer is taken to be a Mac.
-        val scroll = ScrollMotion(pointer, core, { scrollSettings }, hostIsMac = { true })
+        val scroll = ScrollMotion(
+            pointer,
+            core,
+            config = { motionConfig.scroll },
+            settings = { scrollSettings },
+            hostIsMac = { true },
+        )
         val router = PointerRouter(pointer, acceleration, scroll, haptics)
         val gestures = GestureRecognizer({ gestureConfig }, core, inertia = scroll, emit = router::on)
         Session(gestures, probe.releasable(output), scroll)

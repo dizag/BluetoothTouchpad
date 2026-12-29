@@ -29,7 +29,8 @@ class ScrollMotionTest {
     private val sched = FakeScheduler()
     private var settings = ScrollSettings()
     private var mac = false
-    private val s = ScrollMotion(out, sched, { settings }, { mac })
+    private var config = ScrollConfig()
+    private val s = ScrollMotion(out, sched, { config }, { settings }, { mac })
 
     @Test
     fun fineScrollUsesHighResolution() {
@@ -167,6 +168,34 @@ class ScrollMotionTest {
         assertFalse(s.isRunning())
         sched.advanceBy(1000)
         assertEquals(0, out.reports)
+    }
+
+    @Test
+    fun theStepsComeFromTheConfig() {
+        config = ScrollConfig(coarseStepDp = 6f, fineNotchDp = 20f)
+        s.scroll(0f, 12f)
+        assertEquals(2, out.wheelSum)
+        s.fine = true
+        s.scroll(0f, 20f)
+        assertEquals(122, out.wheelSum)
+    }
+
+    @Test
+    fun theInertiaCurveComesFromTheConfig() {
+        config = ScrollConfig(stepMs = 20, startDpPerMs = 0.5f)
+        s.fling(0f, 0.4f)
+        assertFalse(s.isRunning())
+        s.fine = true
+        s.fling(0f, 1f)
+        sched.advanceBy(19)
+        assertEquals(0, out.reports)
+        sched.advanceBy(1)
+        assertEquals(1, out.reports)
+
+        config = ScrollConfig(decayMs = 50f, stopDpPerMs = 0.5f)
+        s.fling(0f, 1f)
+        sched.advanceBy(100) // e^-2 of the speed is under the new stop
+        assertFalse(s.isRunning())
     }
 
     @Test

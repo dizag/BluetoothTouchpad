@@ -433,8 +433,8 @@ class GestureRecognizerTest {
 
     @Test
     fun whenBothPassAtOnceThePinchFurtherPastWins() {
-        // The midpoint went 10 dp of 8, the distance changed 60 dp of 16.
-        play("0:1@100,0;2@150,0 8:1@80,0;2@190,0 16:")
+        // Both fingers went at least 10 dp of 8, the distance changed 50 dp of 16.
+        play("0:1@100,0;2@150,0 8:1@110,0;2@210,0 16:")
         expect(Zoom(1))
     }
 
@@ -443,6 +443,36 @@ class GestureRecognizerTest {
         // The midpoint went 40 dp of 8, the distance changed 20 dp of 16.
         play("0:1@100,0;2@150,0 8:1@90,40;2@160,40 16:1@90,50;2@160,50 24:")
         expect("Scroll", "ScrollEnd")
+    }
+
+    @Test
+    fun aPinchWithOneFingerStillMayGoOffTheLine() {
+        // The other finger goes 40 dp away, 30 degrees off the line between them.
+        play("0:1@100,100;2@150,100 8:1@100,100;2@167,110 16:1@100,100;2@185,120 24:1@100,100;2@202,130 32:")
+        expect(Zoom(1))
+    }
+
+    @Test
+    fun oneFingerGoingAcrossTheLineNeitherScrollsNorZooms() {
+        play("0:1@100,100;2@150,100 8:1@100,100;2@150,110 16:1@100,100;2@150,120 24:")
+        expect()
+    }
+
+    @Test
+    fun aFingerGoingTheOtherWayDoesNotScroll() {
+        play("0:1@100,0;2@150,0 8:1@100,-5;2@150,25 16:")
+        expect()
+    }
+
+    @Test
+    fun aLaggingFingerHoldsTheScrollBackWithoutAJump() {
+        // The midpoint is at 12 dp, the slower finger only 6 dp: nothing yet.
+        play("0:1@0,0;2@50,0 8:1@0,6;2@50,18")
+        expect()
+        play("16:1@0,10;2@50,22")
+        assertEquals(listOf(Scroll(0f, 2f, 8)), scrolls())
+        play("24:1@0,14;2@50,26")
+        assertEquals(listOf(Scroll(0f, 2f, 8), Scroll(0f, 4f, 8)), scrolls())
     }
 
     @Test

@@ -15,6 +15,7 @@ import io.github.dizag.trackpad.core.hid.MouseButton
 import io.github.dizag.trackpad.core.hid.MouseButton.LEFT
 import io.github.dizag.trackpad.core.motion.Acceleration
 import io.github.dizag.trackpad.core.motion.MotionConfig
+import io.github.dizag.trackpad.core.motion.ScrollConfig
 import io.github.dizag.trackpad.core.motion.ScrollMotion
 import io.github.dizag.trackpad.core.motion.ScrollSettings
 import io.github.dizag.trackpad.core.output.Output
@@ -30,7 +31,7 @@ class SessionTest {
     private val silentHaptics = object : Haptics {
         override fun play(b: Buzz) = Unit
     }
-    private val scroll = ScrollMotion(output, sched, { ScrollSettings() }, { false })
+    private val scroll = ScrollMotion(output, sched, { ScrollConfig() }, { ScrollSettings() }, { false })
     private val router = PointerRouter(output, Acceleration { MotionConfig() }, scroll, silentHaptics)
     private val session = Session(
         GestureRecognizer({ GestureConfig() }, sched, scroll, router::on),
