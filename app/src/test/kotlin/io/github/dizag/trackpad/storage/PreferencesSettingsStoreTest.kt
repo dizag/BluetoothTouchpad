@@ -63,6 +63,15 @@ class PreferencesSettingsStoreTest {
     }
 
     @Test
+    fun theTextChoicesAreReadByTheNextProcess() {
+        assertEquals(true, store().current.spokenPunctuation)
+        assertEquals(false, store().current.newLineIsEnter)
+        store().save(Settings(spokenPunctuation = false, newLineIsEnter = true))
+        assertEquals(false, store().current.spokenPunctuation)
+        assertEquals(true, store().current.newLineIsEnter)
+    }
+
+    @Test
     fun readingAgainDoesNotTouchTheFile() {
         val store = store()
         repeat(5) { store.current }

@@ -11,12 +11,14 @@ import io.github.dizag.trackpad.bluetooth.HostReports
 import io.github.dizag.trackpad.bluetooth.LinkController
 import io.github.dizag.trackpad.bluetooth.Pairing
 import io.github.dizag.trackpad.bluetooth.PreferencesHostMemory
+import io.github.dizag.trackpad.core.CaretListener
 import io.github.dizag.trackpad.core.command.CommandKeys
 import io.github.dizag.trackpad.core.command.CommandTable
 import io.github.dizag.trackpad.core.command.GestureShortcuts
 import io.github.dizag.trackpad.core.command.SwipeMapping
 import io.github.dizag.trackpad.core.gesture.GestureConfig
 import io.github.dizag.trackpad.core.gesture.GestureRecognizer
+import io.github.dizag.trackpad.core.hid.CapsLock
 import io.github.dizag.trackpad.core.hid.LinkListeners
 import io.github.dizag.trackpad.core.motion.Acceleration
 import io.github.dizag.trackpad.core.motion.MotionConfig
@@ -29,6 +31,8 @@ import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.session.PointerRouter
 import io.github.dizag.trackpad.core.session.Session
 import io.github.dizag.trackpad.core.settings.SettingsStore
+import io.github.dizag.trackpad.core.text.TextComposer
+import io.github.dizag.trackpad.core.typing.Typist
 import io.github.dizag.trackpad.storage.JsonProfileStore
 import io.github.dizag.trackpad.storage.PreferencesSettingsStore
 import io.github.dizag.trackpad.ui.FirstConnect
@@ -47,12 +51,14 @@ class App : Application(), ScreenHost, SettingsHost, FirstConnectHost {
     private val hostMemory by lazy { PreferencesHostMemory(this) }
     private val recorder by lazy { ConnectedHostRecorder(hostMemory) }
     private val computer by lazy { CurrentComputer(JsonProfileStore(File(filesDir, "computers"))) }
+    private val capsLock = CapsLock()
+    private val composer = TextComposer { settingsStore.current.spokenPunctuation }
     private val firstConnectBridge by lazy { FirstConnectBridge(mainExecutor, core) { question } }
     private val question: FirstConnectQuestion by lazy {
         FirstConnectQuestion(computer, firstConnectBridge::publish)
     }
     // The computer goes first: the others ask it about the state they are hearing of.
-    private val listeners = LinkListeners { listOf(computer, question, status, session, recorder) }
+    private val listeners = LinkListeners { listOf(computer, capsLock, question, status, session, recorder) }
     private val link: AndroidHidLink by lazy {
         val reports = HostReports(listeners)
         val radio = AndroidHidRadio(this, core, access, reports)
@@ -60,8 +66,20 @@ class App : Application(), ScreenHost, SettingsHost, FirstConnectHost {
         val controller = LinkController(radio, core, listeners, reports, picker)
         AndroidHidLink(core, sender = controller, control = controller)
     }
+    private val output by lazy { Output(probe.link(link), core) }
+    private val typist by lazy {
+        Typist(
+            output,
+            computer::profile,
+            computer::saveLanguage,
+            capsLock::isOn,
+        ) { settingsStore.current.newLineStroke() }
+    }
+    private val caret = CaretListener {
+        typist.caretMoved()
+        composer.caretMoved()
+    }
     private val session: Session by lazy {
-        val output = Output(probe.link(link), core)
         val gestureConfig = GestureConfig()
         val motionConfig = MotionConfig()
         val acceleration = Acceleration { settingsStore.current.applyTo(motionConfig) }
@@ -83,9 +101,9 @@ class App : Application(), ScreenHost, SettingsHost, FirstConnectHost {
                 commands.stroke(profile.os, command, profile.overrides)
             },
         )
-        val router = PointerRouter(pointer, acceleration, scroll, haptics, shortcuts)
+        val router = PointerRouter(pointer, acceleration, scroll, haptics, shortcuts, caret)
         val gestures = GestureRecognizer({ gestureConfig }, core, inertia = scroll, emit = router::on)
-        Session(gestures, probe.releasable(output), scroll)
+        Session(gestures, probe.releasable(output), scroll, caret)
     }
 
     override val settingsStore: SettingsStore by lazy {

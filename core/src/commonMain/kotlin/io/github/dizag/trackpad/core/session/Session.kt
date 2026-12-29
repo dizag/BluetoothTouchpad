@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.core.session
 
+import io.github.dizag.trackpad.core.CaretListener
 import io.github.dizag.trackpad.core.gesture.Gestures
 import io.github.dizag.trackpad.core.gesture.TouchFrame
 import io.github.dizag.trackpad.core.hid.LinkListener
@@ -12,6 +13,7 @@ class Session(
     private val gestures: Gestures,
     private val output: Releasable,
     private val scrolling: ScrollControl,
+    private val caret: CaretListener,
 ) : LinkListener, TouchReceiver {
     private var connected = false
 
@@ -26,6 +28,8 @@ class Session(
         val lost = connected && s !is LinkState.Connected
         connected = s is LinkState.Connected
         if (lost) {
+            // First, so that a text cut off by the loss is not taken for one at the caret.
+            caret.caretMoved()
             gestures.cancel()
             scrolling.stop()
             // The next computer may not take the fine steps.

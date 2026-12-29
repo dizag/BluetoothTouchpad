@@ -1,6 +1,7 @@
 package io.github.dizag.trackpad.core.session
 
 import io.github.dizag.trackpad.core.Buzz
+import io.github.dizag.trackpad.core.CaretListener
 import io.github.dizag.trackpad.core.FakeScheduler
 import io.github.dizag.trackpad.core.Haptics
 import io.github.dizag.trackpad.core.gesture.Direction
@@ -38,12 +39,14 @@ class SessionTest {
 
         override fun zoom(steps: Int) = Unit
     }
-    private val router = PointerRouter(output, Acceleration { MotionConfig() }, scroll, silentHaptics, noShortcuts)
+    private val router = PointerRouter(output, Acceleration { MotionConfig() }, scroll, silentHaptics, noShortcuts, CaretListener {})
     private val session = Session(
         GestureRecognizer({ GestureConfig() }, sched, scroll, router::on),
         output,
         scroll,
+        CaretListener { caretMoves++ },
     )
+    private var caretMoves = 0
 
     private val connected = LinkState.Connected(HostId("00:11"), "Mac")
 
@@ -55,6 +58,15 @@ class SessionTest {
     private fun Session.pressForTest(button: MouseButton) {
         router.on(Intent.Press(button))
         sched.advanceBy(10)
+    }
+
+    @Test
+    fun aLostLinkMovesTheCaret() {
+        session.onState(connected)
+        assertEquals(0, caretMoves)
+        session.onState(LinkState.Waiting)
+        session.onState(LinkState.Waiting)
+        assertEquals(1, caretMoves)
     }
 
     @Test

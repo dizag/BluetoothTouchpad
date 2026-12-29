@@ -1,6 +1,7 @@
 package io.github.dizag.trackpad.core.session
 
 import io.github.dizag.trackpad.core.Buzz
+import io.github.dizag.trackpad.core.CaretListener
 import io.github.dizag.trackpad.core.Haptics
 import io.github.dizag.trackpad.core.gesture.Direction
 import io.github.dizag.trackpad.core.gesture.Intent
@@ -56,7 +57,7 @@ class PointerRouterTest {
             calls.add("zoom $steps")
         }
     }
-    private val router = PointerRouter(out, Acceleration { MotionConfig() }, scroller, haptics, shortcuts)
+    private val router = PointerRouter(out, Acceleration { MotionConfig() }, scroller, haptics, shortcuts, CaretListener { calls.add("caret") })
 
     @Test
     fun aMoveIsAccelerated() {
@@ -73,14 +74,14 @@ class PointerRouterTest {
     @Test
     fun aClickIsDownThenUp() {
         router.on(Intent.Click(LEFT))
-        assertEquals(listOf("LEFT true", "LEFT false"), calls)
+        assertEquals(listOf("caret", "LEFT true", "LEFT false"), calls)
     }
 
     @Test
     fun pressAndReleaseSetTheButton() {
         router.on(Intent.Press(RIGHT))
         router.on(Intent.Release(RIGHT))
-        assertEquals(listOf("RIGHT true", "RIGHT false"), calls)
+        assertEquals(listOf("caret", "RIGHT true", "RIGHT false"), calls)
     }
 
     @Test
@@ -101,6 +102,6 @@ class PointerRouterTest {
     fun swipesAndZoomsGoToTheSystemGestures() {
         router.on(Intent.Swipe(Direction.LEFT))
         router.on(Intent.Zoom(-2))
-        assertEquals(listOf("swipe LEFT", "zoom -2"), calls)
+        assertEquals(listOf("caret", "swipe LEFT", "caret", "zoom -2"), calls)
     }
 }

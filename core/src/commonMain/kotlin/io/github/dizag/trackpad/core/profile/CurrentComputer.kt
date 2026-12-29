@@ -3,6 +3,7 @@ package io.github.dizag.trackpad.core.profile
 import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.LinkListener
 import io.github.dizag.trackpad.core.hid.LinkState
+import io.github.dizag.trackpad.core.typing.Language
 
 /** The profile of the computer that is connected. Lives on the core thread. */
 class CurrentComputer(private val store: ProfileStore) : LinkListener, ProfileKeeper {
@@ -23,6 +24,14 @@ class CurrentComputer(private val store: ProfileStore) : LinkListener, ProfileKe
         store.save(p)
         // Applies even if the write failed: it is what the user chose.
         if (p.id == connection?.host) saved = p
+    }
+
+    /**
+     * Keeps the guess of the connected computer's language. Without a stored profile nothing
+     * happens: storing one would keep the first-connect question from ever being asked.
+     */
+    fun saveLanguage(language: Language) {
+        saved?.let { save(it.copy(current = language)) }
     }
 
     override fun onState(s: LinkState) {

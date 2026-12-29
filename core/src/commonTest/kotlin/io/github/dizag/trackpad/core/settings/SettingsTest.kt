@@ -1,5 +1,8 @@
 package io.github.dizag.trackpad.core.settings
 
+import io.github.dizag.trackpad.core.hid.KeyStroke
+import io.github.dizag.trackpad.core.hid.Keys
+import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.motion.Acceleration
 import io.github.dizag.trackpad.core.motion.MotionConfig
 import kotlin.test.Test
@@ -41,5 +44,12 @@ class SettingsTest {
     fun swipesDoNotNavigateByDefaultAndTheChoiceSurvivesSanitizing() {
         assertEquals(false, Settings().swipeNavigates)
         assertEquals(true, Settings(cursorSpeed = 100f, swipeNavigates = true).sanitized().swipeNavigates)
+    }
+
+    @Test
+    fun marksAreSpokenAndANewLineDoesNotSendByDefault() {
+        assertEquals(true, Settings().spokenPunctuation)
+        assertEquals(KeyStroke(Keys.ENTER, Mods.SHIFT), Settings().newLineStroke())
+        assertEquals(KeyStroke(Keys.ENTER), Settings(newLineIsEnter = true).newLineStroke())
     }
 }

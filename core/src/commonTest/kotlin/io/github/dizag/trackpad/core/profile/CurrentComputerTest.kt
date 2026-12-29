@@ -2,6 +2,7 @@ package io.github.dizag.trackpad.core.profile
 
 import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.LinkState
+import io.github.dizag.trackpad.core.typing.Language
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -70,6 +71,23 @@ class CurrentComputerTest {
         assertEquals(linux, computer.profile())
         assertTrue(computer.isKnown(toOther.host))
         assertEquals(linux, store.profiles[toOther.host])
+    }
+
+    @Test
+    fun theLanguageOfAStoredComputerIsSaved() {
+        computer.onState(toPc)
+        computer.saveLanguage(Language.BULGARIAN)
+        assertEquals(Language.BULGARIAN, computer.profile().current)
+        assertEquals(pc.copy(current = Language.BULGARIAN), store.profiles[pc.id])
+    }
+
+    @Test
+    fun noProfileIsStoredJustForALanguage() {
+        computer.saveLanguage(Language.BULGARIAN)
+        computer.onState(toOther)
+        computer.saveLanguage(Language.BULGARIAN)
+        assertFalse(computer.isKnown(toOther.host))
+        assertEquals(setOf(pc.id), store.profiles.keys.toSet())
     }
 
     @Test
