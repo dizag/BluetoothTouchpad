@@ -1,6 +1,7 @@
 package io.github.dizag.trackpad.ui.panel
 
 import io.github.dizag.trackpad.core.panel.PanelMod
+import io.github.dizag.trackpad.ui.AppHidden
 import io.github.dizag.trackpad.ui.ScreenValue
 
 /** What the screen with the panels needs from the application. */
@@ -12,4 +13,6 @@ interface PanelsHost {
 
     /** The modifier the word button sends to the computer in force. */
     val wordModifier: ScreenValue<Int>
+
+    val appHidden: AppHidden
 }

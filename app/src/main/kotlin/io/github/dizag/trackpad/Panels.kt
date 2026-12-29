@@ -26,6 +26,8 @@ class Panels(
     onTyped: () -> Unit,
     leave: () -> Unit,
     onLit: (Set<PanelMod>) -> Unit,
+    /** A key or a modifier was pressed, and the press was taken. */
+    onPressed: () -> Unit,
 ) {
     private val mods = StickyMods(held, scheduler, { profile().wordModInForce() }, onLit)
     private val keys = PanelKeys(
@@ -40,7 +42,7 @@ class Panels(
             mods.keyUsed()
         },
     )
-    private val onCore: PanelActions = OnCore(keys, mods, leave)
+    private val onCore: PanelActions = OnCore(keys, mods, leave, onPressed)
 
     /** For the session. */
     val forSession: PanelInput = PanelInput {
@@ -61,12 +63,17 @@ class Panels(
         private val keys: PanelKeys,
         private val mods: StickyMods,
         private val leave: () -> Unit,
+        private val onPressed: () -> Unit,
     ) : PanelActions {
-        override fun keyDown(k: PanelKey) = keys.press(k)
+        override fun keyDown(k: PanelKey) {
+            if (keys.press(k)) onPressed()
+        }
 
         override fun keyUp(k: PanelKey) = keys.release(k)
 
-        override fun modDown(m: PanelMod) = mods.press(m)
+        override fun modDown(m: PanelMod) {
+            if (mods.press(m)) onPressed()
+        }
 
         override fun modUp(m: PanelMod) = mods.release(m)
 

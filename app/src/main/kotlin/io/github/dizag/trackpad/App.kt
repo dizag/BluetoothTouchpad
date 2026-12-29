@@ -58,6 +58,7 @@ import io.github.dizag.trackpad.ui.DictationStatus
 import io.github.dizag.trackpad.ui.FirstConnect
 import io.github.dizag.trackpad.ui.FirstConnectBridge
 import io.github.dizag.trackpad.ui.FirstConnectHost
+import io.github.dizag.trackpad.ui.HiddenSignal
 import io.github.dizag.trackpad.ui.LinkStatus
 import io.github.dizag.trackpad.ui.PairedList
 import io.github.dizag.trackpad.ui.ScreenComputers
@@ -66,7 +67,6 @@ import io.github.dizag.trackpad.ui.ScreenPairedComputers
 import io.github.dizag.trackpad.ui.ScreenValue
 import io.github.dizag.trackpad.ui.panel.PanelActions
 import io.github.dizag.trackpad.ui.panel.PanelsHost
-import io.github.dizag.trackpad.ui.panel.VibratingPanelActions
 import io.github.dizag.trackpad.ui.settings.ProbeControl
 import io.github.dizag.trackpad.ui.settings.SettingsHost
 import java.io.File
@@ -144,6 +144,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
             },
             leave = { session.leavePanel() },
             onLit = litModifiers::set,
+            onPressed = keyVibration::pressed,
         )
     }
     private val probeState by lazy { ScreenValue(mainExecutor, ProbeState.IDLE) }
@@ -162,6 +163,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     }
     private val barTarget by lazy { CaretButtons(sharedButtons.holder(), caret) }
     private val haptics by lazy { AndroidHaptics(this, mainExecutor) }
+    private val keyVibration by lazy { KeyVibration(haptics) { settingsStore.current.keyVibration } }
     private val dictationParts by lazy {
         Dictation(this, core, core, composer, typist, haptics, dictationStatus)
     }
@@ -219,9 +221,8 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
         MicAccess(this) { dictationStatus.show(getString(R.string.mic_refused)) }
     }
 
-    override val panelActions: PanelActions by lazy {
-        VibratingPanelActions(panels.actions, haptics) { settingsStore.current.keyVibration }
-    }
+    override val panelActions: PanelActions get() = panels.actions
+    override val appHidden = HiddenSignal()
     override val litModifiers by lazy { ScreenValue(mainExecutor, emptySet<PanelMod>()) }
 
     // With no computer yet a Mac is assumed.
@@ -240,6 +241,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     override fun retryLink() = link.start(lastHost = null)
 
     private fun hide() {
+        appHidden.hidden()
         // Both go through the core thread in this order, so the release still reaches the computer.
         // The dictation goes first: the session drops the typing, and no waiting text may follow.
         core.post {

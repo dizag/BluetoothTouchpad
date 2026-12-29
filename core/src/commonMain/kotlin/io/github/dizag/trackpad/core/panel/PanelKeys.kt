@@ -30,13 +30,15 @@ class PanelKeys(
     /** What each key under a finger sent. */
     private val pressed = mutableMapOf<PanelKey, KeyStroke>()
 
-    fun press(k: PanelKey) {
-        if (k in pressed) return
+    /** Returns whether the press was taken. */
+    fun press(k: PanelKey): Boolean {
+        if (k in pressed) return false
         val stroke = strokeOf(k)
         // Refused while a text is typed; then the text on the computer is not touched either.
-        if (!held.key(stroke.usage, true, stroke.mods)) return
+        if (!held.key(stroke.usage, true, stroke.mods)) return false
         pressed[k] = stroke
         if (k.movesCaret()) onCaretMoved() else onTyped()
+        return true
     }
 
     fun release(k: PanelKey) {

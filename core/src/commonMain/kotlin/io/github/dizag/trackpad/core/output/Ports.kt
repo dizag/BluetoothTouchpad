@@ -36,7 +36,8 @@ interface HeldKeys {
      */
     fun key(usage: Int, down: Boolean, withMods: Int = 0): Boolean
 
-    fun mod(mod: Int, down: Boolean)
+    /** Returns false if nothing changed: a press was not taken. */
+    fun mod(mod: Int, down: Boolean): Boolean
 }
 
 /** Letting go of everything at once. */

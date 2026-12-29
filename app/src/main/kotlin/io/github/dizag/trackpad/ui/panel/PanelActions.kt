@@ -13,6 +13,6 @@ interface PanelActions {
 
     fun modUp(m: PanelMod)
 
-    /** Another panel takes the place of the one shown. */
+    /** The panel is no longer shown, or another takes its place. */
     fun left()
 }

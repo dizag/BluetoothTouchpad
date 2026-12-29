@@ -51,6 +51,7 @@ class MainActivity : Activity() {
             panelsHost.panelActions,
             panelsHost.litModifiers,
             panelsHost.wordModifier,
+            panelsHost.appHidden,
             touch::drop,
         )
         findViewById<View>(R.id.bar).padForBottomInsets()

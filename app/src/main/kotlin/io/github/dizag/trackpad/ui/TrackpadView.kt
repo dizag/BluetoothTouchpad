@@ -26,7 +26,7 @@ class TrackpadView(context: Context, attrs: AttributeSet?) : View(context, attrs
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
-        // A hidden trackpad has no touch to cancel, and a cancel would let go of latched modifiers.
+        // Only the surface that is shown has a touch to cancel.
         if (!hasWindowFocus && isShown) input?.onCancel()
     }
 

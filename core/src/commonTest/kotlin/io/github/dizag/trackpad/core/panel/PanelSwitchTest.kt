@@ -30,4 +30,37 @@ class PanelSwitchTest {
         panels.tap(NUMBERS)
         assertEquals(listOf("leave", "ARROWS", "leave", "NUMBERS"), heard)
     }
+
+    @Test
+    fun lettingGoKeepsThePanel() {
+        panels.tap(ARROWS)
+        heard.clear()
+        panels.letGo()
+        assertEquals(listOf("leave"), heard)
+        assertEquals(ARROWS, panels.current)
+    }
+
+    @Test
+    fun theTrackpadHasNothingToLetGo() {
+        panels.letGo()
+        assertEquals(emptyList<String>(), heard)
+    }
+
+    @Test
+    fun anyPanelGoesBackToTheTrackpad() {
+        for (panel in listOf(ARROWS, NUMBERS)) {
+            panels.tap(panel)
+            heard.clear()
+            panels.backToTrackpad()
+            assertEquals(listOf("leave", "TRACKPAD"), heard)
+            assertEquals(TRACKPAD, panels.current)
+        }
+    }
+
+    @Test
+    fun theTrackpadStaysWhenGoingBackToIt() {
+        panels.backToTrackpad()
+        assertEquals(emptyList<String>(), heard)
+        assertEquals(TRACKPAD, panels.current)
+    }
 }

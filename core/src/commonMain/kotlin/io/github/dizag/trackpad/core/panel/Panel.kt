@@ -9,7 +9,10 @@ fun interface PanelInput {
     fun clear()
 }
 
-/** Which panel is shown; [onLeave] comes before the one being left is replaced. */
+/**
+ * Which panel is shown; [onLeave] lets go of what the one shown holds, and comes before that one
+ * is replaced.
+ */
 class PanelSwitch(
     private val onLeave: () -> Unit,
     private val onChange: (PanelId) -> Unit,
@@ -18,8 +21,16 @@ class PanelSwitch(
         private set
 
     /** The button of the panel shown goes back to the trackpad. */
-    fun tap(p: PanelId) {
-        val next = if (p == current) PanelId.TRACKPAD else p
+    fun tap(p: PanelId) = show(if (p == current) PanelId.TRACKPAD else p)
+
+    fun backToTrackpad() = show(PanelId.TRACKPAD)
+
+    /** Lets go of what the keys of the panel shown hold; the panel stays. */
+    fun letGo() {
+        if (current != PanelId.TRACKPAD) onLeave()
+    }
+
+    private fun show(next: PanelId) {
         if (next == current) return
         onLeave()
         current = next

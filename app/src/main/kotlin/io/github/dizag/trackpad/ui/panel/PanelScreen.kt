@@ -4,6 +4,7 @@ import android.view.View
 import io.github.dizag.trackpad.core.panel.PanelId
 import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.core.panel.PanelSwitch
+import io.github.dizag.trackpad.ui.AppHidden
 import io.github.dizag.trackpad.ui.ScreenValue
 import io.github.dizag.trackpad.ui.StripView
 
@@ -17,6 +18,7 @@ class PanelScreen(
     private val actions: PanelActions,
     private val lit: ScreenValue<Set<PanelMod>>,
     private val wordMod: ScreenValue<Int>,
+    private val appHidden: AppHidden,
     /** The fingers on the trackpad say nothing more. */
     private val dropTouches: () -> Unit,
 ) {
@@ -24,6 +26,7 @@ class PanelScreen(
     private val showLit: (Set<PanelMod>) -> Unit = arrowsPanel::showLit
     private val showWordMod: (Int) -> Unit = arrowsPanel::showWordMod
     private val switch = PanelSwitch(onLeave = ::leaveShown, onChange = ::show)
+    private val showTrackpad: () -> Unit = switch::backToTrackpad
 
     init {
         NumbersPanel(numbers, numbers.context::getString, actions)
@@ -31,6 +34,8 @@ class PanelScreen(
             onArrows = { switch.tap(PanelId.ARROWS) },
             onNumbers = { switch.tap(PanelId.NUMBERS) },
         )
+        // Heard also while another screen of the application is in front of this one.
+        appHidden.observe(showTrackpad)
     }
 
     fun start() {
@@ -38,15 +43,15 @@ class PanelScreen(
         wordMod.observe(showWordMod)
     }
 
+    /** Out of sight nothing of the panel may stay down or latched. */
     fun stop() {
+        switch.letGo()
         lit.stopObserving(showLit)
         wordMod.stopObserving(showWordMod)
     }
 
-    /** The screen goes for good: nothing of its panel may stay down or latched. */
-    fun close() {
-        if (switch.current != PanelId.TRACKPAD) actions.left()
-    }
+    /** The screen goes for good. */
+    fun close() = appHidden.stopObserving(showTrackpad)
 
     private fun leaveShown() {
         dropTouches()

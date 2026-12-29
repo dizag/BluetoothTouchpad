@@ -25,8 +25,9 @@ class PanelsTest {
             return taken
         }
 
-        override fun mod(mod: Int, down: Boolean) {
+        override fun mod(mod: Int, down: Boolean): Boolean {
             sent.add("mod $mod $down")
+            return taken
         }
     }
     private val clock = object : Scheduler {
@@ -37,6 +38,7 @@ class PanelsTest {
         override fun at(timeMs: Long, block: () -> Unit): Cancellable = error("No panel part waits")
     }
     private val heard = mutableListOf<String>()
+    private var presses = 0
     private var lit = emptySet<PanelMod>()
     private var os = HostOs.WINDOWS
     private val panels = Panels(
@@ -48,6 +50,7 @@ class PanelsTest {
         onTyped = { heard.add("typed") },
         leave = { heard.add("leave") },
         onLit = { lit = it },
+        onPressed = { presses++ },
     )
 
     private fun onCore(say: () -> Unit) {
@@ -98,6 +101,29 @@ class PanelsTest {
         onCore { panels.actions.modUp(PanelMod.SHIFT) }
         assertEquals(setOf(PanelMod.SHIFT), lit)
         assertEquals(emptyList<String>(), heard)
+    }
+
+    @Test
+    fun aTakenPressIsToldOnceAndOnlyOnTheQueue() {
+        panels.actions.keyDown(PanelKey.LEFT)
+        assertEquals(0, presses)
+        queue.runAll()
+        assertEquals(1, presses)
+        onCore { panels.actions.keyUp(PanelKey.LEFT) }
+        assertEquals(1, presses)
+        tapShift()
+        assertEquals(2, presses)
+        // The second tap turns it off, and is felt too.
+        tapShift()
+        assertEquals(3, presses)
+    }
+
+    @Test
+    fun aRefusedPressIsNotTold() {
+        taken = false
+        onCore { panels.actions.keyDown(PanelKey.LEFT) }
+        onCore { panels.actions.modDown(PanelMod.SHIFT) }
+        assertEquals(0, presses)
     }
 
     @Test

@@ -74,9 +74,11 @@ class Output(
         return changed
     }
 
-    override fun mod(mod: Int, down: Boolean) {
-        if (down && isTyping()) return
-        if (held.mod(mod, down)) enqueue(Event.Hold(held.report()))
+    override fun mod(mod: Int, down: Boolean): Boolean {
+        if (down && isTyping()) return false
+        val changed = held.mod(mod, down)
+        if (changed) enqueue(Event.Hold(held.report()))
+        return changed
     }
 
     override fun releaseAll() {

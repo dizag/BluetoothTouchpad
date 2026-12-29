@@ -225,6 +225,15 @@ class OutputTest {
     }
 
     @Test
+    fun aModifierSaysWhetherItWasTaken() {
+        assertTrue(out.mod(Mods.SHIFT, true))
+        assertFalse(out.mod(Mods.SHIFT, true))
+        assertTrue(out.mod(Mods.SHIFT, false))
+        out.submit(taps(A))
+        assertFalse(out.mod(Mods.SHIFT, true))
+    }
+
+    @Test
     fun batchSubmittedAfterClickRunsAfterIt() {
         out.submit(taps(A))
         out.button(LEFT, true)

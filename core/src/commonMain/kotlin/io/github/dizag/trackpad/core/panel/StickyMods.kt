@@ -30,18 +30,21 @@ class StickyMods(
 
     private val lit = mutableMapOf<PanelMod, Lit>()
 
-    fun press(m: PanelMod) {
+    /** Returns whether the press was taken. */
+    fun press(m: PanelMod): Boolean {
         val on = lit[m]
         if (on == null) {
             val bit = if (m == PanelMod.SHIFT) Mods.SHIFT else wordMod()
             lit[m] = Lit(bit, scheduler.nowMs())
-            held.mod(bit, true)
+            val taken = held.mod(bit, true)
             changed()
-        } else if (!on.touched) {
-            // Latched: this touch only turns it off, when it ends.
-            on.touched = true
-            on.mayLatch = false
+            return taken
         }
+        if (on.touched) return false
+        // Latched: this touch only turns it off, when it ends.
+        on.touched = true
+        on.mayLatch = false
+        return true
     }
 
     fun release(m: PanelMod) {
