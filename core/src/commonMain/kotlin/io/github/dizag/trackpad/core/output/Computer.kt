@@ -18,6 +18,13 @@ internal class Computer(
 
     val isKeyboardIdle: Boolean get() = keyboard == IDLE_KEYBOARD
 
+    /** Whether a button is down that is not among [wanted]. */
+    fun hasButtonsDownBeyond(wanted: Int): Boolean = buttons and wanted.inv() != 0
+
+    /** Whether a modifier or key is down that is not in [wanted]. */
+    fun hasKeysDownBeyond(wanted: HidReport.Keyboard): Boolean =
+        keyboard.mods and wanted.mods.inv() != 0 || !wanted.usages.containsAll(keyboard.usages)
+
     fun send(report: HidReport.Mouse): Boolean {
         val sent = link.send(report)
         if (sent) buttons = report.buttons

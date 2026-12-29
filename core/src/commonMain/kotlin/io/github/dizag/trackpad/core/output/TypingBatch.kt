@@ -8,8 +8,18 @@ internal class TypingBatch(
     batch: List<KeyStep>,
     private val onDone: (completed: Boolean) -> Unit,
     private val computer: Computer,
+    private val keyRelease: ReleaseRetry,
     private val scheduler: Scheduler,
 ) {
+    sealed interface Progress {
+        class ResumeAt(val timeMs: Long) : Progress
+
+        /** Waiting for [ReleaseRetry], which wakes the queue itself. */
+        data object Blocked : Progress
+
+        data object Over : Progress
+    }
+
     private sealed interface Action {
         class Send(val report: HidReport.Keyboard) : Action
 
@@ -17,7 +27,10 @@ internal class TypingBatch(
     }
 
     private val actions = ArrayDeque<Action>()
-    private var started = false
+
+    /** A batch never types on top of anything already down. */
+    private var keyboardCleared = false
+    private var releaseTried = false
     private var resumeAtMs = Long.MIN_VALUE
     private var completed = true
 
@@ -33,19 +46,15 @@ internal class TypingBatch(
         }
     }
 
-    /** Does everything that is due. Returns when to come back, or null once the batch is over. */
-    fun advance(): Long? {
-        if (!started) {
-            started = true
-            // A batch never types on top of what was already held.
-            if (!computer.isKeyboardIdle) actions.addFirst(Action.Send(Computer.IDLE_KEYBOARD))
-        }
+    /** Does everything that is due. */
+    fun advance(): Progress {
+        if (!keyboardCleared) clearKeyboard()?.let { return it }
         while (true) {
             val now = scheduler.nowMs()
-            if (now < resumeAtMs) return resumeAtMs
-            when (val action = actions.firstOrNull() ?: return null) {
+            if (now < resumeAtMs) return Progress.ResumeAt(resumeAtMs)
+            when (val action = actions.firstOrNull() ?: return Progress.Over) {
                 is Action.Send -> {
-                    if (now < computer.keyReadyAtMs) return computer.keyReadyAtMs
+                    if (now < computer.keyReadyAtMs) return Progress.ResumeAt(computer.keyReadyAtMs)
                     actions.removeFirst()
                     if (!computer.send(action.report)) return abort()
                 }
@@ -63,9 +72,30 @@ internal class TypingBatch(
     /** Reports that the batch will not be continued. */
     fun drop() = onDone(false)
 
-    private fun abort(): Long? {
-        computer.send(Computer.IDLE_KEYBOARD)
-        completed = false
+    /** Returns null once nothing is down, otherwise how the batch has to wait or end. */
+    private fun clearKeyboard(): Progress? {
+        while (!computer.isKeyboardIdle) {
+            if (keyRelease.isPending) {
+                releaseTried = true
+                return Progress.Blocked
+            }
+            if (releaseTried) return fail()
+            if (scheduler.nowMs() < computer.keyReadyAtMs) return Progress.ResumeAt(computer.keyReadyAtMs)
+            releaseTried = true
+            if (!computer.send(Computer.IDLE_KEYBOARD)) keyRelease.startIfStuck()
+        }
+        keyRelease.cancel()
+        keyboardCleared = true
         return null
+    }
+
+    private fun abort(): Progress {
+        keyRelease.startIfStuck()
+        return fail()
+    }
+
+    private fun fail(): Progress {
+        completed = false
+        return Progress.Over
     }
 }

@@ -298,11 +298,11 @@ class OutputTest {
     }
 
     @Test
-    fun failedPressStillAttemptsItsRelease() {
+    fun failedPressLeavesNothingToRelease() {
         link.up = false
         out.submit(taps(A, B))
         sched.advanceBy(1000)
-        assertEquals(listOf(Keyboard(0, A), Keyboard(0, 0)), link.attempted)
+        assertEquals(listOf(Keyboard(0, A)), link.attempted)
     }
 
     @Test
@@ -342,5 +342,186 @@ class OutputTest {
         out.key(B, true)
         sched.advanceBy(1000)
         assertEquals(listOf(Mouse(0, 1, 0, 0, 0), Keyboard(0, B)), link.sent)
+    }
+
+    private val none = Keyboard(0, 0)
+    private val noButtons = Mouse(0, 0, 0, 0, 0)
+
+    @Test
+    fun failedHeldReleaseIsSentAgain() {
+        out.key(LEFT_ARROW, true)
+        sched.advanceBy(100)
+        link.fail { it == none }
+        out.key(LEFT_ARROW, false)
+        sched.advanceBy(7)
+        assertEquals(listOf(Keyboard(0, LEFT_ARROW)), link.sent)
+        sched.advanceBy(1000)
+        assertEquals(listOf(Keyboard(0, LEFT_ARROW), none), link.sent)
+        assertEquals(3, link.attempted.size)
+    }
+
+    @Test
+    fun retrySendsWhatIsStillWanted() {
+        out.mod(Mods.SHIFT, true)
+        out.key(LEFT_ARROW, true)
+        sched.advanceBy(100)
+        link.fail { it == Keyboard(Mods.SHIFT, 0) }
+        out.key(LEFT_ARROW, false)
+        sched.advanceBy(1000)
+        assertEquals(Keyboard(Mods.SHIFT, 0), link.sent.last())
+    }
+
+    @Test
+    fun releaseIsRetriedTenTimesWithoutBlocking() {
+        out.key(A, true)
+        sched.advanceBy(100)
+        link.fail(Int.MAX_VALUE) { it == none }
+        out.key(A, false)
+        sched.advanceBy(0)
+        out.move(1, 0)
+        sched.advanceBy(0)
+        assertEquals(Mouse(0, 1, 0, 0, 0), link.sent.last())
+        sched.advanceBy(79)
+        assertEquals(10, link.attempted.count { it == none }) // the first one and nine retries
+        sched.advanceBy(1000)
+        assertEquals(11, link.attempted.count { it == none })
+    }
+
+    @Test
+    fun failedButtonReleaseIsSentAgain() {
+        out.button(LEFT, true)
+        sched.advanceBy(0)
+        link.fail { it == noButtons }
+        out.button(LEFT, false)
+        sched.advanceBy(1000)
+        assertEquals(listOf(Mouse(1, 0, 0, 0, 0), noButtons), link.sent)
+    }
+
+    @Test
+    fun failedReleaseInReleaseAllIsSentAgain() {
+        out.button(LEFT, true)
+        out.key(A, true)
+        sched.advanceBy(100)
+        link.fail(2) { it == none || it == noButtons }
+        link.attempted.clear()
+        out.releaseAll()
+        assertEquals(listOf(noButtons, none), link.attempted)
+        sched.advanceBy(1000)
+        assertEquals(noButtons, link.sent.last { it is Mouse })
+        assertEquals(none, link.sent.last { it is Keyboard })
+        assertEquals(4, link.attempted.size)
+    }
+
+    @Test
+    fun keyPressedAgainIsNotReleasedByTheRetry() {
+        out.key(A, true)
+        sched.advanceBy(100)
+        link.fail { it == none }
+        out.key(A, false)
+        sched.advanceBy(0)
+        out.key(A, true)
+        sched.advanceBy(1000)
+        assertEquals(listOf(Keyboard(0, A), none, Keyboard(0, A)), link.attempted)
+    }
+
+    @Test
+    fun abortedBatchReportsAtOnceAndReleasesLater() {
+        var done: Boolean? = null
+        link.fail { it == none }
+        out.submit(taps(A, B)) { done = it }
+        sched.advanceBy(8)
+        assertEquals(false, done)
+        assertEquals(listOf(Keyboard(0, A)), link.sent)
+        sched.advanceBy(1000)
+        assertEquals(listOf(Keyboard(0, A), none), link.sent)
+    }
+
+    @Test
+    fun nextBatchWaitsForTheRelease() {
+        var done: Boolean? = null
+        link.fail(3) { it == none }
+        out.submit(taps(A))
+        out.submit(taps(B)) { done = it }
+        sched.advanceBy(1000)
+        assertEquals(listOf(Keyboard(0, A), none, Keyboard(0, B), none), link.sent)
+        assertEquals(true, done)
+    }
+
+    @Test
+    fun batchWaitsWhenItsInitialReleaseFails() {
+        var done: Boolean? = null
+        out.mod(Mods.SHIFT, true)
+        sched.advanceBy(100)
+        link.fail { it == none }
+        out.submit(taps(A)) { done = it }
+        sched.advanceBy(1000)
+        assertEquals(listOf(Keyboard(Mods.SHIFT, 0), none, Keyboard(0, A), none), link.sent)
+        assertEquals(true, done)
+    }
+
+    @Test
+    fun batchIsNotTypedOverAStuckModifier() {
+        var done: Boolean? = null
+        out.mod(Mods.SHIFT, true)
+        sched.advanceBy(100)
+        link.fail(Int.MAX_VALUE) { it == none }
+        out.submit(taps(A)) { done = it }
+        sched.advanceBy(1000)
+        assertEquals(false, done)
+        assertTrue(link.attempted.none { it == Keyboard(0, A) })
+        assertEquals(11, link.attempted.count { it == none })
+    }
+
+    @Test
+    fun lostLinkStopsTheRetries() {
+        out.key(A, true)
+        out.button(LEFT, true)
+        sched.advanceBy(100)
+        link.up = false
+        out.releaseAll()
+        out.linkLost()
+        link.attempted.clear()
+        sched.advanceBy(1000)
+        assertTrue(link.attempted.isEmpty())
+    }
+
+    @Test
+    fun cursorMovesDuringAPause() {
+        out.submit(listOf(KeyStep.Pause(1000)) + taps(A))
+        sched.advanceBy(0)
+        out.move(1, 0)
+        sched.advanceBy(0)
+        assertEquals(listOf(Mouse(0, 1, 0, 0, 0)), link.sent)
+        sched.advanceBy(999)
+        assertEquals(1, link.sent.size)
+        sched.advanceBy(1)
+        assertEquals(Keyboard(0, A), link.sent.last())
+    }
+
+    @Test
+    fun callbackMayDeclareTheLinkLost() {
+        val results = mutableListOf<String>()
+        out.submit(taps(A)) {
+            results.add("first $it")
+            out.linkLost()
+        }
+        out.submit(taps(B)) { results.add("second $it") }
+        sched.advanceBy(1000)
+        assertEquals(listOf("first true", "second false"), results)
+        assertEquals(listOf(Keyboard(0, A), none), link.sent)
+    }
+
+    @Test
+    fun droppedCallbackMayReleaseAll() {
+        val results = mutableListOf<String>()
+        out.submit(taps(A)) {
+            results.add("first $it")
+            out.releaseAll()
+        }
+        out.submit(taps(B)) { results.add("second $it") }
+        out.releaseAll()
+        sched.advanceBy(1000)
+        assertEquals(listOf("first false", "second false"), results)
+        assertTrue(link.attempted.isEmpty())
     }
 }

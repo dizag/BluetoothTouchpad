@@ -33,6 +33,23 @@ class Output(
     private var motion = Motion()
     private var buttons = 0
 
+    private val buttonRelease = ReleaseRetry(
+        scheduler,
+        keyIntervalMs,
+        isStuck = { computer.hasButtonsDownBeyond(buttons) },
+        readyAtMs = { Long.MIN_VALUE },
+        resend = { computer.send(HidReport.Mouse(buttons, 0, 0, 0, 0)) },
+        afterAttempt = ::wake,
+    )
+    private val keyRelease = ReleaseRetry(
+        scheduler,
+        keyIntervalMs,
+        isStuck = { computer.hasKeysDownBeyond(held.report()) },
+        readyAtMs = { computer.keyReadyAtMs },
+        resend = { computer.send(held.report()) },
+        afterAttempt = ::wake,
+    )
+
     override fun move(dx: Int, dy: Int) {
         latestMotion().move(dx, dy)
         wake()
@@ -47,7 +64,7 @@ class Output(
 
     override fun submit(batch: List<KeyStep>, onDone: (completed: Boolean) -> Unit) {
         held.clear()
-        enqueue(Event.Typing(TypingBatch(batch, onDone, computer, scheduler)))
+        enqueue(Event.Typing(TypingBatch(batch, onDone, computer, keyRelease, scheduler)))
     }
 
     override fun key(usage: Int, down: Boolean) {
@@ -64,6 +81,8 @@ class Output(
     fun releaseAll() {
         val dropped = reset()
         computer.releaseHeld()
+        buttonRelease.startIfStuck()
+        keyRelease.startIfStuck()
         dropped.forEach { it.drop() }
     }
 
@@ -77,6 +96,8 @@ class Output(
     private fun reset(): List<TypingBatch> {
         val dropped = queue.filterIsInstance<Event.Typing>().map { it.batch }
         wakeup.cancel()
+        buttonRelease.cancel()
+        keyRelease.cancel()
         queue.clear()
         held.clear()
         motion = Motion()
@@ -103,22 +124,24 @@ class Output(
                 is Event.Button -> {
                     queue.removeFirst()
                     buttons = if (event.down) buttons or event.button.bit else buttons and event.button.bit.inv()
-                    computer.send(HidReport.Mouse(buttons, 0, 0, 0, 0))
+                    if (!computer.send(HidReport.Mouse(buttons, 0, 0, 0, 0))) buttonRelease.startIfStuck()
                     motion = event.motionAfter
                     sendMotion()
                 }
                 is Event.Hold -> {
                     if (scheduler.nowMs() < computer.keyReadyAtMs) return wakeup.at(computer.keyReadyAtMs)
                     queue.removeFirst()
-                    computer.send(event.report)
+                    if (!computer.send(event.report)) keyRelease.startIfStuck()
                 }
-                is Event.Typing -> {
-                    val resumeAtMs = event.batch.advance()
-                    if (resumeAtMs != null) return wakeup.at(resumeAtMs)
-                    queue.removeFirst()
-                    // The callback may change the queue, so it goes last and the rest runs later.
-                    wake()
-                    return event.batch.finish()
+                is Event.Typing -> when (val progress = event.batch.advance()) {
+                    is TypingBatch.Progress.ResumeAt -> return wakeup.at(progress.timeMs)
+                    TypingBatch.Progress.Blocked -> return
+                    TypingBatch.Progress.Over -> {
+                        queue.removeFirst()
+                        // The callback may change the queue, so it goes last and the rest runs later.
+                        wake()
+                        return event.batch.finish()
+                    }
                 }
             }
         }
