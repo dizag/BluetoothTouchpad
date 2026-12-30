@@ -9,10 +9,18 @@ private const val BRACKETS = "()[]{}"
 /** After a mark of these, or before one, a comma would be one mark too many. */
 private const val PARTING = ",;:!?-"
 
-/** What says the same between two amounts. The apostrophe is that of the thousands: "1'200". */
-private val BETWEEN_AMOUNTS = mapOf('*' to "х", '~' to "-", '\'' to " ", '’' to " ")
+/** What says the same between two amounts. */
+private val BETWEEN_AMOUNTS = mapOf('*' to "х", '~' to "-")
 
-private val amountAtEnd = Regex("""\d *(?:\p{L}{1,4}\.?){0,2} *$""")
+/** A number, alone or with a unit as short as "мин." and "с.л.", but not with the name of what is counted. */
+private val amountAtEnd = Regex("""\d *(?:\p{L}{1,3}(?:\.\p{L}{1,3})?\.?)? *$""")
+
+private const val APOSTROPHES = "'’"
+private val thousandsAtEnd = Regex("""(?<!\d)\d{1,3}$""")
+private val threeDigits = Regex("""^\d{3}(?!\d)""")
+
+/** "5(-6": the end of a range, which someone put in brackets. */
+private val endOfRangeInBracket = Regex("""\d *[(\[{] *- *\d+(?:[.,/]\d+)? *$""")
 
 /**
  * The text with other marks for those that [keys] has none for, where their loss would change an amount: "1 (200 г)"
@@ -41,8 +49,8 @@ private class KeylessMarks(private val text: String, private val hasKey: (index:
                     next += LEFT_OUT.length - 1
                 }
                 char in BRACKETS -> partAtBracket()
-                isBeforeNumber() && char in BETWEEN_AMOUNTS && amountAtEnd.containsMatchIn(line) ->
-                    put(BETWEEN_AMOUNTS.getValue(char))
+                char in BETWEEN_AMOUNTS && isBetweenAmounts() -> put(BETWEEN_AMOUNTS.getValue(char))
+                char in APOSTROPHES && isBetweenThousands() -> put(" ")
                 isBeforeNumber() && lastSeen()?.isDigit() == true -> {
                     partWith(", ")
                     leave(char)
@@ -70,6 +78,8 @@ private class KeylessMarks(private val text: String, private val hasKey: (index:
         val after = nextIndex { text[it] !in BRACKETS }?.let(text::get)
         when {
             before == null -> skipSpaces()
+            after?.isLetter() == true && endOfRangeInBracket.containsMatchIn(text.take(next)) ->
+                if (text[next + 1] != ' ') put(" ")
             after == null || after == '.' || after in PARTING -> Unit
             before in PARTING || before == '.' && !endsShortWord(after) -> {
                 if (!line.endsWith(' ')) put(" ")
@@ -94,6 +104,16 @@ private class KeylessMarks(private val text: String, private val hasKey: (index:
     private fun skipSpaces() {
         while (text.getOrNull(next + 1) == ' ') next++
     }
+
+    /** A mark with a space on one side only hangs on a word, as the star of a footnote does: "200 г* 3 яйца". */
+    private fun isBetweenAmounts(): Boolean =
+        isBeforeNumber() && isSpaceAt(next - 1) == isSpaceAt(next + 1) && amountAtEnd.containsMatchIn(line)
+
+    private fun isSpaceAt(index: Int): Boolean = text.getOrNull(index)?.isWhitespace() == true
+
+    /** "1'200" is one number, and "15' 200" is not. */
+    private fun isBetweenThousands(): Boolean =
+        thousandsAtEnd.containsMatchIn(line) && threeDigits.containsMatchIn(text.drop(next + 1))
 
     private fun lastSeen(): Char? = line.lastOrNull { it != ' ' }
 

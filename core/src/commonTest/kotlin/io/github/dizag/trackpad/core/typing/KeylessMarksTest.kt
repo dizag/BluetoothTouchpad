@@ -62,7 +62,39 @@ class KeylessMarksTest {
         assertTyped("2 х 200 г", "2 * 200 г")
         assertTyped("2х200 г", "2*200 г")
         assertTyped("200 г х 3", "200 г * 3")
+        assertTyped("2 х 100 г", "2 * 100 г")
+        assertTyped("2х100 г", "2*100 г")
         assertTyped("Масло 200 г", "Масло* 200 г", skipped = "*")
+    }
+
+    @Test
+    fun theStarOfAFootnoteIsSkippedAndTold() {
+        assertTyped("200 г", "200 г*", skipped = "*")
+        assertTyped("200 г", "*200 г", skipped = "*")
+        assertTyped("Захар 200 г 3 яйца", "Захар 200 г* 3 яйца", skipped = "*")
+        assertTyped("Захар 200 г 3 яйца", "Захар 200 г *3 яйца", skipped = "*")
+        assertTyped("3 домата 2 лука", "3 домата* 2 лука", skipped = "*")
+        assertTyped("3 домата 2 лука", "3 домата * 2 лука", skipped = "*")
+        assertTyped("Варете 10 мин. 2 яйца", "Варете 10 мин.* 2 яйца", skipped = "*")
+        assertTyped("Яйца 2, 250 г масло", "Яйца 2* 250 г масло", skipped = "*")
+    }
+
+    @Test
+    fun onlyTheApostropheOfTheThousandsIsASpace() {
+        assertTyped("1 200 000 г", "1'200'000 г")
+        assertTyped("Печете 15, 200 г масло", "Печете 15' 200 г масло", skipped = "'")
+        assertTyped("Печете 15, 200 г масло", "Печете 15’ 200 г масло", skipped = "’")
+        assertTyped("15, 20 мин.", "15'20 мин.", skipped = "'")
+    }
+
+    @Test
+    fun aRangeWithItsEndInBracketsIsOneAmount() {
+        assertTyped("5-6 яйца", "5(-6) яйца")
+        assertTyped("5 -6 яйца", "5 (-6) яйца")
+        assertTyped("5 - 6 яйца", "5 (- 6) яйца")
+        assertTyped("5-6 яйца", "5(-6)яйца")
+        assertTyped("5-6, 200 г масло", "5(-6) 200 г масло")
+        assertTyped("180, 200-220, градуса", "180 (200-220) градуса")
     }
 
     @Test
