@@ -63,7 +63,8 @@ androidComponents {
 
 dependencies {
     implementation(project(":shared"))
-    implementation(project(":magnifier-core"))
+    // The application implements an interface of it.
+    api(project(":magnifier-core"))
     implementation(libs.onnxruntime.android)
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)

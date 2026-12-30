@@ -23,6 +23,18 @@
         <item name="android:maxLines">1</item>
     </style>
 
+    <!-- Opens a screen of its own. Its name is one long word, so the letters may be smaller than those of the panels. -->
+    <style name="StripButton.Panel.LoudLens">
+        <item name="android:autoSizeMinTextSize">10dp</item>
+        <item name="android:contentDescription">@string/loudlens_description</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:padding">4dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:text">@string/loudlens</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
     <style name="StripMic">
         <item name="android:importantForAccessibility">no</item>
         <item name="android:scaleType">center</item>

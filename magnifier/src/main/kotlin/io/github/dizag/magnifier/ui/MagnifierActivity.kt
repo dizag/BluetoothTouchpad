@@ -21,6 +21,7 @@ import io.github.dizag.magnifier.R
 import io.github.dizag.magnifier.camera.CameraView
 import io.github.dizag.magnifier.camera.MagnifierCamera
 import io.github.dizag.magnifier.camera.PlaceWatch
+import io.github.dizag.magnifier.core.text.OutletState
 import io.github.dizag.magnifier.core.text.ReadingLanguage
 import io.github.dizag.magnifier.voice.VoiceDownload
 
@@ -28,13 +29,22 @@ import io.github.dizag.magnifier.voice.VoiceDownload
 class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
     private val parts by lazy { hostOf(this).magnifierParts }
     private lateinit var magnifier: Magnifier<Bitmap>
+    private lateinit var sending: PageSending
     private lateinit var view: MagnifierView
     private lateinit var camera: MagnifierCamera
     private lateinit var place: PlaceWatch
     private val voices = VoiceDownload(this)
 
+    private val outlet by lazy { hostOf(this).outlet }
+    private var outletState: OutletState = OutletState.Closed
+    private var moment: Moment<Bitmap>? = null
+    private val onOutlet: (OutletState) -> Unit = {
+        outletState = it
+        draw()
+    }
+
     /** What a turned phone hands to its new screen. It stays in memory. */
-    private class Kept(val magnifier: Magnifier<Bitmap>, val place: Int)
+    private class Kept(val magnifier: Magnifier<Bitmap>, val sending: PageSending, val place: Int)
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(hostOf(newBase).inChosenLanguage(newBase))
@@ -48,6 +58,7 @@ class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
         val kept = lastNonConfigurationInstance as Kept?
         magnifier = kept?.magnifier ?: parts.magnifier()
+        sending = kept?.sending ?: PageSending(outlet)
 
         setContentView(R.layout.activity_magnifier)
         val root = findViewById<View>(R.id.magnifier)
@@ -62,6 +73,7 @@ class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
 
     override fun onStart() {
         super.onStart()
+        outlet.state.observe(onOutlet)
         magnifier.seenOn(this)
         magnifier.come()
         parts.prepare()
@@ -75,11 +87,18 @@ class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
         magnifier.reading.voicesChanged()
     }
 
+    /** Closed for good, and not only turned: nobody is left to see what is typed. */
+    override fun onPause() {
+        if (isFinishing) sending.stop()
+        super.onPause()
+    }
+
     override fun onStop() {
         place.stop()
         closeCamera()
         if (!isChangingConfigurations) magnifier.leave()
         magnifier.unseen()
+        outlet.state.stopObserving(onOutlet)
         super.onStop()
     }
 
@@ -88,10 +107,18 @@ class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
         super.onDestroy()
     }
 
-    override fun onRetainNonConfigurationInstance(): Any = Kept(magnifier, view.reading.place)
+    override fun onRetainNonConfigurationInstance(): Any = Kept(magnifier, sending, view.reading.place)
 
-    override fun show(moment: Moment<Bitmap>) =
-        view.show(contentOf(moment, canGetVoice = { voices.intent() != null }), moment.photo)
+    override fun show(moment: Moment<Bitmap>) {
+        this.moment = moment
+        draw()
+    }
+
+    private fun draw() {
+        val moment = moment ?: return
+        val content = contentOf(moment, sending.forThisPage(outletState), canGetVoice = { voices.intent() != null })
+        view.show(content, moment.photo)
+    }
 
     override fun askForCamera() = requestPermissions(arrayOf(Manifest.permission.CAMERA), CAMERA_QUESTION)
 
@@ -144,7 +171,14 @@ class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
         override fun capture() = magnifier.reading.capture()
         override fun readAgain() = magnifier.reading.readAgain()
         override fun stop() = magnifier.reading.stop()
-        override fun newPhoto() = magnifier.reading.newPhoto()
+        override fun send(text: String) = sending.send(text)
+        override fun stopSending() = sending.stop()
+
+        override fun newPhoto() {
+            sending.newPage()
+            magnifier.reading.newPhoto()
+        }
+
         override fun choose(language: ReadingLanguage?) = magnifier.reading.choose(language)
 
         override fun accept(offer: Offer) = when (offer) {

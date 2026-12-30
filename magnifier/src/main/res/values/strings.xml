@@ -8,6 +8,17 @@
     <string name="read_again">Read again</string>
     <string name="stop">Stop</string>
     <string name="new_photo">New photo</string>
+    <!-- The two buttons that stop say the same, so a screen reader tells them apart. -->
+    <string name="stop_description">Stop reading</string>
+
+    <!-- The text of the page goes to the computer. The reason why it cannot is on a line of its own. -->
+    <string name="send">Send</string>
+    <string name="send_description">Send the text to the computer</string>
+    <string name="send_no_computer">Send\nNo computer connected</string>
+    <string name="send_stop">Stop</string>
+    <string name="send_stop_description">Stop sending the text</string>
+    <!-- %s is the characters, one after another. -->
+    <string name="send_skipped">These characters could not be typed: %s</string>
 
     <!-- The language of the voice. The short names are on the buttons, the long ones are read out. -->
     <string name="language_auto">Auto</string>

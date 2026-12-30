@@ -36,6 +36,7 @@
     <string name="panel_arrows">Стрелки</string>
     <string name="panel_numbers">Числа</string>
     <string name="panel_letters">Букви</string>
+    <string name="loudlens_description">LoudLens: снимай рецепта и я чуй на глас</string>
     <string name="panel_turn_note">Завърти телефона настрани за клавиатурата</string>
 
     <string name="key_word_description">Придвижване по думи</string>

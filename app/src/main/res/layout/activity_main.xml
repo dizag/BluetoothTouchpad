@@ -73,7 +73,7 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <!-- At the lower edge: the panels and the settings. -->
+    <!-- At the lower edge: the panels, LoudLens and the settings. -->
     <LinearLayout
         android:id="@+id/bottom_row"
         android:layout_width="match_parent"
@@ -89,7 +89,7 @@
             android:id="@+id/panel_buttons"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_weight="2.1"
             android:baselineAligned="false"
             android:orientation="horizontal">
 
@@ -122,6 +122,14 @@
                 android:contentDescription="@string/panel_letters"
                 android:text="@string/panel_letters_label" />
         </io.github.dizag.trackpad.ui.panel.PanelButtons>
+
+        <Button
+            android:id="@+id/loudlens_button"
+            style="@style/StripButton.Panel.LoudLens"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/panel_button_height"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1" />
 
         <ImageButton
             android:id="@+id/settings_button"

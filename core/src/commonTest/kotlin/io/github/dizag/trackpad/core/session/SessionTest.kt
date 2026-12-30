@@ -34,6 +34,10 @@ import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.core.panel.StickyMods
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
+import io.github.dizag.trackpad.core.profile.LanguageSwitch
+import io.github.dizag.trackpad.core.typing.PageTyping
+import io.github.dizag.trackpad.core.typing.PageTypingState
+import io.github.dizag.trackpad.core.typing.Typist
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -104,6 +108,36 @@ class SessionTest {
         session.onHidden()
         sched.advanceBy(10)
         assertEquals(Mouse(0, 0, 0, 0, 0), link.sent.last())
+    }
+
+    /** Two screens that change places cancel the touch and may leave a panel; only the last one gone is hiding. */
+    @Test
+    fun aPageGoesOnBeingTypedWhenAnotherScreenOpensAndEndsWhenAllAreHidden() {
+        val profile = ComputerProfile(HostId("00:11"), "Mac", HostOs.MAC, switch = LanguageSwitch.Manual)
+        val typist = Typist(output, { profile }, { _, _ -> }, { false }, { KeyStroke(Keys.ENTER) })
+        var typed = 0
+        val states = mutableListOf<PageTypingState>()
+        val page = PageTyping(typist, { true }, onTyped = { typed++ }, onState = { states += it })
+        val recipe = "Two eggs, 200 g flour"
+        fun taps() = link.sent.count { it is Keyboard && it.usages.isNotEmpty() }
+
+        page.send(recipe)
+        sched.advanceBy(30)
+        session.onTouchCancelled()
+        session.leavePanel()
+        assertEquals(PageTypingState.Typing, states.last())
+        sched.advanceBy(10_000)
+        assertEquals(recipe.length, taps())
+        assertEquals(1, typed)
+
+        page.send(recipe)
+        sched.advanceBy(30)
+        session.onHidden()
+        val whenHidden = taps()
+        sched.advanceBy(10_000)
+        assertEquals(whenHidden, taps())
+        assertTrue(whenHidden < 2 * recipe.length)
+        assertEquals(PageTypingState.Ready(), states.last())
     }
 
     @Test

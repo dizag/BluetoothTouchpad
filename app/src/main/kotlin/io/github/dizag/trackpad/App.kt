@@ -2,9 +2,13 @@ package io.github.dizag.trackpad
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import io.github.dizag.magnifier.MagnifierHost
 import io.github.dizag.magnifier.MagnifierParts
+import io.github.dizag.magnifier.core.text.OutletState
+import io.github.dizag.magnifier.core.text.TextOutlet
+import io.github.dizag.magnifier.ui.MagnifierActivity
 import io.github.dizag.shared.Observed
 import io.github.dizag.trackpad.audio.AndroidPcmSource
 import io.github.dizag.trackpad.audio.MicAccess
@@ -58,6 +62,7 @@ import io.github.dizag.trackpad.core.session.Session
 import io.github.dizag.trackpad.core.settings.SettingsStore
 import io.github.dizag.trackpad.core.text.TextComposer
 import io.github.dizag.trackpad.core.typing.LayoutProbe
+import io.github.dizag.trackpad.core.typing.PageTyping
 import io.github.dizag.trackpad.core.typing.ProbeRun
 import io.github.dizag.trackpad.core.typing.ProbeState
 import io.github.dizag.trackpad.core.typing.Typist
@@ -134,9 +139,10 @@ class App :
         FirstConnectQuestion(computer, firstConnectBridge::publish)
     }
     // The computer goes first: the others ask it about the state they are hearing of.
-    // The dictation goes before the session, which drops the typing when the link is lost.
+    // The dictation goes before the session, which drops the typing when the link is lost. A page being typed hears of
+    // the loss last, when its typing is already dropped.
     private val listeners = LinkListeners {
-        listOf(computer, capsLock, question, status, dictationParts.linkListener, session)
+        listOf(computer, capsLock, question, status, dictationParts.linkListener, session, pageTyping)
     }
     private val linkController: LinkController by lazy {
         val reports = HostReports(listeners)
@@ -169,6 +175,16 @@ class App :
         ) { settingsStore.current.newLineStroke() }
     }
     private val textOutside by lazy { TextOutside(typist, composer) }
+    private val outletState by lazy { ScreenValue<OutletState>(mainExecutor, OutletState.Closed) }
+    /** Core thread only. */
+    private val pageTyping by lazy {
+        PageTyping(
+            typist,
+            connected = ::isConnected,
+            onTyped = { textOutside.changed(TextChange.TYPED) },
+            onState = { outletState.set(it.forOutlet()) },
+        )
+    }
     private val caret = CaretListener { textOutside.changed(TextChange.CARET_MOVED) }
     private val panels: Panels by lazy {
         Panels(
@@ -286,6 +302,8 @@ class App :
 
     /** Not made before the magnifier is opened: its threads and models are its own. */
     override val magnifierParts by lazy { MagnifierParts(this) }
+    override val outlet: TextOutlet by lazy { PageOutlet(core, outletState) { pageTyping } }
+    override val loudLens: Intent get() = Intent(this, MagnifierActivity::class.java)
 
     override fun onCreate() {
         super.onCreate()

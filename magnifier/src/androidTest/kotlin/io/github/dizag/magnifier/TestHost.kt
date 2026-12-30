@@ -14,6 +14,8 @@ class TestHost : Application(), MagnifierHost {
 
     override val magnifierParts by lazy { MagnifierParts(this) }
 
+    override val outlet = TestOutlet()
+
     override fun inChosenLanguage(base: Context): Context = chosen?.let { locale ->
         ContextThemeWrapper(base, 0).apply {
             applyOverrideConfiguration(Configuration().apply { setLocale(locale) })

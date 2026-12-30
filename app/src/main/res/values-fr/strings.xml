@@ -36,6 +36,7 @@
     <string name="panel_arrows">Flèches</string>
     <string name="panel_numbers">Chiffres</string>
     <string name="panel_letters">Lettres</string>
+    <string name="loudlens_description">LoudLens : photographier une recette et l’écouter</string>
     <string name="panel_turn_note">Tournez le téléphone sur le côté pour le clavier</string>
 
     <string name="key_word_description">Se déplacer par mots</string>

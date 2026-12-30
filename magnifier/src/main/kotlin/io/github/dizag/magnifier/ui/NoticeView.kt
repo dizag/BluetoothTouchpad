@@ -10,8 +10,8 @@ import io.github.dizag.magnifier.R
 import io.github.dizag.magnifier.core.text.ReadingLanguage
 
 /**
- * Shows a [Notice] and leaves at least half of the place to what it is about. With very large letters the text scrolls;
- * the button is always in sight.
+ * Shows a [Notice] and leaves at least half of the place to what it is about, unless the button needs more. With very
+ * large letters the text scrolls; the button is always in sight.
  */
 class NoticeView(context: Context, attributes: AttributeSet?) : LinearLayout(context, attributes) {
     private val text: TextView by lazy { findViewById(R.id.notice_text) }
@@ -31,12 +31,26 @@ class NoticeView(context: Context, attributes: AttributeSet?) : LinearLayout(con
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val half = MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(heightMeasureSpec) / 2, MeasureSpec.AT_MOST)
-        super.onMeasure(widthMeasureSpec, half)
+        val whole = MeasureSpec.getSize(heightMeasureSpec)
+        val most = maxOf(whole / 2, heightForButton(widthMeasureSpec)).coerceAtMost(whole)
+        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(most, MeasureSpec.AT_MOST))
     }
 
-    private fun wordsOf(line: Line): String =
-        line.language?.let { context.getString(line.text, context.getString(nameOf(it))) } ?: context.getString(line.text)
+    /** What the button takes when nothing is left for the text. */
+    private fun heightForButton(widthMeasureSpec: Int): Int {
+        if (button.visibility == View.GONE) return 0
+        val anyHeight = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        measureChildWithMargins(button, widthMeasureSpec, 0, anyHeight, 0)
+        val margins = children().sumOf { (it.layoutParams as MarginLayoutParams).run { topMargin + bottomMargin } }
+        return paddingTop + paddingBottom + margins + button.measuredHeight
+    }
+
+    private fun children() = (0 until childCount).map(::getChildAt)
+
+    private fun wordsOf(line: Line): String {
+        val detail = line.language?.let { context.getString(nameOf(it)) } ?: line.characters
+        return if (detail == null) context.getString(line.text) else context.getString(line.text, detail)
+    }
 
     private fun nameOf(language: ReadingLanguage): Int = when (language) {
         ReadingLanguage.BULGARIAN -> R.string.magnifier_language_bulgarian

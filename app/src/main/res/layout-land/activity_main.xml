@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/screen"
@@ -17,56 +18,55 @@
 
         <LinearLayout
             android:layout_width="@dimen/strip_side_width"
-            android:layout_height="@dimen/touch_target"
+            android:layout_height="0dp"
+            android:layout_weight="3"
             android:baselineAligned="false"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <ImageView
                 style="@style/StripMic"
-                android:layout_width="@dimen/touch_target"
+                android:layout_width="32dp"
                 android:layout_height="@dimen/touch_target" />
 
-            <Space
+            <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
+                android:layout_height="match_parent"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                tools:ignore="NestedWeights">
 
-            <ImageButton
-                android:id="@+id/settings_button"
-                style="@style/StripSettings"
-                android:layout_width="@dimen/touch_target"
-                android:layout_height="@dimen/touch_target" />
+                <io.github.dizag.trackpad.ui.TalkButton
+                    android:id="@+id/talk_bulgarian"
+                    style="@style/StripButton.Talk"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/talk_bulgarian_description"
+                    android:text="@string/talk_bulgarian" />
+
+                <io.github.dizag.trackpad.ui.TalkButton
+                    android:id="@+id/talk_english"
+                    style="@style/StripButton.Talk"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/talk_english_description"
+                    android:text="@string/talk_english" />
+
+                <io.github.dizag.trackpad.ui.TalkButton
+                    android:id="@+id/talk_french"
+                    style="@style/StripButton.Talk"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/talk_french_description"
+                    android:text="@string/talk_french" />
+            </LinearLayout>
         </LinearLayout>
-
-        <io.github.dizag.trackpad.ui.TalkButton
-            android:id="@+id/talk_bulgarian"
-            style="@style/StripButton.Talk"
-            android:layout_width="@dimen/strip_side_width"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:contentDescription="@string/talk_bulgarian_description"
-            android:text="@string/talk_bulgarian" />
-
-        <io.github.dizag.trackpad.ui.TalkButton
-            android:id="@+id/talk_english"
-            style="@style/StripButton.Talk"
-            android:layout_width="@dimen/strip_side_width"
-            android:layout_height="0dp"
-            android:layout_marginTop="6dp"
-            android:layout_weight="1"
-            android:contentDescription="@string/talk_english_description"
-            android:text="@string/talk_english" />
-
-        <io.github.dizag.trackpad.ui.TalkButton
-            android:id="@+id/talk_french"
-            style="@style/StripButton.Talk"
-            android:layout_width="@dimen/strip_side_width"
-            android:layout_height="0dp"
-            android:layout_marginTop="6dp"
-            android:layout_weight="1"
-            android:contentDescription="@string/talk_french_description"
-            android:text="@string/talk_french" />
 
         <io.github.dizag.trackpad.ui.panel.PanelButtons
             android:id="@+id/panel_buttons"
@@ -106,6 +106,28 @@
                 android:contentDescription="@string/panel_letters"
                 android:text="@string/panel_letters_label" />
         </io.github.dizag.trackpad.ui.panel.PanelButtons>
+
+        <LinearLayout
+            android:layout_width="@dimen/strip_side_width"
+            android:layout_height="@dimen/touch_target"
+            android:layout_marginTop="6dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/loudlens_button"
+                style="@style/StripButton.Panel.LoudLens"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/settings_button"
+                style="@style/StripSettings"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                android:layout_marginStart="6dp" />
+        </LinearLayout>
 
         <io.github.dizag.trackpad.ui.FieldView
             android:id="@+id/field"

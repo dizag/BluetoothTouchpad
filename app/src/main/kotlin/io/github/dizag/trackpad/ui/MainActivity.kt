@@ -56,6 +56,7 @@ class MainActivity : PairingActivity() {
             touch::drop,
         )
         findViewById<View>(R.id.settings_button).setOnClickListener { openSettings() }
+        findViewById<View>(R.id.loudlens_button).setOnClickListener { openOnce(host.loudLens) }
         watching.add(host.status, ::showState)
         watching.add(dictationHost.dictationStatus) { strip.show(describe(it)) }
         val skin = findViewById<SkinSurface>(R.id.skin)
@@ -115,8 +116,8 @@ class MainActivity : PairingActivity() {
         findViewById<View>(R.id.buttons).visibility = if (wanted) View.VISIBLE else View.GONE
     }
 
-    // A second request while the settings open does not open them twice.
-    private fun openSettings() = startActivity(
-        Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-    )
+    private fun openSettings() = openOnce(Intent(this, SettingsActivity::class.java))
+
+    /** A second request while the screen opens does not open it twice. */
+    private fun openOnce(screen: Intent) = startActivity(screen.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
 }

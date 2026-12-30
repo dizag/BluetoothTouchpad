@@ -7,6 +7,14 @@
     <string name="read_again">Relire</string>
     <string name="stop">Arrêter</string>
     <string name="new_photo">Nouvelle photo</string>
+    <string name="stop_description">Arrêter la lecture</string>
+
+    <string name="send">Envoyer</string>
+    <string name="send_description">Envoyer le texte à l’ordinateur</string>
+    <string name="send_no_computer">Envoyer\nAucun ordinateur connecté</string>
+    <string name="send_stop">Arrêter</string>
+    <string name="send_stop_description">Arrêter l’envoi du texte</string>
+    <string name="send_skipped">Ces caractères n’ont pas pu être tapés : %s</string>
 
     <string name="language_auto">Auto</string>
     <string name="language_auto_description">Langue : automatique</string>

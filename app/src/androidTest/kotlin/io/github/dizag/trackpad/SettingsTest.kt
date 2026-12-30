@@ -3,7 +3,6 @@ package io.github.dizag.trackpad
 import android.app.Instrumentation
 import android.content.Context
 import android.content.Intent
-import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import androidx.test.core.app.ActivityScenario
@@ -12,7 +11,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import io.github.dizag.trackpad.bluetooth.BluetoothAccess
-import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.settings.Settings
 import io.github.dizag.trackpad.storage.PreferencesSettingsStore
 import io.github.dizag.trackpad.ui.MainActivity
@@ -90,17 +88,13 @@ class SettingsTest {
     @Test
     fun openingSettingsKeepsTheLink() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            awaitLink()
-            val seen = mutableListOf<LinkState?>()
-            val observer: (LinkState?) -> Unit = { seen += it }
-            instrumentation.runOnMainSync { app.status.observe(observer) }
             lateinit var main: MainActivity
             scenario.onActivity { main = it }
-            (listOf(null) + settingsEntries.map { it.key }).forEach { openAndClose(main, it) }
-            // A computer that is not stored: the screen is opened and nothing is written.
-            openAndClose(main, COMPUTER_SCREEN, "00:00:00:00:00:00")
-            instrumentation.runOnMainSync { app.status.stopObserving(observer) }
-            assertTrue("link states: $seen", seen.all(::up))
+            app.assertLinkStaysUp {
+                (listOf(null) + settingsEntries.map { it.key }).forEach { openAndClose(main, it) }
+                // A computer that is not stored: the screen is opened and nothing is written.
+                openAndClose(main, COMPUTER_SCREEN, "00:00:00:00:00:00")
+            }
         }
     }
 
@@ -146,15 +140,4 @@ class SettingsTest {
         instrumentation.runOnMainSync { screen.finish() }
         instrumentation.waitForIdleSync()
     }
-
-    private fun awaitLink() {
-        val deadline = SystemClock.uptimeMillis() + 5_000
-        while (!up(app.status.state) && SystemClock.uptimeMillis() < deadline) {
-            SystemClock.sleep(50)
-        }
-        assertTrue("link state after 5 s: ${app.status.state}", up(app.status.state))
-    }
-
-    private fun up(state: LinkState?) =
-        state == LinkState.Waiting || state is LinkState.Connecting || state is LinkState.Connected
 }

@@ -1,6 +1,7 @@
 package io.github.dizag.magnifier.ui
 
 import android.graphics.Bitmap
+import android.os.SystemClock
 import android.view.View
 import android.widget.Button
 import io.github.dizag.magnifier.R
@@ -17,6 +18,8 @@ interface ScreenWishes {
     /** Null is the language that the page is found to be in. */
     fun choose(language: ReadingLanguage?)
     fun accept(offer: Offer)
+    fun send(text: String)
+    fun stopSending()
 }
 
 /** Draws a [ScreenContent] on the layout in [root]. What to show is decided there, not here. */
@@ -30,6 +33,8 @@ class MagnifierView(private val root: View, private val wishes: ScreenWishes) {
     private val capture: Button = root.findViewById(R.id.capture)
     private val newPhoto: Button = root.findViewById(R.id.new_photo)
     private val read: Button = root.findViewById(R.id.read)
+    private val send: Button = root.findViewById(R.id.send)
+    private val sendPress = OnePress(SystemClock::uptimeMillis)
     private val languages = LanguageRow(root, wishes::choose)
 
     val reading = ReadingPane(root.findViewById(R.id.reading), root.findViewById(R.id.page_text))
@@ -53,6 +58,7 @@ class MagnifierView(private val root: View, private val wishes: ScreenWishes) {
         newPhoto.show(content.newPhoto)
         read.show(content.read)
         showReading(content.readStops)
+        showSending(content.send, content.text)
     }
 
     /** The camera lies under the page and must not be found there by a finger or a screen reader. */
@@ -65,8 +71,18 @@ class MagnifierView(private val root: View, private val wishes: ScreenWishes) {
 
     private fun showReading(stops: Boolean) {
         read.setText(if (stops) R.string.stop else R.string.read_again)
+        read.contentDescription = if (stops) root.context.getString(R.string.stop_description) else null
         read.setCompoundDrawablesRelativeWithIntrinsicBounds(0, if (stops) R.drawable.ic_stop else R.drawable.ic_read, 0, 0)
         read.setOnClickListener { if (stops) wishes.stop() else wishes.readAgain() }
+    }
+
+    private fun showSending(key: SendKey, text: String) {
+        send.show(key.key)
+        send.setText(key.label)
+        send.contentDescription = key.description?.let(root.context::getString)
+        send.setOnClickListener {
+            sendPress.press { if (key == SendKey.STOP) wishes.stopSending() else wishes.send(text) }
+        }
     }
 
     private fun Button.show(key: Key) {

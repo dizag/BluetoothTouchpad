@@ -57,6 +57,8 @@
     <string name="panel_numbers_label" translatable="false">123</string>
     <string name="panel_letters">Letters</string>
     <string name="panel_letters_label" translatable="false">ABC</string>
+    <string name="loudlens" translatable="false">LoudLens</string>
+    <string name="loudlens_description">LoudLens: take a photo of a recipe and hear it read aloud</string>
     <string name="panel_turn_note">Turn the phone on its side for the keyboard</string>
 
     <string name="key_word_description">Move by words</string>

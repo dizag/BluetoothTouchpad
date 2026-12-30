@@ -34,6 +34,7 @@ import io.github.dizag.magnifier.ui.Notice
 import io.github.dizag.magnifier.ui.Offer
 import io.github.dizag.magnifier.ui.ScreenContent
 import io.github.dizag.magnifier.ui.ScreenWishes
+import io.github.dizag.magnifier.ui.SendKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -55,6 +56,7 @@ class MagnifierScreenTest {
         newPhoto = Key.ENABLED,
         read = Key.ENABLED,
         readStops = true,
+        send = SendKey.SEND,
         chosen = null,
         staysAwake = true,
     )
@@ -67,6 +69,8 @@ class MagnifierScreenTest {
         override fun newPhoto() = Unit
         override fun choose(language: ReadingLanguage?) = Unit
         override fun accept(offer: Offer) = Unit
+        override fun send(text: String) = Unit
+        override fun stopSending() = Unit
     }
 
     /** The layout without an activity, so that no camera and no question about it come in between. */
@@ -152,10 +156,44 @@ class MagnifierScreenTest {
     fun thePictureOfTheCameraKeepsItsSizeWhateverIsShown() = onMain {
         val drawn = drawn()
         val camera = drawn.find<View>(R.id.camera)
-        drawn.show(page)
-        val before = camera.width to camera.height
-        drawn.show(page.copy(showsPage = false, notice = Notice(listOf(Line(R.string.camera_refused)), Offer.OPEN_SETTINGS)))
-        assertEquals(before, camera.width to camera.height)
+        val photo = drawn.find<View>(R.id.photo)
+        drawn.show(page.copy(send = SendKey.HIDDEN))
+        val before = camera.place() to photo.place()
+        val refused = Notice(listOf(Line(R.string.camera_refused)), Offer.OPEN_SETTINGS)
+        drawn.show(page.copy(showsPage = false, notice = refused, send = SendKey.HIDDEN))
+        assertEquals(before, camera.place() to photo.place())
+        for (send in SendKey.entries) {
+            drawn.show(page.copy(send = send))
+            assertEquals("$send", before, camera.place() to photo.place())
+        }
+    }
+
+    @Test
+    fun theSendButtonIsWholeAndTheTextStaysReadableWithTheLargestLetters() = onMain {
+        for (orientation in listOf(Configuration.ORIENTATION_PORTRAIT, Configuration.ORIENTATION_LANDSCAPE)) {
+            for (language in listOf("en", "bg", "fr")) {
+                val drawn = smallWithLargeLetters(orientation, language)
+                for (key in SendKey.entries - SendKey.HIDDEN) {
+                    drawn.show(page.copy(send = key))
+                    val message = "$language $orientation $key"
+                    val send = drawn.find<Button>(R.id.send)
+                    assertTrue(message, send.height >= send.pixels(64f, TypedValue.COMPLEX_UNIT_DIP).toInt())
+                    assertEquals(message, send.text.length, send.layout.getLineEnd(send.lineCount - 1))
+                    assertTrue(message, send.layout.height <= send.height - send.paddingTop - send.paddingBottom)
+                    val line = drawn.find<TextView>(R.id.page_text).lineHeight
+                    assertTrue(message, drawn.find<View>(R.id.reading).height >= 2 * line)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun aScreenReaderTellsTheTwoStopsApart() = onMain {
+        val drawn = drawn()
+        drawn.show(page.copy(readStops = true, send = SendKey.STOP))
+        val reading = drawn.find<Button>(R.id.read).contentDescription
+        val sending = drawn.find<Button>(R.id.send).contentDescription
+        assertTrue("$reading, $sending", reading != null && sending != null && reading != sending)
     }
 
     @Test
@@ -345,6 +383,40 @@ class MagnifierScreenTest {
             }
         } finally {
             host.chosen = null
+        }
+    }
+
+    @Test
+    fun theScreenFollowsAChangeOfTheLanguageWhenItIsStartedAgain() {
+        allowCamera()
+        val host = app as TestHost
+        try {
+            for ((language, capture) in listOf(Locale.FRENCH to "Photographier", Locale.ENGLISH to "Capture")) {
+                host.chosen = language
+                ActivityScenario.launch(MagnifierActivity::class.java).use { scenario ->
+                    scenario.onActivity { assertEquals(capture, it.findViewById<Button>(R.id.capture).text) }
+                }
+            }
+        } finally {
+            host.chosen = null
+        }
+    }
+
+    @Test
+    fun aTurnLeavesTheSendingAloneAndClosingStopsIt() {
+        allowCamera()
+        val outlet = (app as TestHost).outlet
+        ActivityScenario.launch(MagnifierActivity::class.java).use { scenario ->
+            scenario.onActivity { outlet.stops = 0 }
+            scenario.recreate()
+            scenario.onActivity {
+                assertEquals(0, outlet.stops)
+                assertEquals(1, outlet.observers)
+            }
+        }
+        onMain {
+            assertEquals(1, outlet.stops)
+            assertEquals(0, outlet.observers)
         }
     }
 

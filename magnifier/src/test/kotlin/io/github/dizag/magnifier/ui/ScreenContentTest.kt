@@ -8,6 +8,10 @@ import io.github.dizag.magnifier.camera.CameraTrouble
 import io.github.dizag.magnifier.core.reading.ReadingState
 import io.github.dizag.magnifier.core.reading.Stage
 import io.github.dizag.magnifier.core.reading.VoiceNote
+import io.github.dizag.magnifier.core.text.OutletState
+import io.github.dizag.magnifier.core.text.OutletState.Closed
+import io.github.dizag.magnifier.core.text.OutletState.Open
+import io.github.dizag.magnifier.core.text.OutletState.Sending
 import io.github.dizag.magnifier.core.text.ReadingLanguage
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,8 +27,10 @@ class ScreenContentTest {
         camera: CameraCondition = ready,
         isTorchOn: Boolean = false,
         permission: CameraPermission = CameraPermission.NOT_ASKED,
+        outlet: OutletState = Open(),
     ) = contentOf(
         Moment<String>(reading(stage, ""), null, camera, isTorchOn, permission),
+        outlet,
         canGetVoice = { true },
     )
 
@@ -33,7 +39,8 @@ class ScreenContentTest {
         text: String = "Two eggs.",
         voice: VoiceNote? = null,
         camera: CameraCondition = ready,
-    ) = contentOf(Moment(reading(stage, text, voice), "photo", camera), canGetVoice = { true })
+        outlet: OutletState = Open(),
+    ) = contentOf(Moment(reading(stage, text, voice), "photo", camera), outlet, canGetVoice = { true })
 
     private fun reading(stage: Stage, text: String, voice: VoiceNote? = null) =
         ReadingState(stage, text, ReadingLanguage.ENGLISH, null, voice)
@@ -200,6 +207,77 @@ class ScreenContentTest {
         assertTrue(page(Stage.READY, voice = VoiceNote.MISSING).staysAwake)
         assertTrue(page(Stage.FAILED, voice = VoiceNote.FAILED).staysAwake)
         assertFalse(live(camera = noPermission).staysAwake)
+    }
+
+    @Test
+    fun thereIsNothingToSendWhileAiming() {
+        for (outlet in listOf(Closed, Open("☕"), Sending)) {
+            val content = live(outlet = outlet)
+            assertEquals(SendKey.HIDDEN, content.send)
+            assertEquals(Key.HIDDEN, content.send.key)
+            assertEquals(says(R.string.aim), content.notice)
+        }
+    }
+
+    @Test
+    fun withNoComputerTheSendButtonIsOffAndSaysWhy() {
+        for (text in listOf("", "Two eggs.")) {
+            val send = page(Stage.READY, text, outlet = Closed).send
+            assertEquals(Key.DISABLED, send.key)
+            assertEquals(R.string.send_no_computer, send.label)
+        }
+    }
+
+    @Test
+    fun aTextCanBeSentAlsoWhileItIsReadAloud() {
+        for (stage in listOf(Stage.READY, Stage.SPEAKING, Stage.FAILED)) {
+            val send = page(stage).send
+            assertEquals(Key.ENABLED, send.key)
+            assertEquals(R.string.send, send.label)
+        }
+    }
+
+    @Test
+    fun beforeTheFirstWordsThereIsNothingToSend() {
+        val send = page(Stage.RECOGNISING, text = "").send
+        assertEquals(Key.DISABLED, send.key)
+        assertEquals(R.string.send, send.label)
+    }
+
+    @Test
+    fun whileTheTextIsSentTheButtonStops() {
+        for (text in listOf("", "Two eggs.")) {
+            val send = page(Stage.RECOGNISING, text, outlet = Sending).send
+            assertEquals(SendKey.STOP, send)
+            assertEquals(Key.ENABLED, send.key)
+            assertEquals(R.string.send_stop, send.label)
+        }
+    }
+
+    private val skipped = Line(R.string.send_skipped, characters = "☕♥")
+
+    @Test
+    fun theSkippedCharactersAreToldUnderTheText() {
+        assertEquals(Notice(listOf(skipped)), page(Stage.READY, outlet = Open("☕♥")).notice)
+    }
+
+    @Test
+    fun theSkippedCharactersComeAfterWhatIsToldOfTheReading() {
+        val content = page(Stage.FAILED, voice = VoiceNote.MISSING, outlet = Open("☕♥"))
+        assertEquals(
+            Notice(
+                listOf(Line(R.string.rest_failed), Line(R.string.no_voice, ReadingLanguage.ENGLISH), skipped),
+                Offer.GET_VOICE,
+            ),
+            content.notice,
+        )
+        val progress = page(Stage.RECOGNISING, outlet = Open("☕♥")).notice
+        assertEquals(listOf(Line(R.string.reading_page), skipped), progress?.lines)
+    }
+
+    @Test
+    fun theSkippedCharactersWaitUntilTheVoiceIsSilent() {
+        assertNull(page(Stage.SPEAKING, outlet = Open("☕♥")).notice)
     }
 
     private companion object {
