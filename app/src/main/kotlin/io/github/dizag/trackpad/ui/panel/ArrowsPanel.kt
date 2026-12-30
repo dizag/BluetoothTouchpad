@@ -60,8 +60,8 @@ class ArrowsPanel(
 
     private fun delete() = KeySpec(
         PanelKey.DELETE.ordinal,
-        text(R.string.key_delete),
-        description = text(R.string.key_delete_description),
+        text(KeyTexts.DELETE.label),
+        description = text(KeyTexts.DELETE.description),
         textSp = 20f,
     )
 

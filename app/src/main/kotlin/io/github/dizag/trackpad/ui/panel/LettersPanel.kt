@@ -69,13 +69,13 @@ class LettersPanel(
 
         /** Shorter than the names of the keys. */
         val LABELS = mapOf(
-            Keys.BACKSPACE to R.string.key_backspace,
-            Keys.DELETE to R.string.key_delete,
+            Keys.BACKSPACE to KeyTexts.BACKSPACE.label,
+            Keys.DELETE to KeyTexts.DELETE.label,
         )
 
         val DESCRIPTIONS = mapOf(
-            Keys.BACKSPACE to R.string.key_backspace_description,
-            Keys.DELETE to R.string.key_delete_description,
+            Keys.BACKSPACE to KeyTexts.BACKSPACE.description,
+            Keys.DELETE to KeyTexts.DELETE.description,
             Keys.MINUS to R.string.key_minus_description,
             Keys.EQUAL to R.string.key_equal_description,
             Keys.LEFT_BRACKET to R.string.key_left_bracket_description,

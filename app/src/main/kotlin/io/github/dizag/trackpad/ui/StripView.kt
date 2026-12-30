@@ -53,6 +53,5 @@ class StripView(context: Context, attrs: AttributeSet?) : LinearLayout(context, 
             R.id.talk_english to SpokenLanguage.ENGLISH,
             R.id.talk_french to SpokenLanguage.FRENCH,
         )
-
     }
 }

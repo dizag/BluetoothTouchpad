@@ -10,7 +10,7 @@ class NumbersPanel(
     private val actions: KeyActions<PanelKey>,
 ) : KeyListener {
     init {
-        val backspace = sign(PanelKey.BACKSPACE, R.string.key_backspace, R.string.key_backspace_description)
+        val backspace = sign(PanelKey.BACKSPACE, KeyTexts.BACKSPACE.label, KeyTexts.BACKSPACE.description)
         val divide = sign(PanelKey.DIVIDE, R.string.key_divide, R.string.key_divide_description)
         val times = sign(PanelKey.TIMES, R.string.key_times, R.string.key_times_description)
         val minus = sign(PanelKey.MINUS, R.string.key_minus, R.string.key_minus_description)
