@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.skin
 
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -70,6 +71,51 @@ class WaveTest {
     }
 
     @Test
+    fun aMovingFingerLeavesATrailThatFades() {
+        swipe(speed = 600f)
+        val behind = mesh.x.indices.filter { mesh.x[it] < 60f && abs(mesh.y[it] - FINGER_Y) < 60f }
+        val lit = behind.maxOf { wave.glow[it] }
+        val grown = behind.maxOf { moved(it) }
+        assertTrue(lit > 0.2f && grown > 4f, "lit $lit, grown $grown")
+        repeat(180) { wave.step(FRAME) }
+        assertTrue(behind.maxOf { wave.glow[it] } < lit / 10)
+        assertTrue(behind.maxOf { moved(it) } < grown / 10)
+    }
+
+    @Test
+    fun theRingRisesFasterThanTheTrailFades() {
+        wave.press(FINGER_X, FINGER_Y)
+        repeat(20) { wave.step(FRAME) }
+        val risen = wave.glow.max()
+        wave.lift()
+        repeat(20) { wave.step(FRAME) }
+        assertTrue(wave.glow.max() > risen / 2, "risen $risen, left ${wave.glow.max()}")
+    }
+
+    @Test
+    fun noLineCollapsesOnTheTrail() {
+        for (speed in listOf(150f, 600f, 2000f)) swipe(speed) {
+            val shortest = mesh.from.indices.minOf { line ->
+                val a = mesh.from[line]
+                val b = mesh.to[line]
+                hypot(wave.x[a] - wave.x[b], wave.y[a] - wave.y[b])
+            }
+            assertTrue(shortest > config.cell / 4, "shortest $shortest at $speed")
+        }
+    }
+
+    /** One finger across the pad, [speed] in dp per second. */
+    private fun swipe(speed: Float, eachFrame: () -> Unit = {}) {
+        var x = 0f
+        while (x < 300f) {
+            wave.press(x, FINGER_Y)
+            wave.step(FRAME)
+            eachFrame()
+            x += speed * FRAME
+        }
+    }
+
+    @Test
     fun aFingerExactlyOnACornerGivesNumbers() {
         wave.press(mesh.x[0], mesh.y[0])
         wave.step(FRAME)
@@ -96,12 +142,13 @@ class WaveTest {
         var seconds = frame
         while (wave.step(frame)) {
             seconds += frame
-            assertTrue(seconds < 3f)
+            assertTrue(seconds < 7f)
         }
         // Measured at the first frame that reports rest, as no further frame is drawn.
         for (corner in mesh.x.indices) {
             val left = hypot(wave.x[corner] - mesh.x[corner], wave.y[corner] - mesh.y[corner])
             assertTrue(left < 0.1f, "corner $corner is $left away, finger $fingerX $fingerY, frame $frame")
+            assertTrue(wave.glow[corner] < 0.01f, "corner $corner is lit, frame $frame")
         }
         assertFalse(wave.step(frame))
     }

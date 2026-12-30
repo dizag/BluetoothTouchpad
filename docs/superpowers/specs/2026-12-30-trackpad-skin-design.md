@@ -24,8 +24,9 @@ all of it smoothly to its full look (rate 6 a second), and after the last finger
 (rate 2.5 a second).
 
 **The wave.** Under the finger the cells keep their size. The ring of cells around it grows and
-lights up, the next ring shrinks, and beyond that the grid is still. It follows the finger and
-settles when the finger is lifted. Nothing folds or tears, because only the shared corners move:
+lights up, the next ring shrinks, and beyond that the grid is still. It follows the finger, and
+what the finger has passed fades slowly (rate 1.2 a second), so a moving finger leaves a trail. After
+the finger is lifted the rest settles as slowly. Nothing folds or tears, because only the shared corners move:
 
 - a corner at distance `r` from the finger is pushed straight away from it by
   `1.1 * strength * width * exp(-((r - radius) / width)^2)`, with `width = 0.36 * radius`;

@@ -241,6 +241,7 @@ Open checks: nothing of this has been run on a phone. The background and the voi
 | Check | Expected | Result |
 |---|---|---|
 | “Hexagons”, upright and sideways | One connected grid inside the plate; under the finger a wave that follows it and settles after lifting. | Open |
+| A finger moving over the grid, slowly and fast | The lit cells stay behind it as a trail and fade slowly; the cursor on the computer is as quick as without the look. | Open |
 | “Triangles”, upright and sideways | The same with triangles. | Open |
 | A grid, untouched, then touched, then left alone, indoors and in bright light | Barely visible at rest; a touch brightens all of it smoothly; after the last finger it fades slowly. | Open |
 | “Show the voice while talking”, with a grid and with “Plain” | While a talk button is held, the equaliser is in the middle and the grid dims; after release it goes. Quiet speech stays low, loud speech stands out. | Open |

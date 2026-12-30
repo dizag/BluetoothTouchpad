@@ -38,6 +38,8 @@ data class SkinConfig(
     val pressRate: Float = 9f,
     /** How fast a corner and its glow follow the wave. */
     val followRate: Float = 18f,
+    /** How fast they fade once the wave has passed: the lower, the longer the trail of the finger. */
+    val trailRate: Float = 1.2f,
     val glowGain: Float = 1.3f,
     /** How narrow the lit ring is. */
     val glowFocus: Float = 1.5f,
@@ -45,6 +47,8 @@ data class SkinConfig(
     val glowInset: Float = 0.7f,
     /** A corner this close to its target no longer moves. */
     val restDistance: Float = 0.05f,
+    /** A glow this close to its target no longer changes. */
+    val restGlow: Float = 0.004f,
     /** A press this close to full or to none no longer changes. A faded one then leaves no corner 0.1 away. */
     val restPress: Float = 0.004f,
     /** The lines are drawn in this many groups, each as lit as its lines are on average. */

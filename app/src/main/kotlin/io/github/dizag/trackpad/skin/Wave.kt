@@ -1,13 +1,14 @@
 package io.github.dizag.trackpad.skin
 
+import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
  * The wave around the finger: the cells under it keep their size, the ring around it grows
- * and lights up. Only the shared corners move, so nothing tears. [step] allocates nothing,
- * as it runs for every frame.
+ * and lights up. What the ring has passed fades slowly, so a moving finger leaves a trail. Only
+ * the shared corners move, so nothing tears. [step] allocates nothing, as it runs for every frame.
  */
 class Wave(private val mesh: Mesh, private val config: SkinConfig) {
     val x: FloatArray = mesh.x.copyOf()
@@ -38,7 +39,8 @@ class Wave(private val mesh: Mesh, private val config: SkinConfig) {
         var moving = press != pressTarget
         val width = config.waveWidth * config.radius
         val force = config.strength * press
-        val left = wayLeft(config.followRate, seconds)
+        val followLeft = wayLeft(config.followRate, seconds)
+        val trailLeft = wayLeft(config.trailRate, seconds)
         for (i in x.indices) {
             val awayX = mesh.x[i] - fingerX
             val awayY = mesh.y[i] - fingerY
@@ -50,13 +52,17 @@ class Wave(private val mesh: Mesh, private val config: SkinConfig) {
             val targetY = mesh.y[i] + awayY * scale
             val lit = z + config.glowInset
             val targetGlow = min(1f, config.glowGain * force * exp(-config.glowFocus * lit * lit))
+            val shrinks = squared(targetX - mesh.x[i], targetY - mesh.y[i]) < squared(x[i] - mesh.x[i], y[i] - mesh.y[i])
+            val left = if (shrinks) trailLeft else followLeft
             x[i] = ease(x[i], targetX, left)
             y[i] = ease(y[i], targetY, left)
-            glow[i] = ease(glow[i], targetGlow, left)
-            val leftX = targetX - x[i]
-            val leftY = targetY - y[i]
-            if (leftX * leftX + leftY * leftY > config.restDistance * config.restDistance) moving = true
+            glow[i] = ease(glow[i], targetGlow, if (targetGlow < glow[i]) trailLeft else followLeft)
+            if (squared(targetX - x[i], targetY - y[i]) > config.restDistance * config.restDistance) moving = true
+            if (abs(targetGlow - glow[i]) > config.restGlow) moving = true
         }
         return moving
     }
+
+    /** The length of a way, squared: enough to compare two of them. */
+    private fun squared(x: Float, y: Float): Float = x * x + y * y
 }
