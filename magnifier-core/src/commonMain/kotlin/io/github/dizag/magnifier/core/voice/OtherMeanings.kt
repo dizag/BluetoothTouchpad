@@ -105,7 +105,7 @@ private val address = pattern("""(?:№|(?<!\w)(?:$ADDRESS)(?!\w))[^,;:\n]*$HERE
 private val monthNext = pattern("""^\s+(?:${months.joinToString("|")})(?!\w)""", anyCase = true)
 private val placeBefore = pattern(
     """(?:№|(?<!\w)(?:(?:$ADDRESS|т)\.?|стъпка|етап|част|глава|точка|номер|вариант|рецепта|стая|етаж|вход|""" +
-        """блок|група|клас|урок|канал|линия|том|фигура|таблица|размер|тип|степен|ниво|ден|задача|отбор))$UP_TO_HERE""",
+        """блок|група|клас|урок|канал|линия|том|фигура|таблица|размер|тип|степен|ниво|ден|дата|снимка|задача|отбор))$UP_TO_HERE""",
     anyCase = true,
 )
 private val classNext = pattern("""^\s*клас(?!\w)""")
