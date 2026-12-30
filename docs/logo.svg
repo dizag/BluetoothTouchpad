@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="18 18 72 72" role="img" aria-label="Touchpad">
+  <rect x="18" y="18" width="72" height="72" rx="17" fill="#0D1B2A"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M83.44,54.00 L68.72,79.50 L39.28,79.50 L24.56,54.00 L39.28,28.50 L68.72,28.50 Z" stroke="#7DD3FC" stroke-opacity="0.55" stroke-width="2.4"/>
+    <path d="M47.28,71.93 L43.65,71.93 L33.30,54.00 L43.65,36.07 L64.35,36.07 L74.70,54.00 L70.43,61.39" stroke="#7DD3FC" stroke-width="2.8"/>
+    <path d="M46.91,62.44 L42.04,54.00 L48.02,43.64 L59.98,43.64 L65.96,54.00 L64.86,55.91" stroke="#7DD3FC" stroke-width="3.1"/>
+    <path d="M52.16,51.24 L52.16,70.56 L56.99,66.31 L60.27,73.46 L63.75,71.82 L60.56,64.96 L66.65,64.76 Z" stroke="#F0FAFF" stroke-width="3"/>
+  </g>
+</svg>

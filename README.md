@@ -1,5 +1,7 @@
 # Touchpad
 
+<img src="docs/logo.svg" width="96" alt="The logo: a cursor with a wave of hexagons around its tip">
+
 “Touchpad” is an Android app that turns the phone into a wireless touchpad and keyboard for a computer. The connection
 is over Bluetooth. Nothing is installed on the computer: it sees the phone as an ordinary mouse with a keyboard.
 

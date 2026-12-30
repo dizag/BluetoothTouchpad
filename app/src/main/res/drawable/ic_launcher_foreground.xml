@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The logo: a cursor and the wave that starts at its tip. The nearer rings stop short of the cursor instead of being
+  painted over, so the same drawing also serves as the one-colour icon, where only the shape and its opacity remain.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- The wave of the finger, from the farthest ring to the nearest. -->
+    <path
+        android:pathData="M83.44,54.00 L68.72,79.50 L39.28,79.50 L24.56,54.00 L39.28,28.50 L68.72,28.50 Z"
+        android:strokeWidth="2.4"
+        android:strokeColor="#8C7DD3FC"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M47.28,71.93 L43.65,71.93 L33.30,54.00 L43.65,36.07 L64.35,36.07 L74.70,54.00 L70.43,61.39"
+        android:strokeWidth="2.8"
+        android:strokeColor="#FF7DD3FC"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M46.91,62.44 L42.04,54.00 L48.02,43.64 L59.98,43.64 L65.96,54.00 L64.86,55.91"
+        android:strokeWidth="3.1"
+        android:strokeColor="#FF7DD3FC"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- The cursor. -->
+    <path
+        android:pathData="M52.16,51.24 L52.16,70.56 L56.99,66.31 L60.27,73.46 L63.75,71.82 L60.56,64.96 L66.65,64.76 Z"
+        android:strokeWidth="3"
+        android:strokeColor="#FFF0FAFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

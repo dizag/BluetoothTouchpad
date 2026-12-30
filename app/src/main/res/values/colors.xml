@@ -4,4 +4,6 @@
     <color name="screen">#101214</color>
     <color name="note_text">#B0B4B8</color>
     <color name="icon">#DDE1E5</color>
+    <!-- Behind the logo on the home screen. -->
+    <color name="launcher_background">#0D1B2A</color>
 </resources>
