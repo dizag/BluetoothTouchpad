@@ -39,7 +39,7 @@ class SkinThreads(
      * Stops the last thread; a new one calls [prepare] and then [frame] in a [FrameLoop], once
      * the last has ended. Null if the skin has failed.
      */
-    fun start(prepare: () -> Unit, frame: (seconds: Float) -> Boolean): Drawing? = fault.guarded {
+    fun start(prepare: () -> Unit, frame: Frame): Drawing? = fault.guarded {
         var before = last.get()
         before?.stop()
         beforeStart()

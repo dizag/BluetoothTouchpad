@@ -4,11 +4,13 @@ import android.graphics.Canvas
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class SkinSceneTest {
     private class FakeLayer(var moving: Boolean = false) : SkinLayer {
         val voices = mutableListOf<Float>()
+        val moments = mutableListOf<Moment>()
         var size: Pair<Float, Float>? = null
 
         override fun resize(width: Float, height: Float) {
@@ -16,6 +18,7 @@ class SkinSceneTest {
         }
 
         override fun step(moment: Moment): Boolean {
+            moments += moment
             voices += moment.voice
             return moving
         }
@@ -54,6 +57,13 @@ class SkinSceneTest {
         assertTrue(scene.step(FRAME))
 
         assertEquals(2, second.voices.size)
+    }
+
+    @Test
+    fun aFrameLeavesNoMomentBehind() {
+        repeat(2) { scene.step(FRAME) }
+
+        assertSame(first.moments[0], first.moments[1])
     }
 
     @Test

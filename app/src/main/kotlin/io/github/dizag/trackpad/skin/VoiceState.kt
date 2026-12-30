@@ -11,13 +11,13 @@ class VoiceState(private val sound: LatestSound, config: SkinConfig) {
 
     private var last: Recorded? = null
 
-    fun step(seconds: Float) {
+    fun step(frameSeconds: Float) {
         // Asked once, as another recording may start at any moment.
         val recorded = sound.recorded
         if (recorded !== last) turnTo(recorded)
         if (recorded != null) hear(recorded)
-        bands.step(seconds)
-        trace.step(seconds)
+        bands.step(frameSeconds)
+        trace.step(frameSeconds)
     }
 
     /** The bars fall silent; the trace stays until there is a new recording to show. */

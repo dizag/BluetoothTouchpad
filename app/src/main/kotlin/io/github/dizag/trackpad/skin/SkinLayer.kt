@@ -4,8 +4,14 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import kotlin.math.roundToInt
 
-/** One frame. [voice] is how much the voice is shown, 0..1. */
-class Moment(val seconds: Float, val voice: Float)
+/** The frame in progress, true only during it: the next one may use the same object. */
+interface Moment {
+    /** The time that things move by. */
+    val seconds: Float
+
+    /** How much the voice is shown, 0..1. */
+    val voice: Float
+}
 
 /** One part of the skin, in dp. It knows nothing of the others. All on the skin's thread. */
 interface SkinLayer {

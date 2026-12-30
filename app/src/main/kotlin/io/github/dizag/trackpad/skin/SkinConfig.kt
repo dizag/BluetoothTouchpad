@@ -87,10 +87,10 @@ data class SkinConfig(
     val ceilingDb: Float = -20f,
     /** Above 1, so that quiet speech stays low and loud speech stands out. */
     val loudnessPower: Float = 1.5f,
-    /** How fast a bar grows and how fast it shrinks. */
+    /** How fast a bar or a line of the trace grows, and how fast a bar shrinks. */
     val riseRate: Float = 30f,
     val fallRate: Float = 11f,
-    /** A height this close to its target no longer moves. */
+    /** The height of a bar or of a line of the trace this close to its target no longer moves. */
     val restHeight: Float = 0.001f,
     /** Radius of the circle the bars start from, and how much the loudness of all sound adds to it. */
     val ringRadius: Float = 70f,

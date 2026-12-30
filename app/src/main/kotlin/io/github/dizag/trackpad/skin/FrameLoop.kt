@@ -30,14 +30,17 @@ object ThreadPause : FramePause {
     override fun sleepUntilWoken() = LockSupport.park(this)
 }
 
-/**
- * When to draw: no faster than [pace], whatever wakes it, and not at all while nothing moves.
- * [frame] gets the time it moves things by and says whether something still moves.
- */
+/** Draws one frame. An interface of its own, because a Kotlin function would make an object for each time. */
+fun interface Frame {
+    /** Moves things by [seconds]. True while something still moves. */
+    fun draw(seconds: Float): Boolean
+}
+
+/** When to draw: no faster than [pace], whatever wakes it, and not at all while nothing moves. */
 class FrameLoop(
     private val pause: FramePause,
     private val pace: Pace,
-    private val frame: (seconds: Float) -> Boolean,
+    private val frame: Frame,
 ) {
     private val frameNanos = NANOS_PER_SECOND / pace.framesPerSecond
     private val frameSeconds = 1f / pace.framesPerSecond
@@ -56,7 +59,7 @@ class FrameLoop(
         var seconds = frameSeconds
         while (!stopped) {
             val start = pause.nanos()
-            val moving = frame(seconds)
+            val moving = frame.draw(seconds)
             if (stopped) return
             // Before the rest of the frame: that sleep may use up a wake, and then this one would miss it.
             if (!moving) pause.sleepUntilWoken()

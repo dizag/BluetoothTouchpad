@@ -10,7 +10,7 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class WatchedPcmSourceTest {
-    /** Gives the scripted counts one by one, then 320 samples of 7 for ever. */
+    /** Gives the scripted counts one by one, then [PIECE] samples of 7 for ever. */
     private class FakeSource(vararg counts: Int, private val log: MutableList<String> = mutableListOf()) : PcmSource {
         private val counts = ArrayDeque(counts.toList())
         var failure: Exception? = null
@@ -55,7 +55,7 @@ class WatchedPcmSourceTest {
 
     private val reports = mutableListOf<String>()
     private val fault = SkinFault(reports::add) {}
-    private val buffer = ShortArray(320)
+    private val buffer = ShortArray(PIECE)
 
     @Test
     fun nobodyInterestedLeavesTheSourceAlone() {
@@ -67,15 +67,15 @@ class WatchedPcmSourceTest {
     @Test
     fun samplesAndErrorsPassUnchanged() {
         val feed = FakeFeed()
-        val source = watched(FakeSource(320, 0, -1), { feed }, fault)
+        val source = watched(FakeSource(PIECE, 0, -1), { feed }, fault)
 
-        assertEquals(320, source.read(buffer))
-        assertContentEquals(ShortArray(320) { 7 }, buffer)
+        assertEquals(PIECE, source.read(buffer))
+        assertContentEquals(ShortArray(PIECE) { 7 }, buffer)
         assertEquals(0, source.read(buffer))
         assertEquals(-1, source.read(buffer))
         source.close()
 
-        assertEquals(listOf(320), feed.heard)
+        assertEquals(listOf(PIECE), feed.heard)
         assertEquals(1, feed.closes)
     }
 
@@ -108,9 +108,9 @@ class WatchedPcmSourceTest {
         val unopened = FakeSource()
         assertSame(unopened, watched(unopened, { error("the skin is broken") }, fault()))
 
-        val real = FakeSource(320, 100)
+        val real = FakeSource(PIECE, 100)
         val source = watched(real, { FakeFeed(fails = true) }, fault())
-        assertEquals(320, source.read(buffer))
+        assertEquals(PIECE, source.read(buffer))
         assertEquals(100, source.read(buffer))
         source.close()
         assertEquals(1, real.closed)
@@ -126,14 +126,14 @@ class WatchedPcmSourceTest {
     @Test
     fun aFeedThatThrowsStopsNothing() {
         val feed = FakeFeed(fails = true)
-        val real = FakeSource(320, 100)
+        val real = FakeSource(PIECE, 100)
         val source = watched(real, { feed }, fault)
 
-        assertEquals(320, source.read(buffer))
+        assertEquals(PIECE, source.read(buffer))
         assertEquals(100, source.read(buffer))
         source.close()
 
-        assertEquals(listOf(320), feed.heard)
+        assertEquals(listOf(PIECE), feed.heard)
         assertEquals(0, feed.closes)
         assertEquals(1, real.closed)
         assertEquals(listOf("IllegalStateException"), reports)

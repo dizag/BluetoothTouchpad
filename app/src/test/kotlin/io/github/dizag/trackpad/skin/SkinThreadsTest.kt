@@ -26,7 +26,7 @@ class SkinThreadsTest {
     )
     private val started = mutableListOf<Drawing>()
 
-    private fun start(prepare: () -> Unit = {}, frame: (Float) -> Boolean) =
+    private fun start(prepare: () -> Unit = {}, frame: Frame) =
         threads.start(prepare, frame)!!.also { started += it }
 
     private fun CountDownLatch.reached() = await(LIMIT_MS, TimeUnit.MILLISECONDS)
