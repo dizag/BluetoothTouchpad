@@ -2,38 +2,40 @@
 
 **Мишката ти умря? Извади телефона.**
 
-LoudTouch превръща Android телефон в безжичен тъчпад и гласова клавиатура за компютъра, а също и в лупа, която чете на глас.
+LoudTouch прави от Android телефона ти тъчпад, гласова клавиатура и лупа:
 
-👆 Плъзгаш пръст и курсорът тръгва. Под пръста ти минава вълна от шестоъгълници.
-🎙️ Задържаш бутона, говориш, и думите се изписват на компютъра. На български, английски и френски.
-⌨️ Трябват ти стрелки, цифри или цяла клавиатура? На един бутон разстояние са.
-📖 А с LoudLens снимаш рецепта, телефонът превръща снимката в текст и ти го чете на глас, докато режеш краставиците за таратора.
+👆 **Тъчпад:** курсор, кликове, влачене, скрол с два пръста, мащабиране и жестове с три пръста.
+🎙️ **Гласова клавиатура:** задържаш бутона, говориш и текстът се изписва на компютъра. На български, английски и френски.
+⌨️ **Клавиши:** стрелки, цифри и букви, с бутони за копиране, поставяне и изтриване.
+📖 **Лупа:** снимаш рецепта, тя става текст и телефонът ти я чете на глас. Можеш и да пратиш текста на компютъра.
+🔒 **Без интернет:** говорът и снимките се разпознават в самия телефон.
 
-На компютъра не инсталираш нищо, свързваш го по Bluetooth. Говорът и снимките се разпознават в самия телефон: приложението дори няма разрешение за интернет.
+Свързваш го по Bluetooth и готово. На компютъра не инсталираш нищо.
 
-Това е ранна версия, пробвана на Pixel 10 Pro XL с Mac. Ако я пуснеш на друг телефон или компютър, кажи ми как е.
-
-Кодът е отворен за разглеждане, а APK файлът е тук:
+👉 Изтегли го и го пробвай още сега:
 https://github.com/dizag/BluetoothTouchpad/releases/tag/v0.5
 
-#Android #Bluetooth #LoudTouch
+Версията е ранна, пробвана на Pixel 10 Pro XL с Mac. Имаш друг телефон или компютър? Пробвай и напиши в коментар тръгна ли.
+
+#Android #LoudTouch
 
 # English
 
 **Mouse died? Grab your phone.**
 
-LoudTouch turns an Android phone into a wireless touchpad and voice keyboard for your computer, and a magnifier that reads aloud.
+LoudTouch turns your Android phone into a touchpad, a voice keyboard and a magnifier:
 
-👆 Slide a finger and the cursor moves, with a wave of hexagons rippling under your touch.
-🎙️ Hold a button, speak, and your words are typed on the computer. In English, Bulgarian and French.
-⌨️ Need arrows, numbers or a full keyboard? They are one tap away.
-📖 And with LoudLens you snap a recipe, the phone turns the photo into text and reads it aloud while you chop the cucumbers.
+👆 **Touchpad:** cursor, clicks, dragging, two-finger scrolling, zoom and three-finger gestures.
+🎙️ **Voice keyboard:** hold the button, speak, and the text is typed on the computer. In English, Bulgarian and French.
+⌨️ **Keys:** arrows, numbers and letters, with buttons for copy, paste and delete.
+📖 **Magnifier:** snap a recipe, it becomes text and the phone reads it aloud. You can also send the text to the computer.
+🔒 **No internet:** speech and photos are recognised on the phone itself.
 
-Nothing to install on the computer, just pair over Bluetooth. Speech and photos are recognised on the phone itself: the app does not even have internet permission.
+Pair it over Bluetooth and go. Nothing to install on the computer.
 
-This is an early preview, tried on a Pixel 10 Pro XL with a Mac. If you run it on something else, tell me how it goes.
-
-The code is public to read, and the APK is here:
+👉 Download it and try it now:
 https://github.com/dizag/BluetoothTouchpad/releases/tag/v0.5
 
-#Android #Bluetooth #LoudTouch
+It is an early version, tried on a Pixel 10 Pro XL with a Mac. Got a different phone or computer? Try it and comment whether it works.
+
+#Android #LoudTouch
