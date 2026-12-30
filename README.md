@@ -2,23 +2,18 @@
 
 <img src="docs/logo.svg" width="96" alt="The logo: a cursor with a wave of hexagons around its tip">
 
-“LoudTouch” is an Android app that turns the phone into a wireless touchpad and keyboard for a computer. The connection
-is over Bluetooth. Nothing is installed on the computer: it sees the phone as an ordinary mouse with a keyboard.
+LoudTouch turns an Android phone into a wireless touchpad, keyboard and microphone for a computer. It works over
+Bluetooth and needs nothing installed on the computer, which sees the phone as an ordinary mouse with a keyboard.
 
 ## What it can do
 
-- **Touchpad with gestures:** cursor, left, right and middle click, dragging, two-finger scrolling, zoom, switching
-  desktops with three fingers.
-- **Dictation in Bulgarian, English and French:** you hold the button for the language, speak, and the text is
-  typed on the computer as if it were typed on a keyboard. Recognition happens on the phone, without the internet.
-- **Arrow panel** with “Shift” and a **numbers-only panel**, which replace the touchpad with one tap.
-- **Portrait and landscape:** talking and the text are at the top, the panels and the settings at the bottom; in landscape all of it is in a column on the left.
-- **English, Bulgarian and French interface.**
-- **A look for the trackpad**: a grid, unseen until you touch it, that moves under the finger, and your voice
-  while you talk, with the seconds of the recording. Both can be turned off in the settings.
-- **Separate settings for each computer:** Mac, Windows or Linux, layout, language switching.
-- **LoudLens**: take a photo of a cooking recipe, hear it read aloud and send its text to the computer
-  ([LoudLens](#loudlens)).
+- **Touchpad:** cursor, clicks, dragging, scrolling, zoom and three-finger gestures.
+- **Dictation:** hold a button and speak Bulgarian, English or French; the computer gets the text as typed keys.
+- **Keyboard:** panels with arrows, numbers and letters, with buttons for copy, paste and delete.
+- **LoudLens:** photograph a cooking recipe, hear it read aloud or send its text to the computer.
+- **Private:** speech and print are recognised on the phone. The app has no internet permission.
+- **Yours to set:** speeds, gestures and look, and separate settings for each Mac, Windows or Linux computer. The
+  interface is in English, Bulgarian or French, upright or sideways.
 
 You need a phone with Android 10 or newer and a 64-bit ARM processor (arm64). The phone manufacturer may
 have turned off the Bluetooth role the app needs. In that case the app says so on the screen.
@@ -60,14 +55,13 @@ The app is in English until you choose another language: the gear → “Languag
 Early version. It has been used on a Pixel 10 Pro XL with a Mac: pairing, cursor, scrolling, settings and dictation in
 Bulgarian work. The other gestures and the panels have not yet been checked one by one.
 
-**Not yet tried:** Moto G100, phones with Android 10 or 11, computers with Windows and Linux. The trackpad
-backgrounds and the voice from “Look” have not been tried on any phone.
+**Not yet tried:** Moto G100, phones with Android 10 or 11, computers with Windows and Linux.
 
 Details: [checks on the phone](docs/device-check.md) and [acceptance sheet](docs/acceptance.md).
 
 LoudLens was a separate app first. There its automated tests with made pages passed on the Pixel, and the app opened.
 Not confirmed yet: reading a real printed page, sound from the speaker, the torch, memory while reading and enlarging
-the photo. Inside this app it has not been tried on a phone, and sending the text has not been tried with a computer.
+the photo. Inside this app it opens on the Pixel, but sending the text has not been tried with a computer.
 
 ## First connection
 
