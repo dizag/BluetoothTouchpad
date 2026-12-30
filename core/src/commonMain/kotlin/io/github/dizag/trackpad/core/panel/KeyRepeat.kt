@@ -13,16 +13,18 @@ import io.github.dizag.trackpad.core.output.HeldKeys
 internal class KeyRepeat(
     private val held: HeldKeys,
     private val scheduler: Scheduler,
-    private val delayMs: (KeyStroke) -> Long = ::delayOf,
+    /** How long a key is held before it repeats; null for one that never does. */
+    private val delayMs: (KeyStroke) -> Long? = ::delayOf,
     /** Longer than the link takes for a key, so that no repeats pile up. */
     private val intervalMs: Long = 30,
 ) {
     private var next: Cancellable? = null
 
-    /** [stroke] was just sent; it repeats from here until [stop], or until it is refused. */
+    /** [stroke] was just sent; if it repeats, it does from here until [stop], or until it is refused. */
     fun start(stroke: KeyStroke) {
         stop()
-        repeatAt(scheduler.nowMs() + delayMs(stroke), stroke)
+        val delay = delayMs(stroke) ?: return
+        repeatAt(scheduler.nowMs() + delay, stroke)
     }
 
     fun stop() {
@@ -42,5 +44,10 @@ private val heldOnPurpose = setOf(
     Keys.UP_ARROW, Keys.DOWN_ARROW, Keys.LEFT_ARROW, Keys.RIGHT_ARROW, Keys.BACKSPACE, Keys.DELETE,
 )
 
-/** A thumb often rests on any other key, and must not type it twice. */
-private fun delayOf(stroke: KeyStroke): Long = if (stroke.usage in heldOnPurpose) 300 else 500
+private fun delayOf(stroke: KeyStroke): Long? = when (stroke.usage) {
+    // Each time it is sent turns it over: repeated, it would end on or off by chance.
+    Keys.CAPS_LOCK -> null
+    in heldOnPurpose -> 300
+    // A thumb often rests on any other key, and must not type it twice.
+    else -> 500
+}

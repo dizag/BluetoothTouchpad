@@ -20,6 +20,9 @@ class OneKeyMods(
 
         /** Lifting the finger turns it off. */
         var endsWithTouch = false
+
+        /** It is down on the computer, where a key went with it. */
+        var isDown = false
     }
 
     private val on = mutableMapOf<Int, On>()
@@ -43,15 +46,22 @@ class OneKeyMods(
         return true
     }
 
-    fun release(mod: Int) {
-        val released = on[mod]?.takeIf { it.touched } ?: return
+    /** Returns whether a key went with it while it was under the finger. */
+    fun release(mod: Int): Boolean {
+        val released = on[mod]?.takeIf { it.touched } ?: return false
         released.touched = false
         if (released.endsWithTouch) turnOff(listOf(mod))
+        return released.isDown
     }
 
-    /** The touch was taken away, not lifted: that is no tap, and nothing may stay on after it. */
-    fun cancel(mod: Int) {
-        if (on[mod]?.touched == true) turnOff(listOf(mod))
+    /**
+     * The touch was taken away, not lifted: that is no tap, and nothing may stay on after it.
+     * Returns the same as [release].
+     */
+    fun cancel(mod: Int): Boolean {
+        val cancelled = on[mod]?.takeIf { it.touched } ?: return false
+        turnOff(listOf(mod))
+        return cancelled.isDown
     }
 
     /**
@@ -62,7 +72,9 @@ class OneKeyMods(
         val taken = lit
         val (touched, waiting) = on.keys.partition { on.getValue(it).touched }
         touched.forEach {
-            on.getValue(it).endsWithTouch = true
+            val taking = on.getValue(it)
+            taking.endsWithTouch = true
+            taking.isDown = true
             held.mod(it, true)
         }
         turnOff(waiting)

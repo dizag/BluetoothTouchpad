@@ -4,7 +4,10 @@ import io.github.dizag.trackpad.core.Scheduler
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.output.HeldKeys
 
-/** The keys of a panel under a finger. Each is sent when it is touched; the latest repeats while it stays so. */
+/**
+ * The keys of a panel under a finger. Each is sent when it is touched; the latest repeats while it
+ * stays so, if it is a key that repeats.
+ */
 internal class TouchedKeys<K>(private val held: HeldKeys, scheduler: Scheduler) : PanelInput, PanelHold {
     private val touched = mutableSetOf<K>()
     private val repeat = KeyRepeat(held, scheduler)

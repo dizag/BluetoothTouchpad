@@ -15,6 +15,7 @@ import io.github.dizag.trackpad.core.panel.PanelKey
 import io.github.dizag.trackpad.core.panel.PanelKeys
 import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.core.panel.StickyMods
+import io.github.dizag.trackpad.core.panel.SwitchedKeys
 import io.github.dizag.trackpad.core.panel.TextChange
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.wordModInForce
@@ -44,24 +45,20 @@ class Panels(
 ) {
     private val whileConnected = HeldKeysWhileConnected(held, connected)
     private val mods = StickyMods(whileConnected, { profile().wordModInForce() }, onLit)
-    private val keys = PanelKeys(whileConnected, scheduler, profile, onText)
+    private val keys = SwitchedKeys(PanelKeys(whileConnected, scheduler, profile, onText), mods)
     private val clipboard = ClipboardKeys(
         whileConnected,
-        hold = {
-            keys.letGo()
-            mods.letGo()
-        },
+        hold = keys,
         os = { profile().os },
         onCaretMoved = { onText(TextChange.CARET_MOVED) },
     )
-    private val onCore: PanelActions = OnCore(keys, mods, clipboard, onPressed)
+    private val onCore: PanelActions = OnCore(keys, clipboard, onPressed)
     private val lettersMods = OneKeyMods(whileConnected, onLettersLit)
     private val letters = LettersKeys(whileConnected, scheduler, lettersMods, onText)
     private val lettersOnCore: LettersActions = LettersOnCore(letters, lettersMods, onPressed)
 
     /** For the session. */
     val forSession: PanelInput = PanelInput {
-        mods.clear()
         keys.clear()
         lettersMods.clear()
         letters.clear()
@@ -70,7 +67,6 @@ class Panels(
     /** Everything that the panels have down on the computer. Core thread. */
     val hold = PanelHold {
         keys.letGo()
-        mods.letGo()
         letters.letGo()
         lettersMods.letGo()
     }
@@ -98,21 +94,18 @@ class Panels(
     }
 
     private class OnCore(
-        private val keys: PanelKeys,
-        private val mods: StickyMods,
+        private val keys: SwitchedKeys,
         private val clipboard: ClipboardKeys,
         private val onPressed: () -> Unit,
     ) : PanelActions {
         override fun keyDown(k: PanelKey) {
-            // With Shift, Windows and Linux would cut the selected text and lose what was copied.
-            if (k == PanelKey.DELETE) mods.letGo()
             if (keys.press(k)) onPressed()
         }
 
         override fun keyUp(k: PanelKey) = keys.release(k)
 
         override fun toggle(m: PanelMod) {
-            if (mods.toggle(m)) onPressed()
+            if (keys.toggle(m)) onPressed()
         }
 
         override fun clipboard(c: ClipboardCommand) {
@@ -135,8 +128,8 @@ class Panels(
             if (mods.press(mod)) onPressed()
         }
 
-        override fun modUp(mod: Int) = mods.release(mod)
+        override fun modUp(mod: Int) = keys.releaseMod(mod)
 
-        override fun modCancelled(mod: Int) = mods.cancel(mod)
+        override fun modCancelled(mod: Int) = keys.cancelMod(mod)
     }
 }

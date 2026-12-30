@@ -64,24 +64,27 @@ what the two systems share is the logic, not the screen.
 ```
 portrait                              landscape
 ┌─────────────────────────────┐      ┌─────────┬─────────────────────┐
-│ mic │ БГ │ EN │ FR │ gear   │      │ mic gear│ ╭─────────────────╮ │
-│ last text…   │ ←→ │123 │ABC │      │   БГ    │ │                 │ │
+│ mic │   БГ  │   EN  │   FR  │      │ mic gear│ ╭─────────────────╮ │
+│ last text…                  │      │   БГ    │ │                 │ │
 ├─────────────────────────────┤      │   EN    │ │    trackpad     │ │
 │ ╭─────────────────────────╮ │      │   FR    │ │                 │ │
 │ │        trackpad         │ │      │←→123 ABC│ │                 │ │
 │ ╰─────────────────────────╯ │      │ text…   │ ╰─────────────────╯ │
-└─────────────────────────────┘      └─────────┴─────────────────────┘
+├─────────────────────────────┤      └─────────┴─────────────────────┘
+│  ←→   │  123  │  ABC  │gear │
+└─────────────────────────────┘
 ```
 
-- Phone upright: the strip is at the top, in two rows. Sideways: a column on the left, and the panel takes the rest. [O]
+- Phone upright: the strip is at the top, in two rows, and a row with the panels and the settings is at the bottom.
+  Sideways: a column on the left holds all of it, and the panel takes the rest. [O]
 - A microphone icon, then three talk buttons: БГ (Bulgarian), EN, FR. They are the largest in the strip. [O]
 - A small gear opens the settings. [O]
-- Next to the field there are three buttons: arrows, numbers and letters. See “Arrows and numbers” and “Letters”. [P]
+- Three buttons, upright in the row at the bottom and sideways above the field: arrows, numbers and letters. See “Arrows and numbers” and “Letters”. [P]
 - The trackpad is a dark plate with rounded corners and a rim, so that you can see where the finger moves. The background is its own only. [O]
 - A short tap on the field sends `Enter`. [O]
 - Rotation redraws the screen; the chosen panel and the connection stay. Nothing stays pressed on the computer, and the
   lights of the modifiers go off. A recording ends as if the button were let go: what was said is typed. [P]
-- The field is at most three lines upright and four sideways, with smaller letters for a long text: the last recognised text or a short message (“heard nothing”, “no connection”). It serves
+- The field is at most two lines upright and four sideways, with smaller letters for a long text: the last recognised text or a short message (“heard nothing”, “no connection”). It serves
   for checking; normal work does not depend on it. [O]
 - Under the strip there is only one panel: trackpad, arrows, numbers or letters. Dark background, the screen does not sleep,
   works upright and sideways; the letters only sideways. [P]
@@ -143,24 +146,30 @@ The two panels were requested by the owner [O]; the details are [P].
 ```
 Arrows                           Numbers
 ┌────────┬─────────────────┐     ┌────┬────┬────┬────┐
-│ Shift  │       ↑         │     │ ⌫  │ /  │ *  │ −  │
-├────────┤                 │     │ 7  │ 8  │ 9  │ +  │
-│ Ctrl   │   ←   ↓   →     │     │ 4  │ 5  │ 6  │ ,  │
-├────────┴───┬─────────────┤     │ 1  │ 2  │ 3  │ .  │
-│    Copy    │    Paste    │     │    0    │  Enter  │
-└────────────┴─────────────┘     └─────────┴─────────┘
+│  Del   │                 │     │ ⌫  │ /  │ *  │ −  │
+├────────┤       ↑         │     │ 7  │ 8  │ 9  │ +  │
+│ Shift  │                 │     │ 4  │ 5  │ 6  │ ,  │
+├────────┼─────────────────┤     │ 1  │ 2  │ 3  │ .  │
+│ Ctrl   │   ←   ↓   →     │     │    0    │  Enter  │
+├────────┴───┬─────────────┤     └─────────┴─────────┘
+│    Copy    │    Paste    │
+└────────────┴─────────────┘
 ```
 
-- **Switching:** one tap on the button in the strip opens the panel, a second brings the trackpad back. You can go from arrows to numbers
+- **Switching:** one tap on its button opens the panel, a second brings the trackpad back. You can go from arrows to numbers
   directly. The application opens with the trackpad, also after it was hidden. The talk buttons work with all the panels.
 - On switching, all pressed buttons and keys are released and scroll inertia stops.
-- **Holding a key** repeats it, as on a real keyboard. The computer does the repeating.
+- **Holding a key** repeats it, as on a real keyboard. The phone does the repeating: a computer would go on until the release
+  arrives, which is too late on a slow link. Caps Lock alone is sent once, because each time turns it over.
 - **Ctrl and Shift** are switches [O]: one press turns them on (the button is lit) and the next turns them off, however long
   the finger stays. Arrows do not turn them off. Leaving the panel, turning the screen, hiding the application, a lost link,
-  the start of a recording, typing a text, Copy and Paste do.
+  the start of a recording, typing a text, Copy, Paste and Del do.
 - **Copy and Paste** [O] send the computer's own shortcut: `Cmd+C` and `Cmd+V` on a Mac, `Ctrl+C` and `Ctrl+V` on Windows
   and Linux, whatever the word button sends. Once for each press, without repeating. A held arrow is let go of and
   Ctrl and Shift are turned off first, so that they do not change the shortcut. For dictation, Paste is like an arrow; Copy changes nothing.
+- **Del** deletes the selected text or what is after the cursor. It is above Shift, or beside Paste with the phone sideways.
+  Ctrl and Shift are turned off first, and turning one on while Del is held ends its repeating: with Shift, Windows and Linux
+  would cut the text and lose what was copied. A held arrow goes on with the switch, so that it selects.
 - **Ctrl on a Mac:** there `Ctrl+←/→` switches the desktop, and moving by words is with `Option`. So on a Mac the button by
   default sends `Option` and shows “⌥”. With no computer connected the label stays as for the last one.
   For each computer you can choose `Ctrl`, `Option` or `Cmd`.
@@ -188,7 +197,8 @@ A keyboard with letters, only with the phone sideways, was requested by the owne
 
 - **Orientation:** choosing the letters asks the system to lay the screen sideways, also when rotation is off. Leaving them
   gives the orientation back. On a screen that stays upright (split screen, some tablets) there is a note instead of the keys.
-- **Keys** are down on the computer for as long as they are touched, so the computer repeats them.
+- **Keys** are sent when they are touched, and the phone repeats the latest while it stays so, as on the arrows. A key that
+  went with a modifier under a finger stops repeating when that finger is lifted.
 - **Modifiers** last for one key: a tap turns one on, the next key or a second tap turns it off. Under a finger one stays
   on for any number of keys. They are apart from the switches of the arrows, which last until the next press.
 - A modifier goes to the computer only together with a key. Alone, Alt or Win would open a menu after a tap that was

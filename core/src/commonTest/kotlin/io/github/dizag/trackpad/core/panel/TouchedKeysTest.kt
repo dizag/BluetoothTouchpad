@@ -64,6 +64,25 @@ class TouchedKeysTest {
         }
     }
 
+    /** Each time it is sent turns it over, so repeating would leave it on or off by chance. */
+    @Test
+    fun aHeldCapsLockIsSentOnce() {
+        val capsLock = KeyStroke(Keys.CAPS_LOCK)
+        keys.press("caps", capsLock)
+        assertEquals(taps(capsLock, 1), sentIn(5_000))
+        keys.release("caps")
+        keys.press("caps", capsLock)
+        assertEquals(taps(capsLock, 1), sentIn(5_000))
+    }
+
+    @Test
+    fun aCapsLockEndsTheRepeatingOfTheKeyBeforeIt() {
+        keys.press("a", a)
+        sentIn(1_000)
+        keys.press("caps", KeyStroke(Keys.CAPS_LOCK))
+        assertEquals(taps(KeyStroke(Keys.CAPS_LOCK), 1), sentIn(2_000))
+    }
+
     @Test
     fun onlyTheLatestKeyRepeats() {
         keys.press("a", a)

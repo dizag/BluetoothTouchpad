@@ -31,7 +31,7 @@ class LettersKeysTest {
 
     private fun tapMod(mod: Int) {
         mods.press(mod)
-        mods.release(mod)
+        keys.releaseMod(mod)
     }
 
     private fun tap(usage: Int) {
@@ -123,7 +123,7 @@ class LettersKeysTest {
     fun aHeldModifierMayBeLiftedBeforeItsKey() {
         mods.press(Mods.SHIFT)
         keys.press(Keys.A)
-        mods.release(Mods.SHIFT)
+        keys.releaseMod(Mods.SHIFT)
         assertEquals(0, lit)
         keys.release(Keys.A)
         assertEquals(
@@ -137,6 +137,33 @@ class LettersKeysTest {
         )
     }
 
+    /** Without its modifier the key would mean something else, and with it nobody holds it any more. */
+    @Test
+    fun aKeyEndsRepeatingWhenAModifierUnderAFingerLeavesIt() {
+        for (leave in listOf(keys::releaseMod, keys::cancelMod)) {
+            mods.press(Mods.SHIFT)
+            keys.press(Keys.A)
+            sched.advanceBy(1_000)
+            leave(Mods.SHIFT)
+            val before = sent()
+            assertEquals(Keyboard(0, 0), before.last())
+            sched.advanceBy(2_000)
+            assertEquals(before, sent())
+            keys.release(Keys.A)
+        }
+    }
+
+    @Test
+    fun aKeyGoesOnWhenAModifierItWentWithoutIsTapped() {
+        keys.press(Keys.A)
+        sched.advanceBy(1_000)
+        tapMod(Mods.SHIFT)
+        link.sent.clear()
+        sched.advanceBy(1_000)
+        assertEquals(setOf(Keyboard(0, Keys.A), Keyboard(0, 0)), sent().toSet())
+        assertEquals(Mods.SHIFT, lit)
+    }
+
     @Test
     fun keysOverlapUnderAHeldModifier() {
         mods.press(Mods.SHIFT)
@@ -144,7 +171,7 @@ class LettersKeysTest {
         keys.press(Keys.B)
         keys.release(Keys.A)
         keys.release(Keys.B)
-        mods.release(Mods.SHIFT)
+        keys.releaseMod(Mods.SHIFT)
         assertEquals(
             listOf(
                 Keyboard(Mods.SHIFT, 0),
@@ -168,7 +195,7 @@ class LettersKeysTest {
         assertEquals(before, sent().size)
         output.submit(listOf(KeyStep.Pause(50)))
         assertFalse(keys.press(Keys.Z))
-        mods.release(Mods.ALT)
+        keys.releaseMod(Mods.ALT)
         assertTrue(sent().none { it.mods != 0 })
     }
 
@@ -187,7 +214,7 @@ class LettersKeysTest {
         assertEquals(0, lit)
         keys.release(Keys.A)
         keys.release(Keys.B)
-        mods.release(Mods.GUI)
+        keys.releaseMod(Mods.GUI)
         assertEquals(after, sent())
     }
 
@@ -197,7 +224,7 @@ class LettersKeysTest {
         tap(Keys.TAB)
         tap(Keys.TAB)
         assertEquals(Keyboard(Mods.GUI, 0), sent().last())
-        mods.release(Mods.GUI)
+        keys.releaseMod(Mods.GUI)
         assertEquals(
             listOf(
                 Keyboard(Mods.GUI, 0),

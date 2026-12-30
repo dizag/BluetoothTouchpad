@@ -155,7 +155,8 @@ On the keyboard with letters:
   If you switch the language there with this keyboard, the app does not notice it.
 
 An arrow, “Del”, a letter or a key of the numbers repeats while the finger is on it; the phone does the repeating.
-The arrows, “⌫” and “Del” start repeating sooner than the rest. “Copy” and “Paste” are sent once for each press.
+The arrows, “⌫” and “Del” start repeating sooner than the rest. “Copy”, “Paste” and “Caps Lock” are sent once for each
+press. “Del” stops when a switch is pressed, and a letter when the modifier held with it is lifted.
 
 ## Dictation
 

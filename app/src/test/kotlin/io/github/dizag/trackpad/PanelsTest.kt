@@ -40,11 +40,17 @@ class PanelsTest {
         }
     }
 
+    /** What waits to be repeated. */
+    private val repeating = mutableListOf<() -> Unit>()
+
     /** Time does not pass here: what is held for long is a matter of the keys themselves. */
     private val still = object : Scheduler {
         override fun nowMs() = 0L
 
-        override fun at(timeMs: Long, block: () -> Unit) = Cancellable {}
+        override fun at(timeMs: Long, block: () -> Unit): Cancellable {
+            repeating.add(block)
+            return Cancellable { repeating.remove(block) }
+        }
     }
     private val heard = mutableListOf<TextChange>()
     private var left = 0
@@ -145,6 +151,30 @@ class PanelsTest {
         )
         assertEquals(emptySet(), lit)
         assertEquals(3, presses)
+    }
+
+    @Test
+    fun aSwitchEndsTheRepeatingOfDeleteButNotOfAnArrow() {
+        for ((key, left) in listOf(PanelKey.DELETE to 0, PanelKey.LEFT to 1)) {
+            onCore { panels.actions.keyDown(key) }
+            assertEquals(1, repeating.size, "$key")
+            pressShift()
+            assertEquals(left, repeating.size, "$key")
+            onCore { panels.actions.keyUp(key) }
+            pressShift()
+        }
+    }
+
+    @Test
+    fun aModifierOfTheLettersThatLeavesEndsTheRepeatingOfItsKey() {
+        for (leave in listOf(panels.lettersActions::modUp, panels.lettersActions::modCancelled)) {
+            onCore { panels.lettersActions.modDown(Mods.SHIFT) }
+            onCore { panels.lettersActions.keyDown(Keys.A) }
+            assertEquals(1, repeating.size)
+            onCore { leave(Mods.SHIFT) }
+            assertEquals(0, repeating.size)
+            onCore { panels.lettersActions.keyUp(Keys.A) }
+        }
     }
 
     @Test
