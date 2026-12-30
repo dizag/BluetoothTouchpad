@@ -122,6 +122,20 @@ data class SkinConfig(
     val secondRadius: Float = 63f,
     val secondThickness: Float = 2f,
     val secondOpacity: Float = 0.95f,
+    /** How fast the ring of the second turns, in radians, and how fast it comes to that speed. */
+    val turnSpeed: Float = 0.35f,
+    val turnRate: Float = 5f,
+    /** The turn of the trace, in turns of the other ring; below 0 it goes the other way. */
+    val traceTurn: Float = -0.8f,
+    /**
+     * A new word is a loudness more than [wordJump] above the usual one, which follows the loudness by
+     * [usualRate]. It changes the direction of the rings, at most once in [turnPause] seconds. For one
+     * jump to change it only once, what is left of the greatest one after the pause must be less than
+     * [wordJump]: exp(-usualRate * turnPause), now 0.14.
+     */
+    val usualRate: Float = 4f,
+    val wordJump: Float = 0.2f,
+    val turnPause: Float = 0.5f,
     /** What is not reached yet: the circle under the arc and the lines of the seconds to come. */
     val trackThickness: Float = 1f,
     val trackOpacity: Float = 0.6f,

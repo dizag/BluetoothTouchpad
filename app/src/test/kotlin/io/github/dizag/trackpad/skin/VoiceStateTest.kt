@@ -131,4 +131,24 @@ class VoiceStateTest {
 
         assertEquals(1f, state.trace.heights.last())
     }
+
+    @Test
+    fun theRingsTurnWhileSomethingRecordsAndLoudSoundTurnsThemBack() {
+        state.step(FRAME)
+        assertEquals(0f, state.turn.turned)
+
+        val feed = open()
+        feed.speak(silent)
+        val turned = state.turn.turned
+        assertTrue(turned > 0f)
+
+        feed.speak(loud)
+        assertTrue(state.turn.turned < turned)
+
+        feed.closed()
+        repeat(120) { state.step(FRAME) }
+        val stopped = state.turn.turned
+        state.step(FRAME)
+        assertEquals(stopped, state.turn.turned, 1e-5f)
+    }
 }

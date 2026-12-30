@@ -67,6 +67,7 @@ panels do not refer to it.
 | `SkinSurface`, `SkinThreads`, `FrameLoop` | A surface under `TrackpadView`, drawn by a low-priority thread of its own, at most 60 frames a second, asleep while nothing moves |
 | `SkinLayer` | One thing drawn: the plate, the grid or the voice |
 | `VoicePart` | One part of the voice: the equaliser, the parts of the second or the trace of the voice so far. They show what `VoiceState` holds, which follows `LatestSound` |
+| `TurningPart` | Turns another part of the voice. It turns the two rings, by the angles that `VoiceTurn` works out from the loudness |
 
 - **No shared lock.** The paths write a value and wake the drawing thread; they never wait for a frame. The app's own
   code makes the screen's thread wait only as under “The one wait”. Android may draw the surface on the render thread that the app's views

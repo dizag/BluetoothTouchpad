@@ -4,6 +4,7 @@ package io.github.dizag.trackpad.skin
 class VoiceState(private val sound: LatestSound, config: SkinConfig) {
     val bands = VoiceBands(config)
     val trace = VoiceTrace(config)
+    val turn = VoiceTurn(config)
 
     /** How long the recording has been going on, by the clock; once it has ended, how long it was seen to. */
     var seconds = 0f
@@ -18,6 +19,7 @@ class VoiceState(private val sound: LatestSound, config: SkinConfig) {
         if (recorded != null) hear(recorded)
         bands.step(frameSeconds)
         trace.step(frameSeconds)
+        turn.step(bands.level, turning = recorded != null, frameSeconds)
     }
 
     /** The bars fall silent; the trace stays until there is a new recording to show. */

@@ -69,8 +69,8 @@ class Skin(
     private fun voice(shades: Shades, padInset: Float): VoiceLayer {
         val state = VoiceState(sound, config)
         val parts = listOf(
-            TraceRing(state, shades, config),
-            SecondRing(state, config),
+            TurningPart(TraceRing(state, shades, config)) { state.turn.traceTurned },
+            TurningPart(SecondRing(state, config)) { state.turn.turned },
             VoiceBars(state.bands, shades, config),
         )
         return VoiceLayer(state, parts, config, padInset)
