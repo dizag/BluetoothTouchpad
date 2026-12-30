@@ -42,10 +42,26 @@ class TouchedKeysTest {
     fun aFingerThatStaysRepeatsTheKeyUntilItIsLifted() {
         keys.press("a", a)
         assertEquals(taps(a, 1), sentIn(499))
-        // At 500 ms, and then 25 a second.
-        assertEquals(taps(a, 6), sentIn(202))
+        // At 500 ms, and then every 30 ms.
+        assertEquals(taps(a, 7), sentIn(202))
         keys.release("a")
         assertEquals(emptyList(), sentIn(2_000))
+    }
+
+    /** A thumb often rests on a letter for that long, and a letter too many is worse than a late one. */
+    @Test
+    fun onlyTheKeysThatMoveOrDeleteRepeatSooner() {
+        val soon = listOf(
+            Keys.UP_ARROW, Keys.DOWN_ARROW, Keys.LEFT_ARROW, Keys.RIGHT_ARROW, Keys.BACKSPACE, Keys.DELETE,
+        )
+        for (usage in soon + listOf(Keys.A, Keys.D0, Keys.SPACE, Keys.ENTER)) {
+            val stroke = KeyStroke(usage)
+            keys.press("k", stroke)
+            assertEquals(taps(stroke, 1), sentIn(299), "$usage")
+            assertEquals(taps(stroke, if (usage in soon) 1 else 0), sentIn(20), "$usage")
+            keys.release("k")
+            sentIn(100)
+        }
     }
 
     @Test

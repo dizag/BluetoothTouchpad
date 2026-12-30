@@ -3,6 +3,7 @@ package io.github.dizag.trackpad.core.panel
 import io.github.dizag.trackpad.core.Cancellable
 import io.github.dizag.trackpad.core.Scheduler
 import io.github.dizag.trackpad.core.hid.KeyStroke
+import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.output.HeldKeys
 
 /**
@@ -12,16 +13,16 @@ import io.github.dizag.trackpad.core.output.HeldKeys
 internal class KeyRepeat(
     private val held: HeldKeys,
     private val scheduler: Scheduler,
-    private val delayMs: Long = 500,
+    private val delayMs: (KeyStroke) -> Long = ::delayOf,
     /** Longer than the link takes for a key, so that no repeats pile up. */
-    private val intervalMs: Long = 40,
+    private val intervalMs: Long = 30,
 ) {
     private var next: Cancellable? = null
 
     /** [stroke] was just sent; it repeats from here until [stop], or until it is refused. */
     fun start(stroke: KeyStroke) {
         stop()
-        repeatAt(scheduler.nowMs() + delayMs, stroke)
+        repeatAt(scheduler.nowMs() + delayMs(stroke), stroke)
     }
 
     fun stop() {
@@ -35,3 +36,11 @@ internal class KeyRepeat(
         }
     }
 }
+
+/** The keys that are held on purpose, to go far or to delete much. */
+private val heldOnPurpose = setOf(
+    Keys.UP_ARROW, Keys.DOWN_ARROW, Keys.LEFT_ARROW, Keys.RIGHT_ARROW, Keys.BACKSPACE, Keys.DELETE,
+)
+
+/** A thumb often rests on any other key, and must not type it twice. */
+private fun delayOf(stroke: KeyStroke): Long = if (stroke.usage in heldOnPurpose) 300 else 500
