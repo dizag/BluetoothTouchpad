@@ -15,7 +15,8 @@ interface TtsEngine {
     /** The most characters that [speak] takes at once. */
     val longest: Int
 
-    fun voices(): List<OfferedVoice>
+    /** Null when the engine does not answer, which says nothing about its voices. */
+    fun voices(): List<OfferedVoice>?
 
     /** Says [text] after all that was given before; false if it is refused. News of it comes under [id]. */
     fun speak(text: String, voice: OfferedVoice, id: String): Boolean

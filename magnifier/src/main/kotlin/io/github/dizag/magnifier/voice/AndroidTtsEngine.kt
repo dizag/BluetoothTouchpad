@@ -12,8 +12,8 @@ class AndroidTtsEngine private constructor(private val tts: TextToSpeech) : TtsE
 
     override val longest: Int get() = TextToSpeech.getMaxSpeechInputLength()
 
-    override fun voices(): List<OfferedVoice> {
-        known = tts.voices.orEmpty().associateBy { it.name }
+    override fun voices(): List<OfferedVoice>? {
+        known = tts.voices?.associateBy { it.name } ?: return null
         return known.values.map { it.offered() }
     }
 

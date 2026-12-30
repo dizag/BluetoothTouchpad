@@ -7,7 +7,7 @@ import io.github.dizag.magnifier.core.text.ReadingLanguage
 interface PageReader {
     /**
      * [onResult] is called later, on the thread of the caller, for each part. Every read ends with exactly one last
-     * part or one failure, which may come after parts, unless it is cancelled. It may directly follow [cancel].
+     * part or one failure, which may come after parts, unless it is cancelled. A new read may directly follow [cancel].
      */
     fun read(onResult: (PageResult) -> Unit)
 

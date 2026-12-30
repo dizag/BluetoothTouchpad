@@ -241,7 +241,6 @@ class PhoneVoiceTest {
         assertEquals(1, engine.closes)
     }
 
-    /** One that died offers no voices and refuses every text; only a new one can speak. */
     @Test
     fun anEngineThatLetASpeechDownIsReplaced() {
         begin(BULGARIAN)
@@ -252,6 +251,87 @@ class PhoneVoiceTest {
         assertEquals(2, start.count)
         started(second)
         assertEquals(listOf("One."), second.texts)
+    }
+
+    /** A whole speech on an engine that died since the one before it; another engine is on its way. */
+    private fun beginOnADeadEngine(): Speech {
+        begin().stop()
+        started()
+        ends.clear()
+        engine.offers = null
+        return begin().also {
+            it.say("One.")
+            it.end()
+            main.runAll()
+        }
+    }
+
+    @Test
+    fun anEngineThatDoesNotAnswerIsReopenedForTheSameSpeech() {
+        beginOnADeadEngine()
+        assertEquals(emptyList(), ends)
+        assertEquals(1, engine.closes)
+        assertEquals(2, start.count)
+        val second = FakeEngine()
+        started(second)
+        assertEquals(listOf("One."), second.texts)
+        said(second.pieces[0])
+        assertEquals(listOf(FINISHED), ends)
+    }
+
+    @Test
+    fun aReopenedEngineThatDoesNotAnswerEitherFailsTheSpeech() {
+        beginOnADeadEngine()
+        val second = FakeEngine().apply { offers = null }
+        started(second)
+        assertEquals(listOf(FAILED), ends)
+        assertEquals(1, second.closes)
+        assertEquals(2, start.count)
+    }
+
+    @Test
+    fun anEngineThatCannotBeReopenedFailsTheSpeech() {
+        beginOnADeadEngine()
+        started(with = null)
+        assertEquals(listOf(FAILED), ends)
+        assertEquals(2, start.count)
+    }
+
+    @Test
+    fun eachSpeechMayReopenTheEngineOnce() {
+        beginOnADeadEngine()
+        val second = FakeEngine()
+        started(second)
+        second.offers = null
+        begin().say("Two.")
+        assertEquals(3, start.count)
+        val third = FakeEngine()
+        started(third)
+        assertEquals(listOf("Two."), third.texts)
+    }
+
+    @Test
+    fun stopWhileTheEngineIsReopenedKeepsItSilent() {
+        val speech = beginOnADeadEngine()
+        speech.stop()
+        val second = FakeEngine()
+        started(second)
+        assertEquals(listOf(STOPPED), ends)
+        assertEquals(emptyList(), second.texts)
+        begin().say("Two.")
+        assertEquals(listOf("Two."), second.texts)
+        assertEquals(2, start.count)
+    }
+
+    @Test
+    fun closeWhileTheEngineIsReopenedClosesItToo() {
+        beginOnADeadEngine()
+        voice.close()
+        val second = FakeEngine()
+        started(second)
+        assertEquals(1, second.closes)
+        assertEquals(emptyList(), second.texts)
+        assertEquals(listOf(STOPPED), ends)
     }
 
     @Test

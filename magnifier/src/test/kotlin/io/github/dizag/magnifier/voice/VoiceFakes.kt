@@ -13,7 +13,8 @@ fun offered(
 class FakeEngine(override val longest: Int = 100) : TtsEngine {
     data class Piece(val text: String, val voice: OfferedVoice, val id: String)
 
-    var offers = listOf(offered("english"), offered("french", language = "fr"))
+    /** Null is an engine that died. */
+    var offers: List<OfferedVoice>? = listOf(offered("english"), offered("french", language = "fr"))
     var refuses = false
     val pieces = mutableListOf<Piece>()
     var stops = 0
@@ -25,7 +26,7 @@ class FakeEngine(override val longest: Int = 100) : TtsEngine {
 
     val texts: List<String> get() = pieces.map { it.text }
 
-    override fun voices(): List<OfferedVoice> {
+    override fun voices(): List<OfferedVoice>? {
         checkOpen()
         timesAsked++
         return offers

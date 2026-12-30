@@ -9,8 +9,8 @@ import io.github.dizag.magnifier.core.text.ReadingLanguage
 /**
  * The voices of the phone, one speech at a time: a new one stops the one before it. All calls come on the thread of
  * [main]. [open] starts an engine on the first need and may answer on any thread: with the engine, or null when it does
- * not start, and then with each piece that is done. An engine that let a speech down is replaced at the next one, as
- * it may have died, or the person may have changed it.
+ * not start, and then with each piece that is done. An engine that does not answer is reopened once for the same
+ * speech. One that let a speech down is replaced at the next, as it may have died, or the person may have changed it.
  */
 class PhoneVoice(
     private val open: (onReady: (TtsEngine?) -> Unit, onDone: (id: String, ok: Boolean) -> Unit) -> Unit,
@@ -21,6 +21,9 @@ class PhoneVoice(
     private var isClosed = false
     private var speech: PhoneSpeech? = null
 
+    /** The engine was already reopened for this [speech]. */
+    private var isReopened = false
+
     /** Never used twice, so late news of an old piece is not taken for a new one. */
     private var pieces = 0
 
@@ -28,6 +31,7 @@ class PhoneVoice(
         speech?.stop()
         return PhoneSpeech(language, { "${pieces++}" }) { over(it, onEnd) }.also {
             speech = it
+            isReopened = false
             start(it)
         }
     }
@@ -42,9 +46,17 @@ class PhoneVoice(
         val ready = engine
         when {
             isClosed -> next.finish(SpeechEnd.NO_ENGINE)
-            ready != null -> next.start(ready)
+            ready != null -> startOn(ready, next)
             !isOpening -> openEngine()
         }
+    }
+
+    private fun startOn(ready: TtsEngine, next: PhoneSpeech) {
+        if (next.start(ready)) return
+        closeEngine()
+        if (isReopened) return next.finish(SpeechEnd.FAILED)
+        isReopened = true
+        openEngine()
     }
 
     private fun openEngine() {
@@ -60,8 +72,8 @@ class PhoneVoice(
         engine = ready
         when {
             isClosed -> closeEngine()
-            ready == null -> speech?.finish(SpeechEnd.NO_ENGINE)
-            else -> speech?.start(ready)
+            ready == null -> speech?.finish(if (isReopened) SpeechEnd.FAILED else SpeechEnd.NO_ENGINE)
+            else -> speech?.let { startOn(ready, it) }
         }
     }
 

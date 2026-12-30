@@ -23,12 +23,15 @@ internal class PhoneSpeech(
     private var isWhole = false
     private var isOver = false
 
-    /** The engine is ready. Its voices are asked for each time: the person may have just installed one. */
-    fun start(engine: TtsEngine) {
-        val voice = VoiceChoice.best(engine.voices(), language) ?: return finish(SpeechEnd.NO_VOICE)
-        val ready = Reader(engine, voice).also { reader = it }
-        early.forEach { speak(it, ready) }
-        finishIfAllIsSaid()
+    /**
+     * The engine is ready. Its voices are asked for each time: the person may have just installed one. False when the
+     * engine does not answer; the speech is then as before and can start on another.
+     */
+    fun start(engine: TtsEngine): Boolean {
+        val voices = engine.voices() ?: return false
+        val voice = VoiceChoice.best(voices, language)
+        if (voice == null) finish(SpeechEnd.NO_VOICE) else startWith(Reader(engine, voice))
+        return true
     }
 
     /** The engine is done with the piece [id], which may be of an earlier speech. */
@@ -57,6 +60,12 @@ internal class PhoneSpeech(
         if (isOver) return
         reader?.engine?.stop()
         finish(SpeechEnd.STOPPED)
+    }
+
+    private fun startWith(ready: Reader) {
+        reader = ready
+        early.forEach { speak(it, ready) }
+        finishIfAllIsSaid()
     }
 
     private fun speak(text: String, with: Reader) {
