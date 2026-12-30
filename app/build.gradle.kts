@@ -20,8 +20,8 @@ android {
         applicationId = "io.github.dizag.trackpad"
         minSdk = 29
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.4"
+        versionCode = 5
+        versionName = "0.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += "arm64-v8a" }
     }
@@ -52,9 +52,41 @@ kotlin {
     jvmToolchain(21)
 }
 
-// Compiled against the same versions of the libraries that go into the APK.
+/** Puts the notice and the licence texts of the repository among the assets, so that the APK carries them. */
+abstract class CollectLicenses : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val notice: RegularFileProperty
+
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val texts: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val assets: DirectoryProperty
+
+    @get:Inject
+    abstract val files: FileSystemOperations
+
+    @TaskAction
+    fun collect() {
+        files.sync {
+            from(notice)
+            from(texts) { into("licenses") }
+            into(assets)
+        }
+    }
+}
+
+val collectLicenses = tasks.register<CollectLicenses>("collectLicenses") {
+    notice = rootProject.layout.projectDirectory.file("NOTICE.md")
+    texts = rootProject.layout.projectDirectory.dir("licenses")
+}
+
 androidComponents {
     onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(collectLicenses, CollectLicenses::assets)
+        // Compiled against the same versions of the libraries that go into the APK.
         variant.components.forEach { it.compileConfiguration.shouldResolveConsistentlyWith(variant.runtimeConfiguration) }
     }
 }

@@ -23,11 +23,10 @@ have turned off the Bluetooth role the app needs. In that case the app says so o
 1. On the phone, open the [releases](https://github.com/dizag/BluetoothTouchpad/releases) and download the
    `.apk` file from the newest one.
 2. Open the downloaded file. If Android asks, allow the browser to install apps.
-3. Press “Install” and open “LoudTouch”. The file is over 200 MB, because speech recognition is inside.
-   Version 0.4 is still called “Touchpad” on the phone.
+3. Press “Install” and open “LoudTouch”. The file is about 336 MB, because everything that recognises
+   speech and print is inside.
 
-Version 0.4 has no [LoudLens](#loudlens). For now it is only in an app [built from the source](#building-from-source).
-Such an app is larger: the release APK is about 333 MB (unsigned), the debug APK about 336 MB.
+Up to version 0.4 the app was called “Touchpad” and had no [LoudLens](#loudlens).
 
 A newer version is installed over the old one in the same way, and the settings are kept. If Android refuses because of
 a different signature, the installed version was built on another computer: it has to be removed first, and the
@@ -216,8 +215,7 @@ keyboard” setting. The same switch is also in “Test text”. In the new phon
 
 ## LoudLens
 
-**Not in the published version 0.4 yet.** Not all of it has been tried on a phone: see
-[Where the project stands](#where-the-project-stands).
+New in version 0.5. Not all of it has been tried on a phone: see [Where the project stands](#where-the-project-stands).
 
 LoudLens reads a printed page aloud, above all a cooking recipe. The “LoudLens” button is beside the “←→”, “123” and
 “ABC” buttons. It opens the camera on the whole screen; the arrow in the top corner, or “Back” of the phone, returns to
@@ -319,4 +317,5 @@ Measuring speed: [docs/latency.md](docs/latency.md).
 
 ## Licences of the embedded parts
 
-They are listed in [NOTICE.md](NOTICE.md), together with what has not yet been verified about them.
+They are listed in [NOTICE.md](NOTICE.md), together with what has not yet been verified about them. The notice and the
+licence texts in [licenses](licenses) are also inside the APK.

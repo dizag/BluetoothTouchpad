@@ -295,7 +295,7 @@ Open checks: none of them has been tried on a phone.
 
 ## The look of the trackpad
 
-Open checks: nothing of this has been run on a phone. The background and the voice are chosen in “Look”. Delay is in [latency.md](latency.md).
+The look has been used on the Pixel 10 Pro XL, but these checks have not been done one by one. The background and the voice are chosen in “Look”. Delay is in [latency.md](latency.md).
 
 | Check | Expected | Result |
 |---|---|---|
@@ -321,3 +321,18 @@ Open checks: nothing of this has been run on a phone. The background and the voi
 | A first start, with nothing chosen in “Look” | Hexagons, and the voice shown while talking. A choice made before an update stays. | Open |
 | Both settings off | The trackpad looks as before. | Open |
 | Battery over the same length of use, with the skin off and on (Pixel 10 Pro XL; Moto G100 when at hand) | The difference is written down. | Open |
+
+## LoudLens
+
+LoudLens has been opened from the trackpad on the Pixel 10 Pro XL and left with its arrow. The checks below are open.
+
+| Check | Expected | Result |
+|---|---|---|
+| A printed recipe in Bulgarian, English and French, upright and sideways | The lines are read in order, with the amounts and units right. | Open |
+| Enlarging the photo with two fingers | It grows under the fingers and stays sharp enough to read. | Open |
+| Stop while it is reading | The voice stops within about 3 seconds. | Open |
+| Sending the page to a computer: letters, numbers and fractions | The computer gets the same text, with nothing repeated or lost. | Open |
+| Moving the cursor right after returning to the trackpad | It moves at once; the connection stayed. | Open |
+| Dictation after a page has been read, and the other way round | Both work without the app closing. | Open |
+| Torch, largest font, TalkBack | The torch lights the page; every button is whole and has a name. | Open |
+| A call or pulled-out headphones while reading | Nothing is read aloud over the call. | Open |

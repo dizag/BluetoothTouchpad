@@ -178,12 +178,12 @@ and the computer, and then fixed.
 - Tried on one phone (Pixel 10 Pro XL) with one Mac. Windows, Linux and older Android versions are untested.
 - The renewal in `FreshLinkRadio` is covered by tests but has not yet been seen to run on a phone.
 - The Android Bluetooth adapter, the wiring in `App.kt` and most of the views have no automatic tests without a phone.
-- The same holds for the skin's surface and drawing. The skin has not yet been run on a phone, so its delay, frame rate
-  and battery use are not known.
+- The same holds for the skin's surface and drawing. The skin runs on the Pixel, but its delay, frame rate and battery use
+  have not been measured.
 - The small computer profiles are read and written on the core thread.
 - LoudLens was a separate app first: its automated tests with made pages passed on the Pixel, and the app opened.
   Reading a real printed page, sound from the speaker, the torch, memory while reading and enlarging the photo are not
   confirmed.
-- LoudLens inside this app has not yet been run on a phone. Whether dictation and reading fit in memory together, and
+- LoudLens inside this app opens on the Pixel and returns to the trackpad. Whether dictation and reading fit in memory together, and
   whether the two native libraries live in one process, is not known. Sending a page has not been tried on a computer.
 - A fresh copy builds `shared`, `core` and `magnifier-core` only; `magnifier` and `app` need the files described in the [README](../README.md#building-from-source).
