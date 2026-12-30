@@ -49,8 +49,8 @@ The app is in English until you choose another language: the gear at the top →
 Early version. It has been used on a Pixel 10 Pro XL with a Mac: pairing, cursor, scrolling, settings and dictation in
 Bulgarian work. The other gestures and the panels have not yet been checked one by one.
 
-**Not yet tried:** Moto G100, phones with Android 10 or 11, computers with Windows and Linux, and on any phone the
-trackpad backgrounds and the voice from “Look”.
+**Not yet tried:** Moto G100, phones with Android 10 or 11, computers with Windows and Linux. The trackpad
+backgrounds and the voice from “Look” have not been tried on any phone.
 
 Details: [checks on the phone](docs/device-check.md) and [acceptance sheet](docs/acceptance.md).
 

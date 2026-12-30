@@ -251,4 +251,4 @@ Open checks: nothing of this has been run on a phone. The background and the voi
 | Animations switched off in the system, then back to the app; then on again | The plain background; after switching animations on and returning, the chosen one. | Open |
 | Leaving the app while the background moves, and returning | No freeze or crash; the background works on return. | Open |
 | Both settings off (the default) | The trackpad looks as before. | Open |
-
+| Battery over the same length of use, with the skin off and on (Pixel 10 Pro XL; Moto G100 when at hand) | The difference is written down. | Open |

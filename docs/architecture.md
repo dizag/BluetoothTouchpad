@@ -29,6 +29,7 @@ flowchart LR
     ST --> T
     UI -.-> SK
     MIC -.-> SK
+    ST -.-> SK
 ```
 
 - `core` holds the main logic: what a touch on the pad means, what a text becomes, what is sent and when. It uses no
@@ -57,21 +58,27 @@ listens to both paths and is part of neither. `core`, the Bluetooth code and the
 
 | Part | What it does |
 |---|---|
+| `Skin` | Puts the parts together. `App.kt` wraps the touch input and the microphone source with it, and `MainActivity` hosts the surface |
 | `WatchedTouchInput` | Decorates `TouchInput`: passes the touch on first, then leaves the newest finger position in `LatestTouch` |
 | `WatchedPcmSource` | Decorates `PcmSource`: gives the recorder its sound unchanged and leaves a copy of the newest piece in `LatestSound`, in memory |
 | `SkinLooks` | Decides what to show from the settings, battery saver, system animations and earlier failures |
 | `SkinSurface`, `SkinThreads`, `FrameLoop` | A surface under `TrackpadView`, drawn by a low-priority thread of its own, at most 60 frames a second, asleep while nothing moves |
 | `SkinLayer` | One thing drawn: the plate, the grid or the voice |
 
-- **No shared lock.** The paths write a value and wake the drawing thread. A slow or hung frame delays only the skin.
+- **No shared lock.** The paths write a value and wake the drawing thread; they never wait for a frame. The screen's
+  thread waits only as under “The one wait”. Android may draw the surface on the render thread that the app's views
+  share; whether drawing the skin slows the views through it is not measured yet.
 - **Off.** With the plain background and the voice off, which is the default, and also in battery saver or with system
   animations off, there is no skin thread, no surface and no copy of the sound. The touch decorator stays and does a
   few operations per touch.
-- **Errors.** The first error turns the skin off until the app's process starts again. Only its kind is logged, and the
-  trackpad and the dictation go on.
-- **The one wait.** When the surface goes away (leaving the app, turning the phone),
-  drawing on it must have stopped. The screen's thread waits for the frame in progress, and the app's own wait is at
-  most 250 ms.
+- **On.** It costs one more thread and a surface, and a copy of each piece of sound of a recording made with the voice
+  on. Processor, graphics and battery use are not measured.
+- **Errors.** The first error while the drawing thread is started, prepares or draws, or inside the two decorators, turns
+  the skin off until the app's process starts again. Only its kind is logged, and the trackpad and the dictation go on.
+  The skin's other code on the screen's thread is not guarded this way.
+- **The one wait.** When the surface goes away (leaving the app, turning the phone, or the skin going off, as in battery
+  saver), drawing on it must have stopped. The screen's thread waits for the frame in progress, and the app's own wait
+  is at most 250 ms.
 
 ## Decisions and what they cost
 
