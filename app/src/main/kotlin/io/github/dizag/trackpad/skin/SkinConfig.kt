@@ -35,8 +35,8 @@ data class SkinConfig(
     /** Frequencies of the first and the last band, in Hz. */
     val lowestFrequency: Float = 100f,
     val highestFrequency: Float = 6000f,
-    /** A band listens for tones at most this far apart, in Hz. The window hears one this far from a tone half as strong. */
-    val toneSpacing: Float = 100f,
+    /** A band listens for tones at most this far apart, in Hz. A tone half this far from a probed one is still heard nearly in full: about 1.4 dB less. */
+    val toneSpacing: Float = 50f,
     /** Loudness that gives no height and full height, in dB of full scale. To be set on the phone. */
     val floorDb: Float = -65f,
     val ceilingDb: Float = -20f,
