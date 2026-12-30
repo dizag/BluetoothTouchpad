@@ -29,7 +29,7 @@ class StickyModsTest {
     private val mods = StickyMods(output, { profile.wordModInForce() }, { changes.add(it) })
     private val keys = PanelKeys(output, { profile }, onCaretMoved = {}, onTyped = {})
     private val typist = Typist(
-        UnlatchingKeyOut(output, mods),
+        LetGoFirstKeyOut(output, mods),
         { profile },
         { _, _ -> },
         { false },
@@ -131,15 +131,26 @@ class StickyModsTest {
     fun onChangeOnlyWhenTheLitSetChanges() {
         press(PanelMod.SHIFT)
         press(PanelMod.SHIFT)
+        mods.letGo()
         mods.clear()
         assertEquals(listOf(setOf(PanelMod.SHIFT), emptySet()), changes)
     }
 
     @Test
-    fun clearTurnsEverythingOff() {
+    fun clearForgetsWhatTheOutputHasLetGoOf() {
+        press(PanelMod.SHIFT)
+        output.letGo()
+        mods.clear()
+        assertEquals(emptySet(), lit)
+        run()
+        assertEquals(listOf(Keyboard(Mods.SHIFT, 0), Keyboard(0, 0)), sent())
+    }
+
+    @Test
+    fun letGoTurnsEverythingOff() {
         press(PanelMod.SHIFT)
         press(PanelMod.WORD)
-        mods.clear()
+        mods.letGo()
         run()
         assertEquals(emptySet(), lit)
         assertEquals(Keyboard(0, 0), last())

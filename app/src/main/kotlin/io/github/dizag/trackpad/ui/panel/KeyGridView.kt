@@ -60,7 +60,7 @@ class KeyGridView(context: Context, attrs: AttributeSet?) : ViewGroup(context, a
         keys[id]?.text = label
     }
 
-    private fun add(spec: KeySpec) = (if (spec.toggle) CheckedTextView(context) else TextView(context)).also {
+    private fun add(spec: KeySpec) = keyView(spec.toggle).also {
         it.text = spec.label
         it.contentDescription = spec.description
         it.gravity = Gravity.CENTER
@@ -71,6 +71,10 @@ class KeyGridView(context: Context, attrs: AttributeSet?) : ViewGroup(context, a
         it.setOnClickListener { fingers?.click(spec.id) }
         addView(it)
     }
+
+    /** A toggle takes the style of plain text too: its own would write at the side of the key. */
+    private fun keyView(toggle: Boolean): TextView =
+        if (toggle) CheckedTextView(context, null, android.R.attr.textViewStyle) else TextView(context)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)

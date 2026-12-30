@@ -1,15 +1,16 @@
 package io.github.dizag.trackpad
 
 import io.github.dizag.trackpad.core.output.HeldKeys
+import io.github.dizag.trackpad.core.output.HeldKeysWhileConnected
 import io.github.dizag.trackpad.core.output.KeyOut
 import io.github.dizag.trackpad.core.panel.ClipboardCommand
 import io.github.dizag.trackpad.core.panel.ClipboardKeys
+import io.github.dizag.trackpad.core.panel.LetGoFirstKeyOut
 import io.github.dizag.trackpad.core.panel.PanelInput
 import io.github.dizag.trackpad.core.panel.PanelKey
 import io.github.dizag.trackpad.core.panel.PanelKeys
 import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.core.panel.StickyMods
-import io.github.dizag.trackpad.core.panel.UnlatchingKeyOut
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.wordModInForce
 import io.github.dizag.trackpad.ui.panel.PanelActions
@@ -21,6 +22,8 @@ import io.github.dizag.trackpad.ui.panel.PanelActions
 class Panels(
     queue: TaskQueue,
     held: HeldKeys,
+    /** Whether there is a computer to press anything on. */
+    connected: () -> Boolean,
     profile: () -> ComputerProfile,
     onCaretMoved: () -> Unit,
     onTyped: () -> Unit,
@@ -29,9 +32,18 @@ class Panels(
     /** A key or a modifier was pressed, and the press was taken. */
     onPressed: () -> Unit,
 ) {
-    private val mods = StickyMods(held, { profile().wordModInForce() }, onLit)
-    private val keys = PanelKeys(held, profile, onCaretMoved, onTyped)
-    private val clipboard = ClipboardKeys(held, mods, { profile().os }, onCaretMoved)
+    private val whileConnected = HeldKeysWhileConnected(held, connected)
+    private val mods = StickyMods(whileConnected, { profile().wordModInForce() }, onLit)
+    private val keys = PanelKeys(whileConnected, profile, onCaretMoved, onTyped)
+    private val clipboard = ClipboardKeys(
+        whileConnected,
+        hold = {
+            keys.letGo()
+            mods.letGo()
+        },
+        os = { profile().os },
+        onCaretMoved,
+    )
     private val onCore: PanelActions = OnCore(keys, mods, clipboard, leave, onPressed)
 
     /** For the session. */
@@ -47,7 +59,7 @@ class Panels(
     fun wordModChanged() = mods.wordModChanged()
 
     /** [out] for typing that no modifier that is on gets into. */
-    fun typingOut(out: KeyOut): KeyOut = UnlatchingKeyOut(out, mods)
+    fun typingOut(out: KeyOut): KeyOut = LetGoFirstKeyOut(out, mods)
 
     private class OnCore(
         private val keys: PanelKeys,

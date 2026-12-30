@@ -47,6 +47,21 @@ class PanelKeysTest {
     }
 
     @Test
+    fun letGoReleasesWhatIsUnderAFingerAndTheLiftThenDoesNothing() {
+        keys.press(PanelKey.LEFT)
+        keys.press(PanelKey.N1)
+        run()
+        link.sent.clear()
+        keys.letGo()
+        run()
+        assertEquals(listOf(Keyboard(0, Keys.D1), Keyboard(0, 0)), sent())
+        keys.release(PanelKey.LEFT)
+        keys.release(PanelKey.N1)
+        run()
+        assertEquals(2, link.sent.size)
+    }
+
+    @Test
     fun arrowsAndEditingKeys() {
         assertEquals(
             listOf(0x52, 0x51, 0x50, 0x4F, 0x28, 0x2A),

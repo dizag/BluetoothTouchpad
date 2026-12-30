@@ -3,10 +3,12 @@ package io.github.dizag.trackpad.core.panel
 import io.github.dizag.trackpad.core.FakeScheduler
 import io.github.dizag.trackpad.core.hid.FakeLink
 import io.github.dizag.trackpad.core.hid.HidReport.Keyboard
+import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.output.Output
+import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,7 +25,12 @@ class ClipboardKeysTest {
 
     /** The word button sends what no system uses for copying, as a user may choose. */
     private val mods = StickyMods(output, { Mods.ALT }) { lit = it }
-    private val clipboard = ClipboardKeys(output, mods, { os }, onCaretMoved = { caretMoves++ })
+    private val keys = PanelKeys(output, { ComputerProfile(HostId("01"), "PC", os) }, onCaretMoved = {}, onTyped = {})
+    private val hold = PanelHold {
+        keys.letGo()
+        mods.letGo()
+    }
+    private val clipboard = ClipboardKeys(output, hold, { os }, onCaretMoved = { caretMoves++ })
 
     private fun sentBy(c: ClipboardCommand): List<Keyboard> {
         link.sent.clear()
@@ -57,6 +64,21 @@ class ClipboardKeysTest {
             )
             assertEquals(emptySet(), lit)
         }
+    }
+
+    @Test
+    fun anArrowUnderAnotherFingerGoesUpFirstThenShiftThenTheShortcut() {
+        mods.toggle(PanelMod.SHIFT)
+        keys.press(PanelKey.LEFT)
+        sched.advanceBy(100)
+        assertEquals(
+            listOf(Keyboard(Mods.SHIFT, 0), Keyboard(0, 0), Keyboard(Mods.GUI, Keys.C), Keyboard(0, 0)),
+            sentBy(ClipboardCommand.COPY),
+        )
+        link.sent.clear()
+        keys.release(PanelKey.LEFT)
+        sched.advanceBy(100)
+        assertTrue(link.sent.isEmpty())
     }
 
     @Test

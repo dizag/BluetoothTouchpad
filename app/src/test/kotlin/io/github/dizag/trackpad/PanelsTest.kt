@@ -33,10 +33,12 @@ class PanelsTest {
     private var presses = 0
     private var lit = emptySet<PanelMod>()
     private var os = HostOs.WINDOWS
+    private var connected = true
     private val panels = Panels(
         queue,
         held,
-        { ComputerProfile(HostId("01"), "PC", os) },
+        connected = { connected },
+        profile = { ComputerProfile(HostId("01"), "PC", os) },
         onCaretMoved = { heard.add("caret") },
         onTyped = { heard.add("typed") },
         leave = { heard.add("leave") },
@@ -118,6 +120,60 @@ class PanelsTest {
         assertEquals(0, presses)
         assertEquals(emptySet(), lit)
         assertEquals(emptyList<String>(), heard)
+    }
+
+    /** Everything the two panels can press, one after another. */
+    private fun pressEverything() {
+        onCore { panels.actions.keyDown(PanelKey.LEFT) }
+        onCore { panels.actions.keyDown(PanelKey.N1) }
+        onCore { panels.actions.clipboard(ClipboardCommand.COPY) }
+        onCore { panels.actions.clipboard(ClipboardCommand.PASTE) }
+        pressShift()
+    }
+
+    @Test
+    fun withNoComputerEveryPressIsRefused() {
+        connected = false
+        pressEverything()
+        assertEquals(emptyList<String>(), sent)
+        assertEquals(emptyList<String>(), heard)
+        assertEquals(emptySet(), lit)
+        assertEquals(0, presses)
+        connected = true
+        pressEverything()
+        assertEquals(listOf("caret", "typed", "caret"), heard)
+        assertEquals(setOf(PanelMod.SHIFT), lit)
+        assertEquals(5, presses)
+    }
+
+    @Test
+    fun whatIsDownIsStillLetGoOfWithNoComputer() {
+        pressShift()
+        onCore { panels.actions.keyDown(PanelKey.UP) }
+        connected = false
+        sent.clear()
+        onCore { panels.actions.keyUp(PanelKey.UP) }
+        pressShift()
+        assertEquals(listOf("key ${Keys.UP_ARROW} false", "mod ${Mods.SHIFT} false"), sent)
+        assertEquals(emptySet(), lit)
+    }
+
+    @Test
+    fun copyingLetsGoOfTheArrowUnderAnotherFingerThenOfShift() {
+        pressShift()
+        onCore { panels.actions.keyDown(PanelKey.LEFT) }
+        sent.clear()
+        onCore { panels.actions.clipboard(ClipboardCommand.COPY) }
+        onCore { panels.actions.keyUp(PanelKey.LEFT) }
+        assertEquals(
+            listOf(
+                "key ${Keys.LEFT_ARROW} false",
+                "mod ${Mods.SHIFT} false",
+                "key ${Keys.C} true",
+                "key ${Keys.C} false",
+            ),
+            sent,
+        )
     }
 
     @Test

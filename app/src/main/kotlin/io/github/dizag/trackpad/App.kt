@@ -157,7 +157,8 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
         Panels(
             core,
             output,
-            computer::profile,
+            connected = ::isConnected,
+            profile = computer::profile,
             onCaretMoved = { caret.caretMoved() },
             onTyped = {
                 typist.caretMoved()
@@ -172,7 +173,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     private val probeRun by lazy {
         ProbeRun(
             LayoutProbe(panels.typingOut(output), capsLock::isOn) { computer.profile().switch },
-            connected = { computer.connectedHost != null },
+            connected = ::isConnected,
             dictating = { !typist.isIdle },
             caret = caret,
             onState = probeState::set,
@@ -278,6 +279,9 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     override fun skinScene(look: SkinLook): SkinScene = skin.skinScene(look)
 
     override fun retryLink() = link.start()
+
+    /** Core thread only. */
+    private fun isConnected() = computer.connectedHost != null
 
     private fun hide() {
         appHidden.hidden()

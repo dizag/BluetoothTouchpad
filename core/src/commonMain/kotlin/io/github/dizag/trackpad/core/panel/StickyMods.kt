@@ -14,7 +14,7 @@ class StickyMods(
     private val held: HeldKeys,
     private val wordMod: () -> Int,
     private val onChange: (Set<PanelMod>) -> Unit,
-) : PanelInput {
+) : PanelInput, PanelHold {
     /** The modifiers that are on, each with the bit that is down on the computer. */
     private val on = mutableMapOf<PanelMod, Int>()
 
@@ -25,7 +25,7 @@ class StickyMods(
             return true
         }
         val bit = if (m == PanelMod.SHIFT) Mods.SHIFT else wordMod()
-        // Refused while a text is typed; then it is not on for the user either.
+        // Refused while a text is typed or with no computer; then it is not on for the user either.
         if (!held.mod(bit, true)) return false
         on[m] = bit
         changed()
@@ -40,9 +40,13 @@ class StickyMods(
 
     override fun clear() {
         if (on.isEmpty()) return
-        on.values.forEach { held.mod(it, false) }
         on.clear()
         changed()
+    }
+
+    override fun letGo() {
+        on.values.forEach { held.mod(it, false) }
+        clear()
     }
 
     private fun turnOff(m: PanelMod) {

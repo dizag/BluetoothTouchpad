@@ -10,20 +10,21 @@ enum class ClipboardCommand { COPY, PASTE }
 
 /**
  * Copying and pasting with the computer's own keys, pressed and let go at once, so that a finger
- * that stays does not repeat them. [modifiers] are turned off first: with Shift the keys would mean
- * something else. [onCaretMoved] hears of pasting, which changes the text there.
+ * that stays does not repeat them. [hold] is let go of first: with Shift the keys would mean
+ * something else, and an arrow still down would go on moving the caret. [onCaretMoved] hears of
+ * pasting, which changes the text there.
  */
 class ClipboardKeys(
     private val held: HeldKeys,
-    private val modifiers: PanelInput,
+    private val hold: PanelHold,
     private val os: () -> HostOs,
     private val onCaretMoved: () -> Unit,
 ) {
     /** Returns whether the press was taken. */
     fun press(c: ClipboardCommand): Boolean {
-        modifiers.clear()
+        hold.letGo()
         val stroke = strokeOf(c)
-        // Refused while a text is typed, as every key of the panels.
+        // Refused when every key of the panels is.
         if (!held.key(stroke.usage, true, stroke.mods)) return false
         held.key(stroke.usage, false)
         if (c == ClipboardCommand.PASTE) onCaretMoved()
