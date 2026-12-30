@@ -11,6 +11,11 @@ import io.github.dizag.trackpad.core.profile.Language
 /** How a text went; [skipped] are the characters the layout has no key for. */
 data class TypeResult(val completed: Boolean, val skipped: String)
 
+/** Puts a text on the computer; onDone is called once, maybe before type returns. */
+fun interface TextTyping {
+    fun type(text: String, language: Language, onDone: (TypeResult) -> Unit)
+}
+
 /** Types text on the computer, one batch at a time, and takes the last one back. */
 class Typist(
     private val out: KeyOut,
@@ -18,7 +23,7 @@ class Typist(
     private val saveLanguage: (HostId, Language) -> Unit,
     capsLock: () -> Boolean,
     newLine: () -> KeyStroke,
-) : CaretListener {
+) : TextTyping, CaretListener {
     private val planner = TypingPlanner(capsLock, newLine)
     private val turns = Turns()
     private val last = LastDictation()
@@ -26,7 +31,7 @@ class Typist(
     /** False while a text is typed or taken back, or waits for that. */
     val isIdle: Boolean get() = turns.isIdle
 
-    fun type(text: String, language: Language, onDone: (TypeResult) -> Unit) = turns.add(
+    override fun type(text: String, language: Language, onDone: (TypeResult) -> Unit) = turns.add(
         Turn(
             start = { over -> send(text, language, profile(), erase = 0, over, onDone) },
             drop = { onDone(TypeResult(completed = false, skipped = "")) },

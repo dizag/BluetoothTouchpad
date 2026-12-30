@@ -48,6 +48,11 @@ object Layouts {
                 '.' to KeyStroke(Keys.EQUAL),
                 '?' to shift(Keys.D2),
                 ':' to shift(Keys.D7),
+                '=' to shift(Keys.D6),
+                '+' to shift(Keys.D3),
+                '"' to shift(Keys.D4),
+                '/' to shift(Keys.D8),
+                '№' to shift(Keys.D0),
             ),
     )
 
@@ -72,12 +77,28 @@ object Layouts {
             row(BOTTOM, "зжцвбнм,./"),
     )
 
-    /** Digits, space and "!" are where they are on every layout. */
+    /** Digits, space, "!", "-" and "%" are where they are on every layout. */
     private fun common(): Map<Char, KeyStroke> =
-        row(DIGITS, "1234567890") + (' ' to KeyStroke(Keys.SPACE)) + ('!' to shift(Keys.D1))
+        row(DIGITS, "1234567890") + mapOf(
+            ' ' to KeyStroke(Keys.SPACE),
+            '!' to shift(Keys.D1),
+            '-' to KeyStroke(Keys.MINUS),
+            '%' to shift(Keys.D5),
+        )
 
-    private fun phoneticMarks(): Map<Char, KeyStroke> =
-        mapOf('?' to shift(Keys.SLASH), ':' to shift(Keys.SEMICOLON))
+    // "/" is in the bottom row of both.
+    private fun phoneticMarks(): Map<Char, KeyStroke> = mapOf(
+        '?' to shift(Keys.SLASH),
+        ':' to shift(Keys.SEMICOLON),
+        '=' to KeyStroke(Keys.EQUAL),
+        '+' to shift(Keys.EQUAL),
+        '"' to shift(Keys.APOSTROPHE),
+        '№' to shift(Keys.D3),
+        '$' to shift(Keys.D4),
+        '*' to shift(Keys.D8),
+        '(' to shift(Keys.D9),
+        ')' to shift(Keys.D0),
+    )
 
     /** [chars] are what [keys] type, left to right; a capital letter is Shift and the same key. */
     private fun row(keys: List<Int>, chars: String): Map<Char, KeyStroke> = buildMap {
