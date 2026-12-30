@@ -72,6 +72,14 @@
     <string name="new_line">Nouvelle ligne</string>
     <string name="new_line_enter_note">peut envoyer le message dans une discussion</string>
 
+    <string name="settings_look">Apparence</string>
+    <string name="background">Fond du pavé tactile</string>
+    <string name="background_plain">Uni</string>
+    <string name="background_hexagons">Hexagones</string>
+    <string name="background_triangles">Triangles</string>
+    <string name="show_voice">Afficher la voix pendant la dictée</string>
+    <string name="look_note">Désactivé en économie de batterie et sans animations système</string>
+
     <string name="settings_language">Langue / Language</string>
     <string name="app_language">Langue de l’application</string>
 

@@ -72,6 +72,14 @@
     <string name="new_line">Нов ред</string>
     <string name="new_line_enter_note">в чат може да изпрати съобщението</string>
 
+    <string name="settings_look">Изглед</string>
+    <string name="background">Фон на тъчпада</string>
+    <string name="background_plain">Обикновен</string>
+    <string name="background_hexagons">Шестоъгълници</string>
+    <string name="background_triangles">Триъгълници</string>
+    <string name="show_voice">Показвай гласа, докато говоря</string>
+    <string name="look_note">Изключва се при пестене на батерията и при спрени анимации в системата</string>
+
     <string name="settings_language">Език / Language</string>
     <string name="app_language">Език на приложението</string>
 

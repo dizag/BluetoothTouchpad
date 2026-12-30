@@ -55,9 +55,11 @@ import io.github.dizag.trackpad.core.typing.LayoutProbe
 import io.github.dizag.trackpad.core.typing.ProbeRun
 import io.github.dizag.trackpad.core.typing.ProbeState
 import io.github.dizag.trackpad.core.typing.Typist
+import io.github.dizag.trackpad.skin.SkinSettingsStore
 import io.github.dizag.trackpad.storage.JsonProfileStore
 import io.github.dizag.trackpad.storage.PreferencesLanguageStore
 import io.github.dizag.trackpad.storage.PreferencesSettingsStore
+import io.github.dizag.trackpad.storage.PreferencesSkinSettingsStore
 import io.github.dizag.trackpad.ui.AnswersFromSettings
 import io.github.dizag.trackpad.ui.DictationHost
 import io.github.dizag.trackpad.ui.DictationStatus
@@ -213,6 +215,9 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
 
     override val settingsStore: SettingsStore by lazy {
         PreferencesSettingsStore { getSharedPreferences("settings", MODE_PRIVATE) }
+    }
+    override val skinSettingsStore: SkinSettingsStore by lazy {
+        PreferencesSkinSettingsStore { getSharedPreferences("skin", MODE_PRIVATE) }
     }
     override val languageStore: LanguageStore by lazy {
         PreferencesLanguageStore { getSharedPreferences("language", MODE_PRIVATE) }

@@ -7,13 +7,14 @@ import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.settings.SettingsStore
+import io.github.dizag.trackpad.skin.SkinSettingsHost
 import io.github.dizag.trackpad.ui.LanguageHost
 import io.github.dizag.trackpad.ui.Observed
 import io.github.dizag.trackpad.ui.PairingHost
 import io.github.dizag.trackpad.ui.Refreshed
 
 /** What the settings screens need from the application; each screen gets only its part. */
-interface SettingsHost : LanguageHost, PairingHost {
+interface SettingsHost : LanguageHost, PairingHost, SkinSettingsHost {
     val settingsStore: SettingsStore
     val computers: Observed<List<ComputerProfile>?>
     val pairedComputers: Refreshed<List<PairedComputer>>

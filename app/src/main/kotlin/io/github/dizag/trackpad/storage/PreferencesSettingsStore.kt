@@ -36,28 +36,22 @@ class PreferencesSettingsStore(private val preferences: () -> SharedPreferences)
     }
 
     private fun read(): Settings {
+        val file = preferences()
         val default = Settings()
         return Settings(
-            cursorSpeed = stored(default.cursorSpeed) { getFloat(CURSOR_SPEED, it) },
-            cursorAcceleration = stored(default.cursorAcceleration) { getFloat(CURSOR_ACCELERATION, it) },
-            swipeNavigates = stored(default.swipeNavigates) { getBoolean(SWIPE_NAVIGATES, it) },
-            spokenPunctuation = stored(default.spokenPunctuation) { getBoolean(SPOKEN_PUNCTUATION, it) },
-            newLineIsEnter = stored(default.newLineIsEnter) { getBoolean(NEW_LINE_IS_ENTER, it) },
-            keyVibration = stored(default.keyVibration) { getBoolean(KEY_VIBRATION, it) },
-            holdDrag = stored(default.holdDrag) { getBoolean(HOLD_DRAG, it) },
-            tapDrag = stored(default.tapDrag) { getBoolean(TAP_DRAG, it) },
-            visibleButtons = stored(default.visibleButtons) { getBoolean(VISIBLE_BUTTONS, it) },
-            scrollSpeed = stored(default.scrollSpeed) { getFloat(SCROLL_SPEED, it) },
-            scrollInertia = stored(default.scrollInertia) { getBoolean(SCROLL_INERTIA, it) },
-            scrollInvert = stored(default.scrollInvert) { getBoolean(SCROLL_INVERT, it) },
+            cursorSpeed = file.stored(default.cursorSpeed) { getFloat(CURSOR_SPEED, it) },
+            cursorAcceleration = file.stored(default.cursorAcceleration) { getFloat(CURSOR_ACCELERATION, it) },
+            swipeNavigates = file.stored(default.swipeNavigates) { getBoolean(SWIPE_NAVIGATES, it) },
+            spokenPunctuation = file.stored(default.spokenPunctuation) { getBoolean(SPOKEN_PUNCTUATION, it) },
+            newLineIsEnter = file.stored(default.newLineIsEnter) { getBoolean(NEW_LINE_IS_ENTER, it) },
+            keyVibration = file.stored(default.keyVibration) { getBoolean(KEY_VIBRATION, it) },
+            holdDrag = file.stored(default.holdDrag) { getBoolean(HOLD_DRAG, it) },
+            tapDrag = file.stored(default.tapDrag) { getBoolean(TAP_DRAG, it) },
+            visibleButtons = file.stored(default.visibleButtons) { getBoolean(VISIBLE_BUTTONS, it) },
+            scrollSpeed = file.stored(default.scrollSpeed) { getFloat(SCROLL_SPEED, it) },
+            scrollInertia = file.stored(default.scrollInertia) { getBoolean(SCROLL_INERTIA, it) },
+            scrollInvert = file.stored(default.scrollInvert) { getBoolean(SCROLL_INVERT, it) },
         ).sanitized()
-    }
-
-    /** One value; [default] also if something of another type is stored. */
-    private fun <T> stored(default: T, read: SharedPreferences.(T) -> T): T = try {
-        preferences().read(default)
-    } catch (_: ClassCastException) {
-        default
     }
 
     private companion object {

@@ -9,15 +9,11 @@ class PreferencesLanguageStore(open: () -> SharedPreferences) : LanguageStore {
     private val preferences by lazy(open)
 
     override var current: AppLanguage
-        get() = AppLanguage.entries.find { it.tag == stored() } ?: AppLanguage.ENGLISH
+        get() {
+            val tag = preferences.stored<String?>(null) { getString(LANGUAGE, it) }
+            return AppLanguage.entries.find { it.tag == tag } ?: AppLanguage.ENGLISH
+        }
         set(value) = preferences.edit().putString(LANGUAGE, value.tag).apply()
-
-    // A value of another type throws.
-    private fun stored(): String? = try {
-        preferences.getString(LANGUAGE, null)
-    } catch (_: ClassCastException) {
-        null
-    }
 
     private companion object {
         const val LANGUAGE = "language"
