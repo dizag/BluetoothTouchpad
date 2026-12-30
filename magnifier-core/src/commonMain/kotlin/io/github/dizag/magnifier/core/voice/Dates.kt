@@ -1,6 +1,6 @@
 package io.github.dizag.magnifier.core.voice
 
-private val months = listOf(
+internal val months = listOf(
     "януари", "февруари", "март", "април", "май", "юни",
     "юли", "август", "септември", "октомври", "ноември", "декември",
 )

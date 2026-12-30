@@ -1,7 +1,7 @@
 package io.github.dizag.magnifier.core.voice
 
 private const val AMOUNT = """((?:$NUMBER)(?:[.,]\d+)?)"""
-private const val AFTER_UNIT = """(?=[\s.,;:!?)/]|$)"""
+internal const val AFTER_UNIT = """(?=[\s.,;:!?)/]|$)"""
 
 private val money = Regex("(.+)[.,]([0-9]{2})")
 private val numberWithPoint = pattern("""(\d+)([.,])(\d+)""")
@@ -31,9 +31,9 @@ internal val scaledCurrency = PatternRule("""\b(милиона|милиарда|
     "${it[1]} ${unitNames.getValue(it[2]).many}${it.dotAfter(it[2])}"
 }
 
-private fun Found.dotAfter(unit: String) = if (unit.endsWith(".")) sentenceDot else ""
+internal fun Found.dotAfter(unit: String) = if (unit.endsWith(".")) sentenceDot else ""
 
-private fun amount(number: String, unit: UnitName): String {
+internal fun amount(number: String, unit: UnitName): String {
     inCents(number, unit)?.let { return it }
     val (whole, mark, fraction) = numberWithPoint.matchEntire(number)?.destructured
         ?: return if (number.none { it in POINTS }) unit.of(numberIn(number)) else withPoint(number, unit)
