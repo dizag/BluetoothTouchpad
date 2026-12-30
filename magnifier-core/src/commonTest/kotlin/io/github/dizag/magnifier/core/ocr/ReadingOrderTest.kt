@@ -162,4 +162,108 @@ class ReadingOrderTest {
     fun narrowColumnsWhoseRowsDoNotMeetStayColumns() {
         assertOrder(table(10f, 6, 0f to 150f) + table(22.5f, 6, 200f to 150f))
     }
+
+    /** Rows of name, dose and instructions; those of the rows [wrapped] take a second line. */
+    private fun doses(rows: Int, wrapped: Set<Int>, second: Float = 150f) = List(rows) { row ->
+        val top = 10f + row * 50
+        listOf(line(0f, top, 90f), line(150f, top, 100f), line(320f, top, 300f)) +
+            if (row in wrapped) listOf(line(320f, top + 25, second)) else emptyList()
+    }.flatten()
+
+    @Test
+    fun instructionsOfTwoLinesStayWithTheirDose() {
+        assertOrder(doses(3, wrapped = setOf(0, 2)))
+        assertOrder(doses(3, wrapped = setOf(0, 2), second = 290f))
+        assertOrder(doses(3, wrapped = setOf(1)))
+        assertOrder(doses(6, wrapped = setOf(0, 1, 4)))
+        assertOrder(doses(4, wrapped = setOf(0, 1, 2, 3)))
+    }
+
+    @Test
+    fun fullSecondLinesLeaveUnevenGapsAndStayWithTheirDose() {
+        var top = 10f
+        assertOrder(
+            listOf(true, false, true, false, false, true, false).flatMap { wrapped ->
+                val row = listOf(line(0f, top, 90f), line(150f, top, 100f), line(320f, top, 300f))
+                val second = if (wrapped) listOf(line(320f, top + 25, 300f)) else emptyList()
+                top += if (wrapped) 64 else 39
+                row + second
+            },
+        )
+    }
+
+    @Test
+    fun aHeadingOverTheValuesIsNoPartOfTheFirst() {
+        for (rows in listOf(3, 5)) for (heading in listOf(59f, 70f)) {
+            val table = List(rows) { row ->
+                listOf(45f to 90f, 375f to 150f).map { (x, length) -> straight(x, 100f + row * 30, length, 22f) }
+            }.flatten()
+            assertOrder(listOf(straight(375f, heading, 150f, 22f)) + table)
+        }
+    }
+
+    /** Rows of a label at the middle of a value of [lines] lines, 25 apart, in boxes [height] high. */
+    private fun centred(rows: Int, lines: List<Int>, height: Float): List<LineBox> {
+        var top = 10f
+        return List(rows) { row ->
+            val count = lines[row % lines.size]
+            val middle = top + (count - 1) * 12.5f
+            val value = List(count) { straight(375f, top + it * 25, 150f, height) }
+            top += count * 25
+            listOf(straight(45f, middle, 90f, height)) + value
+        }.flatten()
+    }
+
+    @Test
+    fun aLabelBesideTheMiddleOfItsValueComesBeforeIt() {
+        for (height in 20..26) for (rows in listOf(1, 2, 3, 5)) {
+            for (lines in listOf(listOf(2), listOf(3), listOf(4), listOf(2, 3), listOf(3, 2, 2))) {
+                assertOrder(centred(rows, lines, height.toFloat()))
+            }
+        }
+    }
+
+    /** Rows that all pass through one far point: the first slants [degrees] down to the right, the last as much up. */
+    private fun fan(rows: Int, degrees: Float, step: Float = 36f) = List(rows) { row ->
+        val angle = radians(degrees * (1 - 2f * row / (rows - 1)))
+        val axis = Axis(angle)
+        listOf(60f to 120f, 700f to 90f).map { (along, length) ->
+            straight(axis.x(along, 0f), row * step + axis.y(along, 0f), length, 25f, angle)
+        }
+    }.flatten()
+
+    @Test
+    fun rowsThatFanOutAreFollowedEachAlongItsOwnSlant() {
+        for (degrees in listOf(-1.5f, -1f, 1f, 1.5f)) for (rows in listOf(3, 5, 10)) assertOrder(fan(rows, degrees))
+        for (degrees in listOf(-3f, -2f, 2f, 3f)) for (rows in listOf(6, 10)) assertOrder(fan(rows, degrees))
+    }
+
+    @Test
+    fun whereRowsRunTogetherNoValueFollowsAWrongLabel() {
+        val table = fan(3, degrees = 3f)
+        val labels = table.filterIndexed { index, _ -> index % 2 == 0 }
+        assertEquals(labels, ReadingOrder.of(table.reversed()).take(3))
+    }
+
+    /** Cells of one or two letters say nothing of the slant. */
+    private fun digits(distance: Float, degrees: Float) = List(5) { row ->
+        listOf(0f, distance).map { along ->
+            val axis = Axis(radians(degrees))
+            straight(axis.x(along, row * 30f), axis.y(along, row * 30f), 22f, 20f)
+        }
+    }.flatten()
+
+    @Test
+    fun cellsThatShowNoSlantAreReadAsTheyLineUp() {
+        for (degrees in listOf(-5f, -3f, 0f, 3f, 5f)) assertOrder(digits(distance = 100f, degrees))
+    }
+
+    @Test
+    fun cellsThatCouldPairEitherWayAreReadColumnByColumn() {
+        for (degrees in listOf(0f, 2f)) {
+            val table = digits(distance = 680f, degrees)
+            val (left, right) = table.partition { it.centreX < 300f }
+            assertEquals(left + right, ReadingOrder.of(table.reversed()))
+        }
+    }
 }

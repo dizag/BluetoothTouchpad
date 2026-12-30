@@ -11,10 +11,11 @@ class LineFinder(threshold: Float = 0.3f, private val minScore: Float = 0.6f, un
     /** In no special order, in the coordinates of [mask]. */
     fun find(mask: Mask): List<LineBox> =
         regions.of(mask).filter { it.size >= MIN_POINTS && it.score >= minScore }.map { growth.of(core(it), mask) }
+            .filter { it.length <= LONGEST * it.height }
 
     /** The line as large as its region. Its height is that of the text after straightening, so a bend adds nothing. */
     private fun core(region: MaskRegion): LineBox {
-        val angle = SmallestRectangle.angleOf(region)
+        val angle = MarkAngle.of(region)
         val axis = Axis(angle)
         val along = Extent()
         region.forEach { x, y -> along.add(axis.along(x + 0.5f, y + 0.5f)) }
@@ -69,5 +70,8 @@ class LineFinder(threshold: Float = 0.3f, private val minScore: Float = 0.6f, un
 
         /** In heights of the line. */
         const val CURVED_FROM = 4
+
+        /** In heights of the line. The smallest print along the long side of a sheet has about 140; a streak has more. */
+        const val LONGEST = 200
     }
 }

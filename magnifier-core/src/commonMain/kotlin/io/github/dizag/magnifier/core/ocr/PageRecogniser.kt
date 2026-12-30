@@ -16,15 +16,17 @@ class PageRecogniser(
     /**
      * Of [photos] of one page the one read with more confidence is used. [onPart] gets new lines in reading order; the
      * last call has last = true. [wanted] is asked between the steps; once it says no, nothing more is done or given.
+     * What a network or [latin] throws leaves this function, and then no last call comes.
      */
     fun read(photos: List<Picture>, wanted: () -> Boolean, onPart: (lines: List<PageLine>, last: Boolean) -> Unit) {
+        require(photos.isNotEmpty()) { "No photos" }
         val best = surest(photos, wanted) ?: return
         if (!wanted()) return
         // A page of digits alone needs no other model.
         if (best.read.values.joinToString("") { it.text }.isHalfCyrillic()) {
-            readParts(best.page, cyrillic, best.read, wanted, onPart)
+            readParts(best, cyrillic, best.read, wanted, onPart)
         } else {
-            readParts(best.page, latin(), emptyMap(), wanted, onPart)
+            readParts(best, latin(), emptyMap(), wanted, onPart)
         }
     }
 
@@ -33,22 +35,23 @@ class PageRecogniser(
         var best: ProbedPage? = null
         for (photo in photos) {
             val probed = probe.look(photo, wanted) ?: return null
-            if (best == null || probed.confidence > best.confidence) best = probed
+            best = best.orSurer(probed)
         }
         return best
     }
 
     private fun readParts(
-        page: PageLines,
+        page: ProbedPage,
         reader: LineReader,
         known: Map<LineBox, ReadLine>,
         wanted: () -> Boolean,
         onPart: (lines: List<PageLine>, last: Boolean) -> Unit,
     ) {
+        val picture = page.picture()
         val parts = partsOf(ReadingOrder.of(page.lines))
         for ((index, part) in parts.withIndex()) {
             if (!wanted()) return
-            val read = known + strips.read(page.picture, part.filter { it !in known }, reader)
+            val read = known + strips.read(picture, part.filter { it !in known }, reader)
             if (!wanted()) return
             onPart(part.map { pageLine(it, read.getValue(it)) }, index == parts.lastIndex)
         }

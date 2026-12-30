@@ -3,6 +3,7 @@ package io.github.dizag.magnifier.core.ocr
 import io.github.dizag.magnifier.core.text.PageLine
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class PageRecogniserTest {
@@ -181,5 +182,20 @@ class PageRecogniserTest {
         val found = parts.single().single()
         assertEquals(16f + 2 * 11.6f, found.bottom - found.top, 3f)
         assertEquals(300f - 250f * 0.1045f, (found.top + found.bottom) / 2, 3f)
+    }
+
+    @Test
+    fun noPhotosAreRefused() {
+        assertFailsWith<IllegalArgumentException> { read() }
+    }
+
+    @Test
+    fun aFailureOfANetworkLeavesReadAndNoLastPartComes() {
+        val failing = LineReader({ error("no memory") }, CtcDecoder(listOf("а")))
+        assertFailsWith<IllegalStateException> {
+            PageRecogniser(detection, astray.reader, latin = { failing }, OneByOne)
+                .read(listOf(page(4)), wanted = { true }) { _, last -> lasts.add(last) }
+        }
+        assertEquals(emptyList(), lasts)
     }
 }

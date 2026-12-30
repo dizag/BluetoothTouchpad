@@ -2,6 +2,7 @@ package io.github.dizag.magnifier.core.ocr
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class CtcDecoderTest {
     private val decoder = CtcDecoder(listOf("а", "б"))
@@ -32,5 +33,14 @@ class CtcDecoderTest {
     @Test
     fun allBlankIsEmptyWithZero() {
         assertEquals(ReadLine("", 0f), decode(0 to 0.9f, 0 to 0.9f))
+    }
+
+    @Test
+    fun aNetworkForOtherCharactersIsRefused() {
+        for (classes in listOf(3, 5)) {
+            assertFailsWith<IllegalArgumentException> {
+                decoder.decode(Tensor(listOf(1, 1, classes), FloatArray(classes)))
+            }
+        }
     }
 }

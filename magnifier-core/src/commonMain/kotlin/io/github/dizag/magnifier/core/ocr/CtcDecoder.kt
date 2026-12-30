@@ -11,6 +11,7 @@ class CtcDecoder(private val characters: List<String>) {
     /** A letter lasts for several steps, so one that is repeated counts again only after a blank. */
     fun decode(scores: Tensor): ReadLine {
         val (_, steps, classes) = scores.shape
+        require(classes == characters.size + 2) { "$classes classes for ${characters.size} characters" }
         val text = StringBuilder()
         var sum = 0f
         var kept = 0

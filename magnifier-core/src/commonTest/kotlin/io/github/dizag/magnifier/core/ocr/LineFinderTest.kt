@@ -136,4 +136,25 @@ class LineFinderTest {
         assertEquals(80f - 6.923f, last.centreX - last.length / 2, 0.01f)
         assertEquals(90f - 6.923f, last.centreY - last.height / 2, 0.01f)
     }
+
+    @Test
+    fun aStreakAcrossThePictureIsDropped() {
+        assertEquals(0, finder.find(maskOf(1600, 64, straight(800f, 30.5f, 1600f, 1f))).size)
+        assertEquals(0, finder.find(maskOf(1600, 64, straight(800f, 30f, 1600f, 2f))).size)
+    }
+
+    @Test
+    fun aLongLineOfSmallPrintIsKept() {
+        // 1600 points for the long side of a sheet, and print of 6 points: the text is 11 high, its mark 4 or 5.
+        for (height in 4..5) assertEquals(1, finder.find(maskOf(1600, 64, straight(800f, 30f, 1560f, height.toFloat()))).size)
+    }
+
+    @Test
+    fun aShortWordShowsItsSlant() {
+        for (length in listOf(30f, 40f, 60f)) for (half in -10..10) {
+            val line = found(maskOf(200, 200, straight(100.3f, 100.2f, length, 10f, radians(half / 2f))))
+            // Points are whole, so its ends can be told to about half a point.
+            assertEquals(radians(half / 2f), line.angle, 0.6f / length, "$length long at ${half / 2f} degrees")
+        }
+    }
 }

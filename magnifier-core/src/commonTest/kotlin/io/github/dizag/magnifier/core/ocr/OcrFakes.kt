@@ -7,7 +7,9 @@ import kotlin.math.roundToInt
 const val WHITE = 0xFFFFFFFF.toInt()
 const val BLACK = 0xFF000000.toInt()
 
-fun radians(degrees: Int): Float = (degrees * PI / 180).toFloat()
+fun radians(degrees: Int): Float = radians(degrees.toFloat())
+
+fun radians(degrees: Float): Float = (degrees * PI / 180).toFloat()
 
 /** A straight line of text, level unless told otherwise. */
 fun straight(centreX: Float, centreY: Float, length: Float, height: Float, angle: Float = 0f) =
@@ -28,10 +30,21 @@ fun covers(line: LineBox, x: Int, y: Int): Boolean {
 fun pictureOf(width: Int, height: Int, colour: (x: Int, y: Int) -> Int) =
     Picture(width, height, IntArray(width * height) { colour(it % width, it / width) })
 
-fun maskOf(width: Int, height: Int, vararg lines: LineBox, score: Float = 0.9f) =
-    Mask(width, height, FloatArray(width * height) { point ->
-        if (lines.any { covers(it, point % width, point / width) }) score else 0f
-    })
+fun maskOf(width: Int, height: Int, vararg lines: LineBox, score: Float = 0.9f): Mask {
+    val values = FloatArray(width * height)
+    for (line in lines) {
+        // No point of the line is farther from its centre in x or in y.
+        val reach = (line.length + line.height).toInt() / 2 + 60
+        val x = line.centreX.toInt()
+        val y = line.centreY.toInt()
+        for (row in maxOf(0, y - reach) until minOf(height, y + reach)) {
+            for (column in maxOf(0, x - reach) until minOf(width, x + reach)) {
+                if (covers(line, column, row)) values[row * width + column] = score
+            }
+        }
+    }
+    return Mask(width, height, values)
+}
 
 object OneByOne : Parallel {
     override fun <T, R> map(items: List<T>, work: (T) -> R): List<R> = items.map(work)

@@ -1,11 +1,25 @@
 package io.github.dizag.magnifier.core.ocr
 
-/** A page and the first look at it: its longest lines as [read]. */
-internal class ProbedPage(val page: PageLines, val read: Map<LineBox, ReadLine>) {
+/**
+ * The first look at a [photo] turned by [turns] quarters: the [lines] found on it so, and the longest of them as [read].
+ * The turned picture itself is not kept, for it is as large as the photo.
+ */
+internal class ProbedPage(
+    private val photo: Picture,
+    private val turns: Int,
+    val lines: List<LineBox>,
+    val read: Map<LineBox, ReadLine>,
+) {
     /** The mean of the lines read, 0 without any. */
     val confidence: Float =
         if (read.isEmpty()) 0f else read.values.map { it.confidence }.average().toFloat()
+
+    fun picture(): Picture = photo.turned(turns)
 }
+
+/** The one read with more confidence, this one if they are equal. */
+internal fun ProbedPage?.orSurer(other: ProbedPage): ProbedPage =
+    if (this == null || other.confidence > confidence) other else this
 
 /** Reads the longest lines of a photo to learn how surely it can be read and which way up it is. */
 internal class PageProbe(
@@ -21,12 +35,13 @@ internal class PageProbe(
         var best: ProbedPage? = null
         for (turn in 0..3) {
             if (!wanted()) return null
-            val page = finder.find(photo.turned(turn))
+            val picture = photo.turned(turn)
+            val lines = finder.find(picture)
             if (!wanted()) return null
-            val longest = page.lines.sortedByDescending { it.length }.take(LINES)
-            val probed = ProbedPage(page, strips.read(page.picture, longest, reader))
-            if (best == null || probed.confidence > best.confidence) best = probed
-            if (probed.confidence >= SURE || page.lines.isEmpty()) break
+            val longest = lines.sortedByDescending { it.length }.take(LINES)
+            val probed = ProbedPage(photo, turn, lines, strips.read(picture, longest, reader))
+            best = best.orSurer(probed)
+            if (probed.confidence >= SURE || lines.isEmpty()) break
         }
         return best
     }
