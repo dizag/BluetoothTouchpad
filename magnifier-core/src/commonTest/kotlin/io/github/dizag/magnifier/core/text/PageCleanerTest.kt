@@ -109,6 +109,35 @@ class PageCleanerTest {
         assertEquals(0, clean(unsure(0f, 5f), lineAt(top = 10f, "две яйца")).linesLeftOut)
     }
 
+    private fun title(text: String = "Мусака", top: Float = 0f) = lineAt(top, text).copy(bottom = top + 41f)
+
+    @Test
+    fun linesLeftOutUnderALargeTitleAreMarked() {
+        val unread = arrayOf(unsure(50f, 70f), unsure(75f, 95f))
+        val page = clean(title(), *unread, lineAt(top = 100f, "3 яйца"))
+        assertEquals(PageText(listOf("Мусака [...] 3 яйца"), linesLeftOut = 2), page)
+        assertEquals(1, clean(title(), unread[0], lineAt(top = 75f, "3 яйца")).linesLeftOut)
+        assertEquals(PageText(listOf("Мусака [...]"), linesLeftOut = 2), clean(title(), *unread))
+        assertEquals(2, clean(title(), *unread, title("Приготвяне", top = 100f)).linesLeftOut)
+    }
+
+    @Test
+    fun linesLeftOutUnderALargeHeadingInsideThePageAreMarked() {
+        val lines = arrayOf(lineAt(top = 0f, "Сол"), lineAt(top = 25f, "Олио"), title("Плънка", top = 50f))
+        assertEquals(1, clean(*lines, unsure(100f, 120f), title("Сос", top = 125f)).linesLeftOut)
+    }
+
+    @Test
+    fun aSpeckIsNoLineOnAPageOfAnyPrint() {
+        val specks = arrayOf(unsure(44f, 49f), unsure(52f, 57f), unsure(60f, 68f))
+        val smallPrint = lineAt(top = 75f, "Порции: 4").copy(bottom = 91f)
+        assertEquals(0, clean(title(), *specks).linesLeftOut)
+        assertEquals(0, clean(title(), specks[0]).linesLeftOut)
+        assertEquals(0, clean(title(), specks[0], specks[1], smallPrint).linesLeftOut)
+        assertEquals(0, clean(lineAt(top = 0f, "Сол"), unsure(25f, 30f), unsure(33f, 38f)).linesLeftOut)
+        assertEquals(0, clean(lineAt(top = 0f, "Сол"), unsure(22f, 31f), lineAt(top = 32f, "Олио")).linesLeftOut)
+    }
+
     @Test
     fun aTallDroppedBoxDoesNotHideARealGap() {
         assertEquals(listOf("Първи", "втори"), around(secondTop = 60f, unsure(20f, 100f)))
@@ -180,8 +209,21 @@ class PageCleanerTest {
             line("шум", confidence = 0.2f),
             line("Производител", spaceAbove = 30f),
         )
+        assertTrue("една таблетка." in cleaner.clean(lines).text)
+        assertGivenOnce(lines)
+    }
+
+    @Test
+    fun whatWasGivenOutStaysWhenALineUnderATitleTurnsOutToBeText() = assertGivenOnce(
+        listOf(
+            title("Мусака."), unsure(100f, 120f), unsure(170f, 190f), title("Приготвяне.", top = 200f),
+            unsure(250f, 270f), lineAt(top = 275f, "Запържете каймата."), lineAt(top = 300f, "Добавете 3 яйца."),
+        ),
+    )
+
+    /** Each part of the text of [lines] is given out once and stays as it was, however many of them have come. */
+    private fun assertGivenOnce(lines: List<PageLine>) {
         val all = cleaner.clean(lines).text
-        assertTrue("една таблетка." in all)
         val spoken = SpokenPart()
         val given = mutableListOf<String>()
 

@@ -1,13 +1,10 @@
 package io.github.dizag.magnifier.core.text
 
 /**
- * Watches the page below a line, for the blank space that ends a paragraph. The height of [measure] is the measure. A
- * box far from that height is noise: a speck or a large blot says nothing about where the text runs.
+ * Watches the page below a line, for the blank space that ends a paragraph. The height of [measure] is the measure.
  */
 internal class SpaceBelow(measure: PageLine, private var lowest: Float) {
-    private val height = measure.bottom - measure.top
-
-    fun isNoise(box: PageLine): Boolean = box.bottom - box.top !in height / 2..height * 2
+    private val height = measure.height
 
     /**
      * Whether [line] begins a paragraph under what is above it. A new column starts above what is already filled, so it

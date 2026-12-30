@@ -7,21 +7,18 @@ package io.github.dizag.magnifier.core.text
  * rest is recognised.
  */
 class PageCleaner(private val fixer: WordFixer, private val breaks: LineBreaks) {
-    fun clean(lines: List<PageLine>): PageText {
+    fun clean(found: List<PageLine>): PageText {
+        val lines = found.withoutNoise()
         val sure = lines.firstOrNull { it.isSure } ?: return PageText(emptyList())
         val paragraphs = Paragraphs()
         var below = SpaceBelow(measure = sure, lowest = lines.first().top)
         var linesLeftOut = 0
         for (line in lines) {
-            if (!line.isSure && below.isNoise(line)) continue
             paragraphs.add(if (line.isSure) line.text.trim() else LEFT_OUT, below.isGapBefore(line))
             if (line.isSure) below = SpaceBelow(measure = line, lowest = line.bottom) else linesLeftOut++
         }
         return PageText(paragraphs.texts.map(::fixWords), linesLeftOut)
     }
-
-    /** Any other line has text that is not to be believed, or none. */
-    private val PageLine.isSure: Boolean get() = confidence >= MIN_CONFIDENCE && text.isNotBlank()
 
     private inner class Paragraphs {
         val texts = mutableListOf<String>()
@@ -54,8 +51,6 @@ class PageCleaner(private val fixer: WordFixer, private val breaks: LineBreaks) 
         }
 
     private companion object {
-        const val MIN_CONFIDENCE = 0.5f
-
         val CHUNK = Regex("""\S+""")
     }
 }
