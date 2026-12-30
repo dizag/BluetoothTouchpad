@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.skin
 
+import kotlin.math.abs
 import kotlin.math.exp
 
 /**
@@ -8,6 +9,12 @@ import kotlin.math.exp
  */
 fun ease(value: Float, target: Float, rate: Float, seconds: Float): Float =
     ease(value, target, wayLeft(rate, seconds))
+
+/** [ease] that ends: once within [rest] of the target, it is the target itself. */
+fun settle(value: Float, target: Float, rate: Float, seconds: Float, rest: Float): Float {
+    val eased = ease(value, target, rate, seconds)
+    return if (abs(eased - target) <= rest) target else eased
+}
 
 /** The same for many values that share a rate and a time: [left] is their [wayLeft], worked out once. */
 fun ease(value: Float, target: Float, left: Float): Float = target + (value - target) * left

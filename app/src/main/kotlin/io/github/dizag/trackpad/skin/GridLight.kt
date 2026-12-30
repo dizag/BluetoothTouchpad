@@ -1,7 +1,5 @@
 package io.github.dizag.trackpad.skin
 
-import kotlin.math.abs
-
 /** How bright the grid is: barely visible until touched, and slow to go quiet again. */
 class GridLight(private val config: SkinConfig) {
     /** 0 is quiet, 1 is fully lit. */
@@ -13,8 +11,8 @@ class GridLight(private val config: SkinConfig) {
     /** True while it still changes. */
     fun step(touched: Boolean, seconds: Float): Boolean {
         val target = if (touched) 1f else 0f
-        lit = ease(lit, target, if (touched) config.litRate else config.quietRate, seconds)
-        if (abs(lit - target) <= config.restLight) lit = target
+        val rate = if (touched) config.litRate else config.quietRate
+        lit = settle(lit, target, rate, seconds, config.restLight)
         return lit != target
     }
 }

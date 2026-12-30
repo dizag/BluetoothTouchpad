@@ -1,6 +1,5 @@
 package io.github.dizag.trackpad.skin
 
-import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -35,8 +34,8 @@ class Wave(private val mesh: Mesh, private val config: SkinConfig) {
 
     /** False once nothing moves any more. */
     fun step(seconds: Float): Boolean {
-        press = ease(press, pressTarget, config.pressRate, seconds)
-        var moving = abs(press - pressTarget) > config.restPress
+        press = settle(press, pressTarget, config.pressRate, seconds, config.restPress)
+        var moving = press != pressTarget
         val width = config.waveWidth * config.radius
         val force = config.strength * press
         val left = wayLeft(config.followRate, seconds)

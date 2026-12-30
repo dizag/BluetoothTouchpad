@@ -6,8 +6,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-private const val FRAME = 1 / 60f
-
 class SkinSceneTest {
     private class FakeLayer(var moving: Boolean = false) : SkinLayer {
         val voices = mutableListOf<Float>()

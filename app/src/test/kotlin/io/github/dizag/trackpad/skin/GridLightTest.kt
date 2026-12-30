@@ -5,8 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-private const val FRAME = 1f / 60
-
 class GridLightTest {
     private val light = GridLight(SkinConfig())
 

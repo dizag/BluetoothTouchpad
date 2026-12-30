@@ -1,6 +1,5 @@
 package io.github.dizag.trackpad.skin
 
-import kotlin.math.abs
 import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.sqrt
@@ -40,20 +39,18 @@ class VoiceBands(private val config: SkinConfig) {
     /** False once at rest. */
     fun step(seconds: Float): Boolean {
         level = follow(level, levelTarget, seconds)
-        var moving = isMoving(level, levelTarget)
+        var moving = level != levelTarget
         for (band in targets.indices) {
             val height = follow(heights[band], targets[band], seconds)
             heights[band] = height
             heights[heights.lastIndex - band] = height
-            if (isMoving(height, targets[band])) moving = true
+            if (height != targets[band]) moving = true
         }
         return moving
     }
 
     private fun follow(value: Float, target: Float, seconds: Float): Float =
-        ease(value, target, if (target > value) config.riseRate else config.fallRate, seconds)
-
-    private fun isMoving(value: Float, target: Float) = abs(value - target) > config.restHeight
+        settle(value, target, if (target > value) config.riseRate else config.fallRate, seconds, config.restHeight)
 
     /** 0..1 for an amplitude in units of a sample. */
     private fun loudness(amplitude: Float): Float {

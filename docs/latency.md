@@ -28,7 +28,8 @@ The time is counted from the `MotionEvent.eventTime` of the oldest frame whose m
 ### With the skin
 
 **Not measured yet.** The measurement above is made twice on the same phone, 60 s each: with “Look” off (“Plain”, voice
-off), then with “Hexagons”.
+off), then with “Hexagons”. The voice stays on in the second one but nobody talks during it, so it is the grid that is
+measured.
 
 Release rule: p95 with the skin is under 10 ms and not measurably worse than with it off.
 

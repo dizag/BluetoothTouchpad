@@ -8,7 +8,6 @@ import kotlin.test.assertTrue
 
 private const val FINGER_X = 150f
 private const val FINGER_Y = 200f
-private const val FRAME = 0.016f
 
 class WaveTest {
     private val config = SkinConfig()

@@ -10,8 +10,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private const val LIMIT_MS = 2_000L
-
 class SkinThreadsTest {
     private val waker = Waker()
     private val reports = CopyOnWriteArrayList<String>()

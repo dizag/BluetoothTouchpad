@@ -77,7 +77,7 @@ data class SkinConfig(
     val gridDimming: Float = 0.65f,
     /** How fast the voice appears and goes. */
     val voiceRate: Float = 9f,
-    /** A voice that goes and is shown less than this is gone. */
+    /** A voice this close to shown in full or to gone no longer changes: one hardly seen is gone. */
     val restVoice: Float = 0.01f,
     /** Samples of the sound in a second. */
     val soundRate: Int = SAMPLE_RATE,

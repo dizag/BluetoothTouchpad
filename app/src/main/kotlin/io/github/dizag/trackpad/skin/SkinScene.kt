@@ -23,8 +23,7 @@ class SkinScene(
     /** True while something still moves. */
     fun step(seconds: Float): Boolean {
         val target = if (voiced()) 1f else 0f
-        voice = ease(voice, target, config.voiceRate, seconds)
-        if (target == 0f && voice <= config.restVoice) voice = 0f
+        voice = settle(voice, target, config.voiceRate, seconds, config.restVoice)
         val moment = Moment(seconds, voice)
         var moving = false
         for (i in layers.indices) if (layers[i].step(moment)) moving = true

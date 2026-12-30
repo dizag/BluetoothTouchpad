@@ -9,8 +9,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-private const val LIMIT_MS = 2_000L
-
 class FrameLoopTest {
     /** Time that passes only in frames and sleeps. */
     private class FakePause : FramePause {

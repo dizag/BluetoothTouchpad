@@ -47,7 +47,7 @@ class VoiceLayer(
             val turn = Math.toDegrees(config.rings[i].turn.toDouble()).toFloat()
             turned[i] = (turned[i] + turn * moment.seconds) % FULL_TURN
         }
-        return voice > config.restVoice
+        return voice > 0f
     }
 
     override fun draw(canvas: Canvas) {
