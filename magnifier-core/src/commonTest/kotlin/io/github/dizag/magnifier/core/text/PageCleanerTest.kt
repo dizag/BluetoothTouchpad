@@ -1,6 +1,7 @@
 package io.github.dizag.magnifier.core.text
 
 import io.github.dizag.magnifier.core.voice.BreaksBetweenAmounts
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -221,13 +222,54 @@ class PageCleanerTest {
         ),
     )
 
-    /** Each part of the text of [lines] is given out once and stays as it was, however many of them have come. */
-    private fun assertGivenOnce(lines: List<PageLine>) {
+    /** The boxes of 9 are noise until the line of 18 comes; then the gaps between the marks close. */
+    @Test
+    fun marksThatMergeWhenTheNextLineComesTakeNothingFromIt() {
+        for (amount in listOf("Бял ориз 1250 г", "250 г масло")) {
+            val unread = List(4) { listOf(9f to null, 20f to null) }.flatten()
+            val lines = pageOf(listOf(20f to "Продукти") + unread + listOf(18f to amount, 20f to "Разбийте."))
+            assertGivenOnce(lines)
+            assertGivenOnce(lines, partEnds = listOf(3, 9, 11))
+        }
+    }
+
+    @Test
+    fun whatWasGivenOutStaysOnAnyPage() {
+        val random = Random(seed = 1)
+        val texts = listOf(
+            "Продукти", "Бял ориз 1250 г", "250 г масло", "Разбийте.", "Яйца 2", "Печете до", "мас-", "лото.",
+        )
+        repeat(20_000) {
+            val heights = List(3) { random.nextInt(4, 60).toFloat() }
+            val lines = pageOf(
+                List(random.nextInt(1, 25)) {
+                    heights.random(random) to texts.random(random).takeIf { random.nextInt(4) == 0 }
+                },
+            )
+            val ends = lines.indices.map { it + 1 }.filter { it == lines.size || random.nextInt(3) == 0 }
+            assertGivenOnce(lines, ends)
+        }
+    }
+
+    /** Lines one under the other, each with its height and its text, which is null where it could not be read. */
+    private fun pageOf(lines: List<Pair<Float, String?>>): List<PageLine> {
+        var top = 0f
+        return lines.map { (height, text) ->
+            val line = if (text == null) unsure(top, top + height) else lineAt(top, text).copy(bottom = top + height)
+            line.also { top += height + 5f }
+        }
+    }
+
+    /**
+     * Each part of the text of [lines] is given out once and stays as it was, however many of them have come. They come
+     * in parts, each up to one of [partEnds].
+     */
+    private fun assertGivenOnce(lines: List<PageLine>, partEnds: Iterable<Int> = 1..lines.size) {
         val all = cleaner.clean(lines).text
         val spoken = SpokenPart()
         val given = mutableListOf<String>()
 
-        for (count in 1..lines.size) {
+        for (count in partEnds) {
             val soFar = cleaner.clean(lines.take(count)).text
             given += spoken.next(soFar, last = count == lines.size)
             var from = 0

@@ -12,7 +12,7 @@ private const val LARGEST_SPECK = 0.25f
  * since a large title says nothing about the lines under it.
  *
  * Only the next sure line can still turn noise into a line, and nothing turns a line into noise. So what follows a sure
- * line does not change what is before it.
+ * line does not change what is before it, but the marks after the last sure line may still merge.
  */
 internal fun List<PageLine>.withoutNoise(): List<PageLine> {
     val kept = mutableListOf<PageLine>()

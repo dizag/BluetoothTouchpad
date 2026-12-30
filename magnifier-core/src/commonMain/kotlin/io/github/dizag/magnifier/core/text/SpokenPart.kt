@@ -4,14 +4,20 @@ package io.github.dizag.magnifier.core.text
 class SpokenPart {
     private var given = 0
 
-    /** What of [text] is newly complete, or "". [text] starts with all that was given out before. */
+    /**
+     * What of [text] is newly complete, or "". [text] starts with all that was given out before. The marks of lines
+     * left out at its end wait for more text or for the [last]: how many they are may still change.
+     */
     fun next(text: String, last: Boolean): String {
-        val end = if (last) text.length else SENTENCE_END.findAll(text, given).lastOrNull()?.let { it.range.last + 1 }
-        if (end == null || end <= given) return ""
+        val end = if (last) text.length else minOf(lastSentenceEnd(text), text.endBeforeLastMarks())
+        if (end <= given) return ""
         val part = text.substring(given, end).trim()
         given = end
         return part
     }
+
+    private fun lastSentenceEnd(text: String): Int =
+        SENTENCE_END.findAll(text, given).lastOrNull()?.let { it.range.last + 1 } ?: given
 
     private companion object {
         /** French sets "»" off with a space, which may be a no-break or a narrow one. */

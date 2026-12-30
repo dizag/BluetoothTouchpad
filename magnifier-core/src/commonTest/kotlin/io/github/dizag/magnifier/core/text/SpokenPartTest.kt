@@ -75,4 +75,17 @@ class SpokenPartTest {
         assertEquals("", part.next("Заглавие", last = false))
         assertEquals("Заглавие", part.next("Заглавие\nТекст", last = false))
     }
+
+    @Test
+    fun marksAtTheEndWaitForMoreTextOrTheLastPart() {
+        assertEquals("Mix well.", part.next("Mix well. [...]", last = false))
+        assertEquals("", part.next("Mix well. [...]\n[...]", last = false))
+        assertEquals("[...]\n[...]", part.next("Mix well. [...]\n[...]", last = true))
+    }
+
+    @Test
+    fun theLineAboveMarksIsNotHeldBack() {
+        assertEquals("Eggs 2", part.next("Eggs 2 [...]\n[...]", last = false))
+        assertEquals("[...] 250 g butter.", part.next("Eggs 2 [...] 250 g butter. Mix", last = false))
+    }
 }
