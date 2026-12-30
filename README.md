@@ -5,6 +5,8 @@
 LoudTouch turns an Android phone into a wireless touchpad, keyboard and microphone for a computer. It works over
 Bluetooth and needs nothing installed on the computer, which sees the phone as an ordinary mouse with a keyboard.
 
+**[Download LoudTouch 0.5 for Android](https://github.com/dizag/BluetoothTouchpad/releases/download/v0.5/loudtouch-0.5.apk)** (APK, 335 MB)
+
 <img src="marketing/loudtouch-post-en.png" width="540" alt="A picture made for the announcement: a cursor on a wave of hexagons, keys, the circle shown while you speak, and a recipe turned into text and read aloud">
 
 ## What it can do
@@ -22,8 +24,8 @@ have turned off the Bluetooth role the app needs. In that case the app says so o
 
 ## Installing on the phone
 
-1. On the phone, open the [releases](https://github.com/dizag/BluetoothTouchpad/releases) and download the
-   `.apk` file from the newest one.
+1. On the phone, download [loudtouch-0.5.apk](https://github.com/dizag/BluetoothTouchpad/releases/download/v0.5/loudtouch-0.5.apk),
+   the newest version. All versions are on the [releases](https://github.com/dizag/BluetoothTouchpad/releases) page.
 2. Open the downloaded file. If Android asks, allow the browser to install apps.
 3. Press “Install” and open “LoudTouch”. The file is about 335 MB, because everything that recognises
    speech and print is inside.
