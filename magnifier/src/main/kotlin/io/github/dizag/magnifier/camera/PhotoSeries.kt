@@ -13,8 +13,8 @@ interface Lens<out P> {
 
 /**
  * The order of photos and light: with the torch on a page is photographed with it and then without it, because shiny
- * paper reflects it. The torch then stays off, so that it goes out once and does not blink. [onTorch] is told of each
- * change. All of it on the thread of [main].
+ * paper reflects it. A light that was just asked for is waited for before the first photo. The torch then stays off, so
+ * that it goes out once and does not blink. [onTorch] is told of each change. All of it on the thread of [main].
  */
 class PhotoSeries<P : Any>(
     private val lens: Lens<P>,
@@ -25,6 +25,9 @@ class PhotoSeries<P : Any>(
     private var current: Take<P>? = null
     private var isLit = false
     private var isClosed = false
+
+    /** The light was asked for and is not there yet. */
+    private var isChanging = false
 
     /** The number of the latest change of the light; the answer to an earlier one is old. */
     private var change = 0
@@ -38,7 +41,7 @@ class PhotoSeries<P : Any>(
 
     /** Ignored during a take. */
     fun torch(on: Boolean) {
-        if (!isClosed && current == null && on != isLit) light(on) {}
+        if (!isClosed && current == null && on != isLit) light(on) { current?.let(::begin) }
     }
 
     /** What is not finished gives the photos it has. */
@@ -54,8 +57,10 @@ class PhotoSeries<P : Any>(
     private fun next() {
         val take = waiting.removeFirstOrNull()
         current = take
-        if (take != null) shoot(take) { if (isLit) withoutTorch(take) else finish(take) }
+        if (take != null && !isChanging) begin(take)
     }
+
+    private fun begin(take: Take<P>) = shoot(take) { if (isLit) withoutTorch(take) else finish(take) }
 
     private fun withoutTorch(take: Take<P>) = light(false) { worked ->
         if (take === current) {
@@ -77,12 +82,17 @@ class PhotoSeries<P : Any>(
 
     private fun give(take: Take<P>) = main.post { take.onPhotos(take.photos) }
 
+    /** [then] is not told if another change overtakes this one. */
     private fun light(on: Boolean, then: (Boolean) -> Unit) {
         val mine = ++change
+        isChanging = true
         tellTorch(on)
         lens.light(on) { worked ->
-            if (!worked && mine == change && !isClosed) tellTorch(!on)
-            then(worked)
+            if (mine == change) {
+                isChanging = false
+                if (!worked && !isClosed) tellTorch(!on)
+                then(worked)
+            }
         }
     }
 

@@ -1,6 +1,7 @@
 package io.github.dizag.magnifier.camera
 
 import io.github.dizag.magnifier.ManualQueue
+import io.github.dizag.magnifier.core.reading.FrameLook
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -40,6 +41,64 @@ class PhotoSeriesTest {
         assertEquals(listOf(listOf("lit", "dark")), given)
         assertEquals(listOf("light true", "shoot", "light false", "shoot"), lens.asked) // it stays off
         assertEquals(listOf(true, false), lit)
+    }
+
+    @Test
+    fun aPhotoWaitsForTheLightThatWasAskedFor() {
+        series.torch(true)
+        take()
+        assertEquals(listOf("light true"), lens.asked)
+        lens.lightDone()
+        assertEquals(listOf("light true", "shoot"), lens.asked)
+        lens.shot("lit")
+        lens.lightDone()
+        lens.shot("dark")
+        main.runAll()
+        assertEquals(listOf(listOf("lit", "dark")), given)
+    }
+
+    @Test
+    fun aTorchThatFailedDoesNotHoldThePhoto() {
+        series.torch(true)
+        take()
+        assertEquals(listOf("light true"), lens.asked)
+        lens.lightDone(worked = false)
+        assertEquals(listOf("light true", "shoot"), lens.asked)
+        lens.shot("page")
+        main.runAll()
+        assertEquals(listOf(listOf("page")), given)
+    }
+
+    @Test
+    fun onlyTheLatestLightIsWaitedFor() {
+        series.torch(true)
+        series.torch(false)
+        take()
+        lens.lightDone(worked = false) // the first, overtaken by the second
+        assertEquals(listOf("light true", "light false"), lens.asked)
+        lens.lightDone()
+        assertEquals("shoot", lens.asked.last())
+    }
+
+    @Test
+    fun closedWhileTheLightChangesItTakesNoPhoto() {
+        series.torch(true)
+        take()
+        series.close()
+        lens.lightDone()
+        main.runAll()
+        assertEquals(listOf(emptyList()), given)
+        assertEquals(listOf("light true"), lens.asked)
+    }
+
+    @Test
+    fun aStillPageInTheDarkIsLitBeforeItsPhoto() {
+        val aiming = Aiming(series::torch, onSteady = ::take)
+        aiming.begin()
+        repeat(10) { aiming.onFrame(FrameLook(it * 100L, sharpness = 1f, movement = 0f, light = 0f)) }
+        assertEquals(listOf("light true"), lens.asked)
+        lens.lightDone()
+        assertEquals(listOf("light true", "shoot"), lens.asked)
     }
 
     @Test
