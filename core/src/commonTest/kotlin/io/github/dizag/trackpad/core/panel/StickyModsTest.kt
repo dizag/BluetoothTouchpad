@@ -27,7 +27,7 @@ class StickyModsTest {
     private var profile = ComputerProfile(HostId("01"), "PC", HostOs.MAC, switch = LanguageSwitch.Manual)
     private val changes = mutableListOf<Set<PanelMod>>()
     private val mods = StickyMods(output, { profile.wordModInForce() }, { changes.add(it) })
-    private val keys = PanelKeys(output, { profile }, onCaretMoved = {}, onTyped = {})
+    private val keys = PanelKeys(output, { profile }, onText = {})
     private val typist = Typist(
         LetGoFirstKeyOut(output, mods),
         { profile },

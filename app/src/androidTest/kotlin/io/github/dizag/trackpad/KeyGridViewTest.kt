@@ -10,6 +10,7 @@ import io.github.dizag.trackpad.ui.panel.KeyListener
 import io.github.dizag.trackpad.ui.panel.KeyRow
 import io.github.dizag.trackpad.ui.panel.KeySpec
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -56,5 +57,14 @@ class KeyGridViewTest {
         assertEquals(listOf(true to true, false to false), told())
         grid.setLit(1, false)
         assertEquals(listOf(true to false, false to false), told())
+    }
+
+    @Test
+    fun aNewLabelBringsItsDescription() {
+        showAToggleAndAPlainKey()
+        grid.setLabel(1, "⌘", "Command")
+        assertEquals("Command", grid.getChildAt(0).contentDescription)
+        grid.setLabel(1, "Win", null)
+        assertNull(grid.getChildAt(0).contentDescription)
     }
 }

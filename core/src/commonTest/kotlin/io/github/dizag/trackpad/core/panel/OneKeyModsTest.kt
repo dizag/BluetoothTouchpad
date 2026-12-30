@@ -130,6 +130,31 @@ class OneKeyModsTest {
     }
 
     @Test
+    fun clearForgetsWithoutSending() {
+        mods.press(Mods.GUI)
+        mods.keyUsed()
+        mods.clear()
+        assertEquals(listOf(Mods.GUI, 0), changes)
+        mods.release(Mods.GUI)
+        assertEquals(listOf(Keyboard(Mods.GUI, 0)), sent())
+    }
+
+    @Test
+    fun letGoReleasesWhatIsDownAndTurnsOffTheRest() {
+        tap(Mods.ALT)
+        mods.press(Mods.GUI)
+        mods.keyUsed()
+        tap(Mods.SHIFT)
+        mods.letGo()
+        assertEquals(0, changes.last())
+        assertEquals(0, mods.lit)
+        assertEquals(listOf(Keyboard(Mods.GUI, 0), Keyboard(0, 0)), sent())
+        val before = changes.size
+        mods.letGo()
+        assertEquals(before, changes.size)
+    }
+
+    @Test
     fun clearTurnsOffAlsoUnderAFinger() {
         tap(Mods.GUI)
         mods.press(Mods.SHIFT)

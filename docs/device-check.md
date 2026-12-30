@@ -144,7 +144,7 @@ Open checks: the two panels and switching between them, on the phone connected t
 | Shift and ⌥ (Ctrl) both on, then arrows | The text is selected word by word; each goes off on its own | Open |
 | Two hands at once: Shift under one finger and arrows under another | Both fingers work; after lifting only the lit Shift stays pressed | Open |
 | Shift lit and an arrow held, then Copy with another finger | The arrow stops, Shift goes off, the selected text is copied and stays selected | Open |
-| Shift, an arrow, a number, Copy and Paste with no computer connected | Nothing lights up and nothing vibrates; after connecting all of them work | Open |
+| Shift, an arrow, a number, Copy and Paste with no computer connected | No button stays lit after the finger is lifted and nothing vibrates; after connecting all of them work | Open |
 | “Shift” and the word button beside the other keys | The labels are in the middle of the keys, as on the arrows | Open |
 | Shift with TalkBack | It is read as checked or not checked, and a double tap switches it; so is the word button, and no other key | Open |
 | Copy and Paste on a Mac, on Windows and on Linux | The selected text is copied and appears at the cursor | Open |
@@ -162,6 +162,41 @@ Open checks: the two panels and switching between them, on the phone connected t
 | The two panels with the phone in portrait | All keys are visible and easy to hit | Open |
 | The two panels with the phone in landscape | All keys are visible; the chosen panel stays after rotation | Open |
 | Swiping inwards from the side edges over the panels | The phone does not go back; the key under the finger is pressed | Open |
+
+## Panel with letters
+
+Open checks: the keyboard on the phone connected to a Mac, to Windows and to Linux.
+
+| Check | Expected | Result |
+|---|---|---|
+| “ABC” with the phone upright, with rotation on and with rotation off | The screen turns sideways and the keyboard is shown; for a moment there may be a note to turn the phone. The connection stays. | Open |
+| The phone turned to the other side with the letters shown | The screen follows it, the letters stay, nothing stays pressed | Open |
+| The lit “ABC” again, “←→” or “123”, with rotation off and the phone upright | The screen is upright again with the panel chosen | Open |
+| Settings from the letters and back | The settings turn as the phone says; after them the letters are shown again | Open |
+| The phone's home screen from the letters and back | The touchpad is shown, turned as the phone says | Open |
+| Letters in a split screen that is taller than wide | The note to turn the phone is shown instead of the keys | Open |
+| All keys, with an English layout on the computer | The characters on the keys appear; Esc, Tab, Caps Lock, Enter, ⌫, Del and the arrows work | Open |
+| The letters with a Bulgarian and a French layout on the computer | The letters of that layout appear | Open |
+| A letter, ⌫ and an arrow held | They repeat until the finger is lifted | Open |
+| Fast typing with two thumbs, the next key before the previous is lifted | No letter is lost, doubled or out of order | Open |
+| Shift tapped, then two letters | Only the first is a capital; the light goes off with it | Open |
+| Shift held under one finger, several letters with another | All are capitals; after lifting Shift the next is small | Open |
+| Shift tapped twice | It lights up, then goes off; the next letter is small | Open |
+| ⌘ held, Tab three times on a Mac; Alt held on Windows and Linux | The window list stays open and moves on; lifting the finger chooses | Open |
+| ⌘+C, ⌘+V, ⌘+Z on a Mac, Ctrl with the same on the others | The commands work | Open |
+| Alt or Win tapped twice on Windows | No menu opens | Open |
+| Ctrl, then Esc on Windows | The Start menu opens | Open |
+| Shift tapped, then “БГ”, “EN” or “FR” | Shift goes off and the dictated text is not changed by it | Open |
+| Dictation, then a letter, then a swipe left on the field | Nothing is deleted; the field says that the cursor has moved | Open |
+| A word typed, dictation; a word and a space typed, dictation | There is one space before the dictated text in both | Open |
+| Shift lit, then another panel, home screen, settings or a lost connection | It is off and not pressed on the computer | Open |
+| A key held while the notifications are pulled down | The key is released; a modifier under a finger goes off | Open |
+| Letters and modifiers with no computer connected | No button stays lit after the finger is lifted and nothing vibrates | Open |
+| The labels with a Mac, Windows and Linux connected | ⌥ and ⌘; Alt and Win; Alt and Super | Open |
+| The keyboard with TalkBack | Signs are read with words; ⌥ and ⌘ as “Option” and “Command”; only the modifiers are read as checked or not | Open |
+| The keyboard on a 360 dp wide phone turned sideways, and with the largest font | Every key can be hit and its label can be recognised | Open |
+| The strip upright on a 360 dp wide phone, also with the largest font | “←→”, “123” and “ABC” are whole and easy to hit; the longest messages in the field can be read | Open |
+| Touchpad, arrows and numbers, upright and sideways | They look and work as before the letters were added | Open |
 
 ## Settings: touch, scrolling, dictation and visible buttons (task 13a)
 

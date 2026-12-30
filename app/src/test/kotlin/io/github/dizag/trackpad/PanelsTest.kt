@@ -9,6 +9,10 @@ import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.panel.ClipboardCommand
 import io.github.dizag.trackpad.core.panel.PanelKey
 import io.github.dizag.trackpad.core.panel.PanelMod
+import io.github.dizag.trackpad.core.panel.TextChange
+import io.github.dizag.trackpad.core.panel.TextChange.CARET_MOVED
+import io.github.dizag.trackpad.core.panel.TextChange.SPACED
+import io.github.dizag.trackpad.core.panel.TextChange.TYPED
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
 import kotlin.test.Test
@@ -22,7 +26,7 @@ class PanelsTest {
         override fun takesPresses() = taken
 
         override fun key(usage: Int, down: Boolean, withMods: Int): Boolean {
-            sent.add("key $usage $down")
+            sent.add("key $usage $down" + if (withMods == 0) "" else " with $withMods")
             return taken
         }
 
@@ -31,9 +35,11 @@ class PanelsTest {
             return taken
         }
     }
-    private val heard = mutableListOf<String>()
+    private val heard = mutableListOf<TextChange>()
+    private var left = 0
     private var presses = 0
     private var lit = emptySet<PanelMod>()
+    private var lettersLit = 0
     private var os = HostOs.WINDOWS
     private var connected = true
     private val panels = Panels(
@@ -41,16 +47,29 @@ class PanelsTest {
         held,
         connected = { connected },
         profile = { ComputerProfile(HostId("01"), "PC", os) },
-        onCaretMoved = { heard.add("caret") },
-        onTyped = { heard.add("typed") },
-        leave = { heard.add("leave") },
+        onText = heard::add,
+        leave = { left++ },
         onLit = { lit = it },
+        onLettersLit = { lettersLit = it },
         onPressed = { presses++ },
     )
 
     private fun onCore(say: () -> Unit) {
         say()
         queue.runAll()
+    }
+
+    private fun type() {
+        val out = object : KeyOut {
+            override fun submit(
+                batch: List<KeyStep>,
+                onSent: (steps: Int) -> Unit,
+                onDone: (completed: Boolean) -> Unit,
+            ) {
+                sent.add("typing")
+            }
+        }
+        panels.typingOut(out).submit(emptyList())
     }
 
     private fun pressShift() = onCore { panels.actions.toggle(PanelMod.SHIFT) }
@@ -71,7 +90,7 @@ class PanelsTest {
             listOf("key ${Keys.LEFT_ARROW} true", "key ${Keys.LEFT_ARROW} false", "key ${Keys.D1} true"),
             sent,
         )
-        assertEquals(listOf("caret", "typed"), heard)
+        assertEquals(listOf(CARET_MOVED, TYPED), heard)
     }
 
     @Test
@@ -89,12 +108,15 @@ class PanelsTest {
         pressShift()
         sent.clear()
         onCore { panels.actions.clipboard(ClipboardCommand.COPY) }
-        assertEquals(listOf("mod ${Mods.SHIFT} false", "key ${Keys.C} true", "key ${Keys.C} false"), sent)
+        assertEquals(
+            listOf("mod ${Mods.SHIFT} false", "key ${Keys.C} true with ${Mods.CTRL}", "key ${Keys.C} false"),
+            sent,
+        )
         assertEquals(emptySet(), lit)
-        assertEquals(emptyList<String>(), heard)
+        assertEquals(emptyList(), heard)
         onCore { panels.actions.clipboard(ClipboardCommand.PASTE) }
-        assertEquals(listOf("key ${Keys.V} true", "key ${Keys.V} false"), sent.drop(3))
-        assertEquals(listOf("caret"), heard)
+        assertEquals(listOf("key ${Keys.V} true with ${Mods.CTRL}", "key ${Keys.V} false"), sent.drop(3))
+        assertEquals(listOf(CARET_MOVED), heard)
         assertEquals(3, presses)
     }
 
@@ -121,10 +143,10 @@ class PanelsTest {
         onCore { panels.actions.clipboard(ClipboardCommand.PASTE) }
         assertEquals(0, presses)
         assertEquals(emptySet(), lit)
-        assertEquals(emptyList<String>(), heard)
+        assertEquals(emptyList(), heard)
     }
 
-    /** Everything the two panels can press, one after another. */
+    /** Everything the arrows and the numbers can press, one after another. */
     private fun pressEverything() {
         onCore { panels.actions.keyDown(PanelKey.LEFT) }
         onCore { panels.actions.keyDown(PanelKey.N1) }
@@ -138,12 +160,12 @@ class PanelsTest {
         connected = false
         pressEverything()
         assertEquals(emptyList<String>(), sent)
-        assertEquals(emptyList<String>(), heard)
+        assertEquals(emptyList(), heard)
         assertEquals(emptySet(), lit)
         assertEquals(0, presses)
         connected = true
         pressEverything()
-        assertEquals(listOf("caret", "typed", "caret"), heard)
+        assertEquals(listOf(CARET_MOVED, TYPED, CARET_MOVED), heard)
         assertEquals(setOf(PanelMod.SHIFT), lit)
         assertEquals(5, presses)
     }
@@ -171,7 +193,7 @@ class PanelsTest {
             listOf(
                 "key ${Keys.LEFT_ARROW} false",
                 "mod ${Mods.SHIFT} false",
-                "key ${Keys.C} true",
+                "key ${Keys.C} true with ${Mods.CTRL}",
                 "key ${Keys.C} false",
             ),
             sent,
@@ -182,17 +204,8 @@ class PanelsTest {
     fun typingTurnsShiftOff() {
         pressShift()
         assertEquals(setOf(PanelMod.SHIFT), lit)
-        val out = object : KeyOut {
-            override fun submit(
-                batch: List<KeyStep>,
-                onSent: (steps: Int) -> Unit,
-                onDone: (completed: Boolean) -> Unit,
-            ) {
-                sent.add("typing")
-            }
-        }
         sent.clear()
-        panels.typingOut(out).submit(emptyList())
+        type()
         assertEquals(listOf("mod ${Mods.SHIFT} false", "typing"), sent)
         assertEquals(emptySet(), lit)
     }
@@ -223,8 +236,68 @@ class PanelsTest {
     fun leavingIsPassedOnInOrder() {
         panels.actions.left()
         panels.actions.keyDown(PanelKey.UP)
-        assertEquals(emptyList<String>(), heard)
+        assertEquals(0, left)
         queue.runAll()
-        assertEquals(listOf("leave", "caret"), heard)
+        assertEquals(1, left)
+        assertEquals(listOf(CARET_MOVED), heard)
+    }
+
+    private fun tapLettersMod(mod: Int) = onCore {
+        panels.lettersActions.modDown(mod)
+        panels.lettersActions.modUp(mod)
+    }
+
+    @Test
+    fun aLetterTakesTheModifierTappedBeforeItAndTellsWhatItDoes() {
+        tapLettersMod(Mods.SHIFT)
+        assertEquals(Mods.SHIFT, lettersLit)
+        assertEquals(1, presses)
+        onCore { panels.lettersActions.keyDown(Keys.A) }
+        onCore { panels.lettersActions.keyUp(Keys.A) }
+        onCore { panels.lettersActions.keyDown(Keys.SPACE) }
+        assertEquals("key ${Keys.A} true with ${Mods.SHIFT}", sent.first { it.startsWith("key") })
+        assertEquals(0, lettersLit)
+        assertEquals(listOf(TYPED, SPACED), heard)
+        assertEquals(3, presses)
+        // The arrows have modifiers of their own.
+        assertEquals(emptySet(), lit)
+    }
+
+    @Test
+    fun withNoComputerTheLettersAreRefusedToo() {
+        connected = false
+        tapLettersMod(Mods.SHIFT)
+        onCore { panels.lettersActions.keyDown(Keys.A) }
+        assertEquals(emptyList<String>(), sent)
+        assertEquals(0, lettersLit)
+        assertEquals(emptyList(), heard)
+        assertEquals(0, presses)
+    }
+
+    @Test
+    fun aModifierOfTheLettersWhoseTouchIsTakenAwayDoesNotStayOn() {
+        onCore { panels.lettersActions.modDown(Mods.SHIFT) }
+        onCore { panels.lettersActions.modCancelled(Mods.SHIFT) }
+        assertEquals(0, lettersLit)
+    }
+
+    @Test
+    fun typingTurnsTheModifiersOfTheLettersOff() {
+        tapLettersMod(Mods.GUI)
+        type()
+        assertEquals(0, lettersLit)
+        assertEquals("typing", sent.last())
+    }
+
+    @Test
+    fun theSessionClearsTheLetters() {
+        tapLettersMod(Mods.SHIFT)
+        onCore { panels.lettersActions.keyDown(Keys.A) }
+        tapLettersMod(Mods.CTRL)
+        panels.forSession.clear()
+        assertEquals(0, lettersLit)
+        sent.clear()
+        onCore { panels.lettersActions.keyUp(Keys.A) }
+        assertEquals(emptyList<String>(), sent)
     }
 }

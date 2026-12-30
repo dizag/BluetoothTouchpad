@@ -18,45 +18,30 @@ enum class PanelKey {
 
 /**
  * The keys of the arrows and numbers panels, down on the computer for as long as they are touched.
- * [onCaretMoved] and [onTyped] say what a press does to the text there.
+ * [onText] says what a press does to the text there.
  */
 class PanelKeys(
-    private val held: HeldKeys,
+    held: HeldKeys,
     private val profile: () -> ComputerProfile,
-    private val onCaretMoved: () -> Unit,
-    private val onTyped: () -> Unit,
+    private val onText: (TextChange) -> Unit,
     private val layouts: (LayoutId) -> Layout = Layouts::get,
 ) : PanelInput, PanelHold {
-    /** What each key under a finger sent. */
-    private val pressed = mutableMapOf<PanelKey, KeyStroke>()
+    private val down = StrokesDown<PanelKey>(held)
 
     /** Returns whether the press was taken. */
     fun press(k: PanelKey): Boolean {
-        if (k in pressed) return false
         val stroke = strokeOf(k)
         // Refused while a text is typed or with no computer; then the text there is not touched either.
-        if (!held.key(stroke.usage, true, stroke.mods)) return false
-        pressed[k] = stroke
-        if (k.movesCaret()) onCaretMoved() else onTyped()
+        if (!down.press(k, stroke)) return false
+        onText(stroke.textChange())
         return true
     }
 
-    fun release(k: PanelKey) {
-        val stroke = pressed.remove(k) ?: return
-        held.key(stroke.usage, false)
-    }
+    fun release(k: PanelKey) = down.release(k)
 
-    override fun clear() = pressed.clear()
+    override fun clear() = down.clear()
 
-    override fun letGo() {
-        pressed.values.forEach { held.key(it.usage, false) }
-        clear()
-    }
-
-    private fun PanelKey.movesCaret(): Boolean = when (this) {
-        PanelKey.UP, PanelKey.DOWN, PanelKey.LEFT, PanelKey.RIGHT, PanelKey.ENTER -> true
-        else -> false
-    }
+    override fun letGo() = down.letGo()
 
     private fun strokeOf(k: PanelKey): KeyStroke = when (k) {
         // The decimal marks depend on the language; the rest of the keys do not.

@@ -3,19 +3,18 @@ package io.github.dizag.trackpad.ui.panel
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.command.StrokeNames
 import io.github.dizag.trackpad.core.hid.Keys
-import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.panel.LettersKey
 import io.github.dizag.trackpad.core.panel.LettersLayout
 import io.github.dizag.trackpad.core.profile.HostOs
 
 /**
  * A keyboard with letters. The keys are places on it: which letter comes out is up to the language
- * of the computer. [actions] gets usages and bits of [Mods].
+ * of the computer.
  */
 class LettersPanel(
     private val grid: KeyGrid,
     private val text: (Int) -> String,
-    private val actions: KeyActions<Int, Int>,
+    private val actions: LettersActions,
 ) : KeyListener {
     private val mods = LettersLayout.rows.flatten().filterIsInstance<LettersKey.Modifier>().map { it.mod }
 
@@ -27,16 +26,26 @@ class LettersPanel(
     fun showLit(lit: Int) = mods.forEach { grid.setLit(idOf(it), lit and it != 0) }
 
     /** Names the modifiers as they are written on the keyboards of [os]. */
-    fun showOs(os: HostOs) = mods.forEach { grid.setLabel(idOf(it), text(modLabel(it, os))) }
+    fun showOs(os: HostOs) = mods.forEach {
+        val cap = StrokeNames.cap(it, os)
+        grid.setLabel(idOf(it), cap.label, cap.spoken)
+    }
 
     override fun keyDown(id: Int) = if (id < 0) actions.modDown(-id) else actions.keyDown(id)
 
     override fun keyUp(id: Int) = if (id < 0) actions.modUp(-id) else actions.keyUp(id)
 
+    override fun keyCancelled(id: Int) = if (id < 0) actions.modCancelled(-id) else actions.keyUp(id)
+
     private fun spec(key: LettersKey): KeySpec = when (key) {
         is LettersKey.Plain -> plain(key)
-        // With no computer yet a Mac is assumed.
-        is LettersKey.Modifier -> KeySpec(idOf(key.mod), text(modLabel(key.mod, HostOs.MAC)), key.width, textSp = WORD_SP)
+        is LettersKey.Modifier -> modifier(key)
+    }
+
+    /** With no computer yet a Mac is assumed. */
+    private fun modifier(key: LettersKey.Modifier): KeySpec {
+        val cap = StrokeNames.cap(key.mod, HostOs.MAC)
+        return KeySpec(idOf(key.mod), cap.label, key.width, cap.spoken, WORD_SP, toggle = true)
     }
 
     private fun plain(key: LettersKey.Plain): KeySpec {
@@ -48,17 +57,6 @@ class LettersPanel(
             DESCRIPTIONS[key.usage]?.let(text),
             textSp = if (label.length == 1) SIGN_SP else WORD_SP,
         )
-    }
-
-    private fun modLabel(mod: Int, os: HostOs): Int = when (mod) {
-        Mods.SHIFT -> R.string.key_shift
-        Mods.CTRL -> R.string.key_ctrl
-        Mods.ALT -> if (os == HostOs.MAC) R.string.key_option else R.string.key_alt
-        else -> when (os) {
-            HostOs.MAC -> R.string.key_command
-            HostOs.WINDOWS -> R.string.key_win
-            HostOs.LINUX_GNOME, HostOs.LINUX_KDE -> R.string.key_super
-        }
     }
 
     /** Apart from the usages, which are the ids of the other keys. */

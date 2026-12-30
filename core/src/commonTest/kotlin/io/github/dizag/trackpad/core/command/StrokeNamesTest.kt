@@ -20,8 +20,24 @@ class StrokeNamesTest {
 
     @Test
     fun modifiersAreNamedAsElsewhere() {
-        for (os in listOf(HostOs.WINDOWS, HostOs.LINUX_GNOME, HostOs.LINUX_KDE)) {
-            assertEquals("Ctrl+Alt+Shift+Win+A", StrokeNames.name(KeyStroke(Keys.A, all), os))
+        assertEquals("Ctrl+Alt+Shift+Win+A", StrokeNames.name(KeyStroke(Keys.A, all), HostOs.WINDOWS))
+        for (os in listOf(HostOs.LINUX_GNOME, HostOs.LINUX_KDE)) {
+            assertEquals("Ctrl+Alt+Shift+Super+A", StrokeNames.name(KeyStroke(Keys.A, all), os))
+        }
+    }
+
+    @Test
+    fun onAKeyOfAMacAModifierIsASignThatHasToBeReadOut() {
+        assertEquals(KeyCap("⌥", "Option"), StrokeNames.cap(Mods.ALT, HostOs.MAC))
+        assertEquals(KeyCap("⌘", "Command"), StrokeNames.cap(Mods.GUI, HostOs.MAC))
+        assertEquals(KeyCap("Ctrl"), StrokeNames.cap(Mods.CTRL, HostOs.MAC))
+        assertEquals(KeyCap("Shift"), StrokeNames.cap(Mods.SHIFT, HostOs.MAC))
+    }
+
+    @Test
+    fun elsewhereAModifierIsWrittenOnItsKeyWithItsName() {
+        for (os in HostOs.entries - HostOs.MAC) for (mod in listOf(Mods.CTRL, Mods.ALT, Mods.SHIFT, Mods.GUI)) {
+            assertEquals(KeyCap(StrokeNames.modifier(mod, os)), StrokeNames.cap(mod, os), "$os $mod")
         }
     }
 

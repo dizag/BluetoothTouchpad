@@ -1,25 +1,17 @@
 package io.github.dizag.trackpad.ui.panel
 
-import android.view.View
 import io.github.dizag.trackpad.core.panel.PanelId
-import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.core.panel.PanelSwitch
-import io.github.dizag.trackpad.ports.Observed
-import io.github.dizag.trackpad.ui.AppHidden
 import io.github.dizag.trackpad.ui.StripView
 import io.github.dizag.trackpad.ui.Watching
 
 /** The panels of one screen: which is shown, and what reaches them from outside. */
 class PanelScreen(
     private val strip: StripView,
-    private val place: PanelHost,
-    private val trackpad: View,
-    private val arrows: KeyGridView,
-    private val numbers: KeyGridView,
-    private val actions: PanelActions,
-    lit: Observed<Set<PanelMod>>,
-    wordMod: Observed<Int>,
-    private val appHidden: AppHidden,
+    private val views: PanelViews,
+    private val host: PanelsHost,
+    /** Asks the system for one of the orientations of an activity. */
+    private val turn: (Int) -> Unit,
     /** The fingers on the trackpad say nothing more. */
     private val dropTouches: () -> Unit,
 ) {
@@ -28,16 +20,16 @@ class PanelScreen(
     private val showTrackpad: () -> Unit = switch::backToTrackpad
 
     init {
-        val arrowsPanel = ArrowsPanel(arrows, arrows.context::getString, actions)
-        watching.add(lit, arrowsPanel::showLit)
-        watching.add(wordMod, arrowsPanel::showWordMod)
-        NumbersPanel(numbers, numbers.context::getString, actions)
-        strip.connectPanels(
-            onArrows = { switch.tap(PanelId.ARROWS) },
-            onNumbers = { switch.tap(PanelId.NUMBERS) },
-        )
+        val arrows = ArrowsPanel(views.arrows, views.arrows.context::getString, host.panelActions)
+        watching.add(host.litModifiers, arrows::showLit)
+        watching.add(host.wordModifier, arrows::showWordMod)
+        NumbersPanel(views.numbers, views.numbers.context::getString, host.panelActions)
+        val letters = LettersPanel(views.letters, views.letters.context::getString, host.lettersActions)
+        watching.add(host.litLettersModifiers, letters::showLit)
+        watching.add(host.hostOs, letters::showOs)
+        strip.connectPanels(switch::tap)
         // Heard also while another screen of the application is in front of this one.
-        appHidden.observe(showTrackpad)
+        host.appHidden.observe(showTrackpad)
     }
 
     val shown: PanelId get() = switch.current
@@ -54,21 +46,16 @@ class PanelScreen(
     }
 
     /** The screen goes for good. */
-    fun close() = appHidden.stopObserving(showTrackpad)
+    fun close() = host.appHidden.stopObserving(showTrackpad)
 
     private fun leaveShown() {
         dropTouches()
-        actions.left()
+        host.panelActions.left()
     }
 
     private fun show(panel: PanelId) {
-        place.show(
-            when (panel) {
-                PanelId.TRACKPAD -> trackpad
-                PanelId.ARROWS -> arrows
-                PanelId.NUMBERS -> numbers
-            },
-        )
-        strip.lightPanels(arrows = panel == PanelId.ARROWS, numbers = panel == PanelId.NUMBERS)
+        views.show(panel)
+        strip.lightPanel(panel)
+        turn(panel.orientation())
     }
 }

@@ -14,7 +14,7 @@ import io.github.dizag.trackpad.core.output.HeldKeys
 class OneKeyMods(
     private val held: HeldKeys,
     private val onChange: (Int) -> Unit,
-) : PanelInput {
+) : PanelInput, PanelHold {
     private class On {
         var touched = true
 
@@ -64,7 +64,13 @@ class OneKeyMods(
         turnOff(waiting)
     }
 
-    override fun clear() = turnOff(on.keys.toList())
+    override fun clear() {
+        if (on.isEmpty()) return
+        on.clear()
+        onChange(lit)
+    }
+
+    override fun letGo() = turnOff(on.keys.toList())
 
     private fun turnOff(mods: List<Int>) {
         if (mods.isEmpty()) return

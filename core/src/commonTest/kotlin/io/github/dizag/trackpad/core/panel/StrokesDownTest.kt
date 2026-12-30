@@ -88,4 +88,16 @@ class StrokesDownTest {
         strokes.release("a")
         assertEquals(listOf(Keyboard(0, Keys.A)), sent())
     }
+
+    @Test
+    fun letGoReleasesEveryKey() {
+        strokes.press("a", KeyStroke(Keys.A))
+        strokes.press("b", KeyStroke(Keys.B))
+        sent()
+        strokes.letGo()
+        assertEquals(Keyboard(0, 0), sent().last())
+        val before = sent().size
+        strokes.release("a")
+        assertEquals(before, sent().size)
+    }
 }

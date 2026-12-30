@@ -1,7 +1,7 @@
 package io.github.dizag.trackpad.core.panel
 
 /** What fills the screen under the strip. */
-enum class PanelId { TRACKPAD, ARROWS, NUMBERS }
+enum class PanelId { TRACKPAD, ARROWS, NUMBERS, LETTERS }
 
 /** What a panel's keys keep between a finger going down and up. */
 fun interface PanelInput {

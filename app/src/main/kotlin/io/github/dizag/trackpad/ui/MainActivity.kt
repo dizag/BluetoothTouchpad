@@ -12,6 +12,7 @@ import io.github.dizag.trackpad.skin.SkinSurface
 import io.github.dizag.trackpad.ui.panel.KeyGridView
 import io.github.dizag.trackpad.ui.panel.MouseButtonsPanel
 import io.github.dizag.trackpad.ui.panel.PanelScreen
+import io.github.dizag.trackpad.ui.panel.PanelViews
 import io.github.dizag.trackpad.ui.panel.PanelsHost
 import io.github.dizag.trackpad.ui.settings.SettingsActivity
 import io.github.dizag.trackpad.ui.settings.SettingsHost
@@ -39,19 +40,15 @@ class MainActivity : PairingActivity() {
         strip.connect(
             StripControls(dictationHost.dictation, mic::isGranted, { mic.request(this) }, ::openSettings),
         )
-        val panelsHost = application as PanelsHost
-        panels = PanelScreen(
-            strip,
+        val panelViews = PanelViews(
             findViewById(R.id.panels),
             findViewById(R.id.trackpad),
             findViewById(R.id.arrows),
             findViewById(R.id.numbers),
-            panelsHost.panelActions,
-            panelsHost.litModifiers,
-            panelsHost.wordModifier,
-            panelsHost.appHidden,
-            touch::drop,
+            findViewById(R.id.letters),
+            findViewById(R.id.turn_note),
         )
+        panels = PanelScreen(strip, panelViews, application as PanelsHost, ::setRequestedOrientation, touch::drop)
         savedInstanceState?.getString(PANEL)?.let { panels.restore(PanelId.valueOf(it)) }
         strip.connectSettings(::openSettings)
         watching.add(host.status, ::showState)

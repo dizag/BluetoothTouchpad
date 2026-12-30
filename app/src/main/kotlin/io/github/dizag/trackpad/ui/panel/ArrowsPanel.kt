@@ -1,10 +1,13 @@
 package io.github.dizag.trackpad.ui.panel
 
 import io.github.dizag.trackpad.R
+import io.github.dizag.trackpad.core.command.KeyCap
+import io.github.dizag.trackpad.core.command.StrokeNames
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.panel.ClipboardCommand
 import io.github.dizag.trackpad.core.panel.PanelKey
 import io.github.dizag.trackpad.core.panel.PanelMod
+import io.github.dizag.trackpad.core.profile.HostOs
 
 /** The arrows with the two modifiers beside them, and copying and pasting below. */
 class ArrowsPanel(
@@ -17,13 +20,13 @@ class ArrowsPanel(
             listOf(
                 KeyRow(
                     listOf(
-                        modifier(SHIFT, R.string.key_shift, null),
+                        modifier(SHIFT, Mods.SHIFT, null),
                         arrow(PanelKey.UP, R.string.key_up, R.string.key_up_description, 3f),
                     ),
                 ),
                 KeyRow(
                     listOf(
-                        modifier(WORD, wordLabel(Mods.ALT), R.string.key_word_description),
+                        modifier(WORD, Mods.ALT, text(R.string.key_word_description)),
                         arrow(PanelKey.LEFT, R.string.key_left, R.string.key_left_description),
                         arrow(PanelKey.DOWN, R.string.key_down, R.string.key_down_description),
                         arrow(PanelKey.RIGHT, R.string.key_right, R.string.key_right_description),
@@ -41,7 +44,7 @@ class ArrowsPanel(
     }
 
     /** Names the word button after the modifier it sends. */
-    fun showWordMod(mod: Int) = grid.setLabel(WORD, text(wordLabel(mod)))
+    fun showWordMod(cap: KeyCap) = grid.setLabel(WORD, cap.label, text(R.string.key_word_description))
 
     override fun keyDown(id: Int) = when (id) {
         SHIFT -> actions.toggle(PanelMod.SHIFT)
@@ -57,19 +60,14 @@ class ArrowsPanel(
         else -> actions.keyUp(PanelKey.entries[id])
     }
 
-    private fun modifier(id: Int, label: Int, description: Int?) =
-        KeySpec(id, text(label), description = description?.let(text), textSp = 20f, toggle = true)
+    /** With no computer yet a Mac is assumed. */
+    private fun modifier(id: Int, mod: Int, description: String?) =
+        KeySpec(id, StrokeNames.cap(mod, HostOs.MAC).label, description = description, textSp = 20f, toggle = true)
 
     private fun command(id: Int, label: Int) = KeySpec(id, text(label), textSp = 20f)
 
     private fun arrow(key: PanelKey, label: Int, description: Int, weight: Float = 1f) =
         KeySpec(key.ordinal, text(label), weight, text(description), textSp = 36f)
-
-    private fun wordLabel(mod: Int): Int = when (mod) {
-        Mods.ALT -> R.string.key_option
-        Mods.GUI -> R.string.key_command
-        else -> R.string.key_ctrl
-    }
 
     private companion object {
         // Apart from the ids of the arrows, which are the ordinals of their keys.

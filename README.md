@@ -42,7 +42,8 @@ The app is in English until you choose another language: the gear at the top →
    ([Gestures](#gestures)).
 3. For text: hold “БГ” (Bulgarian), “EN” or “FR”, wait for the vibration, say it and release. Until you set up
    language switching, first switch the language on the computer itself ([Dictation](#dictation)).
-4. For arrows or numbers: the “←→” and “123” buttons next to the text field ([Arrows and numbers](#arrows-and-numbers)).
+4. For arrows, numbers or a whole keyboard: the “←→”, “123” and “ABC” buttons next to the text field
+   ([Arrows, numbers and letters](#arrows-numbers-and-letters)).
 5. Settings open from the gear ([Settings](#settings)).
 
 ## Where the project stands
@@ -126,23 +127,33 @@ changed in “Keys for the gestures”.
 | Hold (half a second) | opens the settings |
 
 The two swipes do nothing if the cursor position may have changed after the dictation (for example a click,
-an arrow, a number or “Paste” from the phone).
+an arrow, a number, a letter or “Paste” from the phone).
 
 The app does not see the computer's own mouse and keyboard. If you clicked or typed with them after the
 dictation, do not swipe on the field: other text will be deleted.
 
-## Arrows and numbers
+## Arrows, numbers and letters
 
-Next to the text field, the “←→” button shows the arrows and “123” shows the numbers. Pressing the lit button again brings
-back the touchpad; you can go from one panel straight to the other. The talk buttons work with all three.
+Next to the text field, the “←→” button shows the arrows, “123” shows the numbers and “ABC” shows a keyboard. Pressing the
+lit button again brings back the touchpad; you can go from one panel straight to another. The talk buttons work with all of them.
 
 - **Arrows:** the four arrows, “Shift” and a button for moving by words (“⌥” for Mac, “Ctrl” for the others;
   changed from “The word button beside the arrows sends”). “Shift” and this button are switches: one press turns
   them on and they stay lit, the next turns them off. Below are “Copy” and “Paste”, which press Cmd+C and Cmd+V on a Mac,
   Ctrl+C and Ctrl+V on the others, and turn the two switches off first.
 - **Numbers:** digits, “⌫”, “/”, “*”, “−”, “+”, comma, point and “Enter”.
+- **Letters:** a whole keyboard, only with the phone on its side. The screen turns by itself, even if rotation is turned
+  off on the phone; when you leave the keyboard, the phone decides again.
 
-An arrow or a key of the numbers stays pressed while the finger is on it. “Copy” and “Paste” are sent once for each press.
+On the keyboard with letters:
+
+- “Shift”, “Ctrl”, “⌥” and “⌘” (“Alt” and “Win” or “Super” for the others) work for one key: tap “Shift”, then a letter.
+  A second tap turns it off. Hold it to use it with several keys, for example “⌘” with “Tab” pressed a few times.
+- A modifier alone does nothing on the computer. For the Start menu press “Ctrl” and “Esc”.
+- The labels are those of an American keyboard. What is typed follows the language and the layout set on the computer.
+  If you switch the language there with this keyboard, the app does not notice it.
+
+An arrow, a letter or a key of the numbers stays pressed while the finger is on it. “Copy” and “Paste” are sent once for each press.
 
 ## Dictation
 

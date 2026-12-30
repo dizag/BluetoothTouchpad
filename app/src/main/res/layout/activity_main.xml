@@ -82,8 +82,8 @@
 
             <TextView
                 android:id="@+id/arrows_button"
-                style="@style/StripButton"
-                android:layout_width="68dp"
+                style="@style/StripButton.Panel"
+                android:layout_width="@dimen/panel_button_width"
                 android:layout_height="@dimen/strip_row_height"
                 android:layout_marginStart="6dp"
                 android:contentDescription="@string/panel_arrows"
@@ -91,12 +91,21 @@
 
             <TextView
                 android:id="@+id/numbers_button"
-                style="@style/StripButton"
-                android:layout_width="68dp"
+                style="@style/StripButton.Panel"
+                android:layout_width="@dimen/panel_button_width"
                 android:layout_height="@dimen/strip_row_height"
                 android:layout_marginStart="6dp"
                 android:contentDescription="@string/panel_numbers"
                 android:text="@string/panel_numbers_label" />
+
+            <TextView
+                android:id="@+id/letters_button"
+                style="@style/StripButton.Panel"
+                android:layout_width="@dimen/panel_button_width"
+                android:layout_height="@dimen/strip_row_height"
+                android:layout_marginStart="6dp"
+                android:contentDescription="@string/panel_letters"
+                android:text="@string/panel_letters_label" />
         </LinearLayout>
     </io.github.dizag.trackpad.ui.StripView>
 

@@ -7,7 +7,7 @@ import io.github.dizag.trackpad.core.panel.PanelKey
 class NumbersPanel(
     grid: KeyGrid,
     private val text: (Int) -> String,
-    private val actions: PanelActions,
+    private val actions: KeyActions<PanelKey>,
 ) : KeyListener {
     init {
         val backspace = sign(PanelKey.BACKSPACE, R.string.key_backspace, R.string.key_backspace_description)

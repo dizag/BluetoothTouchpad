@@ -14,6 +14,15 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- Three stand side by side, so a large font gets smaller letters instead of a cut word. -->
+    <style name="StripButton.Panel">
+        <item name="android:autoSizeMaxTextSize">20sp</item>
+        <item name="android:autoSizeMinTextSize">12sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
     <style name="StripMic">
         <item name="android:importantForAccessibility">no</item>
         <item name="android:scaleType">center</item>
@@ -27,22 +36,24 @@
         <item name="android:src">@drawable/ic_settings</item>
     </style>
 
+    <!-- Long texts get smaller letters. -->
     <style name="StripField">
+        <item name="android:autoSizeMaxTextSize">14sp</item>
+        <item name="android:autoSizeMinTextSize">11sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+        <item name="android:autoSizeTextType">uniform</item>
         <item name="android:background">@drawable/field_background</item>
         <item name="android:ellipsize">end</item>
         <item name="android:gravity">center_vertical</item>
-        <item name="android:maxLines">2</item>
+        <item name="android:maxLines">3</item>
         <item name="android:paddingHorizontal">12dp</item>
         <item name="android:textColor">@color/note_text</item>
         <item name="android:textSize">14sp</item>
     </style>
 
-    <!-- The field at the side of a phone held sideways: narrow, so it is tall and long texts get smaller letters. -->
+    <!-- The field at the side of a phone held sideways: narrow, so it is tall. -->
     <style name="StripField.Side">
         <item name="android:autoSizeMaxTextSize">15sp</item>
-        <item name="android:autoSizeMinTextSize">11sp</item>
-        <item name="android:autoSizeStepGranularity">1sp</item>
-        <item name="android:autoSizeTextType">uniform</item>
         <item name="android:maxLines">4</item>
         <item name="android:paddingHorizontal">10dp</item>
         <item name="android:paddingVertical">4dp</item>

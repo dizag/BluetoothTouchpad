@@ -9,37 +9,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 class LettersPanelTest {
-    private val said = mutableListOf<String>()
-    private val actions = object : KeyActions<Int, Int> {
-        override fun keyDown(k: Int) {
-            said.add("keyDown $k")
-        }
-
-        override fun keyUp(k: Int) {
-            said.add("keyUp $k")
-        }
-
-        override fun modDown(m: Int) {
-            said.add("modDown $m")
-        }
-
-        override fun modUp(m: Int) {
-            said.add("modUp $m")
-        }
-    }
+    private val actions = RecordingLettersActions()
     private val grid = FakeKeyGrid()
 
     /** A text is named by its resource, so no Android is needed. */
     private val names = mapOf(
         R.string.key_backspace to "⌫",
         R.string.key_delete to "Del",
-        R.string.key_shift to "Shift",
-        R.string.key_ctrl to "Ctrl",
-        R.string.key_option to "⌥",
-        R.string.key_alt to "Alt",
-        R.string.key_command to "⌘",
-        R.string.key_win to "Win",
-        R.string.key_super to "Super",
     )
     private val panel = LettersPanel(grid, { names[it] ?: "text $it" }, actions)
 
@@ -70,9 +46,38 @@ class LettersPanelTest {
                 "modDown ${Mods.SHIFT}", "modUp ${Mods.SHIFT}",
                 "modDown ${Mods.GUI}", "modUp ${Mods.GUI}",
             ),
-            said,
+            actions.said,
         )
     }
+
+    @Test
+    fun aTouchThatIsTakenAwayIsNoTapOfAModifier() {
+        for (label in listOf("Shift", "Q")) {
+            grid.press(label)
+            grid.takeAway(label)
+        }
+        assertEquals(
+            listOf("modDown ${Mods.SHIFT}", "modCancelled ${Mods.SHIFT}", "keyDown ${Keys.Q}", "keyUp ${Keys.Q}"),
+            actions.said,
+        )
+    }
+
+    @Test
+    fun onlyTheModifiersAreToggles() {
+        val toggles = grid.rows.flatMap { it.keys }.filter { it.toggle }.map { it.label }
+        assertEquals(listOf("Shift", "Ctrl", "⌥", "⌘"), toggles)
+    }
+
+    @Test
+    fun aSignOnAModifierIsReadOutAndGoesWithItsLabel() {
+        assertEquals(listOf(null, "Option", "Command"), descriptions())
+        panel.showOs(HostOs.WINDOWS)
+        assertEquals(listOf(null, null, null), descriptions())
+        panel.showOs(HostOs.MAC)
+        assertEquals(listOf(null, "Option", "Command"), descriptions())
+    }
+
+    private fun descriptions() = grid.rows.last().keys.take(3).map { it.description }
 
     @Test
     fun theModifiersAreNamedAsOnTheComputer() {
@@ -98,7 +103,7 @@ class LettersPanelTest {
 
     @Test
     fun everySymbolKeyHasADescription() {
-        val words = setOf("Esc", "Tab", "Caps Lock", "Enter", "Space", "Shift", "Ctrl", "⌥", "⌘")
+        val words = setOf("Esc", "Tab", "Caps Lock", "Enter", "Space", "Shift", "Ctrl")
         grid.rows.flatMap { it.keys }
             .filter { it.label !in words && !it.label.first().isLetterOrDigit() }
             .forEach { assertNotNull(it.description, it.label) }

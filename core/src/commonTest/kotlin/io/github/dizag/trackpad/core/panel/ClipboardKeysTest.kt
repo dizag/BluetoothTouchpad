@@ -25,7 +25,7 @@ class ClipboardKeysTest {
 
     /** The word button sends what no system uses for copying, as a user may choose. */
     private val mods = StickyMods(output, { Mods.ALT }) { lit = it }
-    private val keys = PanelKeys(output, { ComputerProfile(HostId("01"), "PC", os) }, onCaretMoved = {}, onTyped = {})
+    private val keys = PanelKeys(output, { ComputerProfile(HostId("01"), "PC", os) }, onText = {})
     private val hold = PanelHold {
         keys.letGo()
         mods.letGo()

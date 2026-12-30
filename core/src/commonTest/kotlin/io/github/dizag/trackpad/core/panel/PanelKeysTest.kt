@@ -12,6 +12,8 @@ import io.github.dizag.trackpad.core.layout.LayoutId
 import io.github.dizag.trackpad.core.layout.Layouts
 import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.output.Output
+import io.github.dizag.trackpad.core.panel.TextChange.CARET_MOVED
+import io.github.dizag.trackpad.core.panel.TextChange.TYPED
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.profile.Language.BULGARIAN
@@ -24,11 +26,11 @@ class PanelKeysTest {
     private val sched = FakeScheduler()
     private val output = Output(link, sched)
     private var profile = ComputerProfile(HostId("01"), "PC", HostOs.MAC, layout = LayoutId.BDS)
-    private val heard = mutableListOf<String>()
+    private val heard = mutableListOf<TextChange>()
     private var keys = keys(Layouts::get)
 
     private fun keys(layouts: (LayoutId) -> Layout) =
-        PanelKeys(output, { profile }, { heard.add("caret") }, { heard.add("typed") }, layouts)
+        PanelKeys(output, { profile }, heard::add, layouts)
 
     private fun run() = sched.advanceBy(100)
 
@@ -105,6 +107,16 @@ class PanelKeysTest {
         assertEquals(0x36, usageOf(PanelKey.COMMA))
     }
 
+    @Test
+    fun theShiftOfAMarkDoesNotGetIntoTheDigitAfterIt() {
+        shiftedComma()
+        keys.press(PanelKey.COMMA)
+        keys.press(PanelKey.N1)
+        keys.release(PanelKey.COMMA)
+        run()
+        assertEquals(listOf(Keyboard(Mods.SHIFT, Keys.Q), Keyboard(0, 0), Keyboard(0, Keys.D1)), sent())
+    }
+
     private fun shiftedComma() {
         keys = keys { Layout(it, mapOf(',' to KeyStroke(Keys.Q, Mods.SHIFT))) }
         profile = profile.copy(current = BULGARIAN)
@@ -163,7 +175,7 @@ class PanelKeysTest {
         keys.release(PanelKey.UP)
         run()
         assertEquals(listOf(Keyboard(0, Keys.UP_ARROW), Keyboard(0, 0)), sent())
-        assertEquals(listOf("caret"), heard)
+        assertEquals(listOf(CARET_MOVED), heard)
     }
 
     @Test
@@ -177,7 +189,7 @@ class PanelKeysTest {
         // The caller lets the output's keys go, as clear() expects.
         output.letGo()
         keys.press(PanelKey.UP)
-        assertEquals(listOf("caret", "caret"), heard)
+        assertEquals(listOf(CARET_MOVED, CARET_MOVED), heard)
     }
 
     @Test
@@ -187,7 +199,7 @@ class PanelKeysTest {
             heard.clear()
             keys.press(it)
             keys.release(it)
-            assertEquals(listOf(if (it in caret) "caret" else "typed"), heard, it.name)
+            assertEquals(listOf(if (it in caret) CARET_MOVED else TYPED), heard, it.name)
         }
     }
 
@@ -197,12 +209,12 @@ class PanelKeysTest {
         keys.press(PanelKey.LEFT)
         keys.press(PanelKey.N1)
         run()
-        assertEquals(emptyList<String>(), heard)
+        assertEquals(emptyList(), heard)
         // The typing is over: the same key is pressed anew, without a release in between.
         link.sent.clear()
         keys.press(PanelKey.LEFT)
         run()
         assertEquals(Keyboard(0, Keys.LEFT_ARROW), sent().single())
-        assertEquals(listOf("caret"), heard)
+        assertEquals(listOf(CARET_MOVED), heard)
     }
 }

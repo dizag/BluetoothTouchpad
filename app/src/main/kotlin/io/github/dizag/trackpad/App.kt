@@ -23,6 +23,7 @@ import io.github.dizag.trackpad.core.CaretListener
 import io.github.dizag.trackpad.core.command.CommandKeys
 import io.github.dizag.trackpad.core.command.CommandTable
 import io.github.dizag.trackpad.core.command.GestureShortcuts
+import io.github.dizag.trackpad.core.command.StrokeNames
 import io.github.dizag.trackpad.core.command.SwipeMapping
 import io.github.dizag.trackpad.core.dictation.DictationActions
 import io.github.dizag.trackpad.core.dictation.DictationNote
@@ -40,10 +41,13 @@ import io.github.dizag.trackpad.core.output.CaretButtons
 import io.github.dizag.trackpad.core.output.Output
 import io.github.dizag.trackpad.core.output.SharedButtons
 import io.github.dizag.trackpad.core.panel.PanelMod
+import io.github.dizag.trackpad.core.panel.TextChange
+import io.github.dizag.trackpad.core.panel.TextOutside
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.CurrentComputer
 import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.core.profile.FirstConnectQuestion
+import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.profile.KeyboardKindLink
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.profile.hostWheel
@@ -81,6 +85,7 @@ import io.github.dizag.trackpad.ui.ScreenComputers
 import io.github.dizag.trackpad.ui.ScreenHost
 import io.github.dizag.trackpad.ui.ScreenValue
 import io.github.dizag.trackpad.ui.StoredValue
+import io.github.dizag.trackpad.ui.panel.LettersActions
 import io.github.dizag.trackpad.ui.panel.PanelActions
 import io.github.dizag.trackpad.ui.panel.PanelsHost
 import io.github.dizag.trackpad.ui.settings.ProbeControl
@@ -101,7 +106,8 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
         CurrentComputer(profiles) {
             // Heard on the core thread. The old modifier is let go before the label changes.
             panels.wordModChanged()
-            wordModifier.set(it.wordModInForce())
+            wordModifier.set(StrokeNames.cap(it.wordModInForce(), it.os))
+            hostOs.set(it.os)
             knownComputers.refresh()
         }
     }
@@ -149,23 +155,18 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
             capsLock::isOn,
         ) { settingsStore.current.newLineStroke() }
     }
-    private val caret = CaretListener {
-        typist.caretMoved()
-        composer.caretMoved()
-    }
+    private val textOutside by lazy { TextOutside(typist, composer) }
+    private val caret = CaretListener { textOutside.changed(TextChange.CARET_MOVED) }
     private val panels: Panels by lazy {
         Panels(
             core,
             output,
             connected = ::isConnected,
             profile = computer::profile,
-            onCaretMoved = { caret.caretMoved() },
-            onTyped = {
-                typist.caretMoved()
-                composer.typedOutside()
-            },
+            onText = { textOutside.changed(it) },
             leave = { session.leavePanel() },
             onLit = litModifiers::set,
+            onLettersLit = litLettersModifiers::set,
             onPressed = keyVibration::pressed,
         )
     }
@@ -261,11 +262,14 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     }
 
     override val panelActions: PanelActions get() = panels.actions
+    override val lettersActions: LettersActions get() = panels.lettersActions
     override val appHidden = HiddenSignal()
     override val litModifiers by lazy { ScreenValue(mainExecutor, emptySet<PanelMod>()) }
+    override val litLettersModifiers by lazy { ScreenValue(mainExecutor, 0) }
 
     // With no computer yet a Mac is assumed.
-    override val wordModifier by lazy { ScreenValue(mainExecutor, Mods.ALT) }
+    override val wordModifier by lazy { ScreenValue(mainExecutor, StrokeNames.cap(Mods.ALT, HostOs.MAC)) }
+    override val hostOs by lazy { ScreenValue(mainExecutor, HostOs.MAC) }
 
     override fun onCreate() {
         super.onCreate()

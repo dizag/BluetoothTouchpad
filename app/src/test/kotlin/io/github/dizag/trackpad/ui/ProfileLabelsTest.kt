@@ -11,5 +11,9 @@ class ProfileLabelsTest {
     fun `the keys of a preset are named as on the computer`() {
         assertEquals(R.string.switch_option_shift, label(SwitchShortcut.ALT_SHIFT, HostOs.MAC))
         assertEquals(R.string.switch_alt_shift, label(SwitchShortcut.ALT_SHIFT, HostOs.WINDOWS))
+        assertEquals(R.string.switch_cmd_space, label(SwitchShortcut.GUI_SPACE, HostOs.MAC))
+        assertEquals(R.string.switch_win_space, label(SwitchShortcut.GUI_SPACE, HostOs.WINDOWS))
+        assertEquals(R.string.switch_super_space, label(SwitchShortcut.GUI_SPACE, HostOs.LINUX_GNOME))
+        assertEquals(R.string.switch_super_space, label(SwitchShortcut.GUI_SPACE, HostOs.LINUX_KDE))
     }
 }

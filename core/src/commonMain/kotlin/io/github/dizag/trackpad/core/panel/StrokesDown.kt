@@ -4,7 +4,7 @@ import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.output.HeldKeys
 
 /** The keys of a panel under a finger and what each of them sent, so that lifting it lets go of just that. */
-internal class StrokesDown<K>(private val held: HeldKeys) : PanelInput {
+internal class StrokesDown<K>(private val held: HeldKeys) : PanelInput, PanelHold {
     private val down = mutableMapOf<K, KeyStroke>()
 
     /** Returns whether the press was taken. */
@@ -23,4 +23,6 @@ internal class StrokesDown<K>(private val held: HeldKeys) : PanelInput {
     }
 
     override fun clear() = down.clear()
+
+    override fun letGo() = down.keys.toList().forEach(::release)
 }

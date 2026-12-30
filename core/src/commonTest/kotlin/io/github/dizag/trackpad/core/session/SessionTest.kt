@@ -291,7 +291,7 @@ class SessionTest {
 
     private fun panelSession(output: Output = this.output): Pair<Session, PanelKeys> {
         val mods = StickyMods(output, { Mods.ALT }) { lit = it }
-        val keys = PanelKeys(output, { ComputerProfile(HostId("00:11"), "Mac", HostOs.MAC) }, {}, {})
+        val keys = PanelKeys(output, { ComputerProfile(HostId("00:11"), "Mac", HostOs.MAC) }, {})
         val panel = PanelInput {
             mods.clear()
             keys.clear()

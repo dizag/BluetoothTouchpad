@@ -45,6 +45,11 @@ class KeyGridView(context: Context, attrs: AttributeSet?) : ViewGroup(context, a
                 keys[id]?.isPressed = false
                 listener.keyUp(id)
             }
+
+            override fun keyCancelled(id: Int) {
+                keys[id]?.isPressed = false
+                listener.keyCancelled(id)
+            }
         })
     }
 
@@ -56,8 +61,11 @@ class KeyGridView(context: Context, attrs: AttributeSet?) : ViewGroup(context, a
         }
     }
 
-    override fun setLabel(id: Int, label: String) {
-        keys[id]?.text = label
+    override fun setLabel(id: Int, label: String, description: String?) {
+        keys[id]?.let {
+            it.text = label
+            it.contentDescription = description
+        }
     }
 
     private fun add(spec: KeySpec) = keyView(spec.toggle).also {

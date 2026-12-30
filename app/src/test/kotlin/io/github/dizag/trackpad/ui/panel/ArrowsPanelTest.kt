@@ -1,7 +1,7 @@
 package io.github.dizag.trackpad.ui.panel
 
 import io.github.dizag.trackpad.R
-import io.github.dizag.trackpad.core.hid.Mods
+import io.github.dizag.trackpad.core.command.KeyCap
 import io.github.dizag.trackpad.core.panel.PanelMod
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,10 +14,6 @@ class ArrowsPanelTest {
 
     /** A text is named by its resource, so no Android is needed. */
     private val names = mapOf(
-        R.string.key_shift to "Shift",
-        R.string.key_ctrl to "Ctrl",
-        R.string.key_option to "⌥",
-        R.string.key_command to "⌘",
         R.string.key_up to "↑",
         R.string.key_down to "↓",
         R.string.key_left to "←",
@@ -76,9 +72,11 @@ class ArrowsPanelTest {
 
     @Test
     fun theWordButtonIsNamedAfterItsModifier() {
-        for ((mod, label) in listOf(Mods.CTRL to "Ctrl", Mods.GUI to "⌘", Mods.ALT to "⌥")) {
-            panel.showWordMod(mod)
-            assertEquals(label, grid.labels()[1][0])
+        val before = grid.rows[1].keys[0]
+        for (cap in listOf(KeyCap("Ctrl"), KeyCap("⌘", "Command"))) {
+            panel.showWordMod(cap)
+            // Read out by what it does here, not by its name.
+            assertEquals(before.copy(label = cap.label), grid.rows[1].keys[0])
         }
     }
 }

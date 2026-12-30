@@ -61,6 +61,24 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone" />
+
+        <io.github.dizag.trackpad.ui.panel.KeyGridView
+            android:id="@+id/letters"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <!-- In place of the letters while the phone is upright. -->
+        <TextView
+            android:id="@+id/turn_note"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:padding="24dp"
+            android:text="@string/panel_turn_note"
+            android:textColor="@color/note_text"
+            android:textSize="18sp"
+            android:visibility="gone" />
     </io.github.dizag.trackpad.ui.panel.PanelHost>
 
     <LinearLayout

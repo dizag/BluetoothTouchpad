@@ -5,6 +5,7 @@ import android.util.AttributeSet
 import android.view.View
 import android.widget.LinearLayout
 import io.github.dizag.trackpad.R
+import io.github.dizag.trackpad.core.panel.PanelId
 import io.github.dizag.trackpad.core.typing.SpokenLanguage
 
 /** What holding a talk button says. */
@@ -40,14 +41,13 @@ class StripView(context: Context, attrs: AttributeSet?) : LinearLayout(context, 
     fun connectSettings(onSettings: () -> Unit) =
         findViewById<View>(R.id.settings_button).setOnClickListener { onSettings() }
 
-    fun connectPanels(onArrows: () -> Unit, onNumbers: () -> Unit) {
-        findViewById<View>(R.id.arrows_button).setOnClickListener { onArrows() }
-        findViewById<View>(R.id.numbers_button).setOnClickListener { onNumbers() }
+    fun connectPanels(onPanel: (PanelId) -> Unit) = PANEL_BUTTONS.forEach { (id, panel) ->
+        findViewById<View>(id).setOnClickListener { onPanel(panel) }
     }
 
-    fun lightPanels(arrows: Boolean, numbers: Boolean) {
-        findViewById<View>(R.id.arrows_button).isActivated = arrows
-        findViewById<View>(R.id.numbers_button).isActivated = numbers
+    /** Lights the button of [shown]; the trackpad has none. */
+    fun lightPanel(shown: PanelId) = PANEL_BUTTONS.forEach { (id, panel) ->
+        findViewById<View>(id).isActivated = panel == shown
     }
 
     fun show(text: String) {
@@ -65,6 +65,12 @@ class StripView(context: Context, attrs: AttributeSet?) : LinearLayout(context, 
             R.id.talk_bulgarian to SpokenLanguage.BULGARIAN,
             R.id.talk_english to SpokenLanguage.ENGLISH,
             R.id.talk_french to SpokenLanguage.FRENCH,
+        )
+
+        val PANEL_BUTTONS = listOf(
+            R.id.arrows_button to PanelId.ARROWS,
+            R.id.numbers_button to PanelId.NUMBERS,
+            R.id.letters_button to PanelId.LETTERS,
         )
     }
 }

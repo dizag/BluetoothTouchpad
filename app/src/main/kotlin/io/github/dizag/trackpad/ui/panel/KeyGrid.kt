@@ -21,6 +21,9 @@ interface KeyListener {
     fun keyDown(id: Int)
 
     fun keyUp(id: Int)
+
+    /** The touch was taken away, not lifted. */
+    fun keyCancelled(id: Int) = keyUp(id)
 }
 
 /** A surface of keys. */
@@ -29,5 +32,6 @@ interface KeyGrid {
 
     fun setLit(id: Int, lit: Boolean)
 
-    fun setLabel(id: Int, label: String)
+    /** [description] is for a label that is a symbol. */
+    fun setLabel(id: Int, label: String, description: String?)
 }
