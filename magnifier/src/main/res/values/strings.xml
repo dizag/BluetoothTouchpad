@@ -8,6 +8,7 @@
     <string name="read_again">Read again</string>
     <string name="stop">Stop</string>
     <string name="new_photo">New photo</string>
+    <string name="back">Back</string>
     <!-- The two buttons that stop say the same, so a screen reader tells them apart. -->
     <string name="stop_description">Stop reading</string>
 

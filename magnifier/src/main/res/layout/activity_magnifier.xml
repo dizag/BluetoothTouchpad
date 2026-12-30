@@ -18,11 +18,13 @@
             android:layout_height="match_parent"
             android:contentDescription="@string/camera_picture" />
 
-        <!-- Over the picture, which keeps its size. Stop comes first, so that a long notice cannot take its place. -->
+        <!-- Over the picture, which keeps its size. Stop comes first, so that a long notice cannot take its place.
+             The margin is the place of the way back. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
+            android:layout_marginTop="72dp"
             android:orientation="vertical">
 
             <Button
@@ -138,6 +140,16 @@
                 </FrameLayout>
             </LinearLayout>
         </LinearLayout>
+
+        <!-- The last one, so that it lies over the camera and over the photo of the page alike. -->
+        <ImageButton
+            android:id="@+id/back"
+            style="@style/AnyButton"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="top|start"
+            android:contentDescription="@string/back"
+            android:src="@drawable/ic_back" />
     </FrameLayout>
 
     <!-- New photo takes the place of the torch, so that a second press on Capture does not throw the page away.

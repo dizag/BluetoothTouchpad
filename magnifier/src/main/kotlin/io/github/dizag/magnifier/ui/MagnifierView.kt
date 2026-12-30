@@ -19,6 +19,9 @@ interface ScreenWishes {
     fun accept(offer: Offer)
     fun send(text: String)
     fun stopSending()
+
+    /** Back to where the magnifier was opened from. */
+    fun close()
 }
 
 /** Draws a [ScreenContent] on the layout in [root]. What to show is decided there, not here. */
@@ -42,6 +45,7 @@ class MagnifierView(private val root: View, private val wishes: ScreenWishes) {
         torch.setOnClickListener { wishes.torch(!torch.isSelected) }
         capture.setOnClickListener { wishes.capture() }
         newPhoto.setOnClickListener { wishes.newPhoto() }
+        root.findViewById<View>(R.id.back).setOnClickListener { wishes.close() }
     }
 
     fun show(content: ScreenContent, picture: Bitmap?) {

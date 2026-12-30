@@ -72,13 +72,19 @@ class MagnifierScreenTest {
         override fun accept(offer: Offer) = Unit
         override fun send(text: String) = Unit
         override fun stopSending() = Unit
+        override fun close() = Unit
     }
 
     /** The layout without an activity, so that no camera and no question about it come in between. */
-    private class Drawn(private val width: Int, private val height: Int, settings: Configuration) {
+    private class Drawn(
+        private val width: Int,
+        private val height: Int,
+        settings: Configuration,
+        wishes: ScreenWishes = NoWishes,
+    ) {
         private val context = ContextThemeWrapper(app.createConfigurationContext(settings), R.style.MagnifierTheme)
         val root: View = LayoutInflater.from(context).inflate(R.layout.activity_magnifier, null)
-        val view = MagnifierView(root, NoWishes)
+        val view = MagnifierView(root, wishes)
 
         fun show(content: ScreenContent, photo: Bitmap? = null) {
             view.show(content, photo)
@@ -88,12 +94,17 @@ class MagnifierScreenTest {
 
         fun <V : View> find(id: Int): V = root.findViewById(id)
 
+        /** On the whole screen, to compare parts that lie in different groups. */
+        fun placeOnScreen(id: Int) = find<View>(id).let { view ->
+            Rect(0, 0, view.width, view.height).also { (root as ViewGroup).offsetDescendantRectToMyCoords(view, it) }
+        }
+
         private fun exactly(size: Int) = View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY)
     }
 
     /** As the phone is held and set now, with its own size of letters: zero leaves it as it is. */
-    private fun drawn() = app.resources.displayMetrics.let {
-        Drawn(it.widthPixels, it.heightPixels, Configuration().apply { fontScale = 0f })
+    private fun drawn(wishes: ScreenWishes = NoWishes) = app.resources.displayMetrics.let {
+        Drawn(it.widthPixels, it.heightPixels, Configuration().apply { fontScale = 0f }, wishes)
     }
 
     /** A small phone with the largest letters. */
@@ -126,6 +137,42 @@ class MagnifierScreenTest {
         }
         val text = drawn.find<TextView>(R.id.page_text)
         assertTrue(text.textSize >= text.pixels(22f, TypedValue.COMPLEX_UNIT_SP))
+    }
+
+    @Test
+    fun theWayBackIsLargeAndInOnePlaceOverTheCameraAndOverThePage() = onMain {
+        var closed = 0
+        val drawn = drawn(object : ScreenWishes by NoWishes {
+            override fun close() {
+                closed++
+            }
+        })
+        val back = drawn.find<View>(R.id.back)
+        val places = listOf(true, false).map { showsPage ->
+            drawn.show(page.copy(showsPage = showsPage))
+            back.performClick()
+            back.place()
+        }
+        val least = back.pixels(64f, TypedValue.COMPLEX_UNIT_DIP).toInt()
+        assertTrue("${places[0]}", places[0].width() >= least && places[0].height() >= least)
+        assertEquals(places[0], places[1])
+        assertEquals(2, closed)
+    }
+
+    @Test
+    fun theWayBackCoversNoWordsAndNoOtherButton() = onMain {
+        val refused = Notice(listOf(Line(R.string.camera_refused)), Offer.OPEN_SETTINGS)
+        for (orientation in listOf(Configuration.ORIENTATION_PORTRAIT, Configuration.ORIENTATION_LANDSCAPE)) {
+            val drawn = smallWithLargeLetters(orientation, "bg")
+            drawn.show(page.copy(showsPage = false, notice = refused, send = SendKey.STOP))
+            val overCamera = listOf(R.id.camera_send, R.id.camera_notice).map(drawn::placeOnScreen)
+            drawn.show(page)
+            val onPage = listOf(R.id.reading, R.id.languages, R.id.send).map(drawn::placeOnScreen)
+            val back = drawn.placeOnScreen(R.id.back)
+            for (other in overCamera + onPage) {
+                assertFalse("$orientation: $back is over $other", Rect.intersects(back, other))
+            }
+        }
     }
 
     @Test
@@ -463,6 +510,17 @@ class MagnifierScreenTest {
         onMain { assertEquals(1, outlet.stops) }
     }
 
+    @Test
+    fun theWayBackClosesTheScreen() {
+        allowCamera()
+        ActivityScenario.launch(MagnifierActivity::class.java).use { scenario ->
+            scenario.onActivity {
+                it.findViewById<View>(R.id.back).performClick()
+                assertTrue(it.isFinishing)
+            }
+        }
+    }
+
     /** Without it the question about the camera would lie over the screen. */
     private fun allowCamera() = InstrumentationRegistry.getInstrumentation().uiAutomation
         .grantRuntimePermission(app.packageName, Manifest.permission.CAMERA)
@@ -489,7 +547,7 @@ class MagnifierScreenTest {
         val taken = window.rootWindowInsets
             .getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
         val free = Rect(taken.left, taken.top, window.width - taken.right, window.height - taken.bottom)
-        for (id in listOf(R.id.camera, R.id.capture, R.id.read)) {
+        for (id in listOf(R.id.camera, R.id.back, R.id.capture, R.id.read)) {
             val view = activity.findViewById<View>(id)
             val corner = IntArray(2).also(view::getLocationInWindow)
             val place = Rect(0, 0, view.width, view.height).apply { offset(corner[0], corner[1]) }

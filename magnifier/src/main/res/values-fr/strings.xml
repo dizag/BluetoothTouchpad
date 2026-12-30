@@ -7,6 +7,7 @@
     <string name="read_again">Relire</string>
     <string name="stop">Arrêter</string>
     <string name="new_photo">Nouvelle photo</string>
+    <string name="back">Retour</string>
     <string name="stop_description">Arrêter la lecture</string>
 
     <string name="send">Envoyer</string>

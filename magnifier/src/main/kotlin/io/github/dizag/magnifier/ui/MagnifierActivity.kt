@@ -186,6 +186,7 @@ class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
         override fun stop() = magnifier.reading.stop()
         override fun send(text: String) = sending.send(text)
         override fun stopSending() = sending.stop()
+        override fun close() = finish()
 
         override fun newPhoto() {
             sending.newPage()

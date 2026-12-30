@@ -223,9 +223,9 @@ keyboard” setting. The same switch is also in “Test text”. In the new phon
 [Where the project stands](#where-the-project-stands).
 
 LoudLens reads a printed page aloud, above all a cooking recipe. The “LoudLens” button is beside the “←→”, “123” and
-“ABC” buttons. It opens the camera on the whole screen; “Back” returns to the touchpad, and the connection to the
-computer stays. No computer is needed to read. The first time LoudLens is opened, Android asks for the camera.
-Some messages in it call it “the magnifier”.
+“ABC” buttons. It opens the camera on the whole screen; the arrow in the top corner, or “Back” of the phone, returns to
+the touchpad, and the connection to the computer stays. No computer is needed to read. The first time LoudLens is
+opened, Android asks for the camera. Some messages in it call it “the magnifier”.
 
 ### Take a photo and hear it
 
