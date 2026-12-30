@@ -14,7 +14,8 @@ class PanelViews(
     /** Stands in for a panel that waits for the phone to be turned. */
     private val turnNote: View,
 ) {
-    private val landscape = place.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    /** Whether the phone is on its side. */
+    val landscape = place.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     fun show(panel: PanelId) = place.show(if (panel.fits(landscape)) viewOf(panel) else turnNote)
 

@@ -13,6 +13,7 @@ import io.github.dizag.trackpad.core.layout.Layouts
 import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.output.Output
 import io.github.dizag.trackpad.core.panel.TextChange.CARET_MOVED
+import io.github.dizag.trackpad.core.panel.TextChange.NONE
 import io.github.dizag.trackpad.core.panel.TextChange.TYPED
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
@@ -67,9 +68,11 @@ class PanelKeysTest {
     @Test
     fun arrowsAndEditingKeys() {
         assertEquals(
-            listOf(0x52, 0x51, 0x50, 0x4F, 0x28, 0x2A),
-            listOf(PanelKey.UP, PanelKey.DOWN, PanelKey.LEFT, PanelKey.RIGHT, PanelKey.ENTER, PanelKey.BACKSPACE)
-                .map(::usageOf),
+            listOf(0x52, 0x51, 0x50, 0x4F, 0x28, 0x2A, 0x4C),
+            listOf(
+                PanelKey.UP, PanelKey.DOWN, PanelKey.LEFT, PanelKey.RIGHT,
+                PanelKey.ENTER, PanelKey.BACKSPACE, PanelKey.DELETE,
+            ).map(::usageOf),
         )
     }
 
@@ -181,13 +184,19 @@ class PanelKeysTest {
     }
 
     @Test
-    fun arrowsAndEnterMoveTheCaretTheRestType() {
+    fun arrowsAndEnterMoveTheCaretDeleteLeavesItTheRestType() {
         val caret = setOf(PanelKey.UP, PanelKey.DOWN, PanelKey.LEFT, PanelKey.RIGHT, PanelKey.ENTER)
         PanelKey.entries.forEach {
             heard.clear()
             keys.press(it)
             keys.release(it)
-            assertEquals(listOf(if (it in caret) CARET_MOVED else TYPED), heard, it.name)
+            val expected = when (it) {
+                in caret -> CARET_MOVED
+                // What stands before the cursor is as it was.
+                PanelKey.DELETE -> NONE
+                else -> TYPED
+            }
+            assertEquals(listOf(expected), heard, it.name)
         }
     }
 

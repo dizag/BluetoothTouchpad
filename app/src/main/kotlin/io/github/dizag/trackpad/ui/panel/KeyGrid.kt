@@ -11,10 +11,17 @@ data class KeySpec(
     val textSp: Float = 24f,
     /** Whether being lit means that it is on, and a press turns it on or off. */
     val toggle: Boolean = false,
+    /** How many rows it takes, from its own down. The rows below leave the place free. */
+    val rows: Int = 1,
 )
 
 /** Keys side by side; [height] is against the other rows. */
-data class KeyRow(val keys: List<KeySpec>, val height: Float = 1f)
+data class KeyRow(
+    val keys: List<KeySpec>,
+    val height: Float = 1f,
+    /** What the weights are against: more than their sum leaves the end of the row free. */
+    val width: Float = keys.sumOf { it.weight.toDouble() }.toFloat(),
+)
 
 /** Fingers going down on keys and off them. */
 interface KeyListener {

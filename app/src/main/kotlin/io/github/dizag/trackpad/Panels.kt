@@ -104,6 +104,8 @@ class Panels(
         private val onPressed: () -> Unit,
     ) : PanelActions {
         override fun keyDown(k: PanelKey) {
+            // With Shift, Windows and Linux would cut the selected text and lose what was copied.
+            if (k == PanelKey.DELETE) mods.letGo()
             if (keys.press(k)) onPressed()
         }
 

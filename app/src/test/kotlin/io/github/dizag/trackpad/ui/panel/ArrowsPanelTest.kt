@@ -20,17 +20,42 @@ class ArrowsPanelTest {
         R.string.key_right to "→",
         R.string.key_copy to "Copy",
         R.string.key_paste to "Paste",
+        R.string.key_delete to "Del",
     )
-    private val panel = ArrowsPanel(grid, { names[it] ?: "text $it" }, actions)
+    private val panel = panel(landscape = true)
+
+    private fun panel(landscape: Boolean) = ArrowsPanel(grid, { names[it] ?: "text $it" }, actions, landscape)
 
     @Test
-    fun theKeysStandAsDesigned() {
-        assertEquals(listOf(listOf("Shift", "↑"), listOf("⌥", "←", "↓", "→"), listOf("Copy", "Paste")), grid.labels())
-        assertEquals(listOf(listOf(1f, 3f), listOf(1f, 1f, 1f, 1f), listOf(1f, 1f)), grid.weights())
+    fun onItsSideThePhoneHasDeleteBesidePaste() {
+        assertEquals(
+            listOf(listOf("Shift", "↑"), listOf("⌥", "←", "↓", "→"), listOf("Copy", "Paste", "Del")),
+            grid.labels(),
+        )
+        assertEquals(listOf(listOf(1f, 3f), listOf(1f, 1f, 1f, 1f), listOf(1f, 1f, 1f)), grid.weights())
     }
 
     @Test
-    fun copyAndPasteStandInALowerRowThatIsStillEasyToHitOnAPhoneOnItsSide() {
+    fun uprightThePhoneHasDeleteAboveShift() {
+        panel(landscape = false)
+        assertEquals(
+            listOf(listOf("Del", "↑"), listOf("Shift"), listOf("⌥", "←", "↓", "→"), listOf("Copy", "Paste")),
+            grid.labels(),
+        )
+        val rects = keyRects(grid.rows, width = 360f, height = 280f, gap = 4f)
+        fun rect(label: String): KeyRect {
+            val id = grid.rows.flatMap { it.keys }.single { it.label == label }.id
+            return rects.single { it.id == id }
+        }
+        assertEquals(rect("Shift").left to rect("Shift").right, rect("Del").left to rect("Del").right)
+        // The up arrow stands beside both, over the other arrows.
+        assertEquals(rect("Del").top to rect("Shift").bottom, rect("↑").top to rect("↑").bottom)
+        assertEquals(rect("←").left to rect("→").right, rect("↑").left to rect("↑").right)
+        assertTrue(rects.all { it.bottom - it.top >= 48f && it.right - it.left >= 48f })
+    }
+
+    @Test
+    fun copyPasteAndDeleteStandInALowerRowThatIsStillEasyToHitOnAPhoneOnItsSide() {
         val (up, down, clipboard) = grid.rows.map { it.height }
         assertEquals(up, down)
         assertTrue(clipboard < up)
@@ -51,13 +76,14 @@ class ArrowsPanelTest {
 
     @Test
     fun eachKeySaysWhatItIs() {
-        for (label in listOf("↑", "←", "↓", "→", "Shift", "⌥", "Copy", "Paste")) {
+        for (label in listOf("↑", "←", "↓", "→", "Shift", "⌥", "Copy", "Paste", "Del")) {
             grid.press(label)
             grid.lift(label)
         }
         assertEquals(
             listOf("UP", "LEFT", "DOWN", "RIGHT").flatMap { listOf("keyDown $it", "keyUp $it") } +
-                listOf("toggle SHIFT", "toggle WORD", "clipboard COPY", "clipboard PASTE"),
+                listOf("toggle SHIFT", "toggle WORD", "clipboard COPY", "clipboard PASTE") +
+                listOf("keyDown DELETE", "keyUp DELETE"),
             actions.said,
         )
     }

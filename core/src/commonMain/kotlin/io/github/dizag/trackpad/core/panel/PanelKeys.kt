@@ -14,7 +14,7 @@ enum class PanelKey {
     UP, DOWN, LEFT, RIGHT,
     N0, N1, N2, N3, N4, N5, N6, N7, N8, N9,
     COMMA, POINT, PLUS, MINUS, TIMES, DIVIDE,
-    ENTER, BACKSPACE,
+    ENTER, BACKSPACE, DELETE,
 }
 
 /**
@@ -85,6 +85,7 @@ class PanelKeys(
         PanelKey.DIVIDE -> Keys.KEYPAD_DIVIDE
         PanelKey.ENTER -> Keys.ENTER
         PanelKey.BACKSPACE -> Keys.BACKSPACE
+        PanelKey.DELETE -> Keys.DELETE
         PanelKey.COMMA, PanelKey.POINT -> error("$k has no fixed usage")
     }
 }

@@ -25,6 +25,24 @@ class KeyGridLayoutTest {
     }
 
     @Test
+    fun aKeyMayReachDownBesideAShorterRow() {
+        val tall = listOf(
+            KeyRow(listOf(KeySpec(1, "a"), KeySpec(2, "tall", weight = 3f, rows = 2))),
+            KeyRow(listOf(KeySpec(3, "b")), height = 2f, width = 4f),
+            KeyRow(listOf(KeySpec(4, "c"))),
+        )
+        assertEquals(
+            listOf(
+                KeyRect(1, 2f, 2f, 98f, 48f),
+                KeyRect(2, 102f, 2f, 398f, 148f),
+                KeyRect(3, 2f, 52f, 98f, 148f),
+                KeyRect(4, 2f, 152f, 398f, 198f),
+            ),
+            keyRects(tall, width = 400f, height = 200f, gap = 4f),
+        )
+    }
+
+    @Test
     fun aPointFindsItsKeyAndTheGapFindsNone() {
         assertEquals(1, rects.keyAt(50f, 20f))
         assertEquals(4, rects.keyAt(300f, 100f))

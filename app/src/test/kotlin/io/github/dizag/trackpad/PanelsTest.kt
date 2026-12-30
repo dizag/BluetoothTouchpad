@@ -132,6 +132,21 @@ class PanelsTest {
         assertEquals(3, presses)
     }
 
+    /** With Shift, Windows and Linux would cut the selected text and lose what was copied. */
+    @Test
+    fun deletingTurnsTheModifiersOffFirst() {
+        pressShift()
+        onCore { panels.actions.toggle(PanelMod.WORD) }
+        sent.clear()
+        onCore { panels.actions.keyDown(PanelKey.DELETE) }
+        assertEquals(
+            listOf("mod ${Mods.SHIFT} false", "mod ${Mods.CTRL} false", "tap ${Keys.DELETE}"),
+            sent,
+        )
+        assertEquals(emptySet(), lit)
+        assertEquals(3, presses)
+    }
+
     @Test
     fun aTakenPressIsToldOnceAndOnlyOnTheQueue() {
         panels.actions.keyDown(PanelKey.LEFT)

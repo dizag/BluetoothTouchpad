@@ -19,7 +19,7 @@ class PanelScreen(
     private val showInUse: (PanelId) -> Unit = switch::show
 
     init {
-        val arrows = ArrowsPanel(views.arrows, views.arrows.context::getString, host.panelActions)
+        val arrows = ArrowsPanel(views.arrows, views.arrows.context::getString, host.panelActions, views.landscape)
         watching.add(host.litModifiers, arrows::showLit)
         watching.add(host.computerLabels.wordModifier, arrows::showWordMod)
         NumbersPanel(views.numbers, views.numbers.context::getString, host.panelActions)

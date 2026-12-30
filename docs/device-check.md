@@ -153,9 +153,12 @@ Open checks: the two panels and switching between them, on the phone connected t
 | Copy and Paste on a Mac, on Windows and on Linux | The selected text is copied and appears at the cursor | Open |
 | Text selected with Shift on, then Copy, then Paste | Shift goes off with Copy; Paste is an ordinary paste, not “Paste and Match Style” | Open |
 | Paste held for a few seconds | The text is pasted once | Open |
+| Text selected with Shift on, then Del, then Paste, on a Mac, on Windows and on Linux | Shift goes off with Del; the selected text is deleted and Paste gives what was copied before | Open |
+| Del, an arrow and “⌫” held for a few seconds, then lifted | They repeat after about a third of a second and stop at once | Open |
+| Del on the arrows, upright and with the phone on its side | It is above Shift, or beside Paste; the up arrow is as tall as Del and Shift together | Open |
 | Dictation, then Copy, then a swipe left on the field | The dictation is deleted | Open |
 | Dictation, then Paste, then a swipe left on the field | Nothing is deleted; the field says that the cursor has moved | Open |
-| Copy and Paste in Bulgarian, English and French, on a 360 dp wide phone and in landscape | The labels are whole and the buttons are easy to hit | Open |
+| Copy, Paste and Del in Bulgarian, English and French, on a 360 dp wide phone and in landscape | The labels are whole and the buttons are easy to hit | Open |
 | Switching panels while a finger is still on the touchpad | The cursor does not move and there is no click; a new touch works at once | Open |
 | Switching panels while a finger is still on a key | The key is released and does not repeat | Open |
 | The БГ, EN and FR buttons with touchpad, arrows and numbers | Dictation works the same with all three | Open |

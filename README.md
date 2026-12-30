@@ -140,7 +140,8 @@ lit button again brings back the touchpad; you can go from one panel straight to
 - **Arrows:** the four arrows, “Shift” and a button for moving by words (“⌥” for Mac, “Ctrl” for the others;
   changed from “The word button beside the arrows sends”). “Shift” and this button are switches: one press turns
   them on and they stay lit, the next turns them off. Below are “Copy” and “Paste”, which press Cmd+C and Cmd+V on a Mac,
-  Ctrl+C and Ctrl+V on the others, and turn the two switches off first.
+  Ctrl+C and Ctrl+V on the others. “Del” deletes the selected text or what is after the cursor; it is above “Shift”, or
+  beside “Paste” with the phone on its side. These three turn the two switches off first.
 - **Numbers:** digits, “⌫”, “/”, “*”, “−”, “+”, comma, point and “Enter”.
 - **Letters:** a whole keyboard, only with the phone on its side. The screen turns by itself, even if rotation is turned
   off on the phone; when you leave the keyboard, the phone decides again.
@@ -153,7 +154,8 @@ On the keyboard with letters:
 - The labels are those of an American keyboard. What is typed follows the language and the layout set on the computer.
   If you switch the language there with this keyboard, the app does not notice it.
 
-An arrow, a letter or a key of the numbers repeats while the finger is on it; the phone does the repeating. “Copy” and “Paste” are sent once for each press.
+An arrow, “Del”, a letter or a key of the numbers repeats while the finger is on it; the phone does the repeating.
+The arrows, “⌫” and “Del” start repeating sooner than the rest. “Copy” and “Paste” are sent once for each press.
 
 ## Dictation
 
