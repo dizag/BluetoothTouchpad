@@ -126,7 +126,7 @@ changed in “Keys for the gestures”.
 | Hold (half a second) | opens the settings |
 
 The two swipes do nothing if the cursor position may have changed after the dictation (for example a click,
-an arrow or a number from the phone).
+an arrow, a number or “Paste” from the phone).
 
 The app does not see the computer's own mouse and keyboard. If you clicked or typed with them after the
 dictation, do not swipe on the field: other text will be deleted.
@@ -137,11 +137,12 @@ Next to the text field, the “←→” button shows the arrows and “123” s
 back the touchpad; you can go from one panel straight to the other. The talk buttons work with all three.
 
 - **Arrows:** the four arrows, “Shift” and a button for moving by words (“⌥” for Mac, “Ctrl” for the others;
-  changed from “The word button beside the arrows sends”). “Shift” and this button are held with a finger, or with
-  a short tap they stay on until the next tap.
+  changed from “The word button beside the arrows sends”). “Shift” and this button are switches: one press turns
+  them on and they stay lit, the next turns them off. Below are “Copy” and “Paste”, which press Cmd+C and Cmd+V on a Mac,
+  Ctrl+C and Ctrl+V on the others, and turn the two switches off first.
 - **Numbers:** digits, “⌫”, “/”, “*”, “−”, “+”, comma, point and “Enter”.
 
-A key stays pressed while the finger is on it.
+An arrow or a key of the numbers stays pressed while the finger is on it. “Copy” and “Paste” are sent once for each press.
 
 ## Dictation
 

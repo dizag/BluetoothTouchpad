@@ -156,7 +156,6 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     private val panels: Panels by lazy {
         Panels(
             core,
-            core,
             output,
             computer::profile,
             onCaretMoved = { caret.caretMoved() },

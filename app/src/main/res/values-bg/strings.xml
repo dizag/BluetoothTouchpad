@@ -41,6 +41,8 @@
     <string name="key_down_description">Стрелка надолу</string>
     <string name="key_left_description">Стрелка наляво</string>
     <string name="key_right_description">Стрелка надясно</string>
+    <string name="key_copy">Копирай</string>
+    <string name="key_paste">Постави</string>
     <string name="key_backspace_description">Изтриване назад</string>
     <string name="key_divide_description">Деление</string>
     <string name="key_times_description">Умножение</string>

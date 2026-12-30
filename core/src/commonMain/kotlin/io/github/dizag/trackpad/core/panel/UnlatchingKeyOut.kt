@@ -14,10 +14,6 @@ class UnlatchingKeyOut(
         onDone: (completed: Boolean) -> Unit,
     ) {
         modifiers.clear()
-        out.submit(batch, onSent) { completed ->
-            // A button touched during the typing is lit but never reached the computer.
-            modifiers.clear()
-            onDone(completed)
-        }
+        out.submit(batch, onSent, onDone)
     }
 }

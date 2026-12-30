@@ -9,6 +9,8 @@ data class KeySpec(
     /** For a label that is a symbol. */
     val description: String? = null,
     val textSp: Float = 24f,
+    /** Whether being lit means that it is on, and a press turns it on or off. */
+    val toggle: Boolean = false,
 )
 
 /** Keys side by side; [height] is against the other rows. */

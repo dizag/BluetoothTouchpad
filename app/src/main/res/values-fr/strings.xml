@@ -41,6 +41,8 @@
     <string name="key_down_description">Flèche bas</string>
     <string name="key_left_description">Flèche gauche</string>
     <string name="key_right_description">Flèche droite</string>
+    <string name="key_copy">Copier</string>
+    <string name="key_paste">Coller</string>
     <string name="key_backspace_description">Effacer en arrière</string>
     <string name="key_divide_description">Diviser</string>
     <string name="key_times_description">Multiplier</string>

@@ -8,7 +8,7 @@ import io.github.dizag.trackpad.ui.AppHidden
 interface PanelsHost {
     val panelActions: PanelActions
 
-    /** The modifiers that are down or latched. */
+    /** The modifiers that are on. */
     val litModifiers: Observed<Set<PanelMod>>
 
     /** The modifier the word button sends to the computer in force. */

@@ -290,7 +290,7 @@ class SessionTest {
     private var lit = emptySet<PanelMod>()
 
     private fun panelSession(output: Output = this.output): Pair<Session, PanelKeys> {
-        val mods = StickyMods(output, sched, { Mods.ALT }) { lit = it }
+        val mods = StickyMods(output, { Mods.ALT }) { lit = it }
         val keys = PanelKeys(output, { ComputerProfile(HostId("00:11"), "Mac", HostOs.MAC) }, {}, {})
         val panel = PanelInput {
             mods.clear()
@@ -303,7 +303,7 @@ class SessionTest {
             CaretListener {},
             panel,
         )
-        mods.press(PanelMod.SHIFT)
+        mods.toggle(PanelMod.SHIFT)
         keys.press(PanelKey.LEFT)
         sched.advanceBy(100)
         assertEquals(Keyboard(Mods.SHIFT, Keys.LEFT_ARROW), link.sent.last())
@@ -340,7 +340,7 @@ class SessionTest {
         assertEquals(listOf(true), results)
     }
 
-    /** After [end] a key pressed before it can be pressed anew, and nothing is left latched. */
+    /** After [end] a key pressed before it can be pressed anew, and no modifier is left on. */
     private fun assertPanelForgotten(end: Session.() -> Unit) {
         val (session, keys) = panelSession()
         session.onState(connected)

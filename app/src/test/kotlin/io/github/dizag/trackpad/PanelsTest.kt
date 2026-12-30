@@ -1,13 +1,12 @@
 package io.github.dizag.trackpad
 
-import io.github.dizag.trackpad.core.Cancellable
-import io.github.dizag.trackpad.core.Scheduler
 import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.output.HeldKeys
 import io.github.dizag.trackpad.core.output.KeyOut
 import io.github.dizag.trackpad.core.output.KeyStep
+import io.github.dizag.trackpad.core.panel.ClipboardCommand
 import io.github.dizag.trackpad.core.panel.PanelKey
 import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.core.profile.ComputerProfile
@@ -30,20 +29,12 @@ class PanelsTest {
             return taken
         }
     }
-    private val clock = object : Scheduler {
-        var now = 0L
-
-        override fun nowMs() = now
-
-        override fun at(timeMs: Long, block: () -> Unit): Cancellable = error("No panel part waits")
-    }
     private val heard = mutableListOf<String>()
     private var presses = 0
     private var lit = emptySet<PanelMod>()
     private var os = HostOs.WINDOWS
     private val panels = Panels(
         queue,
-        clock,
         held,
         { ComputerProfile(HostId("01"), "PC", os) },
         onCaretMoved = { heard.add("caret") },
@@ -58,14 +49,11 @@ class PanelsTest {
         queue.runAll()
     }
 
-    private fun tapShift() {
-        onCore { panels.actions.modDown(PanelMod.SHIFT) }
-        onCore { panels.actions.modUp(PanelMod.SHIFT) }
-    }
+    private fun pressShift() = onCore { panels.actions.toggle(PanelMod.SHIFT) }
 
     @Test
     fun theWordModifierIsTheComputers() {
-        onCore { panels.actions.modDown(PanelMod.WORD) }
+        onCore { panels.actions.toggle(PanelMod.WORD) }
         assertEquals(listOf("mod ${Mods.CTRL} true"), sent)
         assertEquals(setOf(PanelMod.WORD), lit)
     }
@@ -83,24 +71,27 @@ class PanelsTest {
     }
 
     @Test
-    fun aKeyUsedWhileShiftIsUnderAFingerDoesNotLatchIt() {
+    fun aKeyLeavesShiftOn() {
+        pressShift()
         for (key in listOf(PanelKey.LEFT, PanelKey.N1)) {
-            onCore { panels.actions.modDown(PanelMod.SHIFT) }
             onCore { panels.actions.keyDown(key) }
             onCore { panels.actions.keyUp(key) }
-            onCore { panels.actions.modUp(PanelMod.SHIFT) }
-            assertEquals(emptySet(), lit, "$key")
+            assertEquals(setOf(PanelMod.SHIFT), lit, "$key")
         }
     }
 
     @Test
-    fun aRefusedKeyDoesNotCountAsUsed() {
-        onCore { panels.actions.modDown(PanelMod.SHIFT) }
-        taken = false
-        onCore { panels.actions.keyDown(PanelKey.LEFT) }
-        onCore { panels.actions.modUp(PanelMod.SHIFT) }
-        assertEquals(setOf(PanelMod.SHIFT), lit)
+    fun copyAndPasteTurnShiftOffAndSendTheComputersShortcut() {
+        pressShift()
+        sent.clear()
+        onCore { panels.actions.clipboard(ClipboardCommand.COPY) }
+        assertEquals(listOf("mod ${Mods.SHIFT} false", "key ${Keys.C} true", "key ${Keys.C} false"), sent)
+        assertEquals(emptySet(), lit)
         assertEquals(emptyList<String>(), heard)
+        onCore { panels.actions.clipboard(ClipboardCommand.PASTE) }
+        assertEquals(listOf("key ${Keys.V} true", "key ${Keys.V} false"), sent.drop(3))
+        assertEquals(listOf("caret"), heard)
+        assertEquals(3, presses)
     }
 
     @Test
@@ -111,10 +102,10 @@ class PanelsTest {
         assertEquals(1, presses)
         onCore { panels.actions.keyUp(PanelKey.LEFT) }
         assertEquals(1, presses)
-        tapShift()
+        pressShift()
         assertEquals(2, presses)
-        // The second tap turns it off, and is felt too.
-        tapShift()
+        // The second press turns it off, and is felt too.
+        pressShift()
         assertEquals(3, presses)
     }
 
@@ -122,13 +113,16 @@ class PanelsTest {
     fun aRefusedPressIsNotTold() {
         taken = false
         onCore { panels.actions.keyDown(PanelKey.LEFT) }
-        onCore { panels.actions.modDown(PanelMod.SHIFT) }
+        onCore { panels.actions.toggle(PanelMod.SHIFT) }
+        onCore { panels.actions.clipboard(ClipboardCommand.PASTE) }
         assertEquals(0, presses)
+        assertEquals(emptySet(), lit)
+        assertEquals(emptyList<String>(), heard)
     }
 
     @Test
-    fun typingTakesTheLatchOff() {
-        tapShift()
+    fun typingTurnsShiftOff() {
+        pressShift()
         assertEquals(setOf(PanelMod.SHIFT), lit)
         val out = object : KeyOut {
             override fun submit(
@@ -146,10 +140,9 @@ class PanelsTest {
     }
 
     @Test
-    fun aLatchedWordModifierDoesNotOutliveItsComputer() {
+    fun aWordModifierThatIsOnDoesNotOutliveItsComputer() {
         os = HostOs.MAC
-        onCore { panels.actions.modDown(PanelMod.WORD) }
-        onCore { panels.actions.modUp(PanelMod.WORD) }
+        onCore { panels.actions.toggle(PanelMod.WORD) }
         sent.clear()
         os = HostOs.WINDOWS
         panels.wordModChanged()
@@ -159,7 +152,7 @@ class PanelsTest {
 
     @Test
     fun theSessionClearsBothKinds() {
-        tapShift()
+        pressShift()
         onCore { panels.actions.keyDown(PanelKey.UP) }
         panels.forSession.clear()
         assertEquals(emptySet(), lit)

@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad
 
+import io.github.dizag.trackpad.core.panel.ClipboardCommand
 import io.github.dizag.trackpad.core.panel.PanelKey
 import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.ui.panel.PanelActions
@@ -14,9 +15,9 @@ class CorePanelActions(
 
     override fun keyUp(k: PanelKey) = queue.post { target().keyUp(k) }
 
-    override fun modDown(m: PanelMod) = queue.post { target().modDown(m) }
+    override fun toggle(m: PanelMod) = queue.post { target().toggle(m) }
 
-    override fun modUp(m: PanelMod) = queue.post { target().modUp(m) }
+    override fun clipboard(c: ClipboardCommand) = queue.post { target().clipboard(c) }
 
     override fun left() = queue.post { target().left() }
 }
