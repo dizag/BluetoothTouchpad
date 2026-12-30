@@ -1,0 +1,68 @@
+package io.github.dizag.magnifier.core.voice
+
+/**
+ * A unit of the recipes.
+ *
+ * @param spellings a dot inside may have spaces around it, the last dot may be left out. Large letters are read too,
+ * but not in a unit of one letter
+ * @property isReadAlone whether it is a unit with no number before it as well
+ * @property isOther whether in this place it is not the unit but something else written in the same way
+ */
+internal class KitchenUnit(
+    val name: UnitName,
+    private vararg val spellings: String,
+    val isReadAlone: Boolean = false,
+    val isOther: (Found) -> Boolean = { false },
+) {
+    /** The unit after a number, in a pattern. */
+    val afterNumber: String get() = spellings.joinToString("|") { spelling ->
+        val hasOneLetter = spelling.count { it.isLetter() } == 1
+        letters(spelling) { if (hasOneLetter) "$it" else inBothCases(it) } +
+            if (spelling.endsWith(".")) END else NO_WORD
+    }
+
+    /** The unit by itself, in a pattern. One with a single dot needs it, and no name may follow: "вр. Ботев". */
+    val alone: String get() = spellings.joinToString("|", "(?:", """)(?!\s*[А-ЯA-Z])""") { spelling ->
+        val first = spelling.first()
+        inBothCases(first) + letters(spelling.drop(1)) { "$it" } + if (spelling.count { it == '.' } > 1) END else DOT
+    }
+}
+
+private const val DOT = """\s?\.(?!\.)"""
+private const val NO_WORD = """(?!\w|-\w)"""
+private const val END = "(?:$DOT|$NO_WORD)"
+
+private fun inBothCases(letter: Char) = "[${letter.lowercase()}${letter.uppercase()}]"
+
+private fun letters(spelling: String, letter: (Char) -> String): String =
+    spelling.removeSuffix(".").map {
+        when (it) {
+            '.' -> """\s?\.\s?"""
+            '°' -> """°[ \u00A0]?"""
+            else -> letter(it)
+        }
+    }.joinToString("")
+
+private val gram = unitNames.getValue("гр")
+
+/** The units that the other rules do not know or take for something else. */
+internal val kitchenUnits = listOf(
+    KitchenUnit(feminine("супена лъжица", "супени лъжици"), "с.л.", isReadAlone = true),
+    KitchenUnit(feminine("чаена лъжица", "чаени лъжици"), "ч.л.", isReadAlone = true),
+    KitchenUnit(feminine("чаена чаша", "чаени чаши"), "ч.ч.", isReadAlone = true),
+    KitchenUnit(feminine("кафена чаша", "кафени чаши"), "к.ч.", isReadAlone = true),
+    KitchenUnit(masculine("брой", "броя"), "бр.", isReadAlone = true),
+    KitchenUnit(feminine("връзка", "връзки"), "вр.", isReadAlone = true),
+    KitchenUnit(feminine("скилидка", "скилидки"), "ск.", isReadAlone = true),
+    KitchenUnit(feminine("щипка", "щипки"), "щ.", isReadAlone = true),
+    KitchenUnit(masculine("пакет", "пакета"), "пак.", isOther = ::isAgain),
+    KitchenUnit(gram, "г.", isOther = ::isYears),
+    KitchenUnit(gram, "g."),
+    KitchenUnit(unitNames.getValue("кг"), "kg."),
+    KitchenUnit(unitNames.getValue("мл"), "ml."),
+    KitchenUnit(unitNames.getValue("л"), "l.", "L."),
+    KitchenUnit(masculine("децилитър", "децилитра"), "dl.", "дл."),
+    KitchenUnit(masculine("сантилитър", "сантилитра"), "cl."),
+    KitchenUnit(unitNames.getValue("°C"), "°С", "°C"),
+    KitchenUnit(masculine("час", "часа"), "ч.", isOther = ::isClockTime),
+)

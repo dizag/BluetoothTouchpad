@@ -16,10 +16,10 @@ internal class UnitName(
     fun of(number: Long): String = "${cardinal(number, gender)} ${if (number == 1L) one else many}"
 }
 
-private fun masculine(one: String, many: String, alone: String? = null, cents: UnitName? = null) =
+internal fun masculine(one: String, many: String, alone: String? = null, cents: UnitName? = null) =
     UnitName(one, many, Gender.MASCULINE, alone, cents)
 
-private fun feminine(one: String, many: String) = UnitName(one, many, Gender.FEMININE)
+internal fun feminine(one: String, many: String) = UnitName(one, many, Gender.FEMININE)
 
 private val stotinka = feminine("стотинка", "стотинки")
 private val cent = masculine("цент", "цента")

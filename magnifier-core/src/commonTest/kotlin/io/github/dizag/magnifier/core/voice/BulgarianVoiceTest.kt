@@ -13,7 +13,7 @@ class BulgarianVoiceTest {
         numberStress = mapOf("единайсет" to 2),
         latinWords = mapOf("hello" to "хелоу"),
         stressPieces = listOf("[UNK]", "[CLS]", "[SEP]", "вода", "##та", "."),
-        symbols = listOf("", " ", "a", "d", "ɔ", "v", "ˈ", "t", "."),
+        symbols = listOf("", " ", "a", "d", "ɔ", "v", "ˈ", "t", ".", "s", "z", "ɡ", "r"),
     )
     private val normalizer = BulgarianNormalizer(data)
     private val stress = StressInput(data)
@@ -57,6 +57,13 @@ class BulgarianVoiceTest {
     @Test
     fun soundsFollowStart() =
         assertContentEquals(longArrayOf(0, 5, 4, 3, 6, 2, 8), BulgarianPhonemes(data).ids("вода\u0300."))
+
+    @Test
+    fun wordsWithMoreSpacesBetweenThemAreSaidTogether() {
+        val together = BulgarianPhonemes(data).ids("с гора")
+        assertEquals("z", data.symbols[together[1].toInt()])
+        assertContentEquals(together, BulgarianPhonemes(data).ids("с  гора").copyOf(together.size))
+    }
 
     @Test
     fun shortSentenceJoinsTheNext() = assertEquals(

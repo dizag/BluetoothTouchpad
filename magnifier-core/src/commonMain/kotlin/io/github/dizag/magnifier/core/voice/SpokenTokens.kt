@@ -17,7 +17,7 @@ private val token = pattern(
     """\[[eE][nN]\]([\s\S]*?)\[/[eE][nN]\]""" +
         """|([+\u0400-\u04FF][+\u0400-\u04FF\u0300\u0301]*)""" +
         """|([$LATIN][$LATIN\u0300-\u036F]*(?:['’][A-Za-z]+)*)""" +
-        """|(\d+)|[\s\S]""",
+        """|(\d+)|\s+|[\s\S]""",
 )
 
 /** Cuts a normalised text into words, punctuation and spaces. What the voice has no sound for is a space. */
