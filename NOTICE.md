@@ -37,6 +37,8 @@ The magnifier is a part of the same Android app and brings other third-party com
 | Kotlin standard library, kotlinx-coroutines 1.9.0, atomicfu 0.28.0, JetBrains annotations | JetBrains | Apache-2.0 | https://github.com/JetBrains/kotlin, https://github.com/Kotlin |
 | bgmtts2, the Bulgarian voice: the networks (`stress.onnx`, `text.onnx`, `decoder.onnx`) and dictionaries (`stress-pieces.txt`, `symbols.txt`, `acronyms.tsv`, `number-stress.tsv`, `latin-words.tsv`); the rules and tables that turn a text into sounds and finish the wave (rewritten in Kotlin in `magnifier-core`, package `core.voice`); the test data in `magnifier-core/src/jvmTest/resources/voice` | © 2026 Mony Dochev | MIT | https://huggingface.co/monydochev/bgmtts2, through https://github.com/dizag/ChromeAddonTalkBG |
 
+The licence text of bgmtts2 is in [licenses/bgmtts2.txt](licenses/bgmtts2.txt).
+
 The networks are renamed and not changed. `eslav.txt` and `latin.txt` are the lists of characters taken from the `inference.yml` beside each network. `symbols.txt` and the `.tsv` files have the content of the dictionaries of bgmtts2 in another format.
 
 ## Not verified
@@ -50,9 +52,8 @@ For the trackpad, the information about authors and licences comes from the `NOT
 
 For the magnifier, still to be verified:
 
-- the licence of the three models, which is written here as that of PaddleOCR;
 - the word lists of bgmtts2, which go into the APK and of which the test data has a few entries: part of them comes from statistics of HPLT 3.0, whose terms apply too;
 - the other libraries embedded in ONNX Runtime, and their licences;
 - the native code inside `camera-core` (the POM names BSD-3-Clause beside Apache-2.0), and whose it is;
 - the licences of the libraries that CameraX brings, which are taken from their POM files or the parents of those, not from the licence texts;
-- that the full licence texts and copyright notices are shipped with the app.
+- that the full licence texts and copyright notices are shipped with the app; so far only the text for bgmtts2 is in the repository.
