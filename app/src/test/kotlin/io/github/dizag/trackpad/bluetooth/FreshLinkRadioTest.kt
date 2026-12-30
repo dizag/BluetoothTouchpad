@@ -203,12 +203,100 @@ class FreshLinkRadioTest {
         hid(ConnectionPhase.CONNECTED)
         hid(ConnectionPhase.DISCONNECTED)
         links.change(mac, up = false)
-        assertEquals(listOf(LinkState.Waiting, LinkState.Connecting(mac)), listener.states)
+        assertEquals(listOf(LinkState.Waiting, LinkState.Connecting(mac)), listener.states.distinct())
 
         links.change(mac, up = true)
         hid(ConnectionPhase.CONNECTED)
         assertEquals(LinkState.Connected(mac, "Mac"), listener.states.last())
-        assertEquals(3, listener.states.size)
+        assertEquals(3, listener.states.distinct().size)
+    }
+
+    @Test
+    fun `a computer calling in without a word before counts as connecting while its link is made anew`() {
+        val listener = RecordingListener()
+        val link = LinkController(radio, scheduler, listener, HostReports(listener), FakePicker(), {}, {})
+        link.start(mac)
+        inner.profile.events.onReady()
+        registered()
+        hid(ConnectionPhase.DISCONNECTED)
+        hid(ConnectionPhase.CONNECTED, pc)
+        assertEquals(LinkState.Connecting(pc), listener.states.last())
+
+        scheduler.advance(1_500)
+        hid(ConnectionPhase.DISCONNECTED, pc)
+        links.change(pc, up = false)
+        assertEquals(listOf("register", "connect AA", "disconnect BB", "connect BB"), calls)
+    }
+
+    @Test
+    fun `a renewal the system never answers is given up and tried again`() {
+        val listener = RecordingListener()
+        val link = LinkController(radio, scheduler, listener, HostReports(listener), FakePicker(), {}, {})
+        link.start(mac)
+        inner.profile.events.onReady()
+        registered()
+        hid(ConnectionPhase.CONNECTED)
+        scheduler.advance(17_000)
+        assertEquals("connect AA", calls.last())
+
+        hid(ConnectionPhase.CONNECTED)
+        assertEquals(LinkState.Connected(mac, "Mac"), listener.states.last())
+        assertEquals(1, calls.count { it == "disconnect AA" })
+    }
+
+    @Test
+    fun `another computer connecting ends the wait`() {
+        connectOverAnInheritedLink()
+        hid(ConnectionPhase.DISCONNECTED)
+        links.change(pc, up = true)
+        hid(ConnectionPhase.CONNECTED, pc)
+        links.change(mac, up = false)
+        scheduler.advance(10_000)
+
+        assertEquals("BB CONNECTED", events.heard.last())
+        assertEquals(listOf("connect AA", "disconnect AA"), calls)
+    }
+
+    @Test
+    fun `another inherited link is not disturbed by the wait for the first`() {
+        connectOverAnInheritedLink()
+        hid(ConnectionPhase.DISCONNECTED)
+        hid(ConnectionPhase.CONNECTED, pc)
+        scheduler.advance(10_000)
+        hid(ConnectionPhase.DISCONNECTED, pc)
+        links.change(pc, up = false)
+
+        assertEquals(listOf("connect AA", "disconnect AA", "disconnect BB", "connect BB"), calls)
+    }
+
+    @Test
+    fun `coming back to a link already tried does not drop it again`() {
+        connectOverAnInheritedLink()
+        hid(ConnectionPhase.DISCONNECTED)
+        profile.connect(pc)
+        profile.connect(mac)
+        hid(ConnectionPhase.CONNECTED)
+
+        assertEquals("AA CONNECTED", events.heard.last())
+        assertEquals(1, calls.count { it == "disconnect AA" })
+    }
+
+    @Test
+    fun `a link whose disconnect was refused is left alone afterwards`() {
+        inner.profile.disconnects = false
+        connectOverAnInheritedLink()
+        inner.profile.disconnects = true
+        hid(ConnectionPhase.CONNECTED)
+
+        assertEquals(1, calls.count { it == "disconnect AA" })
+    }
+
+    @Test
+    fun `a registration answered after closing starts no watch`() {
+        profile.close()
+        registered()
+
+        assertNull(links.onChange)
     }
 
     @Test

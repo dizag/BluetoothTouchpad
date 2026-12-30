@@ -31,6 +31,7 @@ class FreshLinkRadio(
         /** The computers whose link is taken as it is: made since the registration, or tried once already. */
         private val accepted = mutableSetOf<HostId>()
         private var renewal: Renewal? = null
+        private var closed = false
 
         inner class Profile(private val inner: HidProfile) : HidProfile by inner {
             init {
@@ -50,6 +51,7 @@ class FreshLinkRadio(
             }
 
             override fun close() {
+                closed = true
                 forget()
                 inner.close()
             }
@@ -62,20 +64,25 @@ class FreshLinkRadio(
 
         override fun onRegistration(registered: Boolean) {
             forget()
-            if (registered) watch = links.watch(::linkChanged)
+            if (registered && !closed) watch = links.watch(::linkChanged)
             events.onRegistration(registered)
         }
 
         override fun onConnection(host: HostId, name: String, phase: ConnectionPhase) {
             val current = renewal?.takeIf { it.host == host }
-            when {
-                current != null -> renewing(current, name, phase)
-                phase == ConnectionPhase.CONNECTED && host !in accepted && profile.disconnect(host) -> {
-                    log("link from before: made anew")
-                    renewal = Renewal(host, name)
-                }
-                else -> events.onConnection(host, name, phase)
-            }
+            if (current != null) return renewing(current, name, phase)
+            // Another computer is here now; the one being renewed must not be called over it.
+            if (phase != ConnectionPhase.DISCONNECTED) endRenewal()
+            val renews = phase == ConnectionPhase.CONNECTED && renew(host, name)
+            events.onConnection(host, name, if (renews) ConnectionPhase.CONNECTING else phase)
+        }
+
+        /** False if the link of [host] stays as it is. Each link is tried once, whatever comes of it. */
+        private fun renew(host: HostId, name: String): Boolean {
+            if (!accepted.add(host) || !profile.disconnect(host)) return false
+            log("link from before: made anew")
+            renewal = Renewal(host, name)
+            return true
         }
 
         private fun renewing(current: Renewal, name: String, phase: ConnectionPhase) {
@@ -108,7 +115,7 @@ class FreshLinkRadio(
 
         private fun connectAgain(current: Renewal) {
             endRenewal()
-            // Once is enough: a link that something else keeps up would be dropped for ever.
+            // Also when the news of the new link comes after the connection.
             accepted += current.host
             if (!profile.connect(current.host)) {
                 events.onConnection(current.host, current.name, ConnectionPhase.DISCONNECTED)
