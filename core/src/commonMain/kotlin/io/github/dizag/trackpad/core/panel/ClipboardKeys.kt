@@ -9,9 +9,9 @@ import io.github.dizag.trackpad.core.profile.HostOs
 enum class ClipboardCommand { COPY, PASTE }
 
 /**
- * Copying and pasting with the computer's own keys, pressed and let go at once, so that a finger
- * that stays does not repeat them. [hold] is let go of first: with Shift the keys would mean
- * something else, and an arrow still down would go on moving the caret. [onCaretMoved] hears of
+ * Copying and pasting with the computer's own keys, once for each touch: a finger that stays
+ * does not repeat them. [hold] is let go of first: with Shift the keys would mean
+ * something else, and an arrow that repeats would go on moving the caret. [onCaretMoved] hears of
  * pasting, which changes the text there.
  */
 class ClipboardKeys(
@@ -25,8 +25,7 @@ class ClipboardKeys(
         hold.letGo()
         val stroke = strokeOf(c)
         // Refused when every key of the panels is.
-        if (!held.key(stroke.usage, true, stroke.mods)) return false
-        held.key(stroke.usage, false)
+        if (!held.tap(stroke)) return false
         if (c == ClipboardCommand.PASTE) onCaretMoved()
         return true
     }

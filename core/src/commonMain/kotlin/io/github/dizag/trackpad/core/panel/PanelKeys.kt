@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.core.panel
 
+import io.github.dizag.trackpad.core.Scheduler
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.layout.Layout
@@ -17,31 +18,32 @@ enum class PanelKey {
 }
 
 /**
- * The keys of the arrows and numbers panels, down on the computer for as long as they are touched.
+ * The keys of the arrows and numbers panels. A key that stays touched repeats.
  * [onText] says what a press does to the text there.
  */
 class PanelKeys(
     held: HeldKeys,
+    scheduler: Scheduler,
     private val profile: () -> ComputerProfile,
     private val onText: (TextChange) -> Unit,
     private val layouts: (LayoutId) -> Layout = Layouts::get,
 ) : PanelInput, PanelHold {
-    private val down = StrokesDown<PanelKey>(held)
+    private val touched = TouchedKeys<PanelKey>(held, scheduler)
 
     /** Returns whether the press was taken. */
     fun press(k: PanelKey): Boolean {
         val stroke = strokeOf(k)
         // Refused while a text is typed or with no computer; then the text there is not touched either.
-        if (!down.press(k, stroke)) return false
+        if (!touched.press(k, stroke)) return false
         onText(stroke.textChange())
         return true
     }
 
-    fun release(k: PanelKey) = down.release(k)
+    fun release(k: PanelKey) = touched.release(k)
 
-    override fun clear() = down.clear()
+    override fun clear() = touched.clear()
 
-    override fun letGo() = down.letGo()
+    override fun letGo() = touched.letGo()
 
     private fun strokeOf(k: PanelKey): KeyStroke = when (k) {
         // The decimal marks depend on the language; the rest of the keys do not.

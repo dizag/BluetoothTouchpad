@@ -94,7 +94,7 @@ panels do not refer to it.
 |---|---|---|
 | All `core` logic on one thread; views reach it through proxies that post to it, such as `CoreTouchInput` | No locks in the logic, and tests that run in virtual time | Nothing slow may run there |
 | One output queue, paced at one report per 12 ms; button changes do not wait | Bluetooth takes one report in about 11 ms; sending faster builds up lag | Movement in between is added up, not sent step by step |
-| The down and up of a typed key are handed over together | A gap between them makes the computer repeat the letter | What follows waits for both |
+| The down and up of every key, typed or touched, are handed over together | On a slow link a gap between them makes the computer repeat the letter | What follows waits for both. The phone repeats a touched key, so the computer’s own repeat settings do not apply |
 | Time only through `Scheduler` | Holds, retries and inertia are tested without waiting | One more parameter in the constructors |
 | Plain Android views | Full control over touch events and latency | More drawing code by hand |
 | The phone is a standard mouse and keyboard | Nothing to install on the computer | It cannot see the computer's language, cursor or text, so the user has to say how the computer is set up |

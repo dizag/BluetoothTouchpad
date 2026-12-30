@@ -20,6 +20,7 @@ import io.github.dizag.trackpad.core.profile.Language.BULGARIAN
 import io.github.dizag.trackpad.core.profile.Language.OTHER
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class PanelKeysTest {
     private val link = FakeLink()
@@ -30,7 +31,7 @@ class PanelKeysTest {
     private var keys = keys(Layouts::get)
 
     private fun keys(layouts: (LayoutId) -> Layout) =
-        PanelKeys(output, { profile }, heard::add, layouts)
+        PanelKeys(output, sched, { profile }, heard::add, layouts)
 
     private fun run() = sched.advanceBy(100)
 
@@ -40,27 +41,27 @@ class PanelKeysTest {
         link.sent.clear()
         keys.press(k)
         run()
-        val report = sent().single()
         keys.release(k)
         run()
-        assertEquals(Keyboard(0, 0), sent().last())
+        val (report, up) = sent()
+        assertEquals(2, sent().size)
+        assertEquals(Keyboard(0, 0), up)
         assertEquals(0, report.mods)
         return report.usages.single()
     }
 
     @Test
-    fun letGoReleasesWhatIsUnderAFingerAndTheLiftThenDoesNothing() {
+    fun aHeldKeyRepeatsUntilLetGo() {
         keys.press(PanelKey.LEFT)
-        keys.press(PanelKey.N1)
-        run()
-        link.sent.clear()
+        sched.advanceBy(2_000)
+        val repeated = sent()
+        assertTrue(repeated.size > 10, "$repeated")
         keys.letGo()
         run()
-        assertEquals(listOf(Keyboard(0, Keys.D1), Keyboard(0, 0)), sent())
+        sched.advanceBy(2_000)
         keys.release(PanelKey.LEFT)
-        keys.release(PanelKey.N1)
-        run()
-        assertEquals(2, link.sent.size)
+        assertEquals(repeated, sent())
+        assertEquals(listOf(CARET_MOVED), heard)
     }
 
     @Test
@@ -114,7 +115,10 @@ class PanelKeysTest {
         keys.press(PanelKey.N1)
         keys.release(PanelKey.COMMA)
         run()
-        assertEquals(listOf(Keyboard(Mods.SHIFT, Keys.Q), Keyboard(0, 0), Keyboard(0, Keys.D1)), sent())
+        assertEquals(
+            listOf(Keyboard(Mods.SHIFT, Keys.Q), Keyboard(0, 0), Keyboard(0, Keys.D1), Keyboard(0, 0)),
+            sent(),
+        )
     }
 
     private fun shiftedComma() {
@@ -155,17 +159,6 @@ class PanelKeysTest {
     }
 
     @Test
-    fun releaseLetsGoOfWhatWasSentEvenIfTheLanguageChanged() {
-        profile = profile.copy(current = BULGARIAN)
-        keys.press(PanelKey.POINT)
-        run()
-        profile = profile.copy(current = OTHER)
-        keys.release(PanelKey.POINT)
-        run()
-        assertEquals(listOf(Keyboard(0, 0x2E), Keyboard(0, 0)), sent())
-    }
-
-    @Test
     fun aSecondPressAndAStrayReleaseDoNothing() {
         keys.release(PanelKey.UP)
         keys.press(PanelKey.UP)
@@ -179,15 +172,10 @@ class PanelKeysTest {
     }
 
     @Test
-    fun clearForgetsWithoutSending() {
+    fun afterClearAKeyIsPressedAnew() {
         keys.press(PanelKey.UP)
         run()
         keys.clear()
-        keys.release(PanelKey.UP)
-        run()
-        assertEquals(listOf(Keyboard(0, Keys.UP_ARROW)), sent())
-        // The caller lets the output's keys go, as clear() expects.
-        output.letGo()
         keys.press(PanelKey.UP)
         assertEquals(listOf(CARET_MOVED, CARET_MOVED), heard)
     }
@@ -214,7 +202,7 @@ class PanelKeysTest {
         link.sent.clear()
         keys.press(PanelKey.LEFT)
         run()
-        assertEquals(Keyboard(0, Keys.LEFT_ARROW), sent().single())
+        assertEquals(listOf(Keyboard(0, Keys.LEFT_ARROW), Keyboard(0, 0)), sent())
         assertEquals(listOf(CARET_MOVED), heard)
     }
 }

@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.core.output
 
+import io.github.dizag.trackpad.core.hid.KeyStroke
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -13,8 +14,8 @@ class HeldKeysWhileConnectedTest {
         object : HeldKeys {
             override fun takesPresses() = taken
 
-            override fun key(usage: Int, down: Boolean, withMods: Int): Boolean {
-                passed.add("key $usage $down $withMods")
+            override fun tap(stroke: KeyStroke): Boolean {
+                passed.add("tap ${stroke.usage} ${stroke.mods}")
                 return taken
             }
 
@@ -27,25 +28,24 @@ class HeldKeysWhileConnectedTest {
 
     @Test
     fun connectedEverythingPassesWithItsAnswer() {
-        assertTrue(keys.key(4, true, 2))
+        assertTrue(keys.tap(KeyStroke(4, 2)))
         assertTrue(keys.mod(1, true))
         taken = false
-        assertFalse(keys.key(5, true))
+        assertFalse(keys.tap(KeyStroke(5)))
         assertFalse(keys.mod(2, true))
-        assertEquals(listOf("key 4 true 2", "mod 1 true", "key 5 true 0", "mod 2 true"), passed)
+        assertEquals(listOf("tap 4 2", "mod 1 true", "tap 5 0", "mod 2 true"), passed)
     }
 
     @Test
     fun withNoComputerPressesAreRefusedAndReleasesPass() {
         connected = false
-        assertFalse(keys.key(4, true))
+        assertFalse(keys.tap(KeyStroke(4)))
         assertFalse(keys.mod(1, true))
         assertEquals(emptyList(), passed)
-        assertTrue(keys.key(4, false))
         assertTrue(keys.mod(1, false))
-        assertEquals(listOf("key 4 false 0", "mod 1 false"), passed)
+        assertEquals(listOf("mod 1 false"), passed)
         connected = true
-        assertTrue(keys.key(4, true))
+        assertTrue(keys.tap(KeyStroke(4)))
     }
 
     @Test

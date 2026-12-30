@@ -13,6 +13,7 @@ import io.github.dizag.trackpad.core.panel.TextChange.TYPED
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class LettersKeysTest {
     private val link = FakeLink()
@@ -21,7 +22,7 @@ class LettersKeysTest {
     private var lit = 0
     private val mods = OneKeyMods(output) { lit = it }
     private val heard = mutableListOf<TextChange>()
-    private val keys = LettersKeys(output, mods, heard::add)
+    private val keys = LettersKeys(output, sched, mods, heard::add)
 
     private fun sent(): List<Keyboard> {
         sched.advanceBy(200)
@@ -60,9 +61,12 @@ class LettersKeysTest {
         tapMod(Mods.GUI)
         keys.press(Keys.Z)
         assertEquals(0, lit)
-        assertEquals(Keyboard(Mods.GUI, Keys.Z), sent().last())
+        sched.advanceBy(1_000)
         keys.release(Keys.Z)
-        assertEquals(Keyboard(0, 0), sent().last())
+        val sent = sent()
+        assertTrue(sent.size > 4, "$sent")
+        assertEquals(setOf(Keyboard(Mods.GUI, Keys.Z), Keyboard(0, 0)), sent.toSet())
+        assertEquals(Keyboard(0, 0), sent.last())
     }
 
     @Test
@@ -90,7 +94,7 @@ class LettersKeysTest {
         tapMod(Mods.SHIFT)
         keys.release(Keys.A)
         keys.press(Keys.B)
-        assertEquals(Keyboard(Mods.SHIFT, Keys.B), sent().last())
+        assertEquals(listOf(Keyboard(Mods.SHIFT, Keys.B), Keyboard(0, 0)), sent().takeLast(2))
         assertEquals(0, lit)
     }
 
@@ -104,56 +108,33 @@ class LettersKeysTest {
     }
 
     @Test
-    fun plainKeysOverlapAsTheyAreTouched() {
+    fun keysThatOverlapGoInTheOrderOfTheirTouch() {
         keys.press(Keys.A)
         keys.press(Keys.B)
         keys.release(Keys.B)
         keys.release(Keys.A)
         assertEquals(
-            listOf(Keyboard(0, Keys.A), Keyboard(0, listOf(Keys.A, Keys.B)), Keyboard(0, Keys.A), Keyboard(0, 0)),
+            listOf(Keyboard(0, Keys.A), Keyboard(0, 0), Keyboard(0, Keys.B), Keyboard(0, 0)),
             sent(),
         )
     }
 
     @Test
-    fun afterAShiftTheFirstKeyMayBeLiftedLast() {
-        tapMod(Mods.SHIFT)
-        keys.press(Keys.A)
-        keys.press(Keys.B)
-        keys.release(Keys.B)
-        keys.release(Keys.A)
-        assertEquals(
-            listOf(Keyboard(Mods.SHIFT, Keys.A), Keyboard(0, 0), Keyboard(0, Keys.B), Keyboard(0, 0)),
-            sent(),
-        )
-    }
-
-    @Test
-    fun aPlainKeyThatIsHeldStaysDownUnderAShiftedOne() {
-        keys.press(Keys.A)
-        tapMod(Mods.SHIFT)
-        keys.press(Keys.B)
-        keys.release(Keys.B)
-        keys.release(Keys.A)
-        assertEquals(
-            listOf(
-                Keyboard(0, Keys.A),
-                Keyboard(Mods.SHIFT, listOf(Keys.A, Keys.B)),
-                Keyboard(0, Keys.A),
-                Keyboard(0, 0),
-            ),
-            sent(),
-        )
-    }
-
-    @Test
-    fun aHeldModifierLiftedBeforeItsKeyGoesUpWithTheKey() {
+    fun aHeldModifierMayBeLiftedBeforeItsKey() {
         mods.press(Mods.SHIFT)
         keys.press(Keys.A)
         mods.release(Mods.SHIFT)
         assertEquals(0, lit)
         keys.release(Keys.A)
-        assertEquals(listOf(Keyboard(Mods.SHIFT, Keys.A), Keyboard(0, 0)), sent())
+        assertEquals(
+            listOf(
+                Keyboard(Mods.SHIFT, 0),
+                Keyboard(Mods.SHIFT, Keys.A),
+                Keyboard(Mods.SHIFT, 0),
+                Keyboard(0, 0),
+            ),
+            sent(),
+        )
     }
 
     @Test
@@ -166,8 +147,9 @@ class LettersKeysTest {
         mods.release(Mods.SHIFT)
         assertEquals(
             listOf(
+                Keyboard(Mods.SHIFT, 0),
                 Keyboard(Mods.SHIFT, Keys.A),
-                Keyboard(Mods.SHIFT, listOf(Keys.A, Keys.B)),
+                Keyboard(Mods.SHIFT, 0),
                 Keyboard(Mods.SHIFT, Keys.B),
                 Keyboard(Mods.SHIFT, 0),
                 Keyboard(0, 0),
@@ -176,14 +158,18 @@ class LettersKeysTest {
         )
     }
 
+    /** Alt by itself opens a menu on the computer. */
     @Test
     fun aRefusedKeyDoesNotSendAHeldModifier() {
-        repeat(6) { keys.press(Keys.A + it) }
+        keys.press(Keys.A)
         val before = sent().size
         mods.press(Mods.ALT)
+        assertFalse(keys.press(Keys.A))
+        assertEquals(before, sent().size)
+        output.submit(listOf(KeyStep.Pause(50)))
         assertFalse(keys.press(Keys.Z))
         mods.release(Mods.ALT)
-        assertEquals(before, sent().size)
+        assertTrue(sent().none { it.mods != 0 })
     }
 
     @Test
@@ -214,6 +200,7 @@ class LettersKeysTest {
         mods.release(Mods.GUI)
         assertEquals(
             listOf(
+                Keyboard(Mods.GUI, 0),
                 Keyboard(Mods.GUI, Keys.TAB),
                 Keyboard(Mods.GUI, 0),
                 Keyboard(Mods.GUI, Keys.TAB),
@@ -238,36 +225,22 @@ class LettersKeysTest {
 
     @Test
     fun aRefusedKeyLeavesEverythingAsItWas() {
-        repeat(6) { keys.press(Keys.A + it) }
         tapMod(Mods.SHIFT)
-        heard.clear()
+        output.submit(listOf(KeyStep.Pause(50)))
         assertFalse(keys.press(Keys.Z))
         assertEquals(Mods.SHIFT, lit)
         assertEquals(emptyList(), heard)
     }
 
     @Test
-    fun whileATextIsTypedAKeyIsNotTaken() {
-        output.submit(listOf(KeyStep.Tap(KeyStroke(Keys.C))))
-        assertFalse(keys.press(Keys.A))
-        assertEquals(emptyList(), heard)
-    }
-
-    @Test
-    fun lettingGoReleasesTheKeysDownOnce() {
-        keys.press(Keys.A)
-        keys.letGo()
-        val released = listOf(Keyboard(0, Keys.A), Keyboard(0, 0))
-        assertEquals(released, sent())
-        keys.release(Keys.A)
-        assertEquals(released, sent())
-    }
-
-    @Test
-    fun clearForgetsTheKeysDown() {
-        keys.press(Keys.A)
-        keys.clear()
-        keys.release(Keys.A)
-        assertEquals(listOf(Keyboard(0, Keys.A)), sent())
+    fun lettingGoAndClearingEndTheRepeating() {
+        for (end in listOf(keys::letGo, keys::clear)) {
+            keys.press(Keys.A)
+            end()
+            val before = sent()
+            sched.advanceBy(2_000)
+            keys.release(Keys.A)
+            assertEquals(before, sent())
+        }
     }
 }

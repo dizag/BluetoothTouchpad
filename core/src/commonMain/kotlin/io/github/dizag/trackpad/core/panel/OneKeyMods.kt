@@ -54,14 +54,19 @@ class OneKeyMods(
         if (on[mod]?.touched == true) turnOff(listOf(mod))
     }
 
-    /** A key was pressed, with everything that is on. */
-    fun keyUsed() {
+    /**
+     * What the key about to be pressed takes with it. Those under a finger go down here, before the
+     * key: they must be down on their own to stay so after it.
+     */
+    fun forKey(): Int {
+        val taken = lit
         val (touched, waiting) = on.keys.partition { on.getValue(it).touched }
         touched.forEach {
             on.getValue(it).endsWithTouch = true
             held.mod(it, true)
         }
         turnOff(waiting)
+        return taken
     }
 
     override fun clear() {

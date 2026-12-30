@@ -25,7 +25,7 @@ class ClipboardKeysTest {
 
     /** The word button sends what no system uses for copying, as a user may choose. */
     private val mods = StickyMods(output, { Mods.ALT }) { lit = it }
-    private val keys = PanelKeys(output, { ComputerProfile(HostId("01"), "PC", os) }, onText = {})
+    private val keys = PanelKeys(output, sched, { ComputerProfile(HostId("01"), "PC", os) }, onText = {})
     private val hold = PanelHold {
         keys.letGo()
         mods.letGo()
@@ -67,12 +67,12 @@ class ClipboardKeysTest {
     }
 
     @Test
-    fun anArrowUnderAnotherFingerGoesUpFirstThenShiftThenTheShortcut() {
+    fun anArrowUnderAnotherFingerStopsAndShiftGoesUpBeforeTheShortcut() {
         mods.toggle(PanelMod.SHIFT)
         keys.press(PanelKey.LEFT)
         sched.advanceBy(100)
         assertEquals(
-            listOf(Keyboard(Mods.SHIFT, 0), Keyboard(0, 0), Keyboard(Mods.GUI, Keys.C), Keyboard(0, 0)),
+            listOf(Keyboard(0, 0), Keyboard(Mods.GUI, Keys.C), Keyboard(0, 0)),
             sentBy(ClipboardCommand.COPY),
         )
         link.sent.clear()

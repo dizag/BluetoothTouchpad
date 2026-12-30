@@ -153,7 +153,7 @@ On the keyboard with letters:
 - The labels are those of an American keyboard. What is typed follows the language and the layout set on the computer.
   If you switch the language there with this keyboard, the app does not notice it.
 
-An arrow, a letter or a key of the numbers stays pressed while the finger is on it. “Copy” and “Paste” are sent once for each press.
+An arrow, a letter or a key of the numbers repeats while the finger is on it; the phone does the repeating. “Copy” and “Paste” are sent once for each press.
 
 ## Dictation
 

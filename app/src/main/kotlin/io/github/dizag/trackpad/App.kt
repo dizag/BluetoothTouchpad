@@ -159,6 +159,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
         Panels(
             core,
             output,
+            core,
             connected = ::isConnected,
             profile = computer::profile,
             onText = { textOutside.changed(it) },

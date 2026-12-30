@@ -1,6 +1,9 @@
 package io.github.dizag.trackpad
 
 import io.github.dizag.trackpad.core.hid.HostId
+import io.github.dizag.trackpad.core.Cancellable
+import io.github.dizag.trackpad.core.Scheduler
+import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.output.HeldKeys
@@ -17,6 +20,7 @@ import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class PanelsTest {
     private val queue = ManualQueue()
@@ -25,8 +29,8 @@ class PanelsTest {
     private val held = object : HeldKeys {
         override fun takesPresses() = taken
 
-        override fun key(usage: Int, down: Boolean, withMods: Int): Boolean {
-            sent.add("key $usage $down" + if (withMods == 0) "" else " with $withMods")
+        override fun tap(stroke: KeyStroke): Boolean {
+            sent.add("tap ${stroke.usage}" + if (stroke.mods == 0) "" else " with ${stroke.mods}")
             return taken
         }
 
@@ -34,6 +38,13 @@ class PanelsTest {
             sent.add("mod $mod $down")
             return taken
         }
+    }
+
+    /** Time does not pass here: what is held for long is a matter of the keys themselves. */
+    private val still = object : Scheduler {
+        override fun nowMs() = 0L
+
+        override fun at(timeMs: Long, block: () -> Unit) = Cancellable {}
     }
     private val heard = mutableListOf<TextChange>()
     private var left = 0
@@ -45,6 +56,7 @@ class PanelsTest {
     private val panels = Panels(
         queue,
         held,
+        still,
         connected = { connected },
         profile = { ComputerProfile(HostId("01"), "PC", os) },
         onText = heard::add,
@@ -87,7 +99,7 @@ class PanelsTest {
         onCore { panels.actions.keyUp(PanelKey.LEFT) }
         onCore { panels.actions.keyDown(PanelKey.N1) }
         assertEquals(
-            listOf("key ${Keys.LEFT_ARROW} true", "key ${Keys.LEFT_ARROW} false", "key ${Keys.D1} true"),
+            listOf("tap ${Keys.LEFT_ARROW}", "tap ${Keys.D1}"),
             sent,
         )
         assertEquals(listOf(CARET_MOVED, TYPED), heard)
@@ -109,13 +121,13 @@ class PanelsTest {
         sent.clear()
         onCore { panels.actions.clipboard(ClipboardCommand.COPY) }
         assertEquals(
-            listOf("mod ${Mods.SHIFT} false", "key ${Keys.C} true with ${Mods.CTRL}", "key ${Keys.C} false"),
+            listOf("mod ${Mods.SHIFT} false", "tap ${Keys.C} with ${Mods.CTRL}"),
             sent,
         )
         assertEquals(emptySet(), lit)
         assertEquals(emptyList(), heard)
         onCore { panels.actions.clipboard(ClipboardCommand.PASTE) }
-        assertEquals(listOf("key ${Keys.V} true with ${Mods.CTRL}", "key ${Keys.V} false"), sent.drop(3))
+        assertEquals(listOf("tap ${Keys.V} with ${Mods.CTRL}"), sent.drop(2))
         assertEquals(listOf(CARET_MOVED), heard)
         assertEquals(3, presses)
     }
@@ -178,12 +190,12 @@ class PanelsTest {
         sent.clear()
         onCore { panels.actions.keyUp(PanelKey.UP) }
         pressShift()
-        assertEquals(listOf("key ${Keys.UP_ARROW} false", "mod ${Mods.SHIFT} false"), sent)
+        assertEquals(listOf("mod ${Mods.SHIFT} false"), sent)
         assertEquals(emptySet(), lit)
     }
 
     @Test
-    fun copyingLetsGoOfTheArrowUnderAnotherFingerThenOfShift() {
+    fun copyingWithAnArrowUnderAnotherFingerLetsGoOfShift() {
         pressShift()
         onCore { panels.actions.keyDown(PanelKey.LEFT) }
         sent.clear()
@@ -191,10 +203,8 @@ class PanelsTest {
         onCore { panels.actions.keyUp(PanelKey.LEFT) }
         assertEquals(
             listOf(
-                "key ${Keys.LEFT_ARROW} false",
                 "mod ${Mods.SHIFT} false",
-                "key ${Keys.C} true with ${Mods.CTRL}",
-                "key ${Keys.C} false",
+                "tap ${Keys.C} with ${Mods.CTRL}",
             ),
             sent,
         )
@@ -218,8 +228,7 @@ class PanelsTest {
         tapLettersMod(Mods.GUI)
         sent.clear()
         panels.hold.letGo()
-        val released = listOf("key ${Keys.LEFT_ARROW} false", "key ${Keys.A} false", "mod ${Mods.SHIFT} false")
-        assertEquals(emptyList(), released - sent.toSet())
+        assertTrue("mod ${Mods.SHIFT} false" in sent)
         assertEquals(emptySet(), lit)
         assertEquals(0, lettersLit)
         sent.clear()
@@ -273,7 +282,7 @@ class PanelsTest {
         onCore { panels.lettersActions.keyDown(Keys.A) }
         onCore { panels.lettersActions.keyUp(Keys.A) }
         onCore { panels.lettersActions.keyDown(Keys.SPACE) }
-        assertEquals("key ${Keys.A} true with ${Mods.SHIFT}", sent.first { it.startsWith("key") })
+        assertEquals("tap ${Keys.A} with ${Mods.SHIFT}", sent.first { it.startsWith("tap") })
         assertEquals(0, lettersLit)
         assertEquals(listOf(TYPED, SPACED), heard)
         assertEquals(3, presses)

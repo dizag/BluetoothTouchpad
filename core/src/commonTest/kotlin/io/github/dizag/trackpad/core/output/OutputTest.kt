@@ -9,10 +9,6 @@ import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys.A
 import io.github.dizag.trackpad.core.hid.Keys.B
 import io.github.dizag.trackpad.core.hid.Keys.C
-import io.github.dizag.trackpad.core.hid.Keys.D
-import io.github.dizag.trackpad.core.hid.Keys.E
-import io.github.dizag.trackpad.core.hid.Keys.F
-import io.github.dizag.trackpad.core.hid.Keys.G
 import io.github.dizag.trackpad.core.hid.Keys.LEFT_ARROW
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.hid.MouseButton.LEFT
@@ -291,16 +287,6 @@ class OutputTest {
     }
 
     @Test
-    fun aModifierThatIsDownWithAKeyIsNotReportedTwice() {
-        out.key(A, down = true, withMods = Mods.GUI)
-        assertTrue(out.mod(Mods.GUI, true))
-        out.key(A, down = false)
-        assertTrue(out.mod(Mods.GUI, false))
-        sched.advanceBy(100)
-        assertEquals(listOf(Keyboard(Mods.GUI, A), Keyboard(Mods.GUI, 0), Keyboard(0, 0)), link.sent)
-    }
-
-    @Test
     fun batchSubmittedAfterClickRunsAfterIt() {
         out.submit(taps(A))
         out.button(LEFT, true)
@@ -350,21 +336,23 @@ class OutputTest {
     }
 
     @Test
-    fun heldKeyStaysDownUntilReleased() {
+    fun heldModifierStaysDownThroughATapUntilReleased() {
         out.mod(Mods.SHIFT, true)
-        out.key(LEFT_ARROW, true)
+        out.tap(KeyStroke(LEFT_ARROW))
         sched.advanceBy(2000)
-        assertEquals(Keyboard(Mods.SHIFT, LEFT_ARROW), link.sent.last())
-        out.key(LEFT_ARROW, false)
+        assertEquals(
+            listOf(Keyboard(Mods.SHIFT, 0), Keyboard(Mods.SHIFT, LEFT_ARROW), Keyboard(Mods.SHIFT, 0)),
+            link.sent,
+        )
+        out.mod(Mods.SHIFT, false)
         sched.advanceBy(10)
-        assertEquals(Keyboard(Mods.SHIFT, 0), link.sent.last())
+        assertEquals(Keyboard(0, 0), link.sent.last())
     }
 
     @Test
-    fun quickHeldTapIsNotLost() {
-        out.key(A, true)
-        out.key(A, false)
-        sched.advanceBy(1000)
+    fun aTapGoesUpAtTheMomentItGoesDown() {
+        out.tap(KeyStroke(A))
+        sched.advanceBy(0)
         assertEquals(listOf(Keyboard(0, A), Keyboard(0, 0)), link.sent)
     }
 
@@ -377,11 +365,18 @@ class OutputTest {
     }
 
     @Test
-    fun repeatedAndSeventhPressesDoNothing() {
-        listOf(A, B, C, D, E, F, F, G).forEach { out.key(it, true) }
+    fun tapsAtTheSameMomentAreAllSentInOrder() {
+        listOf(A, B, B, C).forEach { out.tap(KeyStroke(it)) }
         sched.advanceBy(1000)
-        assertEquals(6, link.sent.size)
-        assertEquals(Keyboard(0, listOf(A, B, C, D, E, F)), link.sent.last())
+        assertEquals(listOf(A, B, B, C).flatMap { listOf(Keyboard(0, it), Keyboard(0, 0)) }, link.sent)
+    }
+
+    @Test
+    fun aTapThatDidNotGoDownIsNotLetGoOf() {
+        link.fail { it == Keyboard(0, A) }
+        out.tap(KeyStroke(A))
+        sched.advanceBy(1000)
+        assertEquals(listOf(Keyboard(0, A)), link.attempted)
     }
 
     @Test
@@ -400,7 +395,7 @@ class OutputTest {
         out.submit(taps(B))
         out.mod(Mods.SHIFT, true)
         sched.advanceBy(12)
-        out.key(C, true)
+        out.tap(KeyStroke(C))
         sched.advanceBy(1000)
         assertEquals(listOf(Keyboard(0, A), Keyboard(0, 0), Keyboard(0, B), Keyboard(0, 0)), link.sent)
     }
@@ -454,20 +449,18 @@ class OutputTest {
         assertEquals(false, lost)
         out.releaseAll()
         out.move(1, 0)
-        out.key(B, true)
+        out.tap(KeyStroke(B))
         sched.advanceBy(1000)
-        assertEquals(listOf(Mouse(0, 1, 0, 0, 0), Keyboard(0, B)), link.sent)
+        assertEquals(listOf(Mouse(0, 1, 0, 0, 0), Keyboard(0, B), Keyboard(0, 0)), link.sent)
     }
 
     private val none = Keyboard(0, 0)
     private val noButtons = Mouse(0, 0, 0, 0, 0)
 
     @Test
-    fun failedHeldReleaseIsSentAgain() {
-        out.key(LEFT_ARROW, true)
-        sched.advanceBy(100)
+    fun failedReleaseOfATapIsSentAgain() {
         link.fail { it == none }
-        out.key(LEFT_ARROW, false)
+        out.tap(KeyStroke(LEFT_ARROW))
         sched.advanceBy(11)
         assertEquals(listOf(Keyboard(0, LEFT_ARROW)), link.sent)
         sched.advanceBy(1000)
@@ -478,20 +471,19 @@ class OutputTest {
     @Test
     fun retrySendsWhatIsStillWanted() {
         out.mod(Mods.SHIFT, true)
-        out.key(LEFT_ARROW, true)
         sched.advanceBy(100)
         link.fail { it == Keyboard(Mods.SHIFT, 0) }
-        out.key(LEFT_ARROW, false)
+        out.tap(KeyStroke(LEFT_ARROW))
         sched.advanceBy(1000)
         assertEquals(Keyboard(Mods.SHIFT, 0), link.sent.last())
     }
 
     @Test
     fun releaseIsRetriedTenTimesWithoutBlocking() {
-        out.key(A, true)
+        out.mod(Mods.SHIFT, true)
         sched.advanceBy(100)
         link.fail(Int.MAX_VALUE) { it == none }
-        out.key(A, false)
+        out.mod(Mods.SHIFT, false)
         sched.advanceBy(0)
         out.move(1, 0)
         sched.advanceBy(0)
@@ -515,7 +507,7 @@ class OutputTest {
     @Test
     fun failedReleaseInReleaseAllIsSentAgain() {
         out.button(LEFT, true)
-        out.key(A, true)
+        out.mod(Mods.SHIFT, true)
         sched.advanceBy(100)
         link.fail(2) { it == none || it == noButtons }
         link.attempted.clear()
@@ -528,15 +520,15 @@ class OutputTest {
     }
 
     @Test
-    fun keyPressedAgainIsNotReleasedByTheRetry() {
-        out.key(A, true)
+    fun modifierPressedAgainIsNotReleasedByTheRetry() {
+        out.mod(Mods.SHIFT, true)
         sched.advanceBy(100)
         link.fail { it == none }
-        out.key(A, false)
+        out.mod(Mods.SHIFT, false)
         sched.advanceBy(0)
-        out.key(A, true)
+        out.mod(Mods.SHIFT, true)
         sched.advanceBy(1000)
-        assertEquals(listOf(Keyboard(0, A), none, Keyboard(0, A)), link.attempted)
+        assertEquals(listOf(Keyboard(Mods.SHIFT, 0), none, Keyboard(Mods.SHIFT, 0)), link.attempted)
     }
 
     @Test
@@ -589,7 +581,7 @@ class OutputTest {
 
     @Test
     fun lostLinkStopsTheRetries() {
-        out.key(A, true)
+        out.mod(Mods.SHIFT, true)
         out.button(LEFT, true)
         sched.advanceBy(100)
         link.up = false
@@ -671,10 +663,8 @@ class OutputTest {
     @Test
     fun letGoDoesNotCancelTheRetryABatchIsWaitingFor() {
         var done: Boolean? = null
-        out.key(C, true)
-        sched.advanceBy(100)
         link.fail { it == none }
-        out.key(C, false)
+        out.tap(KeyStroke(C))
         sched.advanceBy(0)
         out.submit(taps(A)) { done = it }
         sched.advanceBy(0)
@@ -716,8 +706,7 @@ class OutputTest {
     @Test
     fun aKeysOwnModifiersGoUpWithItAndLeaveTheHeldOnes() {
         out.mod(Mods.CTRL, true)
-        out.key(A, true, Mods.SHIFT)
-        out.key(A, false)
+        out.tap(KeyStroke(A, Mods.SHIFT))
         sched.advanceBy(100)
         assertEquals(
             listOf(Keyboard(Mods.CTRL, 0), Keyboard(Mods.CTRL or Mods.SHIFT, A), Keyboard(Mods.CTRL, 0)),
@@ -727,11 +716,11 @@ class OutputTest {
 
     @Test
     fun aPressSaysWhetherItWasTaken() {
-        assertTrue(out.key(A, true))
-        assertFalse(out.key(A, true))
-        assertTrue(out.key(A, false))
+        assertTrue(out.tap(KeyStroke(A)))
+        assertTrue(out.mod(Mods.SHIFT, true))
+        assertFalse(out.mod(Mods.SHIFT, true))
         out.submit(listOf(KeyStep.Tap(KeyStroke(B))))
-        assertFalse(out.key(C, true))
+        assertFalse(out.tap(KeyStroke(C)))
     }
 
     /** The second movement is still waiting for its interval when the key comes. */
@@ -740,9 +729,12 @@ class OutputTest {
         out.move(1, 0)
         sched.advanceBy(0)
         out.move(2, 0)
-        out.key(A, true, 0)
+        out.tap(KeyStroke(A))
         sched.advanceBy(12)
-        assertEquals(listOf(Mouse(0, 1, 0, 0, 0), Mouse(0, 2, 0, 0, 0), Keyboard(0, A)), link.sent)
+        assertEquals(
+            listOf(Mouse(0, 1, 0, 0, 0), Mouse(0, 2, 0, 0, 0), Keyboard(0, A), Keyboard(0, 0)),
+            link.sent,
+        )
     }
 
     @Test

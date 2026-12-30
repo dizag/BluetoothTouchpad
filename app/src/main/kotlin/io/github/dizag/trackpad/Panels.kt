@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad
 
+import io.github.dizag.trackpad.core.Scheduler
 import io.github.dizag.trackpad.core.output.HeldKeys
 import io.github.dizag.trackpad.core.output.HeldKeysWhileConnected
 import io.github.dizag.trackpad.core.output.KeyOut
@@ -28,6 +29,7 @@ import io.github.dizag.trackpad.ui.panel.PanelLeaving
 class Panels(
     queue: TaskQueue,
     held: HeldKeys,
+    scheduler: Scheduler,
     /** Whether there is a computer to press anything on. */
     connected: () -> Boolean,
     profile: () -> ComputerProfile,
@@ -42,7 +44,7 @@ class Panels(
 ) {
     private val whileConnected = HeldKeysWhileConnected(held, connected)
     private val mods = StickyMods(whileConnected, { profile().wordModInForce() }, onLit)
-    private val keys = PanelKeys(whileConnected, profile, onText)
+    private val keys = PanelKeys(whileConnected, scheduler, profile, onText)
     private val clipboard = ClipboardKeys(
         whileConnected,
         hold = {
@@ -54,7 +56,7 @@ class Panels(
     )
     private val onCore: PanelActions = OnCore(keys, mods, clipboard, onPressed)
     private val lettersMods = OneKeyMods(whileConnected, onLettersLit)
-    private val letters = LettersKeys(whileConnected, lettersMods, onText)
+    private val letters = LettersKeys(whileConnected, scheduler, lettersMods, onText)
     private val lettersOnCore: LettersActions = LettersOnCore(letters, lettersMods, onPressed)
 
     /** For the session. */

@@ -54,7 +54,7 @@ class OneKeyModsTest {
         tap(Mods.GUI)
         tap(Mods.SHIFT)
         assertEquals(Mods.GUI or Mods.SHIFT, mods.lit)
-        mods.keyUsed()
+        assertEquals(Mods.GUI or Mods.SHIFT, mods.forKey())
         assertEquals(listOf(Mods.GUI, Mods.GUI or Mods.SHIFT, 0), changes)
         assertEquals(0, mods.lit)
         assertEquals(emptyList(), sent())
@@ -73,8 +73,8 @@ class OneKeyModsTest {
     fun underAFingerItIsDownFromTheFirstKeyUntilTheFingerIsLifted() {
         mods.press(Mods.CTRL)
         assertEquals(emptyList(), sent())
-        mods.keyUsed()
-        mods.keyUsed()
+        mods.forKey()
+        mods.forKey()
         assertEquals(Mods.CTRL, mods.lit)
         assertEquals(listOf(Keyboard(Mods.CTRL, 0)), sent())
         mods.release(Mods.CTRL)
@@ -86,7 +86,7 @@ class OneKeyModsTest {
     fun oneHeldAndOneWaitingAreApart() {
         tap(Mods.GUI)
         mods.press(Mods.SHIFT)
-        mods.keyUsed()
+        assertEquals(Mods.GUI or Mods.SHIFT, mods.forKey())
         assertEquals(Mods.SHIFT, mods.lit)
         mods.release(Mods.SHIFT)
         assertEquals(0, mods.lit)
@@ -98,7 +98,7 @@ class OneKeyModsTest {
         mods.cancel(Mods.GUI)
         assertEquals(listOf(Mods.GUI, 0), changes)
         mods.press(Mods.GUI)
-        mods.keyUsed()
+        mods.forKey()
         mods.cancel(Mods.GUI)
         assertEquals(0, mods.lit)
         assertEquals(listOf(Keyboard(Mods.GUI, 0), Keyboard(0, 0)), sent())
@@ -132,7 +132,7 @@ class OneKeyModsTest {
     @Test
     fun clearForgetsWithoutSending() {
         mods.press(Mods.GUI)
-        mods.keyUsed()
+        mods.forKey()
         mods.clear()
         assertEquals(listOf(Mods.GUI, 0), changes)
         mods.release(Mods.GUI)
@@ -143,7 +143,7 @@ class OneKeyModsTest {
     fun letGoReleasesWhatIsDownAndTurnsOffTheRest() {
         tap(Mods.ALT)
         mods.press(Mods.GUI)
-        mods.keyUsed()
+        mods.forKey()
         tap(Mods.SHIFT)
         mods.letGo()
         assertEquals(0, changes.last())
