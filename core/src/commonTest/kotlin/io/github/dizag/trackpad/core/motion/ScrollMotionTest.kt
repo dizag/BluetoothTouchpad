@@ -28,10 +28,10 @@ class ScrollMotionTest {
     private val out = Wheel()
     private val sched = FakeScheduler()
     private var settings = ScrollSettings()
-    private var mac = false
+    private var hostWheel = HostWheel.EVEN
     /** Round numbers of its own, so that tuning the defaults does not touch these tests. */
     private var config = ScrollConfig(coarseStepDp = 12f, fineNotchDp = 40f)
-    private val s = ScrollMotion(out, sched, { config }, { settings }, { mac })
+    private val s = ScrollMotion(out, sched, { config }, { settings }, { hostWheel })
 
     @Test
     fun fineScrollUsesHighResolution() {
@@ -65,7 +65,7 @@ class ScrollMotionTest {
 
     @Test
     fun macReversesBothAxes() {
-        mac = true
+        hostWheel = HostWheel.MAC
         s.scroll(60f, 60f, 8)
         assertEquals(-1, out.wheelSum)
         assertEquals(1, out.panSum)
@@ -166,7 +166,7 @@ class ScrollMotionTest {
 
     @Test
     fun aFlingGoesTheWayOfTheScroll() {
-        mac = true
+        hostWheel = HostWheel.MAC
         s.fling(1f, 1f)
         sched.advanceBy(500)
         assertTrue(out.wheelSum < 0 && out.panSum > 0, "${out.wheelSum} ${out.panSum}")

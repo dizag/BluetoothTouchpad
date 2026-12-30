@@ -85,6 +85,7 @@ class ComputerScreen(
             edit { it.copy(layout = id) }
         }
         rows.addKeyboardKind(now) { european -> edit { it.copy(europeanKeyboard = european) } }
+        rows.addWheelKind(now) { finer -> edit { it.copy(finerWheel = finer) } }
     }
 
     private fun addLanguage(name: Int, chosen: Language, onPick: (Language) -> Unit) = rows.addChoiceRow(

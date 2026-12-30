@@ -44,9 +44,9 @@ import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.CurrentComputer
 import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.core.profile.FirstConnectQuestion
-import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.profile.KeyboardKindLink
 import io.github.dizag.trackpad.core.profile.ProfileEditor
+import io.github.dizag.trackpad.core.profile.hostWheel
 import io.github.dizag.trackpad.core.profile.wordModInForce
 import io.github.dizag.trackpad.core.session.PointerRouter
 import io.github.dizag.trackpad.core.session.Session
@@ -209,7 +209,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
             core,
             config = { motionConfig.scroll },
             settings = { settingsStore.current.scrollSettings() },
-            hostIsMac = { computer.profile().os == HostOs.MAC },
+            hostWheel = { computer.profile().hostWheel },
         )
         val commands = CommandTable()
         val shortcuts = GestureShortcuts(

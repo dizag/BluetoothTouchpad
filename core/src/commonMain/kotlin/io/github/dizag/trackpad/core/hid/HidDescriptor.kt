@@ -11,6 +11,9 @@ object HidDescriptor {
     /** Scroll units in one wheel notch once the computer enables the Resolution Multiplier. */
     const val WHEEL_UNITS = 120
 
+    /** Wheel units to an inch, as the descriptor declares it: macOS takes a wheel without one for 9. */
+    const val WHEEL_RESOLUTION = 1270
+
     /** [fineScroll] offers the computer a Resolution Multiplier for each scroll axis. */
     fun build(fineScroll: Boolean): ByteArray = mouse(fineScroll) + keyboard()
 
@@ -67,9 +70,15 @@ object HidDescriptor {
     private fun scrollInput(): ByteArray = items(
         0x15, 0x81, //       Logical Minimum (-127)
         0x25, 0x7F, //       Logical Maximum (127)
+        0x35, 0xFF, //       Physical Minimum (-1)
+        0x45, 0x01, //       Physical Maximum (1)
+        0x55, 0x0F, //       Unit Exponent (-1): 254 units in 0.2, WHEEL_RESOLUTION
         0x75, 0x08, //       Report Size (8)
         0x95, 0x01, //       Report Count (1)
         0x81, 0x06, //       Input (Data, Variable, Relative)
+        0x35, 0x00, //       Physical Minimum (0): back to "same as logical"
+        0x45, 0x00, //       Physical Maximum (0)
+        0x55, 0x00, //       Unit Exponent (0)
     )
 
     /** A multiplier affects only the axes in its own logical collection. */

@@ -86,6 +86,13 @@ class ProfileJsonTest {
         assertNull(ProfileJson.decode(minimal)!!.wordMod)
     }
 
+    /** A computer saved before the finer wheel was paired without it. */
+    @Test
+    fun theKindOfWheelIsKept() {
+        assertRoundTrip(profile.copy(finerWheel = true))
+        assertEquals(false, ProfileJson.decode(minimal)!!.finerWheel)
+    }
+
     @Test
     fun theKindOfKeyboardIsKept() {
         assertRoundTrip(profile.copy(europeanKeyboard = false))

@@ -54,9 +54,34 @@ class HidDescriptorTest {
             assertEquals(-127 to 127, p.input(AC_PAN).logical)
             for (usage in listOf(X, WHEEL, AC_PAN)) {
                 assertEquals(RELATIVE, p.input(usage).flags and RELATIVE)
-                // The multiplier's physical range must not leak into the axes.
-                assertEquals(0 to 0, p.input(usage).physical)
             }
+        }
+    }
+
+    /** macOS works the resolution out as logical range / (physical range * 10^exponent). */
+    @Test
+    fun bothScrollAxesDeclareTheResolution() {
+        for (p in listOf(fine, coarse)) {
+            for (axis in listOf(WHEEL, AC_PAN).map { p.input(it) }) {
+                assertEquals(-1, axis.unitExponent)
+                // Equal to the logical limits it would not count as a range of its own.
+                assertEquals(-1 to 1, axis.physical)
+                val logical = axis.logical.second - axis.logical.first
+                val physical = axis.physical.second - axis.physical.first
+                assertEquals(HidDescriptor.WHEEL_RESOLUTION, logical * 10 / physical)
+            }
+        }
+    }
+
+    @Test
+    fun thePhysicalRangesDoNotLeakIntoOtherFields() {
+        for (p in listOf(fine, coarse)) {
+            val scrolling = setOf(WHEEL, AC_PAN, RESOLUTION_MULTIPLIER)
+            for (field in p.fields.filter { f -> f.usages.none { it in scrolling } }) {
+                assertEquals(0 to 0, field.physical)
+                assertEquals(0, field.unitExponent)
+            }
+            for (field in p.fields.filter { RESOLUTION_MULTIPLIER in it.usages }) assertEquals(0, field.unitExponent)
         }
     }
 

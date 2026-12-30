@@ -15,6 +15,7 @@ class ParsedField(
     val usages: List<Int>,
     val logical: Pair<Int, Int>,
     val physical: Pair<Int, Int>,
+    val unitExponent: Int,
     val collections: List<ParsedCollection>,
 ) {
     val bits: Int get() = size * count
@@ -63,13 +64,15 @@ fun parse(bytes: ByteArray): ParsedDescriptor {
                 usages = usages.toList(),
                 logical = signed(LOGICAL_MIN) to signed(LOGICAL_MAX),
                 physical = signed(PHYSICAL_MIN) to signed(PHYSICAL_MAX),
+                // Four bits with a sign.
+                unitExponent = unsigned(UNIT_EXPONENT) shl 28 shr 28,
                 collections = open.toList(),
             )
         }
 
         when (val tag = prefix and 0xFC) {
             USAGE_PAGE, LOGICAL_MIN, LOGICAL_MAX, PHYSICAL_MIN, PHYSICAL_MAX,
-            REPORT_SIZE, REPORT_ID, REPORT_COUNT -> global[tag] = value to signedValue
+            UNIT_EXPONENT, REPORT_SIZE, REPORT_ID, REPORT_COUNT -> global[tag] = value to signedValue
             USAGE -> usages += usage()
             USAGE_MIN -> usageMin = usage()
             USAGE_MAX -> usages += checkNotNull(usageMin) { "usage max without min" }..usage()
@@ -101,6 +104,7 @@ private const val LOGICAL_MAX = 0x24
 private const val USAGE_MAX = 0x28
 private const val PHYSICAL_MIN = 0x34
 private const val PHYSICAL_MAX = 0x44
+private const val UNIT_EXPONENT = 0x54
 private const val REPORT_SIZE = 0x74
 private const val INPUT = 0x80
 private const val REPORT_ID = 0x84

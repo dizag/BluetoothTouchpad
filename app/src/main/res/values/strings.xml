@@ -18,6 +18,8 @@
     <string name="layout_bds">BDS (Bulgarian standard)</string>
     <string name="european_keyboard">European keyboard</string>
     <string name="european_keyboard_note">switch the other way if a Mac writes “§” instead of “ч” or “ю”</string>
+    <string name="finer_wheel">Smooth scrolling</string>
+    <string name="finer_wheel_note">for a Mac paired again with this version; turn it off if the page races, on if it barely moves</string>
     <string name="computer_switch">How the computer switches language</string>
     <string name="switch_manual">By hand</string>
     <string name="switch_win_space" translatable="false">Win+Space</string>

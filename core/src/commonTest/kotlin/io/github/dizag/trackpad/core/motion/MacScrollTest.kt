@@ -1,6 +1,7 @@
 package io.github.dizag.trackpad.core.motion
 
 import io.github.dizag.trackpad.core.FakeScheduler
+import io.github.dizag.trackpad.core.hid.HidDescriptor
 import io.github.dizag.trackpad.core.hid.MouseButton
 import io.github.dizag.trackpad.core.output.PointerOut
 import kotlin.math.abs
@@ -25,7 +26,8 @@ class MacScrollTest {
     }
 
     private val out = Wheel()
-    private val s = ScrollMotion(out, FakeScheduler(), { ScrollConfig() }, { ScrollSettings() }, { true })
+    private var hostWheel = HostWheel.MAC
+    private val s = ScrollMotion(out, FakeScheduler(), { ScrollConfig() }, { ScrollSettings() }, { hostWheel })
 
     /** Points a second a Mac scrolls for wheel steps a second, worked out from its own formula. */
     private val macScrolls = listOf(
@@ -50,6 +52,33 @@ class MacScrollTest {
         for (speed in listOf(0.05f, 0.1f, 0.2f, 0.4f, 0.8f, 1.5f, 3f)) {
             val pointsPerDp = pointsFor(stepsAt(speed)) / (speed * 1000)
             assertTrue(pointsPerDp in 0.8f..2.8f, "$pointsPerDp points per dp at $speed dp/ms")
+        }
+    }
+
+    /** Four seconds at this speed on a Mac that knows the finer wheel, after two to settle: the points of each report. */
+    private fun jumpsAt(dpPerMs: Float): List<Double> {
+        hostWheel = HostWheel.FINER_MAC
+        val mac = MacWheelModel(HidDescriptor.WHEEL_RESOLUTION)
+        return (0 until 750L).map { report ->
+            out.down = 0
+            s.scroll(0f, dpPerMs * 8, 8)
+            if (out.down == 0) 0.0 else mac.points(out.down, report * 8)
+        }.drop(250)
+    }
+
+    @Test
+    fun withTheFinerWheelASlowFingerNeverMakesThePageJump() {
+        for (speed in listOf(0.01f, 0.02f, 0.05f, 0.1f, 0.2f)) {
+            val jump = jumpsAt(speed).max()
+            assertTrue(jump < 4, "$jump points at once at $speed dp/ms")
+        }
+    }
+
+    @Test
+    fun withTheFinerWheelAMacScrollsAboutAsFarAsTheFingersGoAtAnySpeed() {
+        for (speed in listOf(0.01f, 0.02f, 0.05f, 0.1f, 0.2f, 0.4f, 0.8f, 1.5f, 3f)) {
+            val pointsPerDp = jumpsAt(speed).sum() / (speed * 4000)
+            assertTrue(pointsPerDp in 0.8..2.8, "$pointsPerDp points per dp at $speed dp/ms")
         }
     }
 

@@ -18,7 +18,7 @@ class ScrollMotion(
     private val scheduler: Scheduler,
     private val config: () -> ScrollConfig,
     private val settings: () -> ScrollSettings,
-    private val hostIsMac: () -> Boolean,
+    private val hostWheel: () -> HostWheel,
 ) : InertiaQuery, Scroller, ScrollControl {
     override var fine = false
         set(value) {
@@ -38,7 +38,7 @@ class ScrollMotion(
         if (length == 0f) return
         val s = settings()
         val perDp = curve().units(length * s.speed, dtMs) / length
-        val direction = if (hostIsMac() != s.invert) -1f else 1f
+        val direction = if (hostWheel().reversed != s.invert) -1f else 1f
         val v = wheel.take(dy * perDp * direction)
         val h = pan.take(-dx * perDp * direction)
         if (v != 0 || h != 0) out.wheel(v, h)
@@ -75,10 +75,11 @@ class ScrollMotion(
 
     private fun curve(): WheelCurve {
         val c = config()
-        return when {
-            fine -> EvenWheel(HidDescriptor.WHEEL_UNITS / c.fineNotchDp)
-            hostIsMac() -> AcceleratedWheel(c.mac)
-            else -> EvenWheel(1f / c.coarseStepDp)
+        if (fine) return EvenWheel(HidDescriptor.WHEEL_UNITS / c.fineNotchDp)
+        return when (hostWheel()) {
+            HostWheel.EVEN -> EvenWheel(1f / c.coarseStepDp)
+            HostWheel.MAC -> AcceleratedWheel(c.mac)
+            HostWheel.FINER_MAC -> AcceleratedWheel(c.finerMac)
         }
     }
 

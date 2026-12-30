@@ -13,6 +13,7 @@ import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.LinkListeners
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.hid.Mods
+import io.github.dizag.trackpad.core.motion.HostWheel
 import io.github.dizag.trackpad.core.motion.ScrollConfig
 import io.github.dizag.trackpad.core.motion.ScrollMotion
 import io.github.dizag.trackpad.core.motion.ScrollSettings
@@ -53,7 +54,7 @@ class LinkWatchTest {
             override fun cancel() = Unit
         },
         output,
-        ScrollMotion(output, scheduler, { ScrollConfig() }, { ScrollSettings() }, { false }),
+        ScrollMotion(output, scheduler, { ScrollConfig() }, { ScrollSettings() }, { HostWheel.EVEN }),
         CaretListener {
             typist.caretMoved()
             composer.caretMoved()

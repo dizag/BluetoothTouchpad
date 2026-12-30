@@ -4,6 +4,7 @@ import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.layout.LayoutId
+import io.github.dizag.trackpad.core.motion.HostWheel
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -29,10 +30,25 @@ data class ComputerProfile(
      */
     @SerialName("macSeesEuropeanKeyboard")
     val europeanKeyboard: Boolean = true,
+    /**
+     * Whether a Mac has read the wheel's resolution. The phone cannot ask it. One saved before the
+     * app declared a resolution is taken not to have, until it is paired again.
+     */
+    val finerWheel: Boolean = false,
 )
+
+val ComputerProfile.hostWheel: HostWheel
+    get() = when {
+        os != HostOs.MAC -> HostWheel.EVEN
+        finerWheel -> HostWheel.FINER_MAC
+        else -> HostWheel.MAC
+    }
 
 fun ComputerProfile.wordModInForce(): Int =
     wordMod ?: if (os == HostOs.MAC) Mods.ALT else Mods.CTRL
 
 /** Whether [ComputerProfile.europeanKeyboard] means anything for this computer: only a Mac exchanges keys. */
 val ComputerProfile.asksKeyboardKind: Boolean get() = os == HostOs.MAC
+
+/** Whether [ComputerProfile.finerWheel] means anything for this computer: only a Mac speeds the wheel up. */
+val ComputerProfile.asksWheelKind: Boolean get() = os == HostOs.MAC

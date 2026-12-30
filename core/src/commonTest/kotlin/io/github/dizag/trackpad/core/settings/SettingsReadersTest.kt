@@ -6,6 +6,7 @@ import io.github.dizag.trackpad.core.gesture.GestureRecognizer
 import io.github.dizag.trackpad.core.gesture.Intent
 import io.github.dizag.trackpad.core.gesture.frames
 import io.github.dizag.trackpad.core.hid.MouseButton
+import io.github.dizag.trackpad.core.motion.HostWheel
 import io.github.dizag.trackpad.core.motion.ScrollConfig
 import io.github.dizag.trackpad.core.motion.ScrollMotion
 import io.github.dizag.trackpad.core.output.PointerOut
@@ -35,7 +36,7 @@ class SettingsReadersTest {
     // Numbers of its own, so that tuning the defaults does not touch these tests.
     private val steps = ScrollConfig(coarseStepDp = 12f, fineNotchDp = 40f)
     private val scroll =
-        ScrollMotion(out, sched, { steps }, { settings.scrollSettings() }, hostIsMac = { false })
+        ScrollMotion(out, sched, { steps }, { settings.scrollSettings() }, { HostWheel.EVEN })
 
     private fun play(record: String) = frames(record).forEach {
         sched.advanceBy(it.timeMs - sched.nowMs())

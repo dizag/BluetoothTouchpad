@@ -20,6 +20,7 @@ import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.hid.MouseButton
 import io.github.dizag.trackpad.core.hid.MouseButton.LEFT
 import io.github.dizag.trackpad.core.motion.Acceleration
+import io.github.dizag.trackpad.core.motion.HostWheel
 import io.github.dizag.trackpad.core.motion.MotionConfig
 import io.github.dizag.trackpad.core.motion.ScrollConfig
 import io.github.dizag.trackpad.core.motion.ScrollMotion
@@ -48,7 +49,7 @@ class SessionTest {
     // Numbers of its own, so that tuning the defaults does not touch these tests.
     private val curve = MotionConfig(slowDpPerMs = 0.1f, slowGain = 1f, fastDpPerMs = 1.5f, fastGain = 3.5f)
     private val steps = ScrollConfig(coarseStepDp = 12f, fineNotchDp = 40f)
-    private val scroll = ScrollMotion(output, sched, { steps }, { ScrollSettings() }, { false })
+    private val scroll = ScrollMotion(output, sched, { steps }, { ScrollSettings() }, { HostWheel.EVEN })
     private val noShortcuts = object : SystemGestures {
         override fun swipe(direction: Direction) = Unit
 

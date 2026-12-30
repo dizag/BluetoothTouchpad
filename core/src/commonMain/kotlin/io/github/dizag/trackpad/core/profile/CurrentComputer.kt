@@ -22,13 +22,15 @@ class CurrentComputer(
 
     /**
      * A computer without a profile, or none at all, is taken for a Mac. Its keys are not exchanged
-     * though: on any other computer that would type a wrong letter.
+     * though: on any other computer that would type a wrong letter. It was most likely just paired,
+     * so it has read the wheel's resolution.
      */
     fun profile(): ComputerProfile = saved ?: ComputerProfile(
         connection?.host ?: NOBODY,
         connection?.name.orEmpty(),
         HostOs.MAC,
         europeanKeyboard = false,
+        finerWheel = true,
     )
 
     /** For the connected computer the answer comes from memory, not from the store. */

@@ -12,6 +12,8 @@
     <string name="layout_bds">BDS (norme bulgare)</string>
     <string name="european_keyboard">Clavier européen</string>
     <string name="european_keyboard_note">changez de position si un Mac écrit « § » au lieu de « ч » ou « ю »</string>
+    <string name="finer_wheel">Défilement fluide</string>
+    <string name="finer_wheel_note">pour un Mac jumelé à nouveau avec cette version ; désactivez-le si la page file, activez-le si elle bouge à peine</string>
     <string name="computer_switch">Comment l’ordinateur change de langue</string>
     <string name="switch_manual">À la main</string>
 

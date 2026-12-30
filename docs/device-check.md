@@ -50,6 +50,8 @@ Open checks: none of them has yet been tried on a phone with a computer. A compu
 | Scrolling versus pinching | Each gesture is recognised and does not turn into the other. A pinch with a still thumb, and at an angle, should not scroll: scrolling needs both fingers to travel 8 dp in one direction. | Open |
 | Stray horizontal movement | Vertical scrolling does not move the content sideways (there is no axis lock). | Open |
 | Fine steps on a Mac (plan, task 6, step 5) | Comparison of the descriptor with `fineScroll` and without it, with a new pairing for each; whether the Mac turns on the fine mode and which is smoother is written in `docs/latency.md`. The owner's choice becomes the default. For now the registered descriptor has `fineScroll = true`. | Open |
+| Slow scrolling on a Mac paired again, “Smooth scrolling” on | The page follows slow fingers without jumps and does not race with fast ones; `HIDScrollResolution` on the Mac is 83230720 (1270). Without a new pairing: whether it changes on reconnecting alone. | Open |
+| Scrolling on Windows and Linux with the declared resolution | As before: the wheel’s physical range changes nothing there. | Open |
 
 ## Profiles and system commands (task 7)
 

@@ -188,7 +188,7 @@ keyboard” setting. The same switch is also in “Test text”. In the new phon
 | “Dictation” | “Spoken punctuation in Bulgarian”; “New line” as “Shift+Enter” or “Enter” |
 | “Look” | “Trackpad background”: “Plain”, “Hexagons” (default), “Triangles”; “Show the voice while talking” (on by default). Neither is drawn in battery saver or when system animations are off |
 | “Language” | the language of the app: English, Български, Français |
-| “Computers” | list, “New computer”; for each: “Connect”, “System”, languages, “Bulgarian layout”, “European keyboard” (Mac only), language switching, the word button, “Keys for the gestures”, “Forget the computer” |
+| “Computers” | list, “New computer”; for each: “Connect”, “System”, languages, “Bulgarian layout”, “European keyboard” and “Smooth scrolling” (Mac only), language switching, the word button, “Keys for the gestures”, “Forget the computer” |
 | “Test text” | layout check on the connected computer |
 
 ## Building from source
