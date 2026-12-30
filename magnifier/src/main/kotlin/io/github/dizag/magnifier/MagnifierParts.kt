@@ -2,6 +2,7 @@ package io.github.dizag.magnifier
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.media.AudioManager
 import android.util.Log
 import io.github.dizag.magnifier.camera.CameraEvents
 import io.github.dizag.magnifier.camera.CameraView
@@ -10,13 +11,20 @@ import io.github.dizag.magnifier.core.reading.Speaker
 import io.github.dizag.magnifier.core.text.PageCleaner
 import io.github.dizag.magnifier.core.text.WordFixer
 import io.github.dizag.magnifier.core.text.WordList
+import io.github.dizag.magnifier.core.voice.KitchenAmounts
+import io.github.dizag.magnifier.core.voice.SentenceVoice
 import io.github.dizag.magnifier.ocr.CameraPageReader
 import io.github.dizag.magnifier.ocr.PaddleModels
 import io.github.dizag.magnifier.ocr.WorkerPool
 import io.github.dizag.magnifier.ocr.toPicture
 import io.github.dizag.magnifier.voice.AndroidTtsEngine
+import io.github.dizag.magnifier.voice.BulgarianVoice
+import io.github.dizag.magnifier.voice.FocusedPlayer
+import io.github.dizag.magnifier.voice.PhoneAudioFocus
 import io.github.dizag.magnifier.voice.PhoneVoice
+import io.github.dizag.magnifier.voice.TrackSink
 import io.github.dizag.magnifier.voice.VoiceByLanguage
+import io.github.dizag.magnifier.voice.VoiceFiles
 
 /** Puts the magnifier together. It lives as long as the process, and so do the threads and the models. */
 class MagnifierParts(private val context: Context) {
@@ -29,12 +37,30 @@ class MagnifierParts(private val context: Context) {
         worker = WorkerThread("recognition"),
         main = main,
         name = "Recognition",
-        report = { Log.w("Magnifier", it) },
+        report = ::report,
     )
+    private val sentences = LoadedOnce<SentenceVoice>(
+        load = { VoiceFiles(context.assets, KitchenAmounts::inWords).open() },
+        worker = WorkerThread("voice"),
+        main = main,
+        name = "Voice",
+        report = ::report,
+    )
+
+    /** Its thread is busy for as long as something is heard, while the next sentence is made on the other. */
+    private val player = FocusedPlayer(
+        focus = PhoneAudioFocus(context.getSystemService(AudioManager::class.java)),
+        sink = TrackSink(),
+        worker = WorkerThread("player"),
+        main = main,
+        report = ::report,
+    )
+    private val bulgarian = BulgarianVoice(sentences, player, main)
 
     /** Loads what takes long, once, while the person aims. It may be called each time the camera opens. */
     fun prepare() {
         models.prepare()
+        sentences.prepare()
     }
 
     fun magnifier(): Magnifier<Bitmap> {
@@ -51,7 +77,11 @@ class MagnifierParts(private val context: Context) {
     fun camera(context: Context, view: CameraView, events: CameraEvents) =
         MagnifierCamera(context, view, events, photos, main)
 
-    private fun voices(phone: Speaker): Speaker = VoiceByLanguage(bulgarian = phone, others = phone)
+    private fun voices(phone: Speaker): Speaker = VoiceByLanguage(bulgarian = bulgarian, others = phone)
+
+    private fun report(failure: String) {
+        Log.w("Magnifier", failure)
+    }
 
     private companion object {
         /** Without a list only those letters are put right that no word can have. */
