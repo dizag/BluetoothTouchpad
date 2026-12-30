@@ -8,6 +8,8 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.ViewGroup
+import android.widget.Checkable
+import android.widget.CheckedTextView
 import android.widget.TextView
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.ui.keepSideSwipes
@@ -47,24 +49,32 @@ class KeyGridView(context: Context, attrs: AttributeSet?) : ViewGroup(context, a
     }
 
     override fun setLit(id: Int, lit: Boolean) {
-        keys[id]?.isActivated = lit
+        keys[id]?.let {
+            it.isActivated = lit
+            // What a screen reader says of a toggle.
+            (it as? Checkable)?.isChecked = lit
+        }
     }
 
     override fun setLabel(id: Int, label: String) {
         keys[id]?.text = label
     }
 
-    private fun add(spec: KeySpec) = TextView(context).also {
+    private fun add(spec: KeySpec) = keyView(spec.toggle).also {
         it.text = spec.label
         it.contentDescription = spec.description
         it.gravity = Gravity.CENTER
         it.setTextColor(Color.WHITE)
         it.setTextSize(TypedValue.COMPLEX_UNIT_SP, spec.textSp)
-        it.setBackgroundResource(R.drawable.key_background)
+        it.setBackgroundResource(if (spec.toggle) R.drawable.toggle_key_background else R.drawable.key_background)
         // Touches never get this far: a click comes from a screen reader.
         it.setOnClickListener { fingers?.click(spec.id) }
         addView(it)
     }
+
+    /** A toggle takes the style of plain text too: its own would write at the side of the key. */
+    private fun keyView(toggle: Boolean): TextView =
+        if (toggle) CheckedTextView(context, null, android.R.attr.textViewStyle) else TextView(context)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)

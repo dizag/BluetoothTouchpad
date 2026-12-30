@@ -144,23 +144,28 @@ Arrows                           Numbers
 │ Shift  │       ↑         │     │ ⌫  │ /  │ *  │ −  │
 ├────────┤                 │     │ 7  │ 8  │ 9  │ +  │
 │ Ctrl   │   ←   ↓   →     │     │ 4  │ 5  │ 6  │ ,  │
-└────────┴─────────────────┘     │ 1  │ 2  │ 3  │ .  │
-                                 │    0    │  Enter  │
-                                 └─────────┴─────────┘
+├────────┴───┬─────────────┤     │ 1  │ 2  │ 3  │ .  │
+│    Copy    │    Paste    │     │    0    │  Enter  │
+└────────────┴─────────────┘     └─────────┴─────────┘
 ```
 
 - **Switching:** one tap on the button in the strip opens the panel, a second brings the trackpad back. You can go from arrows to numbers
   directly. The application always opens with the trackpad. The talk buttons work with all three panels.
 - On switching, all pressed buttons and keys are released and scroll inertia stops.
 - **Holding a key** repeats it, as on a real keyboard. The computer does the repeating.
-- **Ctrl and Shift** work in two ways: you hold them with one finger and press an arrow with another, or you tap them
-  briefly and they stay on (the button is lit) until the next tap. So it can also be done with one hand.
+- **Ctrl and Shift** are switches [O]: one press turns them on (the button is lit) and the next turns them off, however long
+  the finger stays. Arrows do not turn them off. Leaving the panel, hiding the application, a lost link, dictation, Copy
+  and Paste do.
+- **Copy and Paste** [O] send the computer's own shortcut: `Cmd+C` and `Cmd+V` on a Mac, `Ctrl+C` and `Ctrl+V` on Windows
+  and Linux, whatever the word button sends. Once for each press, without repeating. A held arrow is let go of and
+  Ctrl and Shift are turned off first, so that they do not change the shortcut. For dictation, Paste is like an arrow; Copy changes nothing.
 - **Ctrl on a Mac:** there `Ctrl+←/→` switches the desktop, and moving by words is with `Option`. So on a Mac the button by
   default sends `Option` and shows “⌥”. For each computer you can choose `Ctrl`, `Option` or `Cmd`.
 - **The digits** are sent as the top row of the keyboard, not as the numeric keypad. Otherwise, with Num Lock off in
   Windows and Linux, arrows would come out instead of numbers. There is both a comma and a point, because the decimal mark differs.
 - A short vibration on every press, so it can be felt without looking. A setting, on by default.
-- After a key from these panels, the swipes for undoing dictation are disabled. After a number the next dictation
+- With no computer connected, or while text is being typed, a press on these panels does nothing: no light, no vibration.
+- After a key from these panels other than Copy, the swipes for undoing dictation are disabled. After a number the next dictation
   starts with a space and a lowercase letter; after an arrow or `Enter` it starts as after a click.
 
 ## Dictation
@@ -242,7 +247,7 @@ Each part has one responsibility and sees the others only through a small interf
 | Microphone (Android) | recording while requested | the model |
 | Recognition (Android) | audio → text | keyboard, screen |
 | Profiles (model and interface in the core, storage in Android) | settings for each computer | how they are used |
-| Key panels (core) | pressed panel key → key to the output; held Ctrl and Shift | screen, Bluetooth |
+| Key panels (core) | pressed panel key → key to the output; Ctrl and Shift as switches; copy and paste | screen, Bluetooth |
 | Strip, trackpad, arrows, numbers, settings (Android) | separate views; a new panel is added without touching the others | each other |
 
 Two connections go through small interfaces: “Gestures” only ask whether inertia is running, and “Typing” receives a

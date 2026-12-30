@@ -2,10 +2,11 @@ package io.github.dizag.trackpad.ui.panel
 
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.hid.Mods
+import io.github.dizag.trackpad.core.panel.ClipboardCommand
 import io.github.dizag.trackpad.core.panel.PanelKey
 import io.github.dizag.trackpad.core.panel.PanelMod
 
-/** The arrows with the two modifiers beside them. */
+/** The arrows with the two modifiers beside them, and copying and pasting below. */
 class ArrowsPanel(
     private val grid: KeyGrid,
     private val text: (Int) -> String,
@@ -28,6 +29,7 @@ class ArrowsPanel(
                         arrow(PanelKey.RIGHT, R.string.key_right, R.string.key_right_description),
                     ),
                 ),
+                KeyRow(listOf(command(COPY, R.string.key_copy), command(PASTE, R.string.key_paste)), height = 0.7f),
             ),
             this,
         )
@@ -42,19 +44,23 @@ class ArrowsPanel(
     fun showWordMod(mod: Int) = grid.setLabel(WORD, text(wordLabel(mod)))
 
     override fun keyDown(id: Int) = when (id) {
-        SHIFT -> actions.modDown(PanelMod.SHIFT)
-        WORD -> actions.modDown(PanelMod.WORD)
+        SHIFT -> actions.toggle(PanelMod.SHIFT)
+        WORD -> actions.toggle(PanelMod.WORD)
+        COPY -> actions.clipboard(ClipboardCommand.COPY)
+        PASTE -> actions.clipboard(ClipboardCommand.PASTE)
         else -> actions.keyDown(PanelKey.entries[id])
     }
 
     override fun keyUp(id: Int) = when (id) {
-        SHIFT -> actions.modUp(PanelMod.SHIFT)
-        WORD -> actions.modUp(PanelMod.WORD)
+        // These have done their work when pressed.
+        SHIFT, WORD, COPY, PASTE -> Unit
         else -> actions.keyUp(PanelKey.entries[id])
     }
 
     private fun modifier(id: Int, label: Int, description: Int?) =
-        KeySpec(id, text(label), description = description?.let(text), textSp = 20f)
+        KeySpec(id, text(label), description = description?.let(text), textSp = 20f, toggle = true)
+
+    private fun command(id: Int, label: Int) = KeySpec(id, text(label), textSp = 20f)
 
     private fun arrow(key: PanelKey, label: Int, description: Int, weight: Float = 1f) =
         KeySpec(key.ordinal, text(label), weight, text(description), textSp = 36f)
@@ -69,5 +75,7 @@ class ArrowsPanel(
         // Apart from the ids of the arrows, which are the ordinals of their keys.
         const val SHIFT = -1
         const val WORD = -2
+        const val COPY = -3
+        const val PASTE = -4
     }
 }

@@ -7,6 +7,7 @@ import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.layout.Layouts
+import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.output.Output
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
@@ -16,6 +17,7 @@ import io.github.dizag.trackpad.core.profile.wordModInForce
 import io.github.dizag.trackpad.core.typing.Typist
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class StickyModsTest {
@@ -24,10 +26,10 @@ class StickyModsTest {
     private val output = Output(link, sched)
     private var profile = ComputerProfile(HostId("01"), "PC", HostOs.MAC, switch = LanguageSwitch.Manual)
     private val changes = mutableListOf<Set<PanelMod>>()
-    private val mods = StickyMods(output, sched, { profile.wordModInForce() }, { changes.add(it) })
-    private val keys = PanelKeys(output, { profile }, onCaretMoved = { mods.keyUsed() }, onTyped = { mods.keyUsed() })
+    private val mods = StickyMods(output, { profile.wordModInForce() }, { changes.add(it) })
+    private val keys = PanelKeys(output, { profile }, onCaretMoved = {}, onTyped = {})
     private val typist = Typist(
-        UnlatchingKeyOut(output, mods),
+        LetGoFirstKeyOut(output, mods),
         { profile },
         { _, _ -> },
         { false },
@@ -42,20 +44,7 @@ class StickyModsTest {
 
     private fun last() = sent().last()
 
-    private fun press(m: PanelMod) {
-        mods.press(m)
-        sched.advanceBy(10)
-    }
-
-    private fun release(m: PanelMod) {
-        mods.release(m)
-        sched.advanceBy(10)
-    }
-
-    private fun tap(m: PanelMod) {
-        press(m)
-        release(m)
-    }
+    private fun press(m: PanelMod): Boolean = mods.toggle(m).also { sched.advanceBy(10) }
 
     private fun arrow() {
         keys.press(PanelKey.LEFT)
@@ -65,127 +54,103 @@ class StickyModsTest {
     }
 
     @Test
-    fun holdingShiftReleasesOnLift() {
-        press(PanelMod.SHIFT)
-        arrow()
-        release(PanelMod.SHIFT)
-        run()
-        assertEquals(
-            listOf(
-                Keyboard(Mods.SHIFT, 0),
-                Keyboard(Mods.SHIFT, Keys.LEFT_ARROW),
-                Keyboard(Mods.SHIFT, 0),
-                Keyboard(0, 0),
-            ),
-            sent(),
-        )
-        assertEquals(emptySet(), lit)
-    }
-
-    @Test
-    fun tapLatchesUntilNextTap() {
-        tap(PanelMod.SHIFT)
-        arrow()
-        arrow()
+    fun onePressTurnsItOnAndTheNextTurnsItOff() {
+        assertTrue(press(PanelMod.SHIFT))
         assertEquals(setOf(PanelMod.SHIFT), lit)
         assertEquals(Keyboard(Mods.SHIFT, 0), last())
-        tap(PanelMod.SHIFT)
-        run()
+        assertTrue(press(PanelMod.SHIFT))
         assertEquals(emptySet(), lit)
-        assertEquals(Keyboard(0, 0), last())
+        assertEquals(listOf(Keyboard(Mods.SHIFT, 0), Keyboard(0, 0)), sent())
     }
 
     @Test
-    fun slowPressDoesNotLatch() {
-        mods.press(PanelMod.SHIFT)
-        sched.advanceBy(400)
-        release(PanelMod.SHIFT)
-        assertEquals(emptySet(), lit)
-        assertEquals(Keyboard(0, 0), last())
-    }
-
-    @Test
-    fun aPressOfExactly200MsStillLatches() {
-        mods.press(PanelMod.SHIFT)
-        sched.advanceBy(200)
-        mods.release(PanelMod.SHIFT)
+    fun itStaysOnHoweverMuchTimePasses() {
+        press(PanelMod.SHIFT)
+        sched.advanceBy(60_000)
         assertEquals(setOf(PanelMod.SHIFT), lit)
+        assertEquals(listOf(Keyboard(Mods.SHIFT, 0)), sent())
     }
 
     @Test
-    fun aPressOf201MsDoesNotLatch() {
-        mods.press(PanelMod.SHIFT)
-        sched.advanceBy(201)
-        mods.release(PanelMod.SHIFT)
-        assertEquals(emptySet(), lit)
-    }
-
-    @Test
-    fun aKeyDuringAShortPressStopsTheLatch() {
+    fun arrowsDoNotTurnItOff() {
         press(PanelMod.SHIFT)
         arrow()
-        release(PanelMod.SHIFT)
-        assertEquals(emptySet(), lit)
-    }
-
-    @Test
-    fun touchingALatchedModifierTurnsItOffOnLiftAndDoesNotLatchAgain() {
-        tap(PanelMod.SHIFT)
-        press(PanelMod.SHIFT)
+        arrow()
+        run()
         assertEquals(setOf(PanelMod.SHIFT), lit)
-        assertEquals(Keyboard(Mods.SHIFT, 0), last())
-        release(PanelMod.SHIFT)
-        assertEquals(emptySet(), lit)
-        assertEquals(Keyboard(0, 0), last())
+        val arrows = listOf(Keyboard(Mods.SHIFT, Keys.LEFT_ARROW), Keyboard(Mods.SHIFT, 0))
+        assertEquals(listOf(Keyboard(Mods.SHIFT, 0)) + arrows + arrows, sent())
     }
 
     @Test
-    fun bothModifiersLatchTogether() {
-        tap(PanelMod.SHIFT)
-        tap(PanelMod.WORD)
+    fun bothModifiersAreOnTogetherAndGoOffApart() {
+        press(PanelMod.SHIFT)
+        press(PanelMod.WORD)
         arrow()
         assertEquals(setOf(PanelMod.SHIFT, PanelMod.WORD), lit)
         assertEquals(Keyboard(Mods.SHIFT or Mods.ALT, Keys.LEFT_ARROW), sent()[sent().size - 2])
+        press(PanelMod.SHIFT)
+        assertEquals(setOf(PanelMod.WORD), lit)
+        assertEquals(Keyboard(Mods.ALT, 0), last())
+    }
+
+    @Test
+    fun aRefusedPressLightsNothingAndTheNextOneTurnsItOn() {
+        output.submit(listOf(KeyStep.Pause(50)))
+        assertFalse(press(PanelMod.SHIFT))
+        assertEquals(emptyList(), changes)
+        run()
+        assertTrue(press(PanelMod.SHIFT))
+        assertEquals(setOf(PanelMod.SHIFT), lit)
+        assertEquals(Keyboard(Mods.SHIFT, 0), last())
     }
 
     @Test
     fun macWordButtonIsOption() {
-        tap(PanelMod.WORD)
+        press(PanelMod.WORD)
         assertEquals(Keyboard(Mods.ALT, 0), last())
-        tap(PanelMod.WORD)
+        press(PanelMod.WORD)
         profile = profile.copy(os = HostOs.WINDOWS)
-        tap(PanelMod.WORD)
+        press(PanelMod.WORD)
         assertEquals(Keyboard(Mods.CTRL, 0), last())
-        tap(PanelMod.WORD)
+        press(PanelMod.WORD)
         profile = profile.copy(wordMod = Mods.GUI)
-        tap(PanelMod.WORD)
+        press(PanelMod.WORD)
         assertEquals(Keyboard(Mods.GUI, 0), last())
     }
 
     @Test
-    fun theModifierPressedIsTheOneReleased() {
+    fun theModifierTurnedOnIsTheOneTurnedOff() {
         press(PanelMod.WORD)
         profile = profile.copy(os = HostOs.WINDOWS)
-        sched.advanceBy(400)
-        release(PanelMod.WORD)
+        press(PanelMod.WORD)
         assertEquals(Keyboard(0, 0), last())
     }
 
     @Test
     fun onChangeOnlyWhenTheLitSetChanges() {
-        tap(PanelMod.SHIFT)
         press(PanelMod.SHIFT)
-        release(PanelMod.SHIFT)
-        release(PanelMod.SHIFT)
+        press(PanelMod.SHIFT)
+        mods.letGo()
         mods.clear()
         assertEquals(listOf(setOf(PanelMod.SHIFT), emptySet()), changes)
     }
 
     @Test
-    fun clearLetsGoOfEverything() {
-        tap(PanelMod.SHIFT)
-        press(PanelMod.WORD)
+    fun clearForgetsWhatTheOutputHasLetGoOf() {
+        press(PanelMod.SHIFT)
+        output.letGo()
         mods.clear()
+        assertEquals(emptySet(), lit)
+        run()
+        assertEquals(listOf(Keyboard(Mods.SHIFT, 0), Keyboard(0, 0)), sent())
+    }
+
+    @Test
+    fun letGoTurnsEverythingOff() {
+        press(PanelMod.SHIFT)
+        press(PanelMod.WORD)
+        mods.letGo()
         run()
         assertEquals(emptySet(), lit)
         assertEquals(Keyboard(0, 0), last())
@@ -198,35 +163,21 @@ class StickyModsTest {
     }
 
     @Test
-    fun aLatchedWordModifierIsLetGoWhenTheComputersIsAnother() {
-        tap(PanelMod.SHIFT)
-        tap(PanelMod.WORD)
+    fun aWordModifierThatIsOnIsLetGoWhenTheComputersIsAnother() {
+        press(PanelMod.SHIFT)
+        press(PanelMod.WORD)
         becomes(HostOs.WINDOWS)
         assertEquals(setOf(PanelMod.SHIFT), lit)
         assertEquals(Keyboard(Mods.SHIFT, 0), last())
         arrow()
         assertEquals(Keyboard(Mods.SHIFT, Keys.LEFT_ARROW), sent()[sent().size - 2])
-        tap(PanelMod.WORD)
+        press(PanelMod.WORD)
         assertEquals(Keyboard(Mods.SHIFT or Mods.CTRL, 0), last())
     }
 
     @Test
-    fun aHeldWordModifierIsLetGoAndItsReleaseDoesNothing() {
-        press(PanelMod.WORD)
-        becomes(HostOs.WINDOWS)
-        assertEquals(emptySet(), lit)
-        assertEquals(Keyboard(0, 0), last())
-        val count = link.sent.size
-        // Still within the time of a tap, which must not latch it.
-        release(PanelMod.WORD)
-        run()
-        assertEquals(emptySet(), lit)
-        assertEquals(count, link.sent.size)
-    }
-
-    @Test
     fun aChangeThatKeepsTheWordModifierLetsNothingGo() {
-        tap(PanelMod.WORD)
+        press(PanelMod.WORD)
         val count = link.sent.size
         profile = profile.copy(name = "Another")
         mods.wordModChanged()
@@ -239,8 +190,8 @@ class StickyModsTest {
         .flatMap { listOf(Keyboard(it.mods, it.usage), Keyboard(0, 0)) }
 
     @Test
-    fun dictationClearsTheLatch() {
-        tap(PanelMod.SHIFT)
+    fun dictationTurnsItOff() {
+        press(PanelMod.SHIFT)
         link.sent.clear()
         typist.type("да", Language.BULGARIAN) {}
         sched.advanceBy(1000)
@@ -249,14 +200,14 @@ class StickyModsTest {
     }
 
     @Test
-    fun undoAndRetypeClearTheLatch() {
+    fun undoAndRetypeTurnItOff() {
         typist.type("да", Language.BULGARIAN) {}
         sched.advanceBy(1000)
-        tap(PanelMod.SHIFT)
+        press(PanelMod.SHIFT)
         typist.retypeInOtherLanguage()
         sched.advanceBy(1000)
         assertEquals(emptySet(), lit)
-        tap(PanelMod.SHIFT)
+        press(PanelMod.SHIFT)
         link.sent.clear()
         typist.undo()
         sched.advanceBy(1000)
@@ -265,22 +216,10 @@ class StickyModsTest {
     }
 
     @Test
-    fun aModifierHeldThroughADictationGoesOutAndItsReleaseSendsNothing() {
-        press(PanelMod.SHIFT)
-        typist.type("да", Language.BULGARIAN) {}
-        assertEquals(emptySet(), lit)
-        sched.advanceBy(1000)
-        val count = link.sent.size
-        release(PanelMod.SHIFT)
-        run()
-        assertEquals(count, link.sent.size)
-    }
-
-    @Test
-    fun aModifierTouchedWhileADictationIsTypedDoesNotStayLit() {
+    fun aModifierPressedWhileADictationIsTypedIsNotLit() {
         typist.type("да", Language.BULGARIAN) {}
         sched.advanceBy(0)
-        tap(PanelMod.SHIFT)
+        press(PanelMod.SHIFT)
         sched.advanceBy(1000)
         assertEquals(emptySet(), lit)
         link.sent.clear()

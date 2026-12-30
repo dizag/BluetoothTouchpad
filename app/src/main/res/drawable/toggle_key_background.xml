@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- As any key, but the light wins over the finger: it comes on under it. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/key_lit" android:state_activated="true" />
+    <item android:drawable="@drawable/key_background" />
+</selector>

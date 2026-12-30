@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.ui.panel
 
+import io.github.dizag.trackpad.core.panel.ClipboardCommand
 import io.github.dizag.trackpad.core.panel.PanelKey
 import io.github.dizag.trackpad.core.panel.PanelMod
 
@@ -9,9 +10,10 @@ interface PanelActions {
 
     fun keyUp(k: PanelKey)
 
-    fun modDown(m: PanelMod)
+    /** Turns [m] on, or off if it is on. */
+    fun toggle(m: PanelMod)
 
-    fun modUp(m: PanelMod)
+    fun clipboard(c: ClipboardCommand)
 
     /** The panel is no longer shown, or another takes its place. */
     fun left()

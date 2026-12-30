@@ -47,7 +47,7 @@ class PanelScreen(
 
     fun start() = watching.start()
 
-    /** Out of sight nothing of the panel may stay down or latched. */
+    /** Out of sight nothing of the panel may stay down or on. */
     fun stop() {
         switch.letGo()
         watching.stop()

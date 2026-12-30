@@ -139,8 +139,20 @@ Open checks: the two panels and switching between them, on the phone connected t
 | ⌥ and left or right arrow on a Mac | The cursor jumps one word at a time | Open |
 | Numbers, comma and point in a table with an English layout on the computer | Exactly the pressed characters appear | Open |
 | Numbers, comma and point in a table with a Bulgarian layout on the computer | Exactly the pressed characters appear | Open |
-| Short tap on Shift | The button stays lit and the following arrows select; a second tap turns it off | Open |
-| Two hands at once: Shift held and arrows pressed | Both fingers work; after lifting nothing stays pressed | Open |
+| One press on Shift | The button lights up under the finger and stays lit, and the following arrows select; the next press turns it off | Open |
+| Shift held for a few seconds, then lifted | It stays lit; only the next press turns it off | Open |
+| Shift and ⌥ (Ctrl) both on, then arrows | The text is selected word by word; each goes off on its own | Open |
+| Two hands at once: Shift under one finger and arrows under another | Both fingers work; after lifting only the lit Shift stays pressed | Open |
+| Shift lit and an arrow held, then Copy with another finger | The arrow stops, Shift goes off, the selected text is copied and stays selected | Open |
+| Shift, an arrow, a number, Copy and Paste with no computer connected | Nothing lights up and nothing vibrates; after connecting all of them work | Open |
+| “Shift” and the word button beside the other keys | The labels are in the middle of the keys, as on the arrows | Open |
+| Shift with TalkBack | It is read as checked or not checked, and a double tap switches it; so is the word button, and no other key | Open |
+| Copy and Paste on a Mac, on Windows and on Linux | The selected text is copied and appears at the cursor | Open |
+| Text selected with Shift on, then Copy, then Paste | Shift goes off with Copy; Paste is an ordinary paste, not “Paste and Match Style” | Open |
+| Paste held for a few seconds | The text is pasted once | Open |
+| Dictation, then Copy, then a swipe left on the field | The dictation is deleted | Open |
+| Dictation, then Paste, then a swipe left on the field | Nothing is deleted; the field says that the cursor has moved | Open |
+| Copy and Paste in Bulgarian, English and French, on a 360 dp wide phone and in landscape | The labels are whole and the buttons are easy to hit | Open |
 | Switching panels while a finger is still on the touchpad | The cursor does not move and there is no click; a new touch works at once | Open |
 | Switching panels while a finger is still on a key | The key is released and does not repeat | Open |
 | The БГ, EN and FR buttons with touchpad, arrows and numbers | Dictation works the same with all three | Open |

@@ -68,6 +68,8 @@
     <string name="key_left_description">Left arrow</string>
     <string name="key_right" translatable="false">→</string>
     <string name="key_right_description">Right arrow</string>
+    <string name="key_copy">Copy</string>
+    <string name="key_paste">Paste</string>
     <string name="key_backspace" translatable="false">⌫</string>
     <string name="key_backspace_description">Backspace</string>
     <string name="key_divide" translatable="false">/</string>

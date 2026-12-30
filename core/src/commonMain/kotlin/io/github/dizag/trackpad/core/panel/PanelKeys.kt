@@ -26,7 +26,7 @@ class PanelKeys(
     private val onCaretMoved: () -> Unit,
     private val onTyped: () -> Unit,
     private val layouts: (LayoutId) -> Layout = Layouts::get,
-) : PanelInput {
+) : PanelInput, PanelHold {
     /** What each key under a finger sent. */
     private val pressed = mutableMapOf<PanelKey, KeyStroke>()
 
@@ -34,7 +34,7 @@ class PanelKeys(
     fun press(k: PanelKey): Boolean {
         if (k in pressed) return false
         val stroke = strokeOf(k)
-        // Refused while a text is typed; then the text on the computer is not touched either.
+        // Refused while a text is typed or with no computer; then the text there is not touched either.
         if (!held.key(stroke.usage, true, stroke.mods)) return false
         pressed[k] = stroke
         if (k.movesCaret()) onCaretMoved() else onTyped()
@@ -47,6 +47,11 @@ class PanelKeys(
     }
 
     override fun clear() = pressed.clear()
+
+    override fun letGo() {
+        pressed.values.forEach { held.key(it.usage, false) }
+        clear()
+    }
 
     private fun PanelKey.movesCaret(): Boolean = when (this) {
         PanelKey.UP, PanelKey.DOWN, PanelKey.LEFT, PanelKey.RIGHT, PanelKey.ENTER -> true

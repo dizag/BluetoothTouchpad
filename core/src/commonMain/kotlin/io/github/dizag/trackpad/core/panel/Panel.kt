@@ -9,6 +9,12 @@ fun interface PanelInput {
     fun clear()
 }
 
+/** What a panel has down on the computer. */
+fun interface PanelHold {
+    /** Lets go of it there and forgets it, so that nothing is shown as on. */
+    fun letGo()
+}
+
 /**
  * Which panel is shown; [onLeave] lets go of what the one shown holds, and comes before that one
  * is replaced.
