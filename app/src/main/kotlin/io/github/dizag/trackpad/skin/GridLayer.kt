@@ -4,7 +4,10 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 
-/** The grid with the wave under the finger. It dims while the voice is shown. */
+/**
+ * The grid with the wave under the finger. It is quiet until touched and dims while the voice is
+ * shown.
+ */
 class GridLayer(
     private val grid: Grid,
     private val touch: LatestTouch,
@@ -18,7 +21,8 @@ class GridLayer(
     private val plate = Path()
     private val paint = linePaint(Paint.Cap.ROUND)
     private val finger = FloatArray(2)
-    private var opacity = 1f
+    private val light = GridLight(config)
+    private var opacity = 0f
 
     override fun resize(width: Float, height: Float) {
         val mesh = grid.mesh(width, height)
@@ -32,11 +36,13 @@ class GridLayer(
     }
 
     override fun step(moment: Moment): Boolean {
-        if (touch.read(finger)) wave.press(finger[0], finger[1]) else wave.lift()
-        val moving = wave.step(moment.seconds)
+        val touched = touch.read(finger)
+        if (touched) wave.press(finger[0], finger[1]) else wave.lift()
+        val waving = wave.step(moment.seconds)
+        val changing = light.step(touched, moment.seconds)
         lines.sort(wave.x, wave.y, wave.glow)
-        opacity = 1 - config.gridDimming * moment.voice
-        return moving
+        opacity = light.opacity * (1 - config.gridDimming * moment.voice)
+        return waving || changing
     }
 
     override fun draw(canvas: Canvas) {

@@ -242,6 +242,7 @@ Open checks: nothing of this has been run on a phone. The background and the voi
 |---|---|---|
 | “Hexagons”, upright and sideways | One connected grid inside the plate; under the finger a wave that follows it and settles after lifting. | Open |
 | “Triangles”, upright and sideways | The same with triangles. | Open |
+| A grid, untouched, then touched, then left alone, indoors and in bright light | Barely visible at rest; a touch brightens all of it smoothly; after the last finger it fades slowly. | Open |
 | “Show the voice while talking”, with a grid and with “Plain” | While a talk button is held, the equaliser is in the middle and the grid dims; after release it goes. Quiet speech stays low, loud speech stands out. | Open |
 | Turning the phone with a finger on the trackpad | The background is drawn in the new direction; no wave is left over and nothing stays pressed. | Open |
 | Turning the phone while recording | The recording is cancelled and the equaliser is gone; the next press shows it again. | Open |
@@ -251,5 +252,6 @@ Open checks: nothing of this has been run on a phone. The background and the voi
 | Animations switched off in the system, then back to the app; then on again | The plain background; after switching animations on and returning, the chosen one. | Open |
 | Android 13 or later: the same while the app stays shown, for example in split screen with the system settings | The background changes at once, without leaving the app. | Open |
 | Leaving the app while the background moves, and returning | No freeze or crash; the background works on return. | Open |
-| Both settings off (the default) | The trackpad looks as before. | Open |
+| A first start, with nothing chosen in “Look” | Hexagons, and the voice shown while talking. A choice made before an update stays. | Open |
+| Both settings off | The trackpad looks as before. | Open |
 | Battery over the same length of use, with the skin off and on (Pixel 10 Pro XL; Moto G100 when at hand) | The difference is written down. | Open |

@@ -66,6 +66,13 @@ data class SkinConfig(
     val gridClearest: Float = 1f,
     val gridThinnest: Float = 1f,
     val gridThickest: Float = 1.7f,
+    /** The share of its opacity that the grid keeps while nothing touches it. */
+    val gridAtRest: Float = 0.3f,
+    /** How fast a touch brightens the grid, and how fast it fades after the last finger. */
+    val litRate: Float = 6f,
+    val quietRate: Float = 2.5f,
+    /** A grid this close to quiet or to fully lit no longer changes. */
+    val restLight: Float = 0.004f,
     /** How much of the grid's opacity the voice takes away. */
     val gridDimming: Float = 0.65f,
     /** How fast the voice appears and goes. */

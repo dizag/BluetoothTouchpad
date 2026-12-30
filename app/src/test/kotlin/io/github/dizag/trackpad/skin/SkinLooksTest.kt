@@ -24,7 +24,9 @@ class SkinLooksTest {
         }
     }
 
-    private val hexagons = SkinSettings(Background.HEXAGONS)
+    private val off = SkinSettings(Background.PLAIN, showVoice = false)
+    private val voiceOnly = SkinSettings(Background.PLAIN, showVoice = true)
+    private val hexagons = SkinSettings(Background.HEXAGONS, showVoice = false)
     private val hexagonLook = SkinLook(Background.HEXAGONS, showVoice = false)
     private var settings = hexagons
     private var failed = false
@@ -35,15 +37,15 @@ class SkinLooksTest {
     private val observer: (SkinLook?) -> Unit = { seen += it }
 
     @Test
-    fun theDefaultsNeedNoSkin() {
-        assertNull(lookFor(SkinSettings(), motionAllowed = true, failed = false))
+    fun bothChoicesOffNeedNoSkin() {
+        assertNull(lookFor(off, motionAllowed = true, failed = false))
     }
 
     @Test
     fun eitherChoiceNeedsASkin() {
         assertEquals(
             SkinLook(Background.PLAIN, showVoice = true),
-            lookFor(SkinSettings(showVoice = true), motionAllowed = true, failed = false),
+            lookFor(voiceOnly, motionAllowed = true, failed = false),
         )
         assertEquals(hexagonLook, lookFor(hexagons, motionAllowed = true, failed = false))
     }
@@ -66,7 +68,7 @@ class SkinLooksTest {
     fun aNewObserverHearsTheSettingsOfThatMomentOnce() {
         looks.observe(observer)
         looks.stopObserving(observer)
-        settings = SkinSettings(showVoice = true)
+        settings = voiceOnly
         looks.observe(observer)
 
         assertEquals(listOf<SkinLook?>(hexagonLook, SkinLook(Background.PLAIN, true)), seen)
@@ -111,8 +113,8 @@ class SkinLooksTest {
     }
 
     @Test
-    fun withTheDefaultsMotionIsNotFollowed() {
-        settings = SkinSettings()
+    fun withBothChoicesOffMotionIsNotFollowed() {
+        settings = off
 
         looks.observe(observer)
 

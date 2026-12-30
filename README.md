@@ -12,7 +12,8 @@ is over Bluetooth. Nothing is installed on the computer: it sees the phone as an
 - **Arrow panel** with “Shift” and a **numbers-only panel**, which replace the touchpad with one tap.
 - **Portrait and landscape:** the buttons are at the top, and in landscape in a column on the left.
 - **English, Bulgarian and French interface.**
-- **A look for the trackpad**, if you want one: a grid that moves under the finger and your voice while you talk.
+- **A look for the trackpad**: a grid, barely visible until you touch it, that moves under the finger, and your voice
+  while you talk. Both can be turned off in the settings.
 - **Separate settings for each computer:** Mac, Windows or Linux, layout, language switching.
 
 You need a phone with Android 10 or newer and a 64-bit ARM processor (arm64). The phone manufacturer may
@@ -185,7 +186,7 @@ keyboard” setting. The same switch is also in “Test text”. In the new phon
 | “Touch” | “Cursor speed” (all movement), “Cursor acceleration” (only faster movements), “Hold to drag”, “Tap, then drag”, “Visible left and right buttons”, “Three fingers sideways”, “Vibrate on key press” |
 | “Scrolling” | “Scrolling speed”, “Inertia”, “Reverse direction” |
 | “Dictation” | “Spoken punctuation in Bulgarian”; “New line” as “Shift+Enter” or “Enter” |
-| “Look” | “Trackpad background”: “Plain” (default), “Hexagons”, “Triangles”; “Show the voice while talking” (off by default). Neither is drawn in battery saver or when system animations are off |
+| “Look” | “Trackpad background”: “Plain”, “Hexagons” (default), “Triangles”; “Show the voice while talking” (on by default). Neither is drawn in battery saver or when system animations are off |
 | “Language” | the language of the app: English, Български, Français |
 | “Computers” | list, “New computer”; for each: “Connect”, “System”, languages, “Bulgarian layout”, “European keyboard” (Mac only), language switching, the word button, “Keys for the gestures”, “Forget the computer” |
 | “Test text” | layout check on the connected computer |

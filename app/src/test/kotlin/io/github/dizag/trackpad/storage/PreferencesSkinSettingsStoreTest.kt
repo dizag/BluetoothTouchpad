@@ -4,6 +4,7 @@ import io.github.dizag.trackpad.skin.Background
 import io.github.dizag.trackpad.skin.SkinSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class PreferencesSkinSettingsStoreTest {
     private val preferences = FakePreferences()
@@ -12,8 +13,16 @@ class PreferencesSkinSettingsStoreTest {
     private fun store() = PreferencesSkinSettingsStore { preferences }
 
     @Test
-    fun withNothingStoredTheTrackpadIsPlainAndTheVoiceNotShown() {
-        assertEquals(SkinSettings(Background.PLAIN, showVoice = false), store().current)
+    fun withNothingStoredTheTrackpadHasHexagonsAndShowsTheVoice() {
+        assertEquals(SkinSettings(Background.HEXAGONS, showVoice = true), SkinSettings())
+        assertEquals(SkinSettings(), store().current)
+    }
+
+    @Test
+    fun aChoiceToHaveNothingIsKept() {
+        val off = SkinSettings(Background.PLAIN, showVoice = false)
+        store().current = off
+        assertEquals(off, store().current)
     }
 
     @Test
@@ -34,22 +43,22 @@ class PreferencesSkinSettingsStoreTest {
     }
 
     @Test
-    fun aStoredBackgroundOfAnUnknownNameGivesThePlainOne() {
+    fun aStoredBackgroundOfAnUnknownNameGivesTheDefaultOne() {
         preferences.values["background"] = "SQUARES"
-        preferences.values["show_voice"] = true
-        assertEquals(SkinSettings(showVoice = true), store().current)
+        preferences.values["show_voice"] = false
+        assertEquals(SkinSettings(showVoice = false), store().current)
     }
 
     @Test
-    fun aStoredBackgroundOfAnotherTypeGivesThePlainOne() {
+    fun aStoredBackgroundOfAnotherTypeGivesTheDefaultOne() {
         preferences.values["background"] = 7
-        assertEquals(Background.PLAIN, store().current.background)
+        assertEquals(Background.HEXAGONS, store().current.background)
     }
 
     @Test
-    fun aStoredVoiceChoiceOfAnotherTypeGivesNo() {
-        preferences.values["show_voice"] = "yes"
-        preferences.values["background"] = "HEXAGONS"
-        assertEquals(SkinSettings(Background.HEXAGONS), store().current)
+    fun aStoredVoiceChoiceOfAnotherTypeGivesTheDefault() {
+        preferences.values["show_voice"] = "no"
+        preferences.values["background"] = "TRIANGLES"
+        assertTrue(store().current.showVoice)
     }
 }

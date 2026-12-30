@@ -53,8 +53,9 @@ Both end in one queue, `Output`, which alone decides the order and the pace.
 
 ## The skin, a side branch
 
-The skin is the optional look of the trackpad: a grid with a wave under the finger, and the voice while you talk. It
-listens to both paths and is part of neither. `core`, the Bluetooth code and the key panels do not refer to it.
+The skin is the look of the trackpad, which can be turned off: a grid with a wave under the finger, quiet until touched,
+and the voice while you talk. It listens to both paths and is part of neither. `core`, the Bluetooth code and the key
+panels do not refer to it.
 
 | Part | What it does |
 |---|---|
@@ -69,9 +70,9 @@ listens to both paths and is part of neither. `core`, the Bluetooth code and the
 - **No shared lock.** The paths write a value and wake the drawing thread; they never wait for a frame. The app's own
   code makes the screen's thread wait only as under “The one wait”. Android may draw the surface on the render thread that the app's views
   share; whether drawing the skin slows the views through it is not measured yet.
-- **Off.** With the plain background and the voice off, which is the default, and also in battery saver or with system
-  animations off, there is no skin thread, no surface and no copy of the sound. The touch decorator stays and does a
-  few operations per touch.
+- **Off.** With the plain background and the voice off, and also in battery saver or with system animations off,
+  there is no skin thread, no surface and no copy of the sound. The touch decorator stays and does a few operations per
+  touch.
 - **Back again.** Battery saver switches the system animations off too, and they return a little after it ends. From
   Android 13 the system tells of the animations, so a change of them is also noticed while the app is shown. Before that
   the app looks once more a second after a change of battery saver, and otherwise when it is opened again.
