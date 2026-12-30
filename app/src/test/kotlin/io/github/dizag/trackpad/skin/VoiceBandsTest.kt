@@ -120,20 +120,20 @@ class VoiceBandsTest {
     @Test
     fun itRestsOnceItHasArrived() {
         bands.hear(tone(frequency = 1000f, amplitude = 8000f))
-        assertTrue(bands.step(0.016f))
+        assertTrue(bands.step(FRAME))
         settle()
-        assertFalse(bands.step(0.016f))
+        assertFalse(bands.step(FRAME))
         bands.silence()
-        assertTrue(bands.step(0.016f))
+        assertTrue(bands.step(FRAME))
         settle()
-        assertFalse(bands.step(0.016f))
+        assertFalse(bands.step(FRAME))
     }
 
     @Test
     fun aShortPieceIsAccepted() {
         for (size in listOf(0, 5, PIECE, 5)) {
             bands.hear(ShortArray(size) { 1000 })
-            bands.step(0.016f)
+            bands.step(FRAME)
             assertTrue(bands.heights.all { it in 0f..1f } && bands.level in 0f..1f)
         }
     }

@@ -4,7 +4,6 @@ import io.github.dizag.trackpad.skin.Background
 import io.github.dizag.trackpad.skin.SkinSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class PreferencesSkinSettingsStoreTest {
     private val preferences = FakePreferences()
@@ -59,6 +58,6 @@ class PreferencesSkinSettingsStoreTest {
     fun aStoredVoiceChoiceOfAnotherTypeGivesTheDefault() {
         preferences.values["show_voice"] = "no"
         preferences.values["background"] = "TRIANGLES"
-        assertTrue(store().current.showVoice)
+        assertEquals(SkinSettings(Background.TRIANGLES, showVoice = true), store().current)
     }
 }

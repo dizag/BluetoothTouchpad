@@ -31,6 +31,7 @@ class FrameLoopTest {
     }
 
     private val pace = SkinConfig().pace
+    private val frameSeconds = 1f / pace.framesPerSecond
     private val pause = FakePause()
     private val starts = mutableListOf<Long>()
     private val steps = mutableListOf<Float>()
@@ -81,8 +82,8 @@ class FrameLoopTest {
         run(frameMs = 2, false, false, true, false, false)
 
         gapsMs().forEach { assertTrue(it >= 16.66, "$it ms between frames") }
-        assertEquals(listOf(1 / 60f, 1 / 60f, 1 / 60f), steps.take(3))
-        assertEquals(1 / 60f, steps.last())
+        assertEquals(List(3) { frameSeconds }, steps.take(3))
+        assertEquals(frameSeconds, steps.last())
     }
 
     @Test
@@ -98,7 +99,7 @@ class FrameLoopTest {
     fun theFirstFrameAfterASleepIsAShortStep() {
         run(frameMs = 200, true, true, false, true)
 
-        assertEquals(listOf(1 / 60f, 0.05f, 0.05f, 1 / 60f), steps)
+        assertEquals(listOf(frameSeconds, pace.longestStep, pace.longestStep, frameSeconds), steps)
     }
 
     @Test
