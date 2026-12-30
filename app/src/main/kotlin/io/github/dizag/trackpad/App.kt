@@ -2,6 +2,7 @@ package io.github.dizag.trackpad
 
 import android.app.Application
 import android.util.Log
+import io.github.dizag.trackpad.audio.AndroidPcmSource
 import io.github.dizag.trackpad.audio.MicAccess
 import io.github.dizag.trackpad.audio.MicPermission
 import io.github.dizag.trackpad.bluetooth.AndroidBondedDevices
@@ -55,6 +56,10 @@ import io.github.dizag.trackpad.core.typing.LayoutProbe
 import io.github.dizag.trackpad.core.typing.ProbeRun
 import io.github.dizag.trackpad.core.typing.ProbeState
 import io.github.dizag.trackpad.core.typing.Typist
+import io.github.dizag.trackpad.skin.Skin
+import io.github.dizag.trackpad.skin.SkinHost
+import io.github.dizag.trackpad.skin.SkinLook
+import io.github.dizag.trackpad.skin.SkinScene
 import io.github.dizag.trackpad.skin.SkinSettingsStore
 import io.github.dizag.trackpad.storage.JsonProfileStore
 import io.github.dizag.trackpad.storage.PreferencesLanguageStore
@@ -75,6 +80,7 @@ import io.github.dizag.trackpad.ui.ScreenComputers
 import io.github.dizag.trackpad.ui.ScreenHost
 import io.github.dizag.trackpad.ui.ScreenValue
 import io.github.dizag.trackpad.ui.StoredValue
+import io.github.dizag.trackpad.ui.TouchInput
 import io.github.dizag.trackpad.ui.panel.PanelActions
 import io.github.dizag.trackpad.ui.panel.PanelsHost
 import io.github.dizag.trackpad.ui.settings.ProbeControl
@@ -82,7 +88,7 @@ import io.github.dizag.trackpad.ui.settings.SettingsHost
 import java.io.File
 
 /** Puts the concrete parts together and keeps the link up while a screen is open. */
-class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnectHost, PanelsHost {
+class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnectHost, PanelsHost, SkinHost {
     private val core by lazy { CoreThread() }
     private val access by lazy {
         BluetoothAccess(this, QueuedReconnectPause(core) { linkController.reconnectPause })
@@ -181,8 +187,18 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     private val haptics by lazy { AndroidHaptics(this, mainExecutor) }
     private val keyVibration by lazy { KeyVibration(haptics) { settingsStore.current.keyVibration } }
     private val dictationParts by lazy {
-        Dictation(this, core, core, composer, typist, haptics, dictationStatus)
+        Dictation(
+            open = { AndroidPcmSource.open(this)?.let(skin::watching) },
+            assets,
+            core,
+            core,
+            composer,
+            typist,
+            haptics,
+            dictationStatus,
+        )
     }
+    private val skin by lazy { Skin(this, { skinSettingsStore.current }) { Log.w("Skin", it) } }
     private val session: Session by lazy {
         val gestureConfig = GestureConfig()
         val motionConfig = MotionConfig()
@@ -235,7 +251,8 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     override val firstConnect: FirstConnect get() = firstConnectBridge
     override val status by lazy { LinkStatus(ScreenValue(mainExecutor, null)) }
     override val pairing: Pairing get() = access
-    override val touch by lazy { CoreTouchInput(core, probe) { session } }
+    override val touch: TouchInput by lazy { skin.watching(CoreTouchInput(core, probe) { session }) }
+    override val skinLook: Observed<SkinLook?> get() = skin.skinLook
     override val buttons: ButtonOut by lazy { CoreButtons(core) { barTarget } }
     override val dictation: DictationActions get() = dictationParts.input
     override val dictationStatus by lazy { DictationStatus(ScreenValue(mainExecutor, null)) }
@@ -258,6 +275,8 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
             ScreenCounter(onFirst = ::retryLink, onNone = ::hide),
         )
     }
+
+    override fun skinScene(look: SkinLook): SkinScene = skin.skinScene(look)
 
     override fun retryLink() = link.start()
 

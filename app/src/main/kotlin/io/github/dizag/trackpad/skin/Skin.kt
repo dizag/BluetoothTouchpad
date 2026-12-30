@@ -1,0 +1,73 @@
+package io.github.dizag.trackpad.skin
+
+import android.content.Context
+import io.github.dizag.trackpad.R
+import io.github.dizag.trackpad.audio.PcmSource
+import io.github.dizag.trackpad.ui.Observed
+import io.github.dizag.trackpad.ui.TouchInput
+
+/** What a screen needs to show the skin. */
+interface SkinHost {
+    /** Null when there is nothing to show. */
+    val skinLook: Observed<SkinLook?>
+
+    /** A new one for each surface. */
+    fun skinScene(look: SkinLook): SkinScene
+}
+
+/** The parts of the skin put together. [report] gets the kind of the error that turned it off. */
+class Skin(
+    private val context: Context,
+    settings: () -> SkinSettings,
+    report: (String) -> Unit,
+) : SkinHost {
+    private val config = SkinConfig()
+    private val waker = Waker()
+    private val fault = SkinFault(report, ::letGo)
+    private val looks = SkinLooks(settings, MotionAllowed(context), { fault.failed }, context.mainExecutor)
+    private val touch = LatestTouch(waker::wake)
+    private val sound = LatestSound({ looks.look?.showVoice == true }, waker::wake)
+
+    /** A finger from before a surface started is not on it. */
+    private val threads = SkinThreads(waker, fault, beforeStart = touch::clear)
+
+    override val skinLook: Observed<SkinLook?> get() = looks
+
+    /** The touches go to [touch] first; the skin only hears of them. */
+    fun watching(touch: TouchInput): TouchInput = WatchedTouchInput(touch, this.touch, fault)
+
+    /** The sound of one recording. */
+    fun watching(source: PcmSource): PcmSource = watched(source, sound, fault)
+
+    override fun skinScene(look: SkinLook) =
+        SkinScene(threads, config, voiced = { look.showVoice && sound.recording }) { layers(look) }
+
+    private fun layers(look: SkinLook): List<SkinLayer> {
+        val shades = Shades(config)
+        val grid = grid(look.background)
+        return listOfNotNull(
+            plate(if (grid == null) R.drawable.pad_background else R.drawable.pad_skin_background),
+            grid?.let { GridLayer(it, touch, shades, config) },
+            if (look.showVoice) VoiceLayer(sound, shades, config) else null,
+        )
+    }
+
+    private fun grid(background: Background): Grid? = when (background) {
+        Background.PLAIN -> null
+        Background.HEXAGONS -> HexagonGrid(config.cell)
+        Background.TRIANGLES -> TriangleGrid(config.cell * config.triangleScale)
+    }
+
+    private fun plate(drawable: Int) = PlateLayer(
+        requireNotNull(context.getDrawable(drawable)),
+        context.getColor(R.color.screen),
+        context.resources.displayMetrics.density,
+    )
+
+    /** After a failure, on any thread: nothing of the touches or the sound is kept. */
+    private fun letGo() {
+        touch.clear()
+        sound.clear()
+        looks.lookAgain()
+    }
+}

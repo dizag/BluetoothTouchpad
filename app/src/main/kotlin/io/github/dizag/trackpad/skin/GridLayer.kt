@@ -1,0 +1,55 @@
+package io.github.dizag.trackpad.skin
+
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+
+/** The grid with the wave under the finger. It dims while the voice is shown. */
+class GridLayer(
+    private val grid: Grid,
+    private val touch: LatestTouch,
+    private val shades: Shades,
+    private val config: SkinConfig,
+) : SkinLayer {
+    private lateinit var wave: Wave
+    private lateinit var lines: LineGroups
+    private val plate = Path()
+    private val paint = linePaint(Paint.Cap.ROUND)
+    private val finger = FloatArray(2)
+    private var opacity = 1f
+
+    override fun resize(width: Float, height: Float) {
+        val mesh = grid.mesh(width, height)
+        wave = Wave(mesh, config)
+        lines = LineGroups(mesh, config.glowGroups)
+        val inset = config.padInset
+        plate.rewind()
+        plate.addRoundRect(
+            inset, inset, width - inset, height - inset,
+            config.padCorner, config.padCorner, Path.Direction.CW,
+        )
+    }
+
+    override fun step(moment: Moment): Boolean {
+        if (touch.read(finger)) wave.press(finger[0], finger[1]) else wave.lift()
+        val moving = wave.step(moment.seconds)
+        lines.sort(wave.x, wave.y, wave.glow)
+        opacity = 1 - config.gridDimming * moment.voice
+        return moving
+    }
+
+    override fun draw(canvas: Canvas) {
+        canvas.save()
+        canvas.clipPath(plate)
+        for (group in 0 until config.glowGroups) {
+            val light = lines.light(group)
+            paint.setLine(
+                shades.grid(light),
+                between(config.gridFaintest, config.gridClearest, light) * opacity,
+                between(config.gridThinnest, config.gridThickest, light),
+            )
+            canvas.drawLines(lines.points, lines.start(group), lines.count(group), paint)
+        }
+        canvas.restore()
+    }
+}

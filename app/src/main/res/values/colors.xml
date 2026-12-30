@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Behind everything. -->
+    <color name="screen">#101214</color>
     <color name="note_text">#B0B4B8</color>
     <color name="icon">#DDE1E5</color>
 </resources>

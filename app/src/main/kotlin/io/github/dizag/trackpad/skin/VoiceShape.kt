@@ -18,6 +18,4 @@ class VoiceShape(width: Float, height: Float, private val config: SkinConfig) {
     fun barLength(height: Float): Float = between(config.barShortest, config.barLongest, height)
 
     fun barThickness(height: Float): Float = between(config.barThinnest, config.barThickest, height)
-
-    private fun between(least: Float, most: Float, share: Float) = least + (most - least) * share
 }

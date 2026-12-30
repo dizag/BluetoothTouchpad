@@ -2,6 +2,19 @@ package io.github.dizag.trackpad.skin
 
 import io.github.dizag.trackpad.core.dictation.SAMPLE_RATE
 
+/** A thin circle inside the bars, broken into [arcs] of which [share] is drawn. */
+data class Ring(
+    /** Radius in silence, and how much the loudness of all sound adds to it. */
+    val radius: Float,
+    val swell: Float,
+    val arcs: Int,
+    val share: Float,
+    /** How fast it turns, in radians. */
+    val turn: Float,
+    val opacity: Float,
+    val thickness: Float,
+)
+
 /** Every number of the skin, so that its look is tuned in one place. Lengths are in dp, rates per second. */
 data class SkinConfig(
     val strength: Float = 0.35f,
@@ -28,6 +41,19 @@ data class SkinConfig(
     val restDistance: Float = 0.05f,
     /** A press this close to full or to none no longer changes. A faded one then leaves no corner 0.1 away. */
     val restPress: Float = 0.004f,
+    /** The lines are drawn in this many groups, each as lit as its lines are on average. */
+    val glowGroups: Int = 8,
+    /** A line of the grid at rest and fully lit. */
+    val gridFaintest: Float = 0.75f,
+    val gridClearest: Float = 1f,
+    val gridThinnest: Float = 1f,
+    val gridThickest: Float = 1.7f,
+    /** How much of the grid's opacity the voice takes away. */
+    val gridDimming: Float = 0.65f,
+    /** How fast the voice appears and goes. */
+    val voiceRate: Float = 9f,
+    /** A voice that goes and is shown less than this is gone. */
+    val restVoice: Float = 0.01f,
     /** Samples of the sound in a second. */
     val soundRate: Int = SAMPLE_RATE,
     /** Bands of the sound; each is shown by two bars, one on each side. */
@@ -54,13 +80,38 @@ data class SkinConfig(
     val barLongest: Float = 80f,
     val barThinnest: Float = 1.3f,
     val barThickest: Float = 2.8f,
+    val barFaintest: Float = 0.65f,
+    val barClearest: Float = 1f,
+    /** A bar higher than this glows: a wide line under it, as opaque as [barGlow] times the height above it. */
+    val barGlowFrom: Float = 0.4f,
+    val barGlow: Float = 0.4f,
+    val barGlowThickness: Float = 6f,
     /** Room for the glow beyond the longest bar. */
     val glowRoom: Float = 5f,
-    /** Kept free between the equaliser and the edge of the pad. */
+    val rings: List<Ring> = listOf(
+        Ring(radius = 62f, swell = 5f, arcs = 3, share = 0.74f, turn = 0.35f, opacity = 0.8f, thickness = 1.2f),
+        Ring(radius = 53f, swell = 5f, arcs = 60, share = 0.35f, turn = -0.25f, opacity = 0.55f, thickness = 3f),
+        Ring(radius = 43f, swell = 6f, arcs = 2, share = 0.62f, turn = -0.9f, opacity = 0.95f, thickness = 1.6f),
+        Ring(radius = 32f, swell = 7f, arcs = 4, share = 0.55f, turn = 1.2f, opacity = 0.75f, thickness = 1.2f),
+        Ring(radius = 20f, swell = 8f, arcs = 1, share = 1f, turn = 0f, opacity = 0.5f, thickness = 1f),
+    ),
+    /** Loudness whose colour the rings have in silence, and how much the loudness of all sound adds to it. */
+    val ringShade: Float = 0.4f,
+    val ringShadeSwell: Float = 0.35f,
+    /** Kept free between the equaliser and the edge of the pad, and the corner of the pad: as in `dimens.xml`. */
     val padInset: Float = 6f,
+    val padCorner: Float = 16f,
     /** Colours, as opaque ARGB. */
     val quietColor: Int = 0xFF1E4260.toInt(),
     val middleColor: Int = 0xFF7DD3FC.toInt(),
     val loudColor: Int = 0xFFF0FAFF.toInt(),
     val gridColor: Int = 0xFF243648.toInt(),
-)
+) {
+    /** The pace of drawing: the same for every look. */
+    companion object {
+        const val FRAMES_PER_SECOND = 60
+
+        /** The longest time a frame moves things by, in seconds, however late it is. */
+        const val LONGEST_STEP = 0.05f
+    }
+}

@@ -7,6 +7,8 @@ import android.widget.TextView
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.panel.PanelId
+import io.github.dizag.trackpad.skin.SkinHost
+import io.github.dizag.trackpad.skin.SkinSurface
 import io.github.dizag.trackpad.ui.panel.KeyGridView
 import io.github.dizag.trackpad.ui.panel.MouseButtonsPanel
 import io.github.dizag.trackpad.ui.panel.PanelScreen
@@ -18,6 +20,7 @@ import io.github.dizag.trackpad.ui.settings.SettingsHost
 class MainActivity : PairingActivity() {
     private val host get() = application as ScreenHost
     private val dictationHost get() = application as DictationHost
+    private val skinHost get() = application as SkinHost
     private val firstConnect by lazy {
         FirstConnectPrompt(this, (application as FirstConnectHost).firstConnect)
     }
@@ -53,6 +56,8 @@ class MainActivity : PairingActivity() {
         strip.connectSettings(::openSettings)
         watching.add(host.status, ::showState)
         watching.add(dictationHost.dictationStatus) { strip.show(describe(it)) }
+        val skin = findViewById<SkinSurface>(R.id.skin)
+        watching.add(skinHost.skinLook) { skin.show(it?.let(skinHost::skinScene)) }
         padForSystemBars()
         findViewById<View>(R.id.new_computer).setOnClickListener { host.pairing.begin(this) }
     }

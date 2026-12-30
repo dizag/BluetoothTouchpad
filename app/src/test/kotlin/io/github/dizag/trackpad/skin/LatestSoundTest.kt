@@ -101,6 +101,18 @@ class LatestSoundTest {
     }
 
     @Test
+    fun clearDropsTheRecordingForGood() {
+        val feed = open()
+        feed.hear(1)
+
+        sound.clear()
+        feed.hear(2)
+
+        assertFalse(sound.recording)
+        assertNull(sound.take())
+    }
+
+    @Test
     fun everyChangeWakes() {
         val feed = open()
         assertEquals(1, wakes)

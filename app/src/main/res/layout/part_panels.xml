@@ -19,12 +19,29 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
 
-            <io.github.dizag.trackpad.ui.TrackpadView
-                android:id="@+id/pad"
+            <!-- The plate, the skin on it when there is one, and the surface for the fingers. Without
+                 its own padding the frame would take the inset of the plate, and the fingers' surface
+                 would end before the edge. -->
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:background="@drawable/pad_background" />
+                android:background="@drawable/pad_background"
+                android:padding="0dp">
+
+                <io.github.dizag.trackpad.skin.SkinSurface
+                    android:id="@+id/skin"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:focusable="false"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone" />
+
+                <io.github.dizag.trackpad.ui.TrackpadView
+                    android:id="@+id/pad"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </FrameLayout>
 
             <io.github.dizag.trackpad.ui.panel.KeyGridView
                 android:id="@+id/buttons"

@@ -50,6 +50,9 @@ class LatestSound(private val wanted: () -> Boolean, private val wake: () -> Uni
     /** The newest piece, once; null if none is new. */
     fun take(): ShortArray? = current.get()?.piece?.getAndSet(null)
 
+    /** Drops the recording in progress and its sound. */
+    fun clear() = current.set(null)
+
     override fun opened(): SoundFeed? {
         if (!wanted()) return null
         val feed = Feed()

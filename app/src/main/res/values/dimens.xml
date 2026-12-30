@@ -8,4 +8,7 @@
     <dimen name="strip_row_height">56dp</dimen>
     <!-- The strip at the side of a phone held sideways, without its padding. -->
     <dimen name="strip_side_width">168dp</dimen>
+    <!-- The plate of the trackpad. The skin has the same numbers in SkinConfig. -->
+    <dimen name="pad_inset">6dp</dimen>
+    <dimen name="pad_corner">16dp</dimen>
 </resources>
