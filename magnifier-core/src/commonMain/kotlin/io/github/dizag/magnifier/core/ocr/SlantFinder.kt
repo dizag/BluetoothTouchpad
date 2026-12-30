@@ -13,6 +13,9 @@ internal class SlantFinder private constructor(private val lines: List<LineBox>)
     private val centreX = lines.map { it.centreX }.average().toFloat()
     private val centreY = lines.map { it.centreY }.average().toFloat()
 
+    /** Half of the way from the first line to the last, at least a point. */
+    private val reach = maxOf((lines.maxOf { it.centreY } - lines.minOf { it.centreY }) / 2, 1f)
+
     /** What the marks say, and by how much the slant and the fan may differ from it. */
     private class Shown(val rows: RowSlant, val slantDoubt: Float, val fanDoubt: Float)
 
@@ -30,7 +33,7 @@ internal class SlantFinder private constructor(private val lines: List<LineBox>)
     /** The least squares of the angles. The place of a row depends on the slant, so it is found in a few rounds. */
     private fun shown(): Shown {
         val votes = votes()
-        if (votes.isEmpty()) return Shown(RowSlant(0f), MOST_TILTED, 0f)
+        if (votes.isEmpty()) return Shown(RowSlant(0f), MOST_TILTED, USUAL_FAN / reach)
         val weights = votes.map { (it.length / it.height).let { long -> long * long } }
         val angle = mean(votes.map { it.angle }, weights)
         var result = Shown(RowSlant(angle), ANGLE_ERROR / sqrt(weights.average().toFloat()), 0f)
@@ -38,12 +41,11 @@ internal class SlantFinder private constructor(private val lines: List<LineBox>)
             val places = level(result.rows).let { page -> votes.map { page.row(it) } }
             val row = mean(places, weights)
             val away = places.map { it - row }
-            // Few short words could show a fan by chance, so an even slant is the first guess.
-            val steady = sum(away, away, weights) / votes.size + square(ANGLE_ERROR * away.maxOf { abs(it) } / USUAL_FAN)
-            if (steady > 0f) {
-                val fan = sum(away, votes.map { it.angle }, weights) / votes.size / steady
-                result = Shown(RowSlant(angle, fan, row), result.slantDoubt, ANGLE_ERROR / sqrt(steady))
-            }
+            // Few short words could show a fan by chance, and words in one row show none: an even slant is the first
+            // guess, held to the more the less the marks spread over the reach of the page.
+            val steady = sum(away, away, weights) / votes.size + square(ANGLE_ERROR * reach / USUAL_FAN)
+            val fan = sum(away, votes.map { it.angle }, weights) / votes.size / steady
+            result = Shown(RowSlant(angle, fan, row), result.slantDoubt, ANGLE_ERROR / sqrt(steady))
         }
         return result
     }
@@ -60,9 +62,8 @@ internal class SlantFinder private constructor(private val lines: List<LineBox>)
     private fun guesses(shown: Shown): List<Guess> {
         val height = lines.map { it.height }.median()
         val width = lines.maxOf { it.centreX } - lines.minOf { it.centreX }
-        val reach = lines.maxOf { it.centreY } - lines.minOf { it.centreY }
         val slants = steps(shown.slantDoubt * width / height)
-        val fans = steps(shown.fanDoubt * reach / 2 * width / height)
+        val fans = steps(shown.fanDoubt * reach * width / height)
         return slants.flatMap { slant -> fans.map { fan -> slant to fan } }
             .filter { (slant, fan) -> slant * slant + fan * fan <= 1.001f }
             .map { (slant, fan) ->

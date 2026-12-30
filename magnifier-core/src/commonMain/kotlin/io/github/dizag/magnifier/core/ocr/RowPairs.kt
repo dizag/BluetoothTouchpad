@@ -18,7 +18,10 @@ internal class RowPairs(val left: List<LinePlace>, val right: List<LinePlace>) {
     val joinMost: Boolean = partners.count { it.isNotEmpty() } * 2 >= fewer.size
     val joinAll: Boolean = partners.all { it.isNotEmpty() } && paired.size == more.size
 
-    /** Whether, for all that is known of the slant, a line could as well belong to another row than its own. */
+    /**
+     * Whether, for all that is known of the slant, a line could as well belong to another row than its own. Only the
+     * likely slants are asked, so a page seen from very near may be paired wrongly without a doubt.
+     */
     val isDoubtful: Boolean = fewer.indices.any { row ->
         partners[row].isNotEmpty() && fewer.indices.any { other ->
             !fewer[row].isBeside(fewer[other]) && partners[other].any { it.mayBeBeside(fewer[row]) }

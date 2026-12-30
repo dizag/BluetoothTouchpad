@@ -3,6 +3,9 @@ package io.github.dizag.magnifier.core.ocr
 /**
  * Puts the lines of a page in the order in which they are read: column after column, but a table row after row. Where
  * it cannot be told which cells share a row, columns are safer: then no value is read as that of another label.
+ *
+ * That doubt is looked for only across an open channel. Where a wide line, such as a title close to the table, closes
+ * the channel and no band parts it from the rows, they are read as they line up best, without asking.
  */
 object ReadingOrder {
     fun of(lines: List<LineBox>): List<LineBox> {
