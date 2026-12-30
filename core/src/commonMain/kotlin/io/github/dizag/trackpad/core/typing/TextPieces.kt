@@ -63,6 +63,4 @@ private fun String.cutNear(longest: Int): Int {
 
 /** False inside a surrogate pair and between a letter and its combining mark. */
 private fun String.canCutAt(index: Int): Boolean =
-    index == length ||
-        this[index].category !in COMBINING_MARKS &&
-        !(this[index].isLowSurrogate() && this[index - 1].isHighSurrogate())
+    index == length || this[index].category !in COMBINING_MARKS && !isInsidePair(index)
