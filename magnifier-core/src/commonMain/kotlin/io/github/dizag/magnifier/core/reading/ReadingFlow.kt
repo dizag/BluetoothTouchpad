@@ -111,13 +111,13 @@ class ReadingFlow(
     /** What is complete before the language is known waits for it, or for the end of the page. */
     private fun readOn() {
         if (chosen != null || page.isLanguageDecided || !isRecognising) {
-            voice.follow(page.text, language, last = !isRecognising)
+            voice.follow(page.content, language, last = !isRecognising)
         }
         publish()
     }
 
     private fun publish() {
         val stage = if (voice.isSpeaking) Stage.SPEAKING else progress
-        show(ReadingState(stage, page.text, language, chosen, voice.note))
+        show(ReadingState(stage, page.text, language, chosen, voice.note, page.content.linesLeftOut))
     }
 }

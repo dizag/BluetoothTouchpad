@@ -1,7 +1,9 @@
 package io.github.dizag.magnifier.core.reading
 
+import io.github.dizag.magnifier.core.text.PageText
 import io.github.dizag.magnifier.core.text.ReadingLanguage
 import io.github.dizag.magnifier.core.text.SpokenPart
+import io.github.dizag.magnifier.core.text.withoutLeftOut
 
 /**
  * Says a growing text aloud, each sentence once, until it is silenced. [onOver] is told when a speech is over, but not
@@ -29,12 +31,16 @@ internal class PageVoice(private val speaker: Speaker, private val onOver: () ->
         note = null
     }
 
-    /** Says what is newly complete in [text]. With [last] that is all the rest, and the speech can finish. */
-    fun follow(text: String, language: ReadingLanguage, last: Boolean) {
+    /**
+     * Says what is newly complete in [page]. With [last] that is all the rest, and whether lines are left out; the
+     * speech can then finish.
+     */
+    fun follow(page: PageText, language: ReadingLanguage, last: Boolean) {
         if (silenced) return
-        val more = sentences.next(text, last)
-        if (more.isNotEmpty()) (speech ?: begin(language)).say(more)
-        if (last) speech?.end()
+        say(sentences.next(page.text, last).withoutLeftOut(), language)
+        if (!last) return
+        if (page.linesLeftOut > 0) say(leftOutNotice(language), language)
+        speech?.end()
     }
 
     /** Nothing more is said before the next [restart]. */
@@ -42,6 +48,10 @@ internal class PageVoice(private val speaker: Speaker, private val onOver: () ->
         silenced = true
         speech?.stop()
         speech = null
+    }
+
+    private fun say(text: String, language: ReadingLanguage) {
+        if (text.isNotEmpty()) (speech ?: begin(language)).say(text)
     }
 
     private fun begin(language: ReadingLanguage): Speech {

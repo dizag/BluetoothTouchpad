@@ -3,7 +3,7 @@ package io.github.dizag.magnifier.core.voice
 import io.github.dizag.magnifier.core.text.LineBreaks
 
 /** A mark that can make one number, one range or one product of the numbers around it. */
-private const val JOINT = """[-‐‑‒–—−.,:/\u2044xXхХ×*·'’]"""
+private const val JOINT = """[-‐‑‒–—−.,:/\u2044xXхХ×*·•'’]"""
 
 /** What may stand between two numbers that are read as one: at most one mark, at the end of a line or after it. */
 private const val BREAK = """$SAME_LINE$JOINT?$SAME_LINE\n$SAME_LINE$JOINT?$SAME_LINE"""

@@ -2,42 +2,42 @@ package io.github.dizag.magnifier.core.text
 
 /**
  * Turns recognised lines, in reading order, into paragraphs of whole words. A line that [breaks] keeps apart is a
- * paragraph too. The text of the first lines of a page
+ * paragraph too, and a line that could not be read is marked with [LEFT_OUT]. The text of the first lines of a page
  * stays the start of the text of all of them, apart from a sentence still unfinished, so it can be read while the
  * rest is recognised.
  */
 class PageCleaner(private val fixer: WordFixer, private val breaks: LineBreaks) {
-    fun clean(lines: List<PageLine>): PageText = PageText(paragraphs(lines).map { fixWords(it) })
-
-    /** An unsure line gives no text. */
-    private fun paragraphs(lines: List<PageLine>): List<String> {
-        val paragraphs = mutableListOf<String>()
-        var below: SpaceBelow? = null
-        var lineDropped = false
+    fun clean(lines: List<PageLine>): PageText {
+        val sure = lines.firstOrNull { it.isSure } ?: return PageText(emptyList())
+        val paragraphs = Paragraphs()
+        var below = SpaceBelow(measure = sure, lowest = lines.first().top)
+        var linesLeftOut = 0
         for (line in lines) {
-            val text = line.text.trim()
-            if (line.confidence < MIN_CONFIDENCE || text.isEmpty()) {
-                if (below != null && !below.isNoise(line)) {
-                    below.reach(line)
-                    lineDropped = true
-                }
-                continue
-            }
-            below?.reach(line)
-            if (below == null || below.isParagraphBreak || breaks.mustStay(paragraphs.last(), text)) {
-                paragraphs.add(text)
-            } else {
-                paragraphs[paragraphs.lastIndex] = joined(paragraphs.last(), text, lineDropped)
-            }
-            below = SpaceBelow(line)
-            lineDropped = false
+            if (!line.isSure && below.isNoise(line)) continue
+            paragraphs.add(if (line.isSure) line.text.trim() else LEFT_OUT, below.isGapBefore(line))
+            if (line.isSure) below = SpaceBelow(measure = line, lowest = line.bottom) else linesLeftOut++
         }
-        return paragraphs
+        return PageText(paragraphs.texts.map(::fixWords), linesLeftOut)
     }
 
-    /** After a dropped line the other half of a split word is missing, so nothing is glued to the first. */
-    private fun joined(text: String, next: String, lineDropped: Boolean): String =
-        if (!lineDropped && splitsAWord(text, next)) text.dropLast(1) + next else "$text $next"
+    /** Any other line has text that is not to be believed, or none. */
+    private val PageLine.isSure: Boolean get() = confidence >= MIN_CONFIDENCE && text.isNotBlank()
+
+    private inner class Paragraphs {
+        val texts = mutableListOf<String>()
+
+        fun add(line: String, isAfterGap: Boolean) {
+            val last = texts.lastOrNull()
+            when {
+                last == null || isAfterGap || breaks.mustStay(last, line) -> texts += line
+                line == LEFT_OUT && last.endsWith(LEFT_OUT) -> Unit
+                else -> texts[texts.lastIndex] = joined(last, line)
+            }
+        }
+    }
+
+    private fun joined(text: String, next: String): String =
+        if (splitsAWord(text, next)) text.dropLast(1) + next else "$text $next"
 
     private fun splitsAWord(text: String, next: String): Boolean =
         text.endsWith('-') && text.getOrNull(text.length - 2)?.isLetter() == true && next.first().isLowerCase()

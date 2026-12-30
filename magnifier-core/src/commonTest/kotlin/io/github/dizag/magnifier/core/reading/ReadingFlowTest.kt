@@ -35,6 +35,10 @@ class ReadingFlowTest {
         last,
     )
 
+    /** The next line down the page, which could not be read. */
+    private fun unread(last: Boolean = false) =
+        part("noise", last = last).run { copy(lines = lines.map { it.copy(confidence = 0.2f) }) }
+
     private fun capture(vararg results: PageResult) {
         flow.capture()
         results.forEach { reader.answer(it) }
@@ -61,6 +65,39 @@ class ReadingFlowTest {
         assertTrue(speech.ended)
         speech.over(SpeechEnd.FINISHED)
         assertEquals(ReadingState(Stage.READY, "One is here. Two is here. Three is here", ENGLISH, null, null), state)
+    }
+
+    @Test
+    fun linesLeftOutAreCountedMarkedAndToldOnceAtTheEnd() {
+        capture(part("Eggs 2"), unread(), unread(), part("250 g butter. Mix well.", last = true))
+        assertEquals(listOf(listOf("Eggs 2\n250 g butter. Mix well.", ENGLISH_NOTICE)), said)
+        assertTrue(speech.ended)
+        assertEquals("Eggs 2 [...] 250 g butter. Mix well.", state.text)
+        assertEquals(2, state.linesLeftOut)
+    }
+
+    @Test
+    fun aPieceThatIsOnlyTheMarkIsNotSaid() {
+        capture(part("Mix well."), unread(), unread(last = true))
+        assertEquals(listOf(listOf("Mix well.", ENGLISH_NOTICE)), said)
+    }
+
+    @Test
+    fun linesLeftOutAreToldInTheLanguageOfTheVoice() {
+        capture(part("Mix well."), unread(last = true))
+        flow.choose(FRENCH)
+        flow.choose(BULGARIAN)
+        val notices = said.map { it.last() }
+        assertEquals(3, notices.toSet().size)
+        assertTrue("lignes" in notices[1])
+        assertTrue("редове" in notices[2])
+    }
+
+    @Test
+    fun aPageInWhichNothingIsReadHasNoTextAndNoVoice() {
+        capture(unread(), unread(last = true))
+        assertEquals(emptyList(), said)
+        assertEquals(ReadingState(Stage.NOTHING_FOUND, "", ENGLISH, null, null), state)
     }
 
     @Test
@@ -399,5 +436,9 @@ class ReadingFlowTest {
         assertEquals(Stage.SPEAKING, state.stage)
         speech.over(SpeechEnd.FINISHED)
         assertEquals(ReadingState(Stage.FAILED, "Take one. Then", ENGLISH, null, null), state)
+    }
+
+    private companion object {
+        const val ENGLISH_NOTICE = "Some lines could not be read. Compare the text with the photo."
     }
 }

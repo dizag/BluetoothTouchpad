@@ -24,7 +24,10 @@ class PageCleanerTest {
 
     /** The paragraphs of two lines of ordinary height with unsure boxes between them. */
     private fun around(secondTop: Float, vararg dropped: PageLine) =
-        clean(lineAt(top = 0f, "Първи"), *dropped, lineAt(secondTop, "втори")).paragraphs
+        pageAround(secondTop, *dropped).paragraphs
+
+    private fun pageAround(secondTop: Float, vararg dropped: PageLine) =
+        clean(lineAt(top = 0f, "Първи"), *dropped, lineAt(secondTop, "втори"))
 
     private fun clean(vararg lines: PageLine) = cleaner.clean(lines.toList())
 
@@ -62,17 +65,31 @@ class PageCleanerTest {
     }
 
     @Test
-    fun aDroppedLineLeavesNoGap() {
-        val page = clean(line("Пийте по"), line("шум", confidence = 0.2f), line("две."))
-        assertEquals(listOf("Пийте по две."), page.paragraphs)
+    fun aDroppedLineLeavesAMarkInItsPlace() {
+        val page = clean(line("Сложете"), line("шум", confidence = 0.2f), line("две яйца."))
+        assertEquals(PageText(listOf("Сложете [...] две яйца."), linesLeftOut = 1), page)
+    }
+
+    @Test
+    fun aDroppedFirstOrLastLineIsMarkedToo() {
+        val page = clean(unsure(0f, 20f), lineAt(top = 25f, "две яйца"), unsure(50f, 70f))
+        assertEquals(PageText(listOf("[...] две яйца [...]"), linesLeftOut = 2), page)
+        val apart = clean(unsure(0f, 20f), lineAt(top = 60f, "две яйца"), unsure(100f, 120f))
+        assertEquals(PageText(listOf("[...]", "две яйца", "[...]"), linesLeftOut = 2), apart)
+    }
+
+    @Test
+    fun aLineInWhichNothingIsReadIsMarked() {
+        val page = clean(line("Яйца 2"), line("  "), line("250 г масло"))
+        assertEquals(PageText(listOf("Яйца 2 [...] 250 г масло"), linesLeftOut = 1), page)
     }
 
     @Test
     fun aLargeGapBeforeOrAfterADroppedLineStillStartsAParagraph() {
         val before = clean(line("Първи"), line("шум", confidence = 0.2f, spaceAbove = 30f), line("втори"))
         val after = clean(line("Първи"), line("шум", confidence = 0.2f), line("втори", spaceAbove = 30f))
-        assertEquals(listOf("Първи", "втори"), before.paragraphs)
-        assertEquals(listOf("Първи", "втори"), after.paragraphs)
+        assertEquals(listOf("Първи", "[...] втори"), before.paragraphs)
+        assertEquals(listOf("Първи [...]", "втори"), after.paragraphs)
     }
 
     @Test
@@ -87,19 +104,26 @@ class PageCleanerTest {
     }
 
     @Test
+    fun aSpeckOrABlotIsNotALineLeftOut() {
+        assertEquals(0, pageAround(secondTop = 25f, unsure(5f, 10f), unsure(0f, 60f)).linesLeftOut)
+        assertEquals(0, clean(unsure(0f, 5f), lineAt(top = 10f, "две яйца")).linesLeftOut)
+    }
+
+    @Test
     fun aTallDroppedBoxDoesNotHideARealGap() {
         assertEquals(listOf("Първи", "втори"), around(secondTop = 60f, unsure(20f, 100f)))
     }
 
     @Test
-    fun twoDroppedLinesInARowSplitNothing() {
-        assertEquals(listOf("Първи втори"), around(secondTop = 75f, unsure(25f, 45f), unsure(50f, 70f)))
+    fun droppedLinesInARowHaveOneMarkAndAreCounted() {
+        val page = pageAround(secondTop = 75f, unsure(25f, 45f), unsure(50f, 70f))
+        assertEquals(PageText(listOf("Първи [...] втори"), linesLeftOut = 2), page)
     }
 
     @Test
     fun aWordWhoseOtherHalfWasDroppedIsLeftCut() {
         val page = clean(line("две таб-"), line("шум", confidence = 0.2f), line("дневно"))
-        assertEquals("две таб- дневно", page.text)
+        assertEquals("две таб- [...] дневно", page.text)
     }
 
     @Test
@@ -112,7 +136,7 @@ class PageCleanerTest {
 
     @Test
     fun aCutWordIsNotCorrected() {
-        assertEquals("па- дневно", clean(line("па-"), line("шум", confidence = 0.2f), line("дневно")).text)
+        assertEquals("па- [...] дневно", clean(line("па-"), line("шум", confidence = 0.2f), line("дневно")).text)
     }
 
     @Test
@@ -122,8 +146,8 @@ class PageCleanerTest {
     }
 
     @Test
-    fun dropsDoubtfulAndBlankLines() {
-        assertTrue(clean(line("шум", confidence = 0.49f), line("  ")).isEmpty)
+    fun aPageWithNoSureLineHasNoText() {
+        assertEquals(PageText(emptyList()), clean(line("шум", confidence = 0.49f), line("  ")))
         assertEquals("ясно", clean(line("ясно", confidence = 0.5f)).text)
     }
 

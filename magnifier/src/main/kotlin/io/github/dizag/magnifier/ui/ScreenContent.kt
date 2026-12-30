@@ -133,8 +133,14 @@ private fun pageNotice(reading: ReadingState, skipped: Notice?, canGetVoice: () 
     val rest = if (reading.stage in INCOMPLETE) noticeOf(R.string.rest_failed) else null
     val voice = voiceHint(reading.voice, reading.language, canGetVoice)
     val progress = if (reading.stage == Stage.RECOGNISING) noticeOf(R.string.reading_page) else null
-    val told = listOfNotNull(rest, voice).ifEmpty { listOfNotNull(progress) } + listOfNotNull(skipped)
+    val told = listOfNotNull(rest, voice, leftOutOf(reading)).ifEmpty { listOfNotNull(progress) } + listOfNotNull(skipped)
     return if (told.isEmpty()) null else Notice(told.flatMap { it.lines }, told.firstNotNullOfOrNull { it.offer })
+}
+
+/** Waits for the end of the page, where the voice tells of them itself. */
+private fun leftOutOf(reading: ReadingState): Notice? {
+    if (reading.linesLeftOut == 0 || reading.stage in setOf(Stage.RECOGNISING, Stage.SPEAKING)) return null
+    return Notice(listOf(Line(R.string.lines_left_out, count = reading.linesLeftOut)))
 }
 
 /** Waits while the text is read aloud: a screen reader would talk over the voice. */

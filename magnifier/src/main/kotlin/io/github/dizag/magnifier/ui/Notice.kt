@@ -6,8 +6,13 @@ import io.github.dizag.magnifier.core.text.ReadingLanguage
 /** What the screen says to the person, and at most one thing that it offers to do. */
 data class Notice(val lines: List<Line>, val offer: Offer? = null)
 
-/** A text from the resources, with the name of [language] or the [characters] in it if there are any. */
-data class Line(val text: Int, val language: ReadingLanguage? = null, val characters: String? = null)
+/** A text from the resources, with the name of [language], the [characters] or the [count] in it if there are any. */
+data class Line(
+    val text: Int,
+    val language: ReadingLanguage? = null,
+    val characters: String? = null,
+    val count: Int? = null,
+)
 
 /** What the button of a notice does; [label] is its text. */
 enum class Offer(val label: Int) {

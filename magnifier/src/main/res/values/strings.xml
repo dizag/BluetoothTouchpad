@@ -43,6 +43,8 @@
     <string name="no_photo">The photo did not work. Press Capture.</string>
     <string name="page_failed">The page could not be read. Press Capture.</string>
     <string name="rest_failed">The rest of the page could not be read. The text is not complete.</string>
+    <!-- %d is how many. The mark is the same in all languages. -->
+    <string name="lines_left_out">Lines that could not be read: %d. They are marked [...] in the text. Compare it with the photo.</string>
     <string name="no_model">The part of the app that reads text is missing. Install the app again.</string>
 
     <!-- Why there is no sound. %s is the name of a language. -->

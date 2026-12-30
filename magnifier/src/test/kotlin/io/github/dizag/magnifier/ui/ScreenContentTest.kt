@@ -41,10 +41,11 @@ class ScreenContentTest {
         voice: VoiceNote? = null,
         camera: CameraCondition = ready,
         outlet: OutletState = Open(),
-    ) = contentOf(Moment(reading(stage, text, voice), "photo", camera), outlet, canGetVoice = { true })
+        linesLeftOut: Int = 0,
+    ) = contentOf(Moment(reading(stage, text, voice, linesLeftOut), "photo", camera), outlet, canGetVoice = { true })
 
-    private fun reading(stage: Stage, text: String, voice: VoiceNote? = null) =
-        ReadingState(stage, text, ReadingLanguage.ENGLISH, null, voice)
+    private fun reading(stage: Stage, text: String, voice: VoiceNote? = null, linesLeftOut: Int = 0) =
+        ReadingState(stage, text, ReadingLanguage.ENGLISH, null, voice, linesLeftOut)
 
     private fun says(vararg texts: Int, offer: Offer? = null) = Notice(texts.map { Line(it) }, offer)
 
@@ -190,6 +191,23 @@ class ScreenContentTest {
         )
         assertEquals(Offer.GET_VOICE, content.notice?.offer)
         assertTrue(content.showsPage)
+    }
+
+    @Test
+    fun linesLeftOutAreToldWhenThePageIsRead() {
+        val leftOut = Line(R.string.lines_left_out, count = 2)
+        assertEquals(Notice(listOf(leftOut)), page(Stage.READY, linesLeftOut = 2).notice)
+        assertEquals(
+            listOf(Line(R.string.rest_failed), Line(R.string.no_voice, ReadingLanguage.ENGLISH), leftOut),
+            page(Stage.FAILED, voice = VoiceNote.MISSING, linesLeftOut = 2).notice?.lines,
+        )
+    }
+
+    /** The voice tells of them itself, and more may come while the page is recognised. */
+    @Test
+    fun linesLeftOutWaitForTheVoiceAndForTheEndOfThePage() {
+        assertNull(page(Stage.SPEAKING, linesLeftOut = 2).notice)
+        assertEquals(says(R.string.reading_page), page(Stage.RECOGNISING, linesLeftOut = 2).notice)
     }
 
     @Test

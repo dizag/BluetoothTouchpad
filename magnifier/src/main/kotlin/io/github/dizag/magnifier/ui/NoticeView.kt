@@ -48,7 +48,7 @@ class NoticeView(context: Context, attributes: AttributeSet?) : LinearLayout(con
     private fun children() = (0 until childCount).map(::getChildAt)
 
     private fun wordsOf(line: Line): String {
-        val detail = line.language?.let { context.getString(nameOf(it)) } ?: line.characters
+        val detail = line.language?.let { context.getString(nameOf(it)) } ?: line.characters ?: line.count
         return if (detail == null) context.getString(line.text) else context.getString(line.text, detail)
     }
 
