@@ -48,8 +48,14 @@ class MainActivity : PairingActivity() {
             findViewById(R.id.letters),
             findViewById(R.id.turn_note),
         )
-        panels = PanelScreen(strip, panelViews, application as PanelsHost, ::setRequestedOrientation, touch::drop)
-        strip.connectSettings(::openSettings)
+        panels = PanelScreen(
+            findViewById(R.id.panel_buttons),
+            panelViews,
+            application as PanelsHost,
+            ::setRequestedOrientation,
+            touch::drop,
+        )
+        findViewById<View>(R.id.settings_button).setOnClickListener { openSettings() }
         watching.add(host.status, ::showState)
         watching.add(dictationHost.dictationStatus) { strip.show(describe(it)) }
         val skin = findViewById<SkinSurface>(R.id.skin)
@@ -93,7 +99,9 @@ class MainActivity : PairingActivity() {
         val beside = resources.getBoolean(R.bool.strip_at_side)
         findViewById<View>(R.id.strip).padForSystemBars(atRight = !beside, atBottom = beside)
         findViewById<View>(R.id.panels).padForSystemBars(atLeft = !beside, atTop = beside, atBottom = false)
-        findViewById<View>(R.id.bar).padForSystemBars(atLeft = !beside, atTop = false)
+        findViewById<View>(R.id.bar).padForSystemBars(atLeft = !beside, atTop = false, atBottom = beside)
+        // Only an upright screen has it.
+        findViewById<View?>(R.id.bottom_row)?.padForSystemBars(atTop = false)
     }
 
     private fun showState(state: LinkState?) {

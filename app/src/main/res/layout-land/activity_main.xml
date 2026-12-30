@@ -68,7 +68,8 @@
             android:contentDescription="@string/talk_french_description"
             android:text="@string/talk_french" />
 
-        <LinearLayout
+        <io.github.dizag.trackpad.ui.panel.PanelButtons
+            android:id="@+id/panel_buttons"
             android:layout_width="@dimen/strip_side_width"
             android:layout_height="@dimen/touch_target"
             android:layout_marginTop="6dp"
@@ -104,7 +105,7 @@
                 android:layout_weight="1"
                 android:contentDescription="@string/panel_letters"
                 android:text="@string/panel_letters_label" />
-        </LinearLayout>
+        </io.github.dizag.trackpad.ui.panel.PanelButtons>
 
         <io.github.dizag.trackpad.ui.FieldView
             android:id="@+id/field"

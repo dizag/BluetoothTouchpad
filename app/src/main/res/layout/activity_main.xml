@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/screen"
     android:baselineAligned="false"
     android:orientation="vertical">
 
-    <!-- Two rows: talking and the settings, then what was typed and the panels. -->
+    <!-- Talking, and under it what was typed. -->
     <io.github.dizag.trackpad.ui.StripView
         android:id="@+id/strip"
         android:layout_width="match_parent"
@@ -56,57 +57,14 @@
                 android:layout_weight="1"
                 android:contentDescription="@string/talk_french_description"
                 android:text="@string/talk_french" />
-
-            <ImageButton
-                android:id="@+id/settings_button"
-                style="@style/StripSettings"
-                android:layout_width="@dimen/touch_target"
-                android:layout_height="@dimen/touch_target"
-                android:layout_marginStart="4dp" />
         </LinearLayout>
 
-        <LinearLayout
+        <io.github.dizag.trackpad.ui.FieldView
+            android:id="@+id/field"
+            style="@style/StripField"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:baselineAligned="false"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <io.github.dizag.trackpad.ui.FieldView
-                android:id="@+id/field"
-                style="@style/StripField"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/strip_row_height"
-                android:layout_weight="1" />
-
-            <TextView
-                android:id="@+id/arrows_button"
-                style="@style/StripButton.Panel"
-                android:layout_width="@dimen/panel_button_width"
-                android:layout_height="@dimen/strip_row_height"
-                android:layout_marginStart="6dp"
-                android:contentDescription="@string/panel_arrows"
-                android:text="@string/panel_arrows_label" />
-
-            <TextView
-                android:id="@+id/numbers_button"
-                style="@style/StripButton.Panel"
-                android:layout_width="@dimen/panel_button_width"
-                android:layout_height="@dimen/strip_row_height"
-                android:layout_marginStart="6dp"
-                android:contentDescription="@string/panel_numbers"
-                android:text="@string/panel_numbers_label" />
-
-            <TextView
-                android:id="@+id/letters_button"
-                style="@style/StripButton.Panel"
-                android:layout_width="@dimen/panel_button_width"
-                android:layout_height="@dimen/strip_row_height"
-                android:layout_marginStart="6dp"
-                android:contentDescription="@string/panel_letters"
-                android:text="@string/panel_letters_label" />
-        </LinearLayout>
+            android:layout_height="@dimen/field_height"
+            android:layout_marginTop="6dp" />
     </io.github.dizag.trackpad.ui.StripView>
 
     <include
@@ -114,4 +72,62 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />
+
+    <!-- At the lower edge: the panels and the settings. -->
+    <LinearLayout
+        android:id="@+id/bottom_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#1C1F22"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="8dp"
+        tools:ignore="InconsistentLayout">
+
+        <io.github.dizag.trackpad.ui.panel.PanelButtons
+            android:id="@+id/panel_buttons"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/arrows_button"
+                style="@style/StripButton.Panel"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/panel_button_height"
+                android:layout_weight="1"
+                android:contentDescription="@string/panel_arrows"
+                android:text="@string/panel_arrows_label" />
+
+            <TextView
+                android:id="@+id/numbers_button"
+                style="@style/StripButton.Panel"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/panel_button_height"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/panel_numbers"
+                android:text="@string/panel_numbers_label" />
+
+            <TextView
+                android:id="@+id/letters_button"
+                style="@style/StripButton.Panel"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/panel_button_height"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/panel_letters"
+                android:text="@string/panel_letters_label" />
+        </io.github.dizag.trackpad.ui.panel.PanelButtons>
+
+        <ImageButton
+            android:id="@+id/settings_button"
+            style="@style/StripSettings"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:layout_marginStart="6dp" />
+    </LinearLayout>
 </LinearLayout>

@@ -10,7 +10,7 @@ is over Bluetooth. Nothing is installed on the computer: it sees the phone as an
 - **Dictation in Bulgarian, English and French:** you hold the button for the language, speak, and the text is
   typed on the computer as if it were typed on a keyboard. Recognition happens on the phone, without the internet.
 - **Arrow panel** with “Shift” and a **numbers-only panel**, which replace the touchpad with one tap.
-- **Portrait and landscape:** the buttons are at the top, and in landscape in a column on the left.
+- **Portrait and landscape:** talking and the text are at the top, the panels and the settings at the bottom; in landscape all of it is in a column on the left.
 - **English, Bulgarian and French interface.**
 - **A look for the trackpad**: a grid, unseen until you touch it, that moves under the finger, and your voice
   while you talk, with the seconds of the recording. Both can be turned off in the settings.
@@ -32,7 +32,7 @@ settings go with it.
 
 ## Language of the app
 
-The app is in English until you choose another language: the gear at the top → “Language” → “English”, “Български”
+The app is in English until you choose another language: the gear → “Language” → “English”, “Български”
 (Bulgarian) or “Français”. The names below are from the English interface.
 
 ## How to use it, in short
@@ -42,7 +42,7 @@ The app is in English until you choose another language: the gear at the top →
    ([Gestures](#gestures)).
 3. For text: hold “БГ” (Bulgarian), “EN” or “FR”, wait for the vibration, say it and release. Until you set up
    language switching, first switch the language on the computer itself ([Dictation](#dictation)).
-4. For arrows, numbers or a whole keyboard: the “←→”, “123” and “ABC” buttons next to the text field
+4. For arrows, numbers or a whole keyboard: the “←→”, “123” and “ABC” buttons at the bottom
    ([Arrows, numbers and letters](#arrows-numbers-and-letters)).
 5. Settings open from the gear ([Settings](#settings)).
 
@@ -134,7 +134,7 @@ dictation, do not swipe on the field: other text will be deleted.
 
 ## Arrows, numbers and letters
 
-Next to the text field, the “←→” button shows the arrows, “123” shows the numbers and “ABC” shows a keyboard. Pressing the
+At the bottom of the screen, the “←→” button shows the arrows, “123” shows the numbers and “ABC” shows a keyboard. Pressing the
 lit button again brings back the touchpad; you can go from one panel straight to another. The talk buttons work with all of them.
 
 - **Arrows:** the four arrows, “Shift” and a button for moving by words (“⌥” for Mac, “Ctrl” for the others;

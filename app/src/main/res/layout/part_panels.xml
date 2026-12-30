@@ -90,7 +90,7 @@
         android:paddingStart="8dp"
         android:paddingEnd="8dp">
 
-        <!-- Hidden as a whole. The bar stays, to keep the panel above the system bars. -->
+        <!-- Hidden as a whole. The bar stays: where nothing is under it, it keeps the panel above the system bars. -->
         <LinearLayout
             android:id="@+id/bar_content"
             android:layout_width="match_parent"

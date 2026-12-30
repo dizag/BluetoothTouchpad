@@ -2,10 +2,8 @@ package io.github.dizag.trackpad.ui
 
 import android.content.Context
 import android.util.AttributeSet
-import android.view.View
 import android.widget.LinearLayout
 import io.github.dizag.trackpad.R
-import io.github.dizag.trackpad.core.panel.PanelId
 import io.github.dizag.trackpad.core.typing.SpokenLanguage
 
 /** What holding a talk button says. */
@@ -22,9 +20,8 @@ interface TalkActions {
 interface StripListener : TalkActions, FieldActions
 
 /**
- * The strip: a talk button for each spoken language, the field, the buttons of the panels and the
- * button of the settings. How they are arranged is up to the layout. It gives events and shows a
- * text and which panel button is lit.
+ * The strip: a talk button for each spoken language and the field. How they are arranged is up to
+ * the layout. It gives events and shows a text.
  */
 class StripView(context: Context, attrs: AttributeSet?) : LinearLayout(context, attrs) {
     /** [beingReplaced] is for the talk buttons, see [TalkButton.connect]. */
@@ -38,18 +35,6 @@ class StripView(context: Context, attrs: AttributeSet?) : LinearLayout(context, 
             )
         }
         findViewById<FieldView>(R.id.field).connect(listener)
-    }
-
-    fun connectSettings(onSettings: () -> Unit) =
-        findViewById<View>(R.id.settings_button).setOnClickListener { onSettings() }
-
-    fun connectPanels(onPanel: (PanelId) -> Unit) = PANEL_BUTTONS.forEach { (id, panel) ->
-        findViewById<View>(id).setOnClickListener { onPanel(panel) }
-    }
-
-    /** Lights the button of [shown]; the trackpad has none. */
-    fun lightPanel(shown: PanelId) = PANEL_BUTTONS.forEach { (id, panel) ->
-        findViewById<View>(id).isActivated = panel == shown
     }
 
     fun show(text: String) {
@@ -69,10 +54,5 @@ class StripView(context: Context, attrs: AttributeSet?) : LinearLayout(context, 
             R.id.talk_french to SpokenLanguage.FRENCH,
         )
 
-        val PANEL_BUTTONS = listOf(
-            R.id.arrows_button to PanelId.ARROWS,
-            R.id.numbers_button to PanelId.NUMBERS,
-            R.id.letters_button to PanelId.LETTERS,
-        )
     }
 }

@@ -2,12 +2,11 @@ package io.github.dizag.trackpad.ui.panel
 
 import io.github.dizag.trackpad.core.panel.PanelId
 import io.github.dizag.trackpad.core.panel.PanelSwitch
-import io.github.dizag.trackpad.ui.StripView
 import io.github.dizag.trackpad.ui.Watching
 
 /** The panels of one screen: which is shown, and what reaches them from outside. */
 class PanelScreen(
-    private val strip: StripView,
+    private val buttons: PanelButtons,
     private val views: PanelViews,
     private val host: PanelsHost,
     /** Asks the system for one of the orientations of an activity. */
@@ -27,7 +26,7 @@ class PanelScreen(
         val letters = LettersPanel(views.letters, views.letters.context::getString, host.lettersActions)
         watching.add(host.litLettersModifiers, letters::showLit)
         watching.add(host.computerLabels.hostOs, letters::showOs)
-        strip.connectPanels(switch::tap)
+        buttons.connect(switch::tap)
         // Heard also while another screen of the application is in front of this one.
         host.panelInUse.observe(showInUse)
     }
@@ -50,7 +49,7 @@ class PanelScreen(
 
     private fun show(panel: PanelId) {
         views.show(panel)
-        strip.lightPanel(panel)
+        buttons.light(panel)
         turn(panel.orientation())
         host.panelInUse.use(panel)
     }
