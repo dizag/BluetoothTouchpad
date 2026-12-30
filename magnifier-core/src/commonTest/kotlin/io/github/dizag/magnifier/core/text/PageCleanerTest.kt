@@ -11,18 +11,13 @@ class PageCleanerTest {
     private fun lineAt(top: Float, text: String, confidence: Float = 0.95f) =
         PageLine(text, confidence, left = 0f, top = top, right = 400f, bottom = top + 20f)
 
-    private fun line(text: String, confidence: Float = 0.95f) =
-        lineAt(nextTop, text, confidence).also { nextTop += 25f }
-
-    /** Leaves a blank space before the lines made after it. */
-    private fun gap(): PageLine? = null.also { nextTop += 30f }
-
-    private fun lineAfterGap(text: String): PageLine {
-        gap()
-        return line(text)
+    /** The next line down the page, [spaceAbove] further than lines of one paragraph are. */
+    private fun line(text: String, confidence: Float = 0.95f, spaceAbove: Float = 0f): PageLine {
+        nextTop += spaceAbove
+        return lineAt(nextTop, text, confidence).also { nextTop += 25f }
     }
 
-    private fun clean(vararg lines: PageLine?) = cleaner.clean(lines.filterNotNull())
+    private fun clean(vararg lines: PageLine) = cleaner.clean(lines.toList())
 
     @Test
     fun joinsAWordSplitAtTheEndOfALine() {
@@ -39,9 +34,43 @@ class PageCleanerTest {
 
     @Test
     fun aLargeGapStartsAParagraph() {
-        val page = clean(line("Първи."), gap(), line("Втори."))
+        val page = clean(line("Първи."), line("Втори.", spaceAbove = 30f))
         assertEquals(listOf("Първи.", "Втори."), page.paragraphs)
         assertEquals("Първи.\nВтори.", page.text)
+    }
+
+    @Test
+    fun aParagraphStartsOnlyOverFourFifthsOfALine() {
+        fun paragraphs(secondTop: Float) =
+            clean(lineAt(top = 0f, "едно"), lineAt(secondTop, "две")).paragraphs.size
+
+        assertEquals(1, paragraphs(secondTop = 35.9f))
+        assertEquals(2, paragraphs(secondTop = 36.1f))
+    }
+
+    @Test
+    fun aDroppedLineLeavesNoGap() {
+        val page = clean(line("Пийте по"), line("шум", confidence = 0.2f), line("две."))
+        assertEquals(listOf("Пийте по две."), page.paragraphs)
+    }
+
+    @Test
+    fun aLargeGapBeforeOrAfterADroppedLineStillStartsAParagraph() {
+        val before = clean(line("Първи"), line("шум", confidence = 0.2f, spaceAbove = 30f), line("втори"))
+        val after = clean(line("Първи"), line("шум", confidence = 0.2f), line("втори", spaceAbove = 30f))
+        assertEquals(listOf("Първи", "втори"), before.paragraphs)
+        assertEquals(listOf("Първи", "втори"), after.paragraphs)
+    }
+
+    @Test
+    fun aWordWhoseOtherHalfWasDroppedIsLeftCut() {
+        val page = clean(line("две таб-"), line("шум", confidence = 0.2f), line("дневно"))
+        assertEquals("две таб- дневно", page.text)
+    }
+
+    @Test
+    fun aCutWordIsNotCorrected() {
+        assertEquals("па- дневно", clean(line("па-"), line("шум", confidence = 0.2f), line("дневно")).text)
     }
 
     @Test
@@ -74,11 +103,15 @@ class PageCleanerTest {
             line("тайте па цяло."),
             line("шум", confidence = 0.2f),
             line("Дозата е 2.5 mg и 0,5 mg."),
-            lineAfterGap("Съхранение"),
-            lineAfterGap("Пазете па сухо мяс-"),
+            line("Съхранение", spaceAbove = 30f),
+            line("Пазете па сухо мяс-", spaceAbove = 30f),
             line("то. Далеч от де-"),
+            line("шум", confidence = 0.2f),
             line("ца. Годен до: вж."),
+            line("шум", confidence = 0.2f),
             line("опаковката"),
+            line("шум", confidence = 0.2f),
+            line("Производител", spaceAbove = 30f),
         )
         val all = cleaner.clean(lines).text
         val spoken = SpokenPart()

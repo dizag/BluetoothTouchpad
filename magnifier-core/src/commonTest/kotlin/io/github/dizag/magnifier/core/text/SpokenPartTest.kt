@@ -34,6 +34,43 @@ class SpokenPartTest {
     }
 
     @Test
+    fun aClosingGuillemetAfterASpaceStaysWithItsSentence() {
+        for (space in listOf(" ", "\u00A0", "\u202F")) {
+            val whole = "«${space}Stop$space!$space» dit-il."
+            assertEquals("«${space}Stop$space!$space»", SpokenPart().next(whole, last = false))
+        }
+    }
+
+    @Test
+    fun theEndWaitsForAGuillemetThatHasNothingAfterIt() {
+        for (space in listOf(" ", "\u00A0", "\u202F")) {
+            val part = SpokenPart()
+            assertEquals("", part.next("« Stop$space!", last = false))
+            assertEquals("", part.next("« Stop$space!$space»", last = false))
+            assertEquals("« Stop$space!$space»", part.next("« Stop$space!$space» dit-il", last = false))
+            assertEquals("dit-il", part.next("« Stop$space!$space» dit-il", last = true))
+        }
+    }
+
+    @Test
+    fun aFullStopBeforeADigitDoesNotEndASentence() {
+        assertEquals("", part.next("Дневно макс. 4 г", last = false))
+        assertEquals("", part.next("Дневно (макс.) 4 г", last = false))
+    }
+
+    @Test
+    fun otherMarksEndASentenceBeforeADigit() {
+        for (mark in listOf("!", "?", "…")) {
+            assertEquals("Колко$mark", SpokenPart().next("Колко$mark 4 г", last = false))
+        }
+    }
+
+    @Test
+    fun aParagraphEndsBeforeADigitToo() {
+        assertEquals("Вж. т.", part.next("Вж. т.\n4 г", last = false))
+    }
+
+    @Test
     fun aFinishedParagraphNeedsNoMark() {
         assertEquals("", part.next("Заглавие", last = false))
         assertEquals("Заглавие", part.next("Заглавие\nТекст", last = false))

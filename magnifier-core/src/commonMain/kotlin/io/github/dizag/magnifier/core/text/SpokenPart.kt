@@ -14,10 +14,18 @@ class SpokenPart {
     }
 
     private companion object {
-        /**
-         * A mark with its closing marks, then space, then more text; or the end of a paragraph that another one
-         * follows. A mark inside a number has no space after it.
-         */
-        val SENTENCE_END = Regex("""[.!?…][)\]"'»“”’]*(?=\s+\S)|(?=\n\s*\S)""")
+        /** French sets "»" off with a space, which may be a no-break or a narrow one. */
+        const val SPACED_GUILLEMET = "[ \u00A0\u202F]»"
+
+        const val CLOSING = "(?:[)\\]\"'»“”’]|$SPACED_GUILLEMET)*"
+
+        /** A full stop before a digit is taken for an abbreviation, as in "макс. 4 г". */
+        const val MARK = "(?:[!?…]|\\.(?!$CLOSING\\s+\\d))"
+
+        /** More text, which is not the "»" of the sentence that is ending. */
+        const val MORE_TEXT = "(?=\\s+(?![\\s\u00A0\u202F»])\\S)"
+
+        /** A mark with its closing marks and more text; or the end of a paragraph that another one follows. */
+        val SENTENCE_END = Regex("$MARK$CLOSING$MORE_TEXT|(?=\\n\\s*\\S)")
     }
 }

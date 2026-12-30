@@ -6,40 +6,55 @@ package io.github.dizag.magnifier.core.text
  * rest is recognised.
  */
 class PageCleaner(private val fixer: WordFixer) {
-    fun clean(lines: List<PageLine>): PageText {
-        val sure = lines.filter { it.confidence >= MIN_CONFIDENCE && it.text.isNotBlank() }
-        return PageText(paragraphs(sure).map { fixWords(joined(it)) })
-    }
+    fun clean(lines: List<PageLine>): PageText = PageText(paragraphs(lines).map { fixWords(it) })
 
-    /** A new column starts above the line before it, so it is no gap. */
-    private fun paragraphs(lines: List<PageLine>): List<List<String>> {
-        val paragraphs = mutableListOf<MutableList<String>>()
+    /**
+     * An unsure line gives no text but still fills its place on the page, so gaps are measured from it too.
+     * A new column starts above the line before it, so it is no gap.
+     */
+    private fun paragraphs(lines: List<PageLine>): List<String> {
+        val paragraphs = mutableListOf<String>()
         var previous: PageLine? = null
+        var gapSeen = false
+        var lineDropped = false
         for (line in lines) {
-            val above = previous
-            if (above == null || line.top - above.bottom > PARAGRAPH_GAP * (above.bottom - above.top)) {
-                paragraphs.add(mutableListOf())
-            }
-            paragraphs.last().add(line.text.trim())
+            if (previous != null && isGap(previous, line)) gapSeen = true
             previous = line
+            val text = line.text.trim()
+            if (line.confidence < MIN_CONFIDENCE || text.isEmpty()) {
+                lineDropped = true
+                continue
+            }
+            if (gapSeen || paragraphs.isEmpty()) {
+                paragraphs.add(text)
+            } else {
+                paragraphs[paragraphs.lastIndex] = joined(paragraphs.last(), text, lineDropped)
+            }
+            gapSeen = false
+            lineDropped = false
         }
         return paragraphs
     }
 
-    private fun joined(lines: List<String>): String =
-        lines.reduce { text, next ->
-            if (splitsAWord(text, next)) text.dropLast(1) + next else "$text $next"
-        }
+    private fun isGap(above: PageLine, below: PageLine): Boolean =
+        below.top - above.bottom > PARAGRAPH_GAP * (above.bottom - above.top)
+
+    /** After a dropped line the other half of a split word is missing, so nothing is glued to the first. */
+    private fun joined(text: String, next: String, lineDropped: Boolean): String =
+        if (!lineDropped && splitsAWord(text, next)) text.dropLast(1) + next else "$text $next"
 
     private fun splitsAWord(text: String, next: String): Boolean =
         text.endsWith('-') && text.getOrNull(text.length - 2)?.isLetter() == true && next.first().isLowerCase()
 
-    /** A word reaches from the first to the last letter or digit between two spaces; the marks around it stay. */
+    /**
+     * A word reaches from the first to the last letter or digit between two spaces; the marks around it stay.
+     * One that still ends in a hyphen is only a part of a word and is not corrected.
+     */
     private fun fixWords(text: String): String =
         CHUNK.replace(text) { match ->
             val chunk = match.value
             val word = chunk.trim { !it.isLetterOrDigit() }
-            if (word.isEmpty()) chunk else chunk.replaceFirst(word, fixer.fix(word))
+            if (word.isEmpty() || chunk.endsWith('-')) chunk else chunk.replaceFirst(word, fixer.fix(word))
         }
 
     private companion object {
