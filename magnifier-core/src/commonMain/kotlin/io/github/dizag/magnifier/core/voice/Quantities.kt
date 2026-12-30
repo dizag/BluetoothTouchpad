@@ -10,7 +10,7 @@ internal const val HERE = """(?![\s\S])"""
 internal const val UP_TO_HERE = "$SAME_LINE$HERE"
 
 /** A line that begins with a capital letter is about something else: "Порции: 4", "Мин. време". */
-internal const val NEW_ENTRY = "[А-ЯA-Z]"
+internal const val NEW_ENTRY = """[\p{Lu}]"""
 
 /** What is between a number and its unit. The photo may have a new line there. */
 internal const val BEFORE_UNIT = """(?:$SAME_LINE|\s*(?!$NEW_ENTRY))"""
