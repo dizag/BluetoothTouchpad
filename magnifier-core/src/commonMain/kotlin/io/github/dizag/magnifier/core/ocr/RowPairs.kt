@@ -20,7 +20,8 @@ internal class RowPairs(val left: List<LinePlace>, val right: List<LinePlace>) {
 
     /**
      * Whether, for all that is known of the slant, a line could as well belong to another row than its own. Only the
-     * likely slants are asked, so a page seen from very near may be paired wrongly without a doubt.
+     * likely slants are asked, so a page may be paired wrongly without a doubt when its rows fan out strongly: seen from
+     * very near, or from 30 cm when it is turned in two directions at once.
      */
     val isDoubtful: Boolean = fewer.indices.any { row ->
         partners[row].isNotEmpty() && fewer.indices.any { other ->

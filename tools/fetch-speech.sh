@@ -3,6 +3,7 @@
 # and the files of the two models: one for Bulgarian, one shared by English and French.
 # Usage: tools/fetch-speech.sh <Bulgarian model folder> <shared model folder>
 set -euo pipefail
+source "$(dirname "$0")/model-files.sh"
 
 AAR=sherpa-onnx-static-link-onnxruntime-2.0.4.aar
 URL=https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/$AAR
@@ -19,16 +20,6 @@ SHARED=(
     joiner.int8.onnx:769f5e03d0e76bf4c3a9caf2e31e4d815bd476ede8ffc73e07d145998c2004ac
     tokens.txt:29effa220ddd8fcae96d2d6c78c2e24de4cd9dfaa4ceb86d54dc3d22259c1f93
 )
-
-fail() {
-    echo "fetch-speech: $*" >&2
-    exit 1
-}
-
-# matches_checksum <file> <SHA-256>
-matches_checksum() {
-    [[ "$(shasum -a 256 "$1" | cut -d ' ' -f 1)" == "$2" ]]
-}
 
 # check_model <folder> <name:SHA-256>...
 check_model() {
@@ -51,20 +42,6 @@ copy_model() {
     done
 }
 
-fetch_library() {
-    local target=$1/$AAR
-    if [[ -f $target ]] && matches_checksum "$target" "$SHA256"; then
-        echo "$AAR is already there."
-        return
-    fi
-    mkdir -p "$1"
-    part=$(mktemp "$target.XXXXXX")
-    trap 'rm -f "$part"' EXIT
-    curl --fail --location --output "$part" "$URL"
-    matches_checksum "$part" "$SHA256" || fail "wrong SHA-256 of the downloaded $AAR; nothing was installed"
-    mv "$part" "$target"
-}
-
 [[ $# == 2 ]] || fail "usage: tools/fetch-speech.sh <Bulgarian model folder> <shared model folder>"
 bulgarian=$(cd "$1" 2>/dev/null && pwd) || fail "no such folder: $1"
 shared=$(cd "$2" 2>/dev/null && pwd) || fail "no such folder: $2"
@@ -72,7 +49,7 @@ app=$(cd "$(dirname "$0")/../app" && pwd)
 
 check_model "$bulgarian" "${BULGARIAN[@]}"
 check_model "$shared" "${SHARED[@]}"
-fetch_library "$app/libs"
+fetch_file "$app/libs/$AAR" "$URL" "$SHA256"
 copy_model "$bulgarian" "$app/src/main/assets/speech" "${BULGARIAN[@]}"
 copy_model "$shared" "$app/src/main/assets/speech-latin" "${SHARED[@]}"
 echo "Speech files are in place."

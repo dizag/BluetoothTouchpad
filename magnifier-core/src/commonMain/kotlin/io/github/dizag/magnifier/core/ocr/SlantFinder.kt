@@ -125,7 +125,10 @@ internal class SlantFinder private constructor(private val lines: List<LineBox>)
         /** No line of print differs more from the others. */
         private val MOST_APART = radians(10.0)
 
-        /** Nobody holds a page more tilted without seeing it. */
+        /**
+         * The most that is tried when no mark shows a slant. Rows can slant more: a page turned sideways and leaning
+         * forward at once does it even when the phone is held straight.
+         */
         private val MOST_TILTED = radians(5.0)
 
         private const val STEPS_IN_HEIGHT = 6

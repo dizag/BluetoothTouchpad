@@ -1,5 +1,7 @@
 # NOTICE: third parties
 
+## The trackpad
+
 The Android app contains the following third-party components. None of them is in git: `tools/fetch-speech.sh` puts them in place before the build.
 
 | Component | Author | Licence | Source |
@@ -13,11 +15,30 @@ The Bulgarian model is taken from the copy in `glas-bg`, where its files are ren
 
 The model for English and French belongs to NVIDIA and [NVIDIA's terms](https://developer.nvidia.com/legal/terms) apply to it, not a free licence. If a rights holder objects, write in Issues and the model will be removed.
 
+## The magnifier
+
+The magnifier is an app of its own and contains other third-party components. The models are not in git: `tools/fetch-magnifier.sh` puts them in place before the build. Gradle downloads the library.
+
+| Component | Author | Licence | Source |
+|---|---|---|---|
+| PP-OCRv5_mobile_det (`detection.onnx`), finds the lines of print | PaddlePaddle (PaddleOCR) | Apache-2.0 | https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx |
+| eslav_PP-OCRv5_mobile_rec (`eslav.onnx`, `eslav.txt`), reads Cyrillic letters | PaddlePaddle (PaddleOCR) | Apache-2.0 | https://huggingface.co/PaddlePaddle/eslav_PP-OCRv5_mobile_rec_onnx |
+| latin_PP-OCRv5_mobile_rec (`latin.onnx`, `latin.txt`), reads Latin letters | PaddlePaddle (PaddleOCR) | Apache-2.0 | https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx |
+| ONNX Runtime 1.28.0 (Android library) | Microsoft | MIT | https://github.com/microsoft/onnxruntime |
+
+The networks are renamed and not changed. The two `.txt` files are the lists of characters taken from the `inference.yml` beside each network.
+
 ## Not verified
 
-The information about authors and licences comes from the `NOTICE.md` of `glas-bg`, which describes the browser version of sherpa-onnx. Still to be verified:
+For the trackpad, the information about authors and licences comes from the `NOTICE.md` of `glas-bg`, which describes the browser version of sherpa-onnx. Still to be verified:
 
 - the version of ONNX Runtime in the Android library;
 - the other libraries embedded in sherpa-onnx, and their licences;
 - that the full licence texts and copyright notices are shipped with the app;
 - the Kotlin libraries and the libraries of `:core`, which also go into the APK.
+
+For the magnifier, still to be verified:
+
+- the licence of the three models, which is written here as that of PaddleOCR;
+- the other libraries embedded in ONNX Runtime, and their licences;
+- that the full licence texts and copyright notices are shipped with the app.

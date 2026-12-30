@@ -2,6 +2,10 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+// Not in git: tools/fetch-magnifier.sh puts them in place.
+val modelFiles = listOf("detection.onnx", "eslav.onnx", "eslav.txt", "latin.onnx", "latin.txt")
+    .map { "src/main/assets/ocr/$it" }
+
 android {
     namespace = "io.github.dizag.magnifier"
     compileSdk {
@@ -39,6 +43,7 @@ kotlin {
 
 dependencies {
     implementation(project(":magnifier-core"))
+    implementation(libs.onnxruntime.android)
 
     testImplementation(libs.kotlin.test.junit)
 
@@ -46,3 +51,15 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.junit)
 }
+
+val checkModelFiles = tasks.register("checkModelFiles") {
+    val files = modelFiles.map { layout.projectDirectory.file(it).asFile }
+    doLast {
+        val missing = files.filterNot { it.isFile }
+        if (missing.isNotEmpty()) {
+            throw GradleException("Missing model files:\n${missing.joinToString("\n")}\nRun tools/fetch-magnifier.sh.")
+        }
+    }
+}
+
+tasks.named("preBuild") { dependsOn(checkModelFiles) }
