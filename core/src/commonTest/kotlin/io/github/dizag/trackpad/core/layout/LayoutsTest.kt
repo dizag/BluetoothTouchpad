@@ -189,9 +189,9 @@ class LayoutsTest {
         }
     }
 
-    /** macOS and Windows put these in different places. */
+    /** It has no key for "$" and "*"; macOS and Windows put the brackets in different places. */
     @Test
-    fun bdsHasNoKeyForWhatTheSystemsPlaceDifferently() {
+    fun bdsSkipsDollarStarAndBrackets() {
         val encoded = encode(BDS, "$*()")
         assertEquals("$*()", encoded.skipped)
         assertEquals(emptyList(), encoded.strokes)

@@ -14,6 +14,15 @@ class PlainTextTest {
     }
 
     @Test
+    fun theFifthsAndSixthsAreWrittenWithDigits() {
+        assertPlain("1/5 2/5 3/5 4/5 1/6 5/6", "⅕ ⅖ ⅗ ⅘ ⅙ ⅚")
+        assertPlain("1 1/5 кг", "1⅕ кг")
+    }
+
+    @Test
+    fun theFractionSlashIsASlash() = assertPlain("1/2 ч.л.", "1\u20442 ч.л.")
+
+    @Test
     fun aFractionStandsApartFromTheNumberBeforeIt() {
         assertPlain("1 1/2 кг", "1½ кг")
         assertPlain("1 1/2 кг", "1 ½ кг")
@@ -39,6 +48,11 @@ class PlainTextTest {
 
     @Test
     fun noBreakAndThinSpacesAreSpaces() = assertPlain("5 g de sel", "5\u00A0g\u2009de\u202Fsel")
+
+    @Test
+    fun tabsAndSpacesOfOtherWidthsAreSpaces() {
+        for (space in listOf('\t') + ('\u2000'..'\u200A')) assertPlain("2 3", "2${space}3")
+    }
 
     @Test
     fun aBulletAtALineStartIsAHyphen() {
