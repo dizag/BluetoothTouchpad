@@ -27,6 +27,13 @@ class TextPiecesTest {
         pieces("200 г Nutella и мляко"),
     )
 
+    /** The plain times sign is a Latin letter, so it is typed in the other language. */
+    @Test
+    fun thePlainTimesSignIsInAPieceOfTheOtherLanguage() = assertEquals(
+        listOf(TextPiece("2 x 250 ", OTHER), TextPiece("г", BULGARIAN)),
+        pieces("2 × 250 г".withPlainMarks()),
+    )
+
     @Test
     fun whatIsNoLetterGoesWithTheLettersBeforeIt() = assertEquals(
         listOf(TextPiece("мляко: 1,5 %\n", BULGARIAN), TextPiece("crème, 20 %.", OTHER)),

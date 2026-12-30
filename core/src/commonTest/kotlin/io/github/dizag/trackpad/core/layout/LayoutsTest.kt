@@ -25,6 +25,14 @@ class LayoutsTest {
         assertEquals(usages.map { KeyStroke(it) }, encoded.strokes)
     }
 
+    private fun shift(usage: Int) = KeyStroke(usage, Mods.SHIFT)
+
+    private fun assertStrokes(id: LayoutId, vararg marks: Pair<Char, KeyStroke>) {
+        for ((mark, stroke) in marks) {
+            assertEquals(listOf(stroke), encode(id, mark.toString()).strokes, "$id $mark")
+        }
+    }
+
     @Test
     fun everyLayoutCarriesItsId() {
         for (id in LayoutId.entries) assertEquals(id, Layouts.get(id).id)
@@ -145,6 +153,53 @@ class LayoutsTest {
                 encode(id, ".,?!:").strokes,
             )
         }
+    }
+
+    @Test
+    fun theBdsMarksOfAmountsAndPrices() {
+        assertStrokes(
+            BDS,
+            '-' to KeyStroke(Keys.MINUS),
+            '=' to shift(Keys.D6),
+            '+' to shift(Keys.D3),
+            '%' to shift(Keys.D5),
+            '"' to shift(Keys.D4),
+            '/' to shift(Keys.D8),
+            '№' to shift(Keys.D0),
+        )
+    }
+
+    @Test
+    fun thePhoneticMarksOfAmountsAndPrices() {
+        for (id in listOf(PHONETIC_TRADITIONAL, PHONETIC_NEW)) {
+            assertStrokes(
+                id,
+                '-' to KeyStroke(Keys.MINUS),
+                '=' to KeyStroke(Keys.EQUAL),
+                '+' to shift(Keys.EQUAL),
+                '%' to shift(Keys.D5),
+                '"' to shift(Keys.APOSTROPHE),
+                '/' to KeyStroke(Keys.SLASH),
+                '№' to shift(Keys.D3),
+                '$' to shift(Keys.D4),
+                '*' to shift(Keys.D8),
+                '(' to shift(Keys.D9),
+                ')' to shift(Keys.D0),
+            )
+        }
+    }
+
+    /** macOS and Windows put these in different places. */
+    @Test
+    fun bdsHasNoKeyForWhatTheSystemsPlaceDifferently() {
+        val encoded = encode(BDS, "$*()")
+        assertEquals("$*()", encoded.skipped)
+        assertEquals(emptyList(), encoded.strokes)
+    }
+
+    @Test
+    fun theAmountsOfARecipeAreTypedWhole() {
+        for (id in LayoutId.entries) assertEquals("", encode(id, "1/2 - 10-12 %").skipped)
     }
 
     @Test
