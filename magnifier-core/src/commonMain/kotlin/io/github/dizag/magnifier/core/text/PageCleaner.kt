@@ -16,8 +16,10 @@ class PageCleaner(private val fixer: WordFixer) {
         for (line in lines) {
             val text = line.text.trim()
             if (line.confidence < MIN_CONFIDENCE || text.isEmpty()) {
-                below?.passDropped(line)
-                lineDropped = true
+                if (below != null && !below.isNoise(line)) {
+                    below.reach(line)
+                    lineDropped = true
+                }
                 continue
             }
             below?.reach(line)

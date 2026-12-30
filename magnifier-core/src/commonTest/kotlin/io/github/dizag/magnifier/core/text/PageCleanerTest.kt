@@ -98,6 +98,14 @@ class PageCleanerTest {
     }
 
     @Test
+    fun aSpeckBetweenTheHalvesOfAWordDoesNotKeepThemApart() {
+        for (speck in listOf(unsure(5f, 10f), unsure(20f, 100f))) {
+            val page = clean(lineAt(top = 0f, "две таб-"), speck, lineAt(top = 25f, "летки"))
+            assertEquals("две таблетки", page.text)
+        }
+    }
+
+    @Test
     fun aCutWordIsNotCorrected() {
         assertEquals("па- дневно", clean(line("па-"), line("шум", confidence = 0.2f), line("дневно")).text)
     }
@@ -128,6 +136,7 @@ class PageCleanerTest {
     fun whatWasGivenOutStaysWhenMoreLinesArrive() {
         val lines = listOf(
             line("Приемайте по една таб-"),
+            unsure(top = 5f, bottom = 10f),
             line("летка. Не дьвчете, а гьл-"),
             line("тайте па цяло."),
             line("шум", confidence = 0.2f),
@@ -143,6 +152,7 @@ class PageCleanerTest {
             line("Производител", spaceAbove = 30f),
         )
         val all = cleaner.clean(lines).text
+        assertTrue("една таблетка." in all)
         val spoken = SpokenPart()
         val given = mutableListOf<String>()
 
