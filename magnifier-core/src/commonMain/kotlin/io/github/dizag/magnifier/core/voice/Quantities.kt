@@ -3,13 +3,22 @@ package io.github.dizag.magnifier.core.voice
 /** A line that ends in a number does not go on in the next: that is another amount. */
 internal const val SAME_LINE = """[ \u00A0]*"""
 
-/** The end of what is before a number, on the line of the number: `$` would also take the end of the line before. */
-internal const val UP_TO_HERE = """$SAME_LINE(?![\s\S])"""
+/** The end of what is before a number. `$` would also take the end of the line before. */
+internal const val HERE = """(?![\s\S])"""
+
+/** The end of what is before a number, on the line of the number. */
+internal const val UP_TO_HERE = "$SAME_LINE$HERE"
+
+/**
+ * What is between a number and its unit. The photo may have a new line there, but one that begins with a capital letter
+ * is about something else: "Порции: 4", "Мин. време".
+ */
+internal const val BEFORE_UNIT = """(?:$SAME_LINE|\s*(?![А-ЯA-Z]))"""
 
 /** "1-1/2" is one and a half too. After a large number, as in "тип 500 ½ кг", the fraction is another amount. */
 private val andFraction = """(?:$SAME_LINE(?:и$SAME_LINE)?|[-–])$fractionPattern"""
 private const val SMALL_NUMBER = """\d{1,2}"""
-private val partPattern = """$SMALL_NUMBER$andFraction|$fractionPattern|(?:$NUMBER)(?:[.,]\d+)?"""
+internal val partPattern = """$SMALL_NUMBER$andFraction|$fractionPattern|(?:$NUMBER)(?:[.,]\d+)?"""
 
 /** One number or two with a dash between them, in a pattern. They are its first two groups. */
 internal val quantityPattern = """(?<![\w+])($partPattern)(?:$SAME_LINE[-–—]\s*($partPattern))?"""
@@ -66,6 +75,9 @@ internal class Quantity(from: String, to: String) {
     val isRange = first != null && first.value < last.value &&
         !(first.isWhole && last.isWhole && last.value > first.value * WIDEST_RANGE)
     val hasTwoNumbers = first != null
+
+    /** The numbers with nothing of what is after the point. */
+    val wholes: List<Long> = parts.map { it.value.toLong() }
     val isSimple = first == null && last.fraction == null
     val isOne = last.isWhole && number == 1L
 
@@ -92,7 +104,7 @@ internal class Quantity(from: String, to: String) {
 /** What the [quantityPattern] found. */
 internal val Found.quantity: Quantity get() = Quantity(this[1], this[2])
 
-private val insideNumber = pattern("""\d[.,/:\-–—]$""")
+private val insideNumber = pattern("""\d[.,/:\-–—]$HERE""")
 
 /** Whether the number goes on before this place, as in a date, a time or a phone. */
 internal val Found.isInsideNumber: Boolean get() = insideNumber.containsMatchIn(before)

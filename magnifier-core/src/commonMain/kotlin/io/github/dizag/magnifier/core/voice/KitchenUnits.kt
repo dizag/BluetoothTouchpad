@@ -4,7 +4,7 @@ package io.github.dizag.magnifier.core.voice
  * A unit of the recipes.
  *
  * @param spellings a dot inside may have spaces around it, the last dot may be left out. Large letters are read too,
- * but not in a unit of one letter
+ * but not in a unit of one letter. A noun in full has only small or only large letters: "1 ч. Лъжица" is an hour
  * @property isReadAlone whether it is a unit with no number before it as well
  * @property mayBeginLine whether a line may begin with it, so that a number before the line is not its own
  * @property isOther whether in this place it is not the unit but something else written in the same way
@@ -19,31 +19,35 @@ internal class KitchenUnit(
     /** The unit after a number, in a pattern. */
     val afterNumber: String get() = spellings.joinToString("|") { spelling ->
         val hasOneLetter = spelling.count { it.isLetter() } == 1
-        letters(spelling) { if (hasOneLetter) "$it" else inBothCases(it) } +
-            if (spelling.endsWith(".")) END else NO_WORD
+        val noun = spelling.substringAfterLast(".").takeIf { it != spelling && it.length > 1 }.orEmpty()
+        letters(spelling.removeSuffix(".").removeSuffix(noun)) { if (hasOneLetter) "$it" else inBothCases(it) } +
+            (if (noun.isEmpty()) "" else "(?:$noun|${noun.uppercase()})") +
+            if (spelling.endsWith(".")) END else END_OF_NAME
     }
 
     /** The unit by itself, in a pattern. One with a single dot needs it, and no name may follow: "вр. Ботев". */
-    val alone: String get() = spellings.joinToString("|", "(?:", """)(?!\s*[А-ЯA-Z])""") { spelling ->
+    val alone: String get() = spellings.joinToString("|", "(?:", """)(?!$SAME_LINE[А-ЯA-Z])""") { spelling ->
         val first = spelling.first()
-        inBothCases(first) + letters(spelling.drop(1)) { "$it" } + when {
-            !spelling.endsWith(".") -> NO_WORD
+        inBothCases(first) + letters(spelling.removeSuffix(".").drop(1)) { "$it" } + when {
+            !spelling.endsWith(".") -> END_OF_NAME
             spelling.count { it == '.' } > 1 -> END
             else -> DOT
         }
     }
 }
 
-private const val DOT = """\s?\.(?!\.)"""
-private const val NO_WORD = """(?!\w|-\w)"""
-private const val END = "(?:$DOT|$NO_WORD)"
+private const val DOT = """$SAME_LINE\.(?!\.)"""
+
+/** The end of a unit that has no dot. */
+internal const val END_OF_NAME = """(?!\w|-[а-яА-Яa-zA-Z])"""
+private const val END = "(?:$DOT|$END_OF_NAME)"
 
 private fun inBothCases(letter: Char) = "[${letter.lowercase()}${letter.uppercase()}]"
 
 private fun letters(spelling: String, letter: (Char) -> String): String =
-    spelling.removeSuffix(".").map {
+    spelling.map {
         when (it) {
-            '.' -> """\s?\.\s?"""
+            '.' -> """$SAME_LINE\.$SAME_LINE"""
             '°' -> """°[ \u00A0]?"""
             else -> letter(it)
         }

@@ -7,18 +7,24 @@ package io.github.dizag.magnifier.core.voice
 
 private val year = 1000L..2099L
 private const val FIRST_SURE_YEAR = 1900
-private const val WEIGHT_STEP = 50
+private const val WEIGHT_STEP = 50L
+private const val LARGE_WEIGHT_STEP = 100L
 private const val OLDEST_AGE = 99
 
 private fun after(vararg words: String) = pattern("""(?:^|[\s(])(?:${words.joinToString("|")})\s+$""", anyCase = true)
 
-private val during = after("през")
-private val inYear = after("през", "в", "във", "след", "преди")
+private val during = after("през", "след", "преди")
+private val inYear = after("в", "във")
 private val atAge = after("на", "над", "под", "за", "след", "преди")
 private val atHour = after("в", "във", "към")
 private val atTime = after("в", "във", "през", "след")
-private val inPlace = pattern("""^\s+(?:от|в|във)(?!\w)""")
-private val month = after(*months.toTypedArray())
+private val inCity = pattern("""^[ \u00A0]+(?:в|във)[ \u00A0]+[А-Я]""")
+private val fromYear = after("от")
+private val month = pattern("""(?:^|[\s(])(?:${months.joinToString("|")})[ \u00A0]$UP_TO_HERE""", anyCase = true)
+private val yearInLine = pattern(
+    """(?<!\w)(?:роден|основа|създад|постро|открит|издад|издан|реколт|годин)""",
+    anyCase = true,
+)
 private const val WHO_OR_WHAT = """(?:^|[\s(])(?:дете|деца|беб|момч|момич|мъж|жена|жени|човек|хора|възраст|срок|""" +
     """гаранц|стаж)\w*"""
 private val lasting = pattern("""$WHO_OR_WHAT[ \u00A0]$UP_TO_HERE""", anyCase = true)
@@ -28,10 +34,10 @@ private val lastingUpTo = pattern(
 )
 private val laterOrEarlier = pattern("""^\s+по-(?:късно|рано)""")
 private val wordNext = pattern("""^\s*[а-я]""")
-private val spoonNext = pattern("""^\s*(?:лъж|чаш)""")
+private val spoonNext = pattern("""^$SAME_LINE(?:лъж|чаш)""")
 private val hourAndMinutes = pattern("""\d{1,2}[.,]\d{2}""")
 
-private val nextWord = pattern("""^\s*([а-я]+)""")
+private val nextWord = pattern("""^$SAME_LINE([а-я]+)""")
 private val asked = pattern("""(?:ете|йте)\s+$""", anyCase = true)
 
 /** Words that often come after a year or an age. Any other may be a product. */
@@ -41,8 +47,16 @@ private val notProducts = smallWords + setOf(
     "си", "след", "стаж", "стана", "тръгва", "умря", "ходи", "че", "ще", "яде",
 )
 
-private fun isBeforeProduct(found: Found): Boolean =
-    nextWord.find(found.after)?.let { it.groupValues[1] !in notProducts } ?: false
+private fun Found.nextWord(): String? = nextWord.find(after)?.groupValues?.get(1)
+
+private fun isBeforeProduct(found: Found): Boolean = found.nextWord().let { it != null && it !in notProducts }
+
+/** Whether something in the line of the number is said of years and not of weights. */
+private fun isYearInLine(found: Found): Boolean {
+    val line = found.before.substringAfterLast('\n') + found.whole + found.after.substringBefore('\n')
+    return yearInLine.containsMatchIn(line) || fromYear.containsMatchIn(found.before) ||
+        inCity.containsMatchIn(found.after) || found.nextWord() in notProducts - smallWords
+}
 
 /** "2024 г." and "дете на 4 г." are years. "4 г. сол" is grams, and so is "2000 г. домати". */
 internal fun isYears(found: Found): Boolean {
@@ -56,16 +70,19 @@ internal fun isYears(found: Found): Boolean {
     }
 }
 
-/** Weights are round. A number that is not, or a late one, is a year unless a product or an order says otherwise. */
+/** Weights are round and often have no dot. Another number, or a late one, is a year unless a product follows. */
 private fun isYear(found: Found): Boolean {
-    val number = found.quantity.number
-    val isRound = number % WEIGHT_STEP == 0L
-    val isLate = number >= FIRST_SURE_YEAR
+    val numbers = found.quantity.wholes
+    val isRound = numbers.all { it % WEIGHT_STEP == 0L }
+    val isLate = numbers.last() >= FIRST_SURE_YEAR
+    val isIn = inYear.containsMatchIn(found.before)
     return when {
-        inYear.containsMatchIn(found.before) -> true
-        isBeforeProduct(found) -> isLate && !isRound && found[3].endsWith(".")
+        !found[3].endsWith(".") -> isIn && !isRound && !isBeforeProduct(found)
+        isIn -> isLate || !isRound || !isBeforeProduct(found)
+        isBeforeProduct(found) -> isLate && !isRound
         isRound && asked.containsMatchIn(found.before) -> false
-        else -> isLate || !isRound || inPlace.containsMatchIn(found.after)
+        numbers.all { it % LARGE_WEIGHT_STEP == 0L } -> isYearInLine(found)
+        else -> isLate || !isRound || isYearInLine(found)
     }
 }
 
@@ -80,7 +97,7 @@ internal fun isNotHours(found: Found): Boolean = isClockTime(found) || spoonNext
 internal fun isAgain(found: Found): Boolean = atTime.containsMatchIn(found.before)
 
 private const val ADDRESS = "стр|страница|бл|вх|ет|ап|ул|бул"
-private val address = pattern("""(?:№|(?<!\w)(?:$ADDRESS)(?!\w))[^,;:\n]*$""", anyCase = true)
+private val address = pattern("""(?:№|(?<!\w)(?:$ADDRESS)(?!\w))[^,;:\n]*$HERE""", anyCase = true)
 private val monthNext = pattern("""^\s+(?:${months.joinToString("|")})(?!\w)""")
 private val placeBefore = pattern(
     """(?:№|(?<!\w)(?:(?:$ADDRESS|т)\.?|стъпка|етап|част|глава|точка|номер|вариант|рецепта|стая|етаж|вход|""" +
@@ -90,7 +107,7 @@ private val placeBefore = pattern(
 private val classNext = pattern("""^\s*клас(?!\w)""")
 private const val LAST_CLASS = 12
 private val afterDash = pattern("""\s[-–—]\s*$""")
-private val onlyDigits = pattern("""(?:\d+[-–])?\d\s?[/\u2044]\s?\d""")
+private val onlyDigits = pattern("""(?:\d+[-–])?\d$SAME_LINE[/\u2044]$SAME_LINE\d""")
 
 /** "1/2" may be a page, a door or two days: with no unit it is a fraction only before a word or after a dash. */
 internal fun isNotFraction(found: Found): Boolean = onlyDigits.matches(found.whole) &&

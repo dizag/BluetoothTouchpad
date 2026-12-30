@@ -15,7 +15,7 @@ internal class Fraction(
     val alone: String = beforeNoun,
 ) {
     /** Its sign or its numbers with a line between them, in a pattern. */
-    val written = """$sign|(?<!\d)$over\s?[/\u2044]\s?$under"""
+    val written = """$sign|(?<!\d)$over$SAME_LINE[/\u2044]$SAME_LINE$under"""
 
     val value: Double get() = over.toDouble() / under
 }

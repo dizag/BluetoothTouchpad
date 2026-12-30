@@ -10,17 +10,20 @@ object KitchenAmounts {
     fun inWords(text: String): String = rules.fold(text) { read, rule -> rule.apply(read) }
 }
 
-private val pointInNumber = pattern("""(?<![\d.,])([1-9]\d{0,2})\.(\d{3})(?![\d.,])""")
+private const val POINT_IN_NUMBER = """(?<![\d.,])([1-9]\d{0,2})\.(\d{3})(?![\d.,])"""
+
+/** The unit after the last number is that of all of them: "от 1.200 до 1.500 кг". */
+private val anotherNumber = """(?:$SAME_LINE[-–—]\s*|\s+(?:до|или|и)\s+)(?:$partPattern)"""
 
 /** Nobody cooks with "1.250 кг" of thousands. The other rules take the point for one between the thousands. */
 private val decimalPoints = PatternRule(
-    quantityPattern + """(?=\s*(?:(?:кг|kg|л|l)(?!\w|-\w)|(?:килограма?|литра|литър)(?!\w)))""",
+    POINT_IN_NUMBER + """(?=(?:$anotherNumber)*$BEFORE_UNIT(?:кг|kg|л|l|килограма?|литра|литър)$END_OF_NAME)""",
     anyCase = true,
-) { found -> found.whole.replace(pointInNumber, "$1,$2") }
+) { found -> "${found[1]},${found[2]}" }
 
 /** A unit that may begin a line does not belong to the number at the end of the line before. */
 private fun numbered(unit: KitchenUnit) = QuantityRule(
-    """${if (unit.mayBeginLine) SAME_LINE else "\\s*"}(${unit.afterNumber})""",
+    """${if (unit.mayBeginLine) SAME_LINE else BEFORE_UNIT}(${unit.afterNumber})""",
 ) { found, quantity ->
     if (unit.isOther(found)) null else quantity.of(unit.name) + found.endOf(found[3])
 }
@@ -29,7 +32,7 @@ private fun numbered(unit: KitchenUnit) = QuantityRule(
 private val otherUnits = unitNames - setOf("г.", "ч.")
 
 /** The other rules know these units, but not their ranges and fractions. */
-private val knownUnits = QuantityRule("""\s*(${anyOf(otherUnits.keys)})$AFTER_UNIT""") { found, quantity ->
+private val knownUnits = QuantityRule("""$BEFORE_UNIT(${anyOf(otherUnits.keys)})$AFTER_UNIT""") { found, quantity ->
     if (quantity.isSimple) null else quantity.of(otherUnits.getValue(found[3])) + found.endOf(found[3])
 }
 
