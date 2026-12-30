@@ -40,6 +40,8 @@ An application of its own: "Magnifier", "Лупа", "Loupe".
    read again. When the picture is sharp and still, it is captured by itself; the button does it at once.
 2. **Reading.** The frozen photo above, the text in large letters below. The voice starts by itself, and the rest of a long
    page appears while it speaks. Read again becomes Stop while it speaks.
+   Two fingers enlarge the photo inside its own place up to 8 times, one finger moves it, and a double tap enlarges it
+   3 times or shows it whole again.
 3. **After.** A language choice (Auto, BG, EN, FR) and `New photo`.
 
 Landscape puts the photo at the left and the text at the right. All strings are in English, Bulgarian and French.

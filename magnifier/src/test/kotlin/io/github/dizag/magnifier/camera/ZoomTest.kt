@@ -14,6 +14,9 @@ class ZoomTest {
     }
 
     @Test
+    fun opensWhereItIsTold() = assertEquals(1f, Zoom(1f, 8f, opening = 1f).ratio)
+
+    @Test
     fun growsWithTheFingersFromWhereItIs() {
         val zoom = Zoom(1f, 10f)
         assertEquals(3f, zoom.by(1.5f))

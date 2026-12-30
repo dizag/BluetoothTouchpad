@@ -3,21 +3,12 @@ package io.github.dizag.magnifier.ui
 import android.content.Context
 import android.view.GestureDetector
 import android.view.MotionEvent
-import android.view.ScaleGestureDetector
 import android.view.View
 import io.github.dizag.magnifier.camera.CameraControl
 
 /** Fingers on the picture of the camera: two zoom, a tap focuses. */
 class AimingTouch(context: Context, private val camera: CameraControl) : View.OnTouchListener {
-    private val pinch = ScaleGestureDetector(
-        context,
-        object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
-            override fun onScale(detector: ScaleGestureDetector): Boolean {
-                camera.zoomBy(detector.scaleFactor)
-                return true
-            }
-        },
-    ).apply { isQuickScaleEnabled = false }
+    private val pinch = pinch(context, camera::zoomBy)
 
     private val tap = GestureDetector(
         context,

@@ -34,12 +34,11 @@
             android:baselineAligned="false"
             android:visibility="invisible">
 
-            <ImageView
+            <io.github.dizag.magnifier.ui.PhotoView
                 android:id="@+id/photo"
                 style="@style/Half"
                 android:layout_weight="2"
-                android:contentDescription="@string/page_photo"
-                android:scaleType="fitCenter" />
+                android:contentDescription="@string/page_photo" />
 
             <LinearLayout
                 style="@style/Half"

@@ -4,15 +4,21 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Matrix
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
+import android.view.InputDevice
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
@@ -69,8 +75,8 @@ class MagnifierScreenTest {
         val root: View = LayoutInflater.from(context).inflate(R.layout.activity_magnifier, null)
         val view = MagnifierView(root, NoWishes)
 
-        fun show(content: ScreenContent) {
-            view.show(content, null)
+        fun show(content: ScreenContent, photo: Bitmap? = null) {
+            view.show(content, photo)
             root.measure(exactly(width), exactly(height))
             root.layout(0, 0, width, height)
         }
@@ -162,6 +168,103 @@ class MagnifierScreenTest {
             val newPhoto = drawn.find<View>(R.id.new_photo).place()
             assertFalse("$torch: $newPhoto is over $capture", Rect.intersects(capture, newPhoto))
         }
+    }
+
+    private fun emptyPhoto() = Bitmap.createBitmap(300, 400, Bitmap.Config.ARGB_8888)
+
+    private fun ImageView.scale() = FloatArray(9).also(imageMatrix::getValues)[Matrix.MSCALE_X]
+
+    /** Fingers on the whole screen, at parts of the width and in the middle of the height of [view]. */
+    private class Fingers(private val root: View, private val view: View) {
+        private val corner = Rect().also { (root as ViewGroup).offsetDescendantRectToMyCoords(view, it) }
+        private var now = SystemClock.uptimeMillis()
+
+        fun spread() {
+            val start = now
+            touch(start, MotionEvent.ACTION_DOWN, 0.45f)
+            touch(start, SECOND_DOWN, 0.45f, 0.55f)
+            for (step in 1..8) touch(start, MotionEvent.ACTION_MOVE, 0.45f - step * 0.05f, 0.55f + step * 0.05f)
+            touch(start, SECOND_UP, 0.05f, 0.95f)
+            touch(start, MotionEvent.ACTION_UP, 0.05f)
+        }
+
+        fun tapTwice() = repeat(2) {
+            val start = now
+            touch(start, MotionEvent.ACTION_DOWN, 0.5f)
+            touch(start, MotionEvent.ACTION_UP, 0.5f)
+            now += 60
+        }
+
+        private fun touch(start: Long, action: Int, vararg across: Float) {
+            val fingers = Array(across.size) { index -> MotionEvent.PointerProperties().apply { id = index } }
+            val places = Array(across.size) { index ->
+                MotionEvent.PointerCoords().apply {
+                    x = corner.left + view.width * across[index]
+                    y = corner.top + view.height / 2f
+                    pressure = 1f
+                }
+            }
+            val event = MotionEvent.obtain(
+                start, now, action, across.size, fingers, places, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0,
+            )
+            root.dispatchTouchEvent(event)
+            event.recycle()
+            now += 20
+        }
+
+        private companion object {
+            const val SECOND = 1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT
+            const val SECOND_DOWN = MotionEvent.ACTION_POINTER_DOWN or SECOND
+            const val SECOND_UP = MotionEvent.ACTION_POINTER_UP or SECOND
+        }
+    }
+
+    @Test
+    fun aPinchEnlargesThePhotoAndLeavesTheTextWhereItIs() = onMain {
+        val drawn = drawn()
+        drawn.show(page, emptyPhoto())
+        val photo = drawn.find<ImageView>(R.id.photo)
+        val scroll = drawn.find<ScrollView>(R.id.reading)
+        scroll.scrollTo(0, 500)
+        val whole = photo.scale()
+        val places = photo.place() to scroll.place()
+
+        Fingers(drawn.root, photo).spread()
+
+        assertTrue("$whole became ${photo.scale()}", photo.scale() > whole * 1.2f)
+        assertEquals(places, photo.place() to scroll.place())
+        assertEquals(500, scroll.scrollY)
+    }
+
+    @Test
+    fun aDoubleTapEnlargesThePhotoAndASecondOneShowsItWhole() = onMain {
+        val drawn = drawn()
+        drawn.show(page, emptyPhoto())
+        val photo = drawn.find<ImageView>(R.id.photo)
+        val whole = Matrix(photo.imageMatrix)
+        val scale = photo.scale()
+        val fingers = Fingers(drawn.root, photo)
+
+        fingers.tapTwice()
+        assertEquals(scale * 3, photo.scale(), scale * 0.01f)
+        fingers.tapTwice()
+        assertEquals(whole, photo.imageMatrix)
+    }
+
+    @Test
+    fun onlyANewPhotoIsShownWholeAgain() = onMain {
+        val drawn = drawn()
+        val same = emptyPhoto()
+        drawn.show(page, same)
+        val photo = drawn.find<ImageView>(R.id.photo)
+        val whole = Matrix(photo.imageMatrix)
+        Fingers(drawn.root, photo).tapTwice()
+        val enlarged = Matrix(photo.imageMatrix)
+
+        drawn.show(page.copy(text = "$recipe\nServe warm."), same)
+        assertEquals(enlarged, photo.imageMatrix)
+        drawn.show(page, emptyPhoto())
+        assertEquals(whole, photo.imageMatrix)
     }
 
     private fun View.place() = Rect(left, top, right, bottom)

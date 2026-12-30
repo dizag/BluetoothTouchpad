@@ -3,7 +3,6 @@ package io.github.dizag.magnifier.ui
 import android.graphics.Bitmap
 import android.view.View
 import android.widget.Button
-import android.widget.ImageView
 import io.github.dizag.magnifier.R
 import io.github.dizag.magnifier.core.text.ReadingLanguage
 
@@ -26,7 +25,7 @@ class MagnifierView(private val root: View, private val wishes: ScreenWishes) {
     private val cameraNotice: NoticeView = root.findViewById(R.id.camera_notice)
     private val page: View = root.findViewById(R.id.page)
     private val pageNotice: NoticeView = root.findViewById(R.id.page_notice)
-    private val photo: ImageView = root.findViewById(R.id.photo)
+    private val photo: PhotoView = root.findViewById(R.id.photo)
     private val torch: Button = root.findViewById(R.id.torch)
     private val capture: Button = root.findViewById(R.id.capture)
     private val newPhoto: Button = root.findViewById(R.id.new_photo)
@@ -44,7 +43,7 @@ class MagnifierView(private val root: View, private val wishes: ScreenWishes) {
     fun show(content: ScreenContent, picture: Bitmap?) {
         root.keepScreenOn = content.staysAwake
         showPlaces(content.showsPage)
-        photo.setImageBitmap(picture)
+        photo.show(picture)
         reading.show(content.text)
         cameraNotice.show(content.notice.takeUnless { content.showsPage }, wishes::accept)
         pageNotice.show(content.notice.takeIf { content.showsPage }, wishes::accept)

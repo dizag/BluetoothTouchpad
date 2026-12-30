@@ -1,8 +1,8 @@
 package io.github.dizag.magnifier.camera
 
-/** How much the picture is enlarged, within what the camera can do. */
-class Zoom(private val least: Float, private val most: Float) {
-    var ratio = OPENING.coerceIn(least, most)
+/** How much a picture is enlarged, within its limits. */
+class Zoom(private val least: Float, private val most: Float, opening: Float = CAMERA_OPENING) {
+    var ratio = opening.coerceIn(least, most)
         private set
 
     /** The new ratio after the fingers have spread by [factor]. */
@@ -13,6 +13,6 @@ class Zoom(private val least: Float, private val most: Float) {
 
     private companion object {
         /** Small print is read more easily, and the phone need not come so near that it shades the page. */
-        const val OPENING = 2f
+        const val CAMERA_OPENING = 2f
     }
 }
