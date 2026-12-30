@@ -15,5 +15,5 @@ class VoiceModel(
     text: OrtSession,
     decoder: OrtSession,
     data: VoiceData,
-    rewrite: (String) -> String = { it },
+    rewrite: (String) -> String,
 ) : SentenceVoice by BulgarianSentences(OnnxStress(stress), OnnxSound(text, decoder), data, rewrite)

@@ -28,6 +28,11 @@ android {
         ndk { abiFilters += "arm64-v8a" }
     }
 
+    // What must be the same on the computer and on a phone is tested on both.
+    sourceSets {
+        listOf("test", "androidTest").forEach { getByName(it).kotlin.directories += "src/sharedTest/kotlin" }
+    }
+
     // The models are read straight from the APK.
     androidResources { noCompress += "onnx" }
     // The native libraries come ready; there is no NDK here to strip them with.

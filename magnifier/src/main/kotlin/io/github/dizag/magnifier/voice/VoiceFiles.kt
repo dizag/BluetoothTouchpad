@@ -8,7 +8,7 @@ import io.github.dizag.magnifier.onnx.OnnxFile
 import io.github.dizag.magnifier.onnx.closedOnFailure
 
 /** The Bulgarian voice that tools/fetch-magnifier.sh puts in the assets. [rewrite] is as in [VoiceModel]. */
-class VoiceFiles(private val assets: AssetManager, private val rewrite: (String) -> String = { it }) {
+class VoiceFiles(private val assets: AssetManager, private val rewrite: (String) -> String) {
     /**
      * What is opened stays open as long as the process. The dictionaries come first: if they cannot be read, no network
      * is left open.
