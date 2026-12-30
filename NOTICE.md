@@ -1,5 +1,7 @@
 # NOTICE: third parties
 
+The trackpad and LoudLens, the magnifier, are one Android app, and its APK carries what both parts below list.
+
 ## The trackpad
 
 For the trackpad and the dictation, the Android app contains the following third-party components. None of them is in git: `tools/fetch-speech.sh` puts them in place before the build.
@@ -33,7 +35,7 @@ The magnifier is a part of the same Android app and brings other third-party com
 | Jakarta Inject 2.0.1 and javax.inject 1, brought by CameraX | their authors | Apache-2.0 | https://github.com/jakartaee/inject, https://github.com/javax-inject/javax-inject |
 | JSpecify 1.0.0, brought by CameraX | The JSpecify Authors | Apache-2.0 | https://github.com/jspecify/jspecify |
 | Kotlin standard library, kotlinx-coroutines 1.9.0, atomicfu 0.28.0, JetBrains annotations | JetBrains | Apache-2.0 | https://github.com/JetBrains/kotlin, https://github.com/Kotlin |
-| bgmtts2, the Bulgarian voice: the networks (`stress.onnx`, `text.onnx`, `decoder.onnx`) and dictionaries (`stress-pieces.txt`, `symbols.txt`, `acronyms.tsv`, `number-stress.tsv`, `latin-words.tsv`); the rules and tables that turn a text into sounds and finish the wave (rewritten in Kotlin in `core/voice`); the test data in `jvmTest/resources/voice` | © 2026 Mony Dochev | MIT | https://huggingface.co/monydochev/bgmtts2, through https://github.com/dizag/ChromeAddonTalkBG |
+| bgmtts2, the Bulgarian voice: the networks (`stress.onnx`, `text.onnx`, `decoder.onnx`) and dictionaries (`stress-pieces.txt`, `symbols.txt`, `acronyms.tsv`, `number-stress.tsv`, `latin-words.tsv`); the rules and tables that turn a text into sounds and finish the wave (rewritten in Kotlin in `magnifier-core`, package `core.voice`); the test data in `magnifier-core/src/jvmTest/resources/voice` | © 2026 Mony Dochev | MIT | https://huggingface.co/monydochev/bgmtts2, through https://github.com/dizag/ChromeAddonTalkBG |
 
 The networks are renamed and not changed. `eslav.txt` and `latin.txt` are the lists of characters taken from the `inference.yml` beside each network. `symbols.txt` and the `.tsv` files have the content of the dictionaries of bgmtts2 in another format.
 

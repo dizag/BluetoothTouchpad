@@ -3,9 +3,13 @@
 Status: the first form was approved by the owner on 2026-12-30. After the trial on the phone the owner decided, on the
 same day: two recognition models, and **a separate application for now**. This is the design after those decisions.
 
+Since then the magnifier has become LoudLens, a part of the trackpad application: see
+[the joined application](2026-12-30-joined-app-design.md). What is said here about a separate application, and about
+sending text later, is history.
+
 ## Intent
 
-Small print (leaflets, packages, letters) should be read by the phone, not by tired eyes. The owner points
+Cooking recipes, with their amounts and kitchen units, should be read by the phone, not by tired eyes. The owner points
 the phone at a text; the app finds it, shows it large and reads it aloud without being asked.
 
 ## Goals
@@ -22,13 +26,13 @@ are kept free of anything that would make joining hard, and nothing is prepared 
 
 ## Non-goals
 
-Handwriting, translation, saving photos or texts, explaining medicines or doses, barcodes, choosing among many
+Handwriting, translation, saving photos or texts, explaining what is read, barcodes, choosing among many
 voices, Cyrillic languages other than Bulgarian.
 
 ## What would make it a failure
 
-- It reads a dose wrongly and sounds certain. So the photo always stays next to the text, digits are never
-  "corrected", and the screen says that a dose must be checked against the package.
+- It reads an amount or a unit wrongly and sounds certain. So the photo always stays next to the text, and digits are
+  never "corrected".
 - The trackpad changes in any way because of the magnifier.
 - The app gains the internet permission.
 
@@ -120,7 +124,7 @@ end of the page. What has been spoken is never changed by later lines.
 **Cleaning.** Lines are joined into paragraphs and words split by a hyphen are joined. In Cyrillic words, "ь" not before "о" and "ы"
 become "ъ". A word is corrected from a word list only if it is unknown, exactly one listed word is one typical
 confusion away, and it is written in small letters only. Words with digits, capitals or Latin letters are never changed: those are
-doses and names of medicines.
+amounts and names. The application has no word list now, so only letters that no word can have are put right.
 
 **Language.** Bulgarian if most letters are Cyrillic, otherwise French or English by common words and accents. English when unsure.
 It is decided from the first part that has letters. The choice on the screen wins until the next photo. The whole text is read by one voice.

@@ -15,6 +15,8 @@ is over Bluetooth. Nothing is installed on the computer: it sees the phone as an
 - **A look for the trackpad**: a grid, unseen until you touch it, that moves under the finger, and your voice
   while you talk, with the seconds of the recording. Both can be turned off in the settings.
 - **Separate settings for each computer:** Mac, Windows or Linux, layout, language switching.
+- **LoudLens**: take a photo of a cooking recipe, hear it read aloud and send its text to the computer
+  ([LoudLens](#loudlens)). **It is not in the published version 0.4 yet.**
 
 You need a phone with Android 10 or newer and a 64-bit ARM processor (arm64). The phone manufacturer may
 have turned off the Bluetooth role the app needs. In that case the app says so on the screen.
@@ -25,6 +27,9 @@ have turned off the Bluetooth role the app needs. In that case the app says so o
    `.apk` file from the newest one.
 2. Open the downloaded file. If Android asks, allow the browser to install apps.
 3. Press “Install” and open “Touchpad”. The file is over 200 MB, because speech recognition is inside.
+
+Version 0.4 has no [LoudLens](#loudlens). For now it is only in an app [built from the source](#building-from-source).
+Such an app is larger: the release APK is about 333 MB (unsigned), the debug APK about 336 MB.
 
 A newer version is installed over the old one in the same way, and the settings are kept. If Android refuses because of
 a different signature, the installed version was built on another computer: it has to be removed first, and the
@@ -45,6 +50,7 @@ The app is in English until you choose another language: the gear → “Languag
 4. For arrows, numbers or a whole keyboard: the “←→”, “123” and “ABC” buttons at the bottom
    ([Arrows, numbers and letters](#arrows-numbers-and-letters)).
 5. Settings open from the gear ([Settings](#settings)).
+6. To hear a recipe: the “LoudLens” button ([LoudLens](#loudlens), not in version 0.4).
 
 ## Where the project stands
 
@@ -53,6 +59,9 @@ Bulgarian work. The other gestures and the panels have not yet been checked one 
 
 **Not yet tried:** Moto G100, phones with Android 10 or 11, computers with Windows and Linux. The trackpad
 backgrounds and the voice from “Look” have not been tried on any phone.
+
+LoudLens was tried on the Pixel as a separate app, with made test pages. Inside this app it has not been tried on a
+phone yet, and sending the text has not been tried with a computer.
 
 Details: [checks on the phone](docs/device-check.md) and [acceptance sheet](docs/acceptance.md).
 
@@ -207,13 +216,65 @@ keyboard” setting. The same switch is also in “Test text”. In the new phon
 | “Computers” | list, “New computer”; for each: “Connect”, “System”, languages, “Bulgarian layout”, “European keyboard” and “Smooth scrolling” (Mac only), language switching, the word button, “Keys for the gestures”, “Forget the computer” |
 | “Test text” | layout check on the connected computer |
 
+## LoudLens
+
+**Not in the published version 0.4 yet.**
+
+LoudLens reads a printed page aloud, above all a cooking recipe. The “LoudLens” button is beside the “←→”, “123” and
+“ABC” buttons. It opens the camera on the whole screen; “Back” returns to the touchpad, and the connection to the
+computer stays. No computer is needed to read. The first time LoudLens is opened, Android asks for the camera.
+Some messages in it call it “the magnifier”.
+
+### Take a photo and hear it
+
+1. Point the phone at the text and hold still. The photo is taken by itself when the picture is sharp and still;
+   “Capture” takes it at once. Two fingers zoom the camera, a tap focuses. The torch comes on in the dark, and “Torch”
+   turns it on or off.
+2. The photo stays on the screen with the recognised text beside or below it. Reading starts by itself, and the rest of
+   a long page appears while it is read. “Stop” silences it, “Read again” starts from the beginning.
+3. “Auto”, “BG”, “EN” and “FR” choose the voice for this page. “New photo” goes back to the camera.
+
+To enlarge the photo, move two fingers apart on it (up to 8 times). One finger moves it. A double tap enlarges it
+3 times, or shows it whole again.
+
+Recognition can be wrong. Compare amounts and units with the photo.
+
+### Which voice reads
+
+| Language of the page | Voice |
+|---|---|
+| Bulgarian | a voice that is inside the app |
+| English, French | a voice of the phone's speech engine, which is another app; the text is handed to it. Only an installed voice marked as working offline is used |
+
+One voice reads the whole page. If the phone has no such English or French voice, the text is shown and a message says
+so, with the button “Get the voice” if the phone has a screen for that.
+
+### Send the text to the computer
+
+Connect the computer, wait until the whole page is read into text, put the cursor of the computer where the text is to
+go, and press “Send”. It types the whole text that is shown, with its line breaks. With no computer connected the
+button is disabled and says so.
+
+- While it types, the button is “Stop”. Stopping takes up to about three seconds (by calculation, not measured).
+- The computer's language is handled as for [dictation](#dictation): with “By hand” you switch it yourself.
+- Fractions and typographic marks are typed as plain ones (“½” as “1/2”). Any other character that has no key is
+  skipped, and the skipped ones are shown when the typing ends.
+- Closing LoudLens or leaving the app stops the typing. Turning the phone does not, and neither does “New photo”: then
+  “Stop” is shown again with the next page.
+
+### What happens to photos and texts
+
+The app keeps them in memory only. It does not write them to files or logs, and it has no internet permission. The text
+leaves the app in two cases: “Send” types it on your computer, and English or French text goes to the phone's speech
+engine. On Android 10 to 12 the phone itself may keep a picture of the screen for the list of recent apps.
+
 ## Building from source
 
 You need JDK 21 and the Android SDK (platform 37.2, build tools 37.0.0). The path to the SDK is set with the variable
 `ANDROID_HOME` or with `sdk.dir` in `local.properties`.
 
-**The app does not build without these steps; `:core:jvmTest` does.** The recognition library and the two models are not in
-git:
+**The app does not build without the two scripts below; the tests of `shared`, `core` and `magnifier-core` run without
+them.** The speech library and the two speech models are not in git:
 
 ```sh
 tools/fetch-speech.sh <folder with the Bulgarian model> <folder with the shared model for English and French>
@@ -223,7 +284,9 @@ The script downloads the library from GitHub and **copies** the models from the 
 themselves; where they come from is written in [NOTICE.md](NOTICE.md). The four files needed for each are listed in
 [the script](tools/fetch-speech.sh).
 
-The magnifier has models of its own, and the app does not build without them either:
+LoudLens has models of its own, which are not in git either. The second script downloads the networks that read print
+from Hugging Face and copies the Bulgarian voice from a clone of another repository. That clone needs Git LFS, or its
+`scripts/prepare-assets.sh`:
 
 ```sh
 tools/fetch-magnifier.sh <folder "extension" of a clone of https://github.com/dizag/ChromeAddonTalkBG>
@@ -243,8 +306,8 @@ tools/fetch-magnifier.sh <folder "extension" of a clone of https://github.com/di
 | `shared` | what both sides need, without Android: a queue of a thread, a value that is observed, something loaded once |
 | `core` | the logic without Android: gestures, movement, commands per system, layouts, typing, the course of a dictation, panels, profiles and settings |
 | `app` | everything for Android: Bluetooth, microphone, recognition model, screens, saving the settings |
-| `magnifier-core` | the logic of the magnifier without Android: the text of a page, reading it, the Bulgarian voice |
-| `magnifier` | the screen that reads a printed page aloud: camera, recognition of print, voices. It knows nothing of the trackpad |
+| `magnifier-core` | the logic of LoudLens without Android: finding and recognising lines, the text of a page, reading it, the Bulgarian voice |
+| `magnifier` | the LoudLens screen: camera, the networks that read print, voices. It knows nothing of the trackpad |
 
 How the parts fit together, on one page: [architecture](docs/architecture.md).
 The decisions and the reasons for them: [design](docs/superpowers/specs/2026-12-29-bluetooth-trackpad-design.md).

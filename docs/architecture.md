@@ -1,7 +1,8 @@
 # Architecture
 
 One page on how the code is put together, why, and what is not good enough yet. The full reasoning is in the
-[design](superpowers/specs/2026-12-29-bluetooth-trackpad-design.md).
+[design](superpowers/specs/2026-12-29-bluetooth-trackpad-design.md). LoudLens, the magnifier that reads a printed page
+aloud, has [its own section](#loudlens) below.
 
 ## The shape
 
@@ -49,7 +50,8 @@ shortcut → `Output` → Bluetooth.
 **A dictation.** Talk button → `DictationFlow` → `Recorder` → `SpeechRecognizer` → `Delivery` → `TextComposer` →
 `Typist` → `Output` → Bluetooth.
 
-Both end in one queue, `Output`, which alone decides the order and the pace.
+Both end in one queue, `Output`, which alone decides the order and the pace. The text of a page from LoudLens goes the
+same way, through `Typist`.
 
 ## The skin, a side branch
 
@@ -103,9 +105,47 @@ panels do not refer to it.
 that link sleep for up to 0.75 s, and the computer repeats whichever key was down. No public call changes this on a
 living link, so the app drops an inherited link once and makes a new one.
 
+## LoudLens
+
+```mermaid
+flowchart LR
+    app --> core
+    app --> magnifier
+    app --> shared
+    magnifier --> mcore[magnifier-core]
+    magnifier --> shared
+    mcore --> shared
+```
+
+An arrow means “depends on”. `magnifier-core` holds the logic without Android or Java classes: finding and reading the
+lines of a page, cleaning its text, the flow from a photo to a voice, and the Bulgarian text-to-sound rules. It compiles
+for iOS too. `magnifier` holds the adapters (camera, ONNX networks, sound, the phone's voices) and one screen,
+`MagnifierActivity`. Neither knows of Bluetooth, keys or layouts, and `core` knows nothing of the camera. `shared` holds
+what both sides need: `TaskQueue`, `Observed`, `LoadedOnce`, `Attempt` and, for the JVM, `ThreadQueue`.
+
+The two sides meet at two ports, and `App` implements the one and provides the other:
+
+- `MagnifierHost` (in `magnifier`): what the magnifier needs from the application around it, which is its long-lived
+  parts, the outlet and the chosen language.
+- `TextOutlet` (in `magnifier-core`): where the text of a page can be sent. It takes `send` and `stop` and tells an
+  `OutletState`. `PageOutlet` in `app` implements it over `PageTyping` in `core`.
+
+**A page sent.** Send button → `PageSending` → `TextOutlet` → `PageTyping` → `PieceRun` → `Typist` → `Output` →
+Bluetooth.
+
+- `PageTyping` writes fractions and typographic marks in plain ones and cuts the text into pieces. A piece is of one
+  alphabet, so that the computer's language is switched as for dictation, and of at most 100 characters, cut at a space
+  or a line break where there is one.
+- `PieceRun` gives the next piece only when the last one is typed. A stop gives no more, so the piece on its way still
+  ends and `Output` needs nothing new. A lost link abandons the run, and nothing is resumed.
+- When a text is over, `TextOutside` is told that something was typed: the next dictation goes on after it, and its
+  undo does not take the page back.
+
+The models of LoudLens are loaded when it is first opened and stay while the app's process lives.
+
 ## Speech recognition
 
-The models run on the phone. The app has no internet permission, and the sound stays in memory.
+The speech models run on the phone. The app has no internet permission, and the sound stays in memory.
 
 - **Behind an interface.** `core` knows only `SpeechRecognizer`. The library is touched in one class, `SherpaEngine`.
 - **Routing by the user, not by a guess.** The button says the language, and `LanguageRecognizer` picks the model.
@@ -120,9 +160,9 @@ The models run on the phone. The app has no internet permission, and the sound s
 
 ## Tests
 
-The tests check behaviour through hand-written fakes and virtual time, without a mocking library. The core tests run on
-every push to `main`. The app tests need the speech library and models, which are not in git, so they run only on a
-machine that has them.
+The tests check behaviour through hand-written fakes and virtual time, without a mocking library. The tests of `shared`,
+`core` and `magnifier-core` run on every push to `main`. The app tests need the libraries and models that are not in git,
+so they run only on a machine that has them.
 
 ## How it was built
 
@@ -140,4 +180,6 @@ and the computer, and then fixed.
 - The same holds for the skin's surface and drawing. The skin has not yet been run on a phone, so its delay, frame rate
   and battery use are not known.
 - The small computer profiles are read and written on the core thread.
-- A fresh copy builds `core` only; `app` needs the files described in the [README](../README.md#building-from-source).
+- LoudLens inside this app has not yet been run on a phone. Whether dictation and reading fit in memory together, and
+  whether the two native libraries live in one process, is not known. Sending a page has not been tried on a computer.
+- A fresh copy builds `shared`, `core` and `magnifier-core` only; `app` needs the files described in the [README](../README.md#building-from-source).

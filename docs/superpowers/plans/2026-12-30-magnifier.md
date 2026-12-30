@@ -10,6 +10,10 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-30-magnifier-design.md`
 
+**Later changes:** the purpose is reading cooking recipes (amounts and kitchen units). The magnifier is now a part of the
+trackpad application, and Task 11 is replaced by Task 6 of
+[the joined plan](2026-12-30-joined-app.md).
+
 ## Global Constraints
 
 - **Each download needs the owner's yes in chat first**: file, source, size. Approved so far: `onnxruntime-android` 1.28.0 and the three PP-OCRv5 models. Not yet: CameraX, the Bulgarian word list. An implementer downloads nothing.
@@ -25,10 +29,10 @@
 
 ## Review Focus
 
-1. **A dose or a medicine's name** ("0,5 mg", "АСПИРИН"): comes out exactly as recognised, never "corrected" (task 2).
+1. **An amount or a name** ("0,5 mg", "АСПИРИН"): comes out exactly as recognised, never "corrected" (task 2).
 2. **A long page:** what was already spoken is not repeated, changed or skipped when more lines arrive (tasks 2, 5).
 3. **The screen is closed or a new photo is taken while recognising or speaking:** nothing of the old one is heard or shown afterwards, the torch goes off (tasks 5, 9).
-4. **A leaflet in columns:** a column is read to its end before the next one (task 3).
+4. **A page in columns:** a column is read to its end before the next one (task 3).
 5. **The only English voice needs the network, or is listed but not downloaded:** the hint shows, the text stays usable (task 6).
 
 ## Files
@@ -311,11 +315,13 @@ class CameraPageReader(camera: CameraControl, models: LoadedOnce<PageRecogniser>
 **Files:** Create `magnifier/…/Magnifier.kt`, `ui/MagnifierView.kt`, `ui/VoiceHint.kt`, `layout/activity_magnifier.xml` and its landscape form, icons; tests, device test `MagnifierScreenTest`. Modify `MagnifierActivity.kt`, the three `strings.xml`.
 
 - [ ] **Step 1: Tests:** each `ReadingState` shows the right texts and buttons; `MISSING` shows the hint and `Get the voice`; with no screen to open there is only the text; a refused camera explains and leads to the settings; an interrupted question about the camera is not a refusal; rotation keeps the photo and the text and does not read again.
-- [ ] **Step 2: Texts (en):** `Torch`, `Capture`, `Read again`, `Stop`, `New photo`, `Auto`, `No text found. Move closer and hold still.`, `There is no offline %s voice on this phone.`, `Get the voice`, `This phone has no speech engine.`, `Always check a dose against the package.` Bulgarian and French say the same.
+- [ ] **Step 2: Texts (en):** `Torch`, `Capture`, `Read again`, `Stop`, `New photo`, `Auto`, `No text found. Move closer and hold still.`, `There is no offline %s voice on this phone.`, `Get the voice`, `This phone has no speech engine.` Bulgarian and French say the same.
 - [ ] **Step 3:** Implement. The three large buttons are at least 64 dp, the text at least 22 sp and follows the size chosen in the phone. `onResume` calls `voicesChanged()`; `onStop` calls `leave()` and releases the camera, but not when the screen is only being rotated.
 - [ ] **Step 4:** Commit `feat: a magnifier that reads aloud`.
 
 ### Task 11: Documents and check on the phone
+
+Replaced by Task 6 of [the joined plan](2026-12-30-joined-app.md).
 
 **Files:** Modify `README.md`, `NOTICE.md`, `docs/architecture.md`, `docs/device-check.md`.
 
