@@ -42,10 +42,14 @@ class ScreenContentTest {
         camera: CameraCondition = ready,
         outlet: OutletState = Open(),
         linesLeftOut: Int = 0,
-    ) = contentOf(Moment(reading(stage, text, voice, linesLeftOut), "photo", camera), outlet, canGetVoice = { true })
+        isRecognising: Boolean = stage == Stage.RECOGNISING,
+    ): ScreenContent {
+        val reading = reading(stage, text, voice).copy(linesLeftOut = linesLeftOut, isRecognising = isRecognising)
+        return contentOf(Moment(reading, "photo", camera), outlet, canGetVoice = { true })
+    }
 
-    private fun reading(stage: Stage, text: String, voice: VoiceNote? = null, linesLeftOut: Int = 0) =
-        ReadingState(stage, text, ReadingLanguage.ENGLISH, null, voice, linesLeftOut)
+    private fun reading(stage: Stage, text: String, voice: VoiceNote? = null) =
+        ReadingState(stage, text, ReadingLanguage.ENGLISH, null, voice)
 
     private fun says(vararg texts: Int, offer: Offer? = null) = Notice(texts.map { Line(it) }, offer)
 
@@ -230,12 +234,22 @@ class ScreenContentTest {
 
     @Test
     fun thereIsNothingToSendWhileAiming() {
-        for (outlet in listOf(Closed, Open("☕"), Sending, Stopping)) {
+        for (outlet in listOf(Closed, Open("☕"))) {
             val content = live(outlet = outlet)
             assertEquals(SendKey.HIDDEN, content.send)
             assertEquals(Key.HIDDEN, content.send.key)
             assertEquals(says(R.string.aim), content.notice)
         }
+    }
+
+    /** The text of the page before goes on being typed after New photo. */
+    @Test
+    fun whatIsBeingSentCanBeStoppedAlsoWhileAiming() {
+        for (stage in listOf(Stage.AIMING, Stage.RECOGNISING, Stage.NOTHING_FOUND)) {
+            assertEquals(SendKey.STOP, live(stage, outlet = Sending).send)
+            assertEquals(SendKey.STOPPING, live(stage, outlet = Stopping).send)
+        }
+        assertEquals(SendKey.STOP, live(camera = noPermission, outlet = Sending).send)
     }
 
     @Test
@@ -257,10 +271,23 @@ class ScreenContentTest {
     }
 
     @Test
-    fun beforeTheFirstWordsThereIsNothingToSend() {
-        val send = page(Stage.RECOGNISING, text = "").send
+    fun withoutATextThereIsNothingToSend() {
+        val send = page(Stage.READY, text = "").send
         assertEquals(Key.DISABLED, send.key)
         assertEquals(R.string.send, send.label)
+    }
+
+    /** Only the first lines would be typed, and nothing would say so. */
+    @Test
+    fun aPageIsNotSentBeforeItIsRecognisedToItsEnd() {
+        for (text in listOf("", "Two eggs.")) {
+            for (stage in listOf(Stage.RECOGNISING, Stage.SPEAKING)) {
+                val send = page(stage, text, isRecognising = true).send
+                assertEquals(Key.DISABLED, send.key)
+                assertEquals(R.string.send_recognising, send.label)
+            }
+        }
+        assertEquals(SendKey.NO_COMPUTER, page(Stage.RECOGNISING, outlet = Closed).send)
     }
 
     @Test
@@ -284,21 +311,22 @@ class ScreenContentTest {
 
     @Test
     fun theSkippedCharactersAreToldUnderTheText() {
-        assertEquals(Notice(listOf(skipped)), page(Stage.READY, outlet = Open("☕♥")).notice)
+        assertEquals(Notice(emptyList(), pinned = skipped), page(Stage.READY, outlet = Open("☕♥")).notice)
     }
 
     @Test
-    fun theSkippedCharactersComeAfterWhatIsToldOfTheReading() {
+    fun theSkippedCharactersAreInSightWhateverElseIsTold() {
         val content = page(Stage.FAILED, voice = VoiceNote.MISSING, outlet = Open("☕♥"))
         assertEquals(
             Notice(
-                listOf(Line(R.string.rest_failed), Line(R.string.no_voice, ReadingLanguage.ENGLISH), skipped),
+                listOf(Line(R.string.rest_failed), Line(R.string.no_voice, ReadingLanguage.ENGLISH)),
                 Offer.GET_VOICE,
+                pinned = skipped,
             ),
             content.notice,
         )
         val progress = page(Stage.RECOGNISING, outlet = Open("☕♥")).notice
-        assertEquals(listOf(Line(R.string.reading_page), skipped), progress?.lines)
+        assertEquals(Notice(listOf(Line(R.string.reading_page)), pinned = skipped), progress)
     }
 
     @Test

@@ -3,8 +3,11 @@ package io.github.dizag.magnifier.ui
 import io.github.dizag.magnifier.R
 import io.github.dizag.magnifier.core.text.ReadingLanguage
 
-/** What the screen says to the person, and at most one thing that it offers to do. */
-data class Notice(val lines: List<Line>, val offer: Offer? = null)
+/**
+ * What the screen says to the person, and at most one thing that it offers to do. [pinned] is said too, and stays in
+ * sight when the [lines] have to be scrolled.
+ */
+data class Notice(val lines: List<Line>, val offer: Offer? = null, val pinned: Line? = null)
 
 /** A text from the resources, with the name of [language], the [characters] or the [count] in it if there are any. */
 data class Line(

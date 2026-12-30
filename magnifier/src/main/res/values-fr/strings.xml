@@ -12,6 +12,7 @@
     <string name="send">Envoyer</string>
     <string name="send_description">Envoyer le texte à l’ordinateur</string>
     <string name="send_no_computer">Envoyer\nAucun ordinateur connecté</string>
+    <string name="send_recognising">Envoyer\nPage en cours d’analyse</string>
     <string name="send_stop">Arrêter</string>
     <string name="send_stop_description">Arrêter l’envoi du texte</string>
     <string name="send_stopping">Arrêt en cours…</string>

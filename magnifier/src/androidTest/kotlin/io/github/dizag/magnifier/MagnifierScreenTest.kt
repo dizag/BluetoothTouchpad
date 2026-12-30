@@ -164,8 +164,10 @@ class MagnifierScreenTest {
         drawn.show(page.copy(showsPage = false, notice = refused, send = SendKey.HIDDEN))
         assertEquals(before, camera.place() to photo.place())
         for (send in SendKey.entries) {
-            drawn.show(page.copy(send = send))
-            assertEquals("$send", before, camera.place() to photo.place())
+            for (showsPage in listOf(true, false)) {
+                drawn.show(page.copy(showsPage = showsPage, send = send))
+                assertEquals("$send $showsPage", before, camera.place() to photo.place())
+            }
         }
     }
 
@@ -349,12 +351,37 @@ class MagnifierScreenTest {
         }
     }
 
+    /** With the longest notice there is, on the smallest screen. */
+    @Test
+    fun theSkippedCharactersAndStopOverTheCameraAreInSightWithTheLargestLetters() = onMain {
+        val skipped = Line(R.string.send_skipped, characters = "☕♥")
+        val told = listOf(Line(R.string.rest_failed), Line(R.string.lines_left_out, count = 12))
+        val longest = Notice(told, pinned = skipped)
+        val refused = Notice(listOf(Line(R.string.camera_refused)), Offer.OPEN_SETTINGS)
+        for (orientation in listOf(Configuration.ORIENTATION_PORTRAIT, Configuration.ORIENTATION_LANDSCAPE)) {
+            for (language in listOf("en", "bg", "fr")) {
+                val drawn = smallWithLargeLetters(orientation, language)
+                drawn.show(page.copy(notice = longest))
+                val pinned = drawn.find<View>(R.id.page_notice).findViewById<TextView>(R.id.notice_pinned)
+                assertWholeInSight(pinned, "$language $orientation skipped")
+                assertEquals(pinned.text.length, pinned.layout.getLineEnd(pinned.lineCount - 1))
+                drawn.show(page.copy(showsPage = false, notice = refused, send = SendKey.STOP))
+                assertWholeInSight(drawn.find(R.id.camera_send), "$language $orientation stop")
+                assertOfferInSight(drawn.find(R.id.camera_notice), "$language $orientation camera")
+            }
+        }
+    }
+
     private fun assertOfferInSight(notice: View, message: String) {
         val button = notice.findViewById<View>(R.id.notice_offer)
-        val seen = Rect()
-        assertTrue(message, button.getGlobalVisibleRect(seen))
-        assertEquals(message, button.width to button.height, seen.width() to seen.height())
+        assertWholeInSight(button, message)
         assertTrue(message, button.height >= button.pixels(64f, TypedValue.COMPLEX_UNIT_DIP).toInt())
+    }
+
+    private fun assertWholeInSight(view: View, message: String) {
+        val seen = Rect()
+        assertTrue(message, view.getGlobalVisibleRect(seen))
+        assertEquals(message, view.width to view.height, seen.width() to seen.height())
     }
 
     /** Only this screen is turned, and only while it is open: the settings of the phone are left alone. */

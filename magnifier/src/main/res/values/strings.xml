@@ -15,6 +15,7 @@
     <string name="send">Send</string>
     <string name="send_description">Send the text to the computer</string>
     <string name="send_no_computer">Send\nNo computer connected</string>
+    <string name="send_recognising">Send\nStill recognising the page</string>
     <string name="send_stop">Stop</string>
     <string name="send_stop_description">Stop sending the text</string>
     <string name="send_stopping">Stopping…</string>

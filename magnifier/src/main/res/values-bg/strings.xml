@@ -13,6 +13,7 @@
     <string name="send">Изпрати</string>
     <string name="send_description">Изпрати текста на компютъра</string>
     <string name="send_no_computer">Изпрати\nНяма свързан компютър</string>
+    <string name="send_recognising">Изпрати\nСтраницата още се разчита</string>
     <string name="send_stop">Спри</string>
     <string name="send_stop_description">Спри изпращането на текста</string>
     <string name="send_stopping">Спира…</string>

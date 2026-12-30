@@ -118,6 +118,6 @@ class ReadingFlow(
 
     private fun publish() {
         val stage = if (voice.isSpeaking) Stage.SPEAKING else progress
-        show(ReadingState(stage, page.text, language, chosen, voice.note, page.content.linesLeftOut))
+        show(ReadingState(stage, page.text, language, chosen, voice.note, page.content.linesLeftOut, isRecognising))
     }
 }

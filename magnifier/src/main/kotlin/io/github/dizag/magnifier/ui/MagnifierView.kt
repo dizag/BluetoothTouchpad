@@ -1,7 +1,6 @@
 package io.github.dizag.magnifier.ui
 
 import android.graphics.Bitmap
-import android.os.SystemClock
 import android.view.View
 import android.widget.Button
 import io.github.dizag.magnifier.R
@@ -33,8 +32,8 @@ class MagnifierView(private val root: View, private val wishes: ScreenWishes) {
     private val capture: Button = root.findViewById(R.id.capture)
     private val newPhoto: Button = root.findViewById(R.id.new_photo)
     private val read: Button = root.findViewById(R.id.read)
-    private val send: Button = root.findViewById(R.id.send)
-    private val sendPress = OnePress(SystemClock::uptimeMillis)
+    private val cameraSend = SendButton(root.findViewById(R.id.camera_send), wishes)
+    private val pageSend = SendButton(root.findViewById(R.id.send), wishes)
     private val languages = LanguageRow(root, wishes::choose)
 
     val reading = ReadingPane(root.findViewById(R.id.reading), root.findViewById(R.id.page_text))
@@ -58,7 +57,8 @@ class MagnifierView(private val root: View, private val wishes: ScreenWishes) {
         newPhoto.show(content.newPhoto)
         read.show(content.read)
         showReading(content.readStops)
-        showSending(content.send, content.text)
+        cameraSend.show(content.send.takeUnless { content.showsPage } ?: SendKey.HIDDEN, content.text)
+        pageSend.show(content.send.takeIf { content.showsPage } ?: SendKey.HIDDEN, content.text)
     }
 
     /** The camera lies under the page and must not be found there by a finger or a screen reader. */
@@ -75,24 +75,14 @@ class MagnifierView(private val root: View, private val wishes: ScreenWishes) {
         read.setCompoundDrawablesRelativeWithIntrinsicBounds(0, if (stops) R.drawable.ic_stop else R.drawable.ic_read, 0, 0)
         read.setOnClickListener { if (stops) wishes.stop() else wishes.readAgain() }
     }
+}
 
-    private fun showSending(key: SendKey, text: String) {
-        sendPress.shows(key)
-        send.show(key.key)
-        send.setText(key.label)
-        send.contentDescription = key.description?.let(root.context::getString)
-        send.setOnClickListener {
-            sendPress.press { if (key == SendKey.STOP) wishes.stopSending() else wishes.send(text) }
-        }
+internal fun Button.show(key: Key) {
+    visibility = when (key) {
+        Key.HIDDEN -> View.GONE
+        Key.EMPTY -> View.INVISIBLE
+        Key.DISABLED, Key.ENABLED, Key.LIT -> View.VISIBLE
     }
-
-    private fun Button.show(key: Key) {
-        visibility = when (key) {
-            Key.HIDDEN -> View.GONE
-            Key.EMPTY -> View.INVISIBLE
-            Key.DISABLED, Key.ENABLED, Key.LIT -> View.VISIBLE
-        }
-        isEnabled = key == Key.ENABLED || key == Key.LIT
-        isSelected = key == Key.LIT
-    }
+    isEnabled = key == Key.ENABLED || key == Key.LIT
+    isSelected = key == Key.LIT
 }

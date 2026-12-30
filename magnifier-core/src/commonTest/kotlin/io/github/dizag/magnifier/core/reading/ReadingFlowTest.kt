@@ -56,7 +56,7 @@ class ReadingFlowTest {
         assertEquals(listOf(listOf("Take one tablet.")), said)
         assertEquals(ENGLISH, speech.language)
         assertFalse(speech.ended)
-        assertEquals(ReadingState(Stage.SPEAKING, "Take one tablet. Do not", ENGLISH, null, null), state)
+        assertEquals(stillRecognising(Stage.SPEAKING, "Take one tablet. Do not"), state)
     }
 
     @Test
@@ -101,6 +101,23 @@ class ReadingFlowTest {
         assertEquals(ReadingState(Stage.NOTHING_FOUND, "", ENGLISH, null, null), state)
     }
 
+    /** While the voice speaks the stage does not tell whether more is to come. */
+    @Test
+    fun aPageIsRecognisingUntilItsLastPartOrAFailure() {
+        for (end in listOf(part("Mix well.", last = true), PageResult.Failed)) {
+            capture(part("Take one. Then"))
+            assertEquals(Stage.SPEAKING, state.stage)
+            assertTrue(state.isRecognising)
+            reader.answer(end)
+            assertEquals(Stage.SPEAKING, state.stage)
+            assertFalse(state.isRecognising)
+        }
+        flow.newPhoto()
+        assertFalse(state.isRecognising)
+        flow.capture()
+        assertTrue(state.isRecognising)
+    }
+
     @Test
     fun secondCaptureWhileRecognisingIsIgnored() {
         flow.capture()
@@ -118,7 +135,7 @@ class ReadingFlowTest {
         flow.choose(FRENCH)
         flow.capture()
         assertTrue(speech.stopped)
-        assertEquals(ReadingState(Stage.RECOGNISING, "", ENGLISH, null, null), state)
+        assertEquals(stillRecognising(Stage.RECOGNISING, ""), state)
         reader.answer(part("New page", last = true))
         assertEquals("New page", state.text)
         assertEquals(listOf("New page"), speech.said)
@@ -177,7 +194,7 @@ class ReadingFlowTest {
     fun noVoiceKeepsTheTextAndShowsMissing() {
         capture(part("Take one. Then"))
         speech.over(SpeechEnd.NO_VOICE)
-        assertEquals(ReadingState(Stage.RECOGNISING, "Take one. Then", ENGLISH, null, VoiceNote.MISSING), state)
+        assertEquals(stillRecognising(Stage.RECOGNISING, "Take one. Then", VoiceNote.MISSING), state)
         reader.answer(part("rest.", last = true))
         assertEquals(1, speaker.speeches.size)
         assertEquals(ReadingState(Stage.READY, "Take one. Then rest.", ENGLISH, null, VoiceNote.MISSING), state)
@@ -442,4 +459,7 @@ class ReadingFlowTest {
     private companion object {
         const val ENGLISH_NOTICE = "Some lines could not be read. Compare the text with the photo."
     }
+
+    private fun stillRecognising(stage: Stage, text: String, note: VoiceNote? = null) =
+        ReadingState(stage, text, ENGLISH, chosen = null, note, isRecognising = true)
 }

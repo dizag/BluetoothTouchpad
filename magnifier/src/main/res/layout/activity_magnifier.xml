@@ -18,12 +18,25 @@
             android:layout_height="match_parent"
             android:contentDescription="@string/camera_picture" />
 
-        <include
-            android:id="@+id/camera_notice"
-            layout="@layout/notice"
+        <!-- Over the picture, which keeps its size. Stop comes first, so that a long notice cannot take its place. -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom" />
+            android:layout_gravity="bottom"
+            android:orientation="vertical">
+
+            <Button
+                android:id="@+id/camera_send"
+                style="@style/FixedButton"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:text="@string/send_stop"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/camera_notice"
+                layout="@layout/notice" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/page"

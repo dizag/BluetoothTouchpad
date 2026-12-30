@@ -45,6 +45,7 @@ enum class Key {
 enum class SendKey(val key: Key, val label: Int, val description: Int? = null) {
     HIDDEN(Key.HIDDEN, R.string.send),
     NO_COMPUTER(Key.DISABLED, R.string.send_no_computer),
+    RECOGNISING(Key.DISABLED, R.string.send_recognising),
     NO_TEXT(Key.DISABLED, R.string.send),
     SEND(Key.ENABLED, R.string.send, R.string.send_description),
     STOP(Key.ENABLED, R.string.send_stop, R.string.send_stop_description),
@@ -53,9 +54,9 @@ enum class SendKey(val key: Key, val label: Int, val description: Int? = null) {
 
 /** [canGetVoice] is asked only when a voice is missing. */
 fun contentOf(moment: Moment<*>, outlet: OutletState, canGetVoice: () -> Boolean): ScreenContent =
-    if (moment.photo == null) cameraContent(moment) else pageContent(moment.reading, outlet, canGetVoice)
+    if (moment.photo == null) cameraContent(moment, outlet) else pageContent(moment.reading, outlet, canGetVoice)
 
-private fun cameraContent(moment: Moment<*>): ScreenContent {
+private fun cameraContent(moment: Moment<*>, outlet: OutletState): ScreenContent {
     val camera = moment.camera
     val ready = camera as? CameraCondition.Ready
     val canAct = ready != null && moment.reading.stage != Stage.RECOGNISING
@@ -76,7 +77,7 @@ private fun cameraContent(moment: Moment<*>): ScreenContent {
         newPhoto = Key.HIDDEN,
         read = Key.DISABLED,
         readStops = false,
-        send = SendKey.HIDDEN,
+        send = keyWhileSending(outlet) ?: SendKey.HIDDEN,
         chosen = moment.reading.chosen,
         staysAwake = camera !is CameraCondition.Broken,
     )
@@ -93,15 +94,23 @@ private fun pageContent(reading: ReadingState, outlet: OutletState, canGetVoice:
         newPhoto = Key.ENABLED,
         read = enabledIf(isSpeaking || reading.text.isNotEmpty()),
         readStops = isSpeaking,
-        send = sendKey(outlet, reading.text),
+        send = sendKey(outlet, reading),
         chosen = reading.chosen,
         staysAwake = true,
     )
 }
 
-private fun sendKey(outlet: OutletState, text: String): SendKey = when (outlet) {
-    OutletState.Closed -> SendKey.NO_COMPUTER
-    is OutletState.Open -> if (text.isEmpty()) SendKey.NO_TEXT else SendKey.SEND
+/** Only a whole page is sent: nothing on the computer would tell that the end is missing. */
+private fun sendKey(outlet: OutletState, reading: ReadingState): SendKey = keyWhileSending(outlet) ?: when {
+    outlet == OutletState.Closed -> SendKey.NO_COMPUTER
+    reading.isRecognising -> SendKey.RECOGNISING
+    reading.text.isEmpty() -> SendKey.NO_TEXT
+    else -> SendKey.SEND
+}
+
+/** The text of the page before can still be on its way when the camera aims again. */
+private fun keyWhileSending(outlet: OutletState): SendKey? = when (outlet) {
+    OutletState.Closed, is OutletState.Open -> null
     OutletState.Sending -> SendKey.STOP
     OutletState.Stopping -> SendKey.STOPPING
 }
@@ -129,12 +138,13 @@ private fun troubleNotice(trouble: CameraTrouble, permission: CameraPermission):
 }
 
 /** A page that is not complete is told first: half a recipe must not look like a whole one. */
-private fun pageNotice(reading: ReadingState, skipped: Notice?, canGetVoice: () -> Boolean): Notice? {
+private fun pageNotice(reading: ReadingState, skipped: Line?, canGetVoice: () -> Boolean): Notice? {
     val rest = if (reading.stage in INCOMPLETE) noticeOf(R.string.rest_failed) else null
     val voice = voiceHint(reading.voice, reading.language, canGetVoice)
     val progress = if (reading.stage == Stage.RECOGNISING) noticeOf(R.string.reading_page) else null
-    val told = listOfNotNull(rest, voice, leftOutOf(reading)).ifEmpty { listOfNotNull(progress) } + listOfNotNull(skipped)
-    return if (told.isEmpty()) null else Notice(told.flatMap { it.lines }, told.firstNotNullOfOrNull { it.offer })
+    val told = listOfNotNull(rest, voice, leftOutOf(reading)).ifEmpty { listOfNotNull(progress) }
+    if (told.isEmpty() && skipped == null) return null
+    return Notice(told.flatMap { it.lines }, told.firstNotNullOfOrNull { it.offer }, skipped)
 }
 
 /** Waits for the end of the page, where the voice tells of them itself. */
@@ -144,10 +154,10 @@ private fun leftOutOf(reading: ReadingState): Notice? {
 }
 
 /** Waits while the text is read aloud: a screen reader would talk over the voice. */
-private fun skippedIn(reading: ReadingState, outlet: OutletState): Notice? {
+private fun skippedIn(reading: ReadingState, outlet: OutletState): Line? {
     val characters = (outlet as? OutletState.Open)?.skipped.orEmpty()
     if (characters.isEmpty() || reading.stage == Stage.SPEAKING) return null
-    return Notice(listOf(Line(R.string.send_skipped, characters = characters)))
+    return Line(R.string.send_skipped, characters = characters)
 }
 
 private val INCOMPLETE = setOf(Stage.NO_MODEL, Stage.NO_PHOTO, Stage.FAILED)

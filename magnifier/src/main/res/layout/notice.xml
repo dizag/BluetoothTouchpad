@@ -29,6 +29,23 @@
             android:textSize="22sp" />
     </ScrollView>
 
+    <!-- Its height is fixed: long words get smaller letters instead of taking the place of the text. -->
+    <TextView
+        android:id="@+id/notice_pinned"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_margin="4dp"
+        android:accessibilityLiveRegion="polite"
+        android:autoSizeMaxTextSize="22sp"
+        android:autoSizeMinTextSize="12dp"
+        android:autoSizeStepGranularity="1sp"
+        android:autoSizeTextType="uniform"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:maxLines="3"
+        android:textColor="@color/text"
+        android:visibility="gone" />
+
     <Button
         android:id="@+id/notice_offer"
         style="@style/AnyButton"

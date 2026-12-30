@@ -15,6 +15,8 @@ data class ReadingState(
     val voice: VoiceNote?,
     /** How many lines of [text] could not be read. Their place is marked in it. */
     val linesLeftOut: Int = 0,
+    /** Whether more of the page may come, also while the voice speaks. */
+    val isRecognising: Boolean = false,
 )
 
 /** While the voice speaks it is [SPEAKING], even if more of the page is still to come or has failed. */
