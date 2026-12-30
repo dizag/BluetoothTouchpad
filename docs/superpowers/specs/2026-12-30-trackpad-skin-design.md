@@ -20,8 +20,9 @@ panels keep their own colours.
 and down. Triangles are the other choice.
 
 **The quiet grid.** Untouched, the grid is barely visible: 30% of its full opacity. A touch brightens
-all of it smoothly to its full look (rate 6 a second), and after the last finger it fades slowly
-(rate 2.5 a second).
+it smoothly (rate 12 a second) only around the finger: in full up to 110 dp, the edge of the wave,
+then less and less over the next 140 dp, about six hexagons, without an edge. Where the finger has been it goes quiet as slowly as the trail below, so it
+looks as if the finger changed a surface.
 
 **The wave.** Under the finger the cells keep their size. The ring of cells around it grows and
 lights up, the next ring shrinks, and beyond that the grid is still. It follows the finger.
@@ -108,7 +109,7 @@ the trace already has one line for each second.
 | `Grid` (hexagons, triangles) | Makes corners and shared lines for a size. A new pattern is a new implementation. |
 | `Wave` | Moves the corners. Pure arithmetic, tested without Android. |
 | `VoiceBands` | Turns sound into 72 band heights. Pure arithmetic. |
-| `GridLight` | How bright the grid is, from touched or not. Pure arithmetic. |
+| `GridLight` | How clearly each corner is seen, from where the finger is and was. Pure arithmetic. |
 | `VoiceTrace` | The loudest moment of each second. Pure arithmetic. |
 | `NewWord` | When a new word starts, by the loudness. Pure arithmetic. |
 | `VoiceTurn` | How far the rings have turned, and which way they go. Pure arithmetic. |

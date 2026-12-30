@@ -1,46 +1,86 @@
 package io.github.dizag.trackpad.skin
 
+import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+private const val FINGER_X = 300f
+private const val FINGER_Y = 300f
+
 class GridLightTest {
     private val config = SkinConfig()
-    private val light = GridLight(config)
+    private val mesh = HexagonGrid(config.cell).mesh(600f, 600f)
+    private val light = GridLight(mesh, config)
 
     @Test
     fun untouchedTheGridIsQuietAndAtRest() {
-        assertEquals(config.gridAtRest, light.opacity)
-        assertFalse(light.step(touched = false, FRAME))
+        assertFalse(light.step(FRAME))
+        assertTrue(light.lit.all { it == 0f })
     }
 
     @Test
-    fun aTouchStartsToBrightenTheGrid() {
-        assertTrue(light.step(touched = true, FRAME))
-        assertEquals(between(config.gridAtRest, 1f, ease(0f, 1f, config.litRate, FRAME)), light.opacity)
+    fun aTouchStartsToBrightenTheGridUnderIt() {
+        light.press(FINGER_X, FINGER_Y)
+
+        assertTrue(light.step(FRAME))
+        assertEquals(ease(0f, 1f, config.litRate, FRAME), light.lit.max())
     }
 
     @Test
-    fun aHeldFingerBringsTheFullLookAndThenNothingMoves() {
-        hold(touched = true)
+    fun aHeldFingerLightsOnlyWhatIsAroundItAndThenNothingMoves() {
+        light.press(FINGER_X, FINGER_Y)
+        fiveSeconds()
 
-        assertEquals(1f, light.opacity)
-        assertFalse(light.step(touched = true, FRAME))
+        for (corner in mesh.x.indices) {
+            val away = hypot(mesh.x[corner] - FINGER_X, mesh.y[corner] - FINGER_Y)
+            when {
+                away <= config.sightRadius -> assertEquals(1f, light.lit[corner])
+                away >= config.sightRadius + config.sightFade -> assertEquals(0f, light.lit[corner])
+                else -> assertTrue(light.lit[corner] in 0f..1f)
+            }
+        }
+        assertFalse(light.step(FRAME))
+    }
+
+    @Test
+    fun theLightEndsWithoutAnEdge() {
+        light.press(FINGER_X, FINGER_Y)
+        fiveSeconds()
+
+        val steepest = mesh.from.indices.maxOf { abs(light.lit[mesh.from[it]] - light.lit[mesh.to[it]]) }
+        assertTrue(steepest < 0.4f, "steepest $steepest")
+    }
+
+    @Test
+    fun aMovingFingerLeavesALitTrailThatFades() {
+        var x = 0f
+        while (x < 600f) {
+            light.press(x, FINGER_Y)
+            light.step(FRAME)
+            x += 1500f * FRAME
+        }
+        val behind = mesh.x.indices.filter { mesh.x[it] in 100f..300f && mesh.y[it] in 280f..320f }
+
+        assertTrue(behind.minOf { light.lit[it] } > 0.4f, "least ${behind.minOf { light.lit[it] }}")
+        fiveSeconds()
+        assertTrue(behind.all { light.lit[it] == 0f })
     }
 
     @Test
     fun afterTheFingerTheGridFadesSlowlyToRest() {
-        hold(touched = true)
+        light.press(FINGER_X, FINGER_Y)
+        fiveSeconds()
+        light.lift()
 
-        assertTrue(light.step(touched = false, FRAME))
-        assertTrue(light.opacity > 0.95f)
-
-        hold(touched = false)
-        assertEquals(config.gridAtRest, light.opacity)
-        assertFalse(light.step(touched = false, FRAME))
+        assertTrue(light.step(FRAME))
+        assertTrue(light.lit.max() > 0.95f)
+        fiveSeconds()
+        assertTrue(light.lit.all { it == 0f })
+        assertFalse(light.step(FRAME))
     }
 
-    /** Five seconds of frames. */
-    private fun hold(touched: Boolean) = repeat((5 / FRAME).toInt()) { light.step(touched, FRAME) }
+    private fun fiveSeconds() = repeat((5 / FRAME).toInt()) { light.step(FRAME) }
 }

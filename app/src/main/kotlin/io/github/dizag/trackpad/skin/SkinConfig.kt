@@ -38,7 +38,7 @@ data class SkinConfig(
     val pressRate: Float = 9f,
     /** How fast a corner and its glow follow the wave. */
     val followRate: Float = 18f,
-    /** How fast a corner goes back once the wave has passed: the lower, the longer the trail of the finger. */
+    /** How fast a corner goes back and the grid goes quiet once the wave has passed: the lower, the longer the trail of the finger. */
     val trailRate: Float = 1.2f,
     val glowGain: Float = 1.3f,
     /** How narrow the lit ring is. */
@@ -51,8 +51,9 @@ data class SkinConfig(
     val restGlow: Float = 0.004f,
     /** A press this close to full or to none no longer changes. A faded one then leaves no corner 0.1 away. */
     val restPress: Float = 0.004f,
-    /** The lines are drawn in this many groups, each as lit as its lines are on average. */
+    /** The lines are drawn in groups: this many steps of their glow, and of how clearly they are seen. */
     val glowGroups: Int = 8,
+    val sightGroups: Int = 8,
     /** A line of the grid at rest and fully lit. */
     val gridFaintest: Float = 0.75f,
     val gridClearest: Float = 1f,
@@ -60,10 +61,12 @@ data class SkinConfig(
     val gridThickest: Float = 1.7f,
     /** The share of its opacity that the grid keeps while nothing touches it. */
     val gridAtRest: Float = 0.3f,
-    /** How fast a touch brightens the grid, and how fast it fades after the last finger. */
-    val litRate: Float = 6f,
-    val quietRate: Float = 2.5f,
-    /** A grid this close to quiet or to fully lit no longer changes. */
+    /** The grid is seen in full to the edge of the wave; over the next [sightFade], about six hexagons, it goes quiet. */
+    val sightRadius: Float = 110f,
+    val sightFade: Float = 140f,
+    /** How fast a touch brightens the grid around it. */
+    val litRate: Float = 12f,
+    /** A corner this close to quiet or to fully lit no longer changes. */
     val restLight: Float = 0.004f,
     /** How much of the grid's opacity the voice takes away. */
     val gridDimming: Float = 0.65f,

@@ -17,7 +17,11 @@ fun ease(value: Float, target: Float, left: Float): Float = target + (value - ta
 fun wayLeft(rate: Float, seconds: Float): Float = exp(-rate * seconds)
 
 /** [ease] that ends: once within [rest] of the target, it is the target itself. */
-fun settle(value: Float, target: Float, rate: Float, seconds: Float, rest: Float): Float {
-    val eased = ease(value, target, rate, seconds)
+fun settle(value: Float, target: Float, rate: Float, seconds: Float, rest: Float): Float =
+    settle(value, target, wayLeft(rate, seconds), rest)
+
+/** The same for many values that share a rate and a time: [left] is their [wayLeft], worked out once. */
+fun settle(value: Float, target: Float, left: Float, rest: Float): Float {
+    val eased = ease(value, target, left)
     return if (abs(eased - target) <= rest) target else eased
 }
