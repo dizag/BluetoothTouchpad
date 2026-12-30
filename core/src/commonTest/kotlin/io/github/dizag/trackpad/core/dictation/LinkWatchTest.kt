@@ -47,6 +47,7 @@ class LinkWatchTest {
     private val watch: LinkWatch = LinkWatch { flow.linkLost() }
     private val flow: DictationFlow = DictationFlow(
         recorder, recognizer, composer, typist, haptics, status, scheduler, watch::isConnected,
+        {},
     )
     private val session = Session(
         object : Gestures {

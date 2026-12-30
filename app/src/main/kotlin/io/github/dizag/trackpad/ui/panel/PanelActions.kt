@@ -10,7 +10,4 @@ interface PanelActions : KeyActions<PanelKey> {
     fun toggle(m: PanelMod)
 
     fun clipboard(c: ClipboardCommand)
-
-    /** The panel shown, whichever it is, is no longer shown, or another takes its place. */
-    fun left()
 }

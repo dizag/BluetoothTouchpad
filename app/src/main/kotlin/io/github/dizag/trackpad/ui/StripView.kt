@@ -14,7 +14,7 @@ interface TalkActions {
 
     fun talkUp(spoken: SpokenLanguage)
 
-    /** The hold was interrupted, not ended by the finger. */
+    /** The hold was interrupted, not ended by the finger or a turn of the screen. */
     fun talkCancelled(spoken: SpokenLanguage)
 }
 
@@ -27,12 +27,14 @@ interface StripListener : TalkActions, FieldActions
  * text and which panel button is lit.
  */
 class StripView(context: Context, attrs: AttributeSet?) : LinearLayout(context, attrs) {
-    fun connect(listener: StripListener) {
+    /** [beingReplaced] is for the talk buttons, see [TalkButton.connect]. */
+    fun connect(listener: StripListener, beingReplaced: () -> Boolean) {
         TALK_BUTTONS.forEach { (id, spoken) ->
             findViewById<TalkButton>(id).connect(
                 onDown = { listener.talkDown(spoken) },
                 onUp = { listener.talkUp(spoken) },
                 onCancel = { listener.talkCancelled(spoken) },
+                beingReplaced = beingReplaced,
             )
         }
         findViewById<FieldView>(R.id.field).connect(listener)

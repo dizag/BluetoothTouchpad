@@ -22,7 +22,6 @@ class CorePanelActionsTest {
         input.toggle(PanelMod.SHIFT)
         input.keyUp(PanelKey.UP)
         input.clipboard(ClipboardCommand.PASTE)
-        input.left()
         input.keyDown(PanelKey.N1)
         assertEquals(emptyList<String>(), target.said)
         assertEquals(0, asked)
@@ -30,7 +29,7 @@ class CorePanelActionsTest {
         queue.runAll()
 
         assertEquals(
-            listOf("keyDown UP", "toggle SHIFT", "keyUp UP", "clipboard PASTE", "left", "keyDown N1"),
+            listOf("keyDown UP", "toggle SHIFT", "keyUp UP", "clipboard PASTE", "keyDown N1"),
             target.said,
         )
     }

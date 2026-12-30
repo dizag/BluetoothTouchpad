@@ -29,8 +29,6 @@ class PanelSwitch(
     /** The button of the panel shown goes back to the trackpad. */
     fun tap(p: PanelId) = show(if (p == current) PanelId.TRACKPAD else p)
 
-    fun backToTrackpad() = show(PanelId.TRACKPAD)
-
     /** Lets go of what the keys of the panel shown hold; the panel stays. */
     fun letGo() {
         if (current != PanelId.TRACKPAD) onLeave()

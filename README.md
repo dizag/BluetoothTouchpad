@@ -171,6 +171,7 @@ An arrow, a letter or a key of the numbers stays pressed while the finger is on 
   “Spoken punctuation in Bulgarian”). With “EN” and “FR” punctuation is added automatically.
 - Recognition happens on the phone. The app has no internet permission, and the sound is not recorded to a
   file.
+- If the screen turns while you hold the button, the recording ends there and what you said is typed.
 - App hidden or connection dropped: whatever was not finished is not typed after you return.
 
 ### Test text: which layout is right

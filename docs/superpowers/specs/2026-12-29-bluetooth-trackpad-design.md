@@ -79,7 +79,8 @@ portrait                              landscape
 - Next to the field there are three buttons: arrows, numbers and letters. See “Arrows and numbers” and “Letters”. [P]
 - The trackpad is a dark plate with rounded corners and a rim, so that you can see where the finger moves. The background is its own only. [O]
 - A short tap on the field sends `Enter`. [O]
-- Rotation redraws the screen; the chosen panel and the connection stay. [P]
+- Rotation redraws the screen; the chosen panel and the connection stay. Nothing stays pressed on the computer, and the
+  lights of the modifiers go off. A recording ends as if the button were let go: what was said is typed. [P]
 - The field is at most three lines upright and four sideways, with smaller letters for a long text: the last recognised text or a short message (“heard nothing”, “no connection”). It serves
   for checking; normal work does not depend on it. [O]
 - Under the strip there is only one panel: trackpad, arrows, numbers or letters. Dark background, the screen does not sleep,
@@ -151,21 +152,23 @@ Arrows                           Numbers
 ```
 
 - **Switching:** one tap on the button in the strip opens the panel, a second brings the trackpad back. You can go from arrows to numbers
-  directly. The application always opens with the trackpad. The talk buttons work with all the panels.
+  directly. The application opens with the trackpad, also after it was hidden. The talk buttons work with all the panels.
 - On switching, all pressed buttons and keys are released and scroll inertia stops.
 - **Holding a key** repeats it, as on a real keyboard. The computer does the repeating.
 - **Ctrl and Shift** are switches [O]: one press turns them on (the button is lit) and the next turns them off, however long
-  the finger stays. Arrows do not turn them off. Leaving the panel, hiding the application, a lost link, dictation, Copy
-  and Paste do.
+  the finger stays. Arrows do not turn them off. Leaving the panel, turning the screen, hiding the application, a lost link,
+  the start of a recording, typing a text, Copy and Paste do.
 - **Copy and Paste** [O] send the computer's own shortcut: `Cmd+C` and `Cmd+V` on a Mac, `Ctrl+C` and `Ctrl+V` on Windows
   and Linux, whatever the word button sends. Once for each press, without repeating. A held arrow is let go of and
   Ctrl and Shift are turned off first, so that they do not change the shortcut. For dictation, Paste is like an arrow; Copy changes nothing.
 - **Ctrl on a Mac:** there `Ctrl+←/→` switches the desktop, and moving by words is with `Option`. So on a Mac the button by
-  default sends `Option` and shows “⌥”. For each computer you can choose `Ctrl`, `Option` or `Cmd`.
+  default sends `Option` and shows “⌥”. With no computer connected the label stays as for the last one.
+  For each computer you can choose `Ctrl`, `Option` or `Cmd`.
 - **The digits** are sent as the top row of the keyboard, not as the numeric keypad. Otherwise, with Num Lock off in
   Windows and Linux, arrows would come out instead of numbers. There is both a comma and a point, because the decimal mark differs.
 - A short vibration on every press, so it can be felt without looking. A setting, on by default.
-- With no computer connected, or while text is being typed, a press on these panels does nothing: no light, no vibration.
+- With no computer connected, or while text is being typed, a press on these panels does nothing and there is no
+  vibration. The key may show the colour of the finger on it, but it does not stay lit.
 - After a key from these panels other than Copy, the swipes for undoing dictation are disabled. After a number the next dictation
   starts with a space and a lowercase letter; after an arrow or `Enter` it starts as after a click.
 
@@ -190,12 +193,14 @@ A keyboard with letters, only with the phone sideways, was requested by the owne
   on for any number of keys. They are apart from the switches of the arrows, which last until the next press.
 - A modifier goes to the computer only together with a key. Alone, Alt or Win would open a menu after a tap that was
   thought better of. The Start menu opens with `Ctrl+Esc`.
-- **The labels** are those of an American keyboard, and the modifiers are named as on the computer in force. What comes out
+- **The labels** are those of an American keyboard, and the modifiers are named as on the computer in force,
+  or the last one while none is connected. What comes out
   follows the layout of the computer; the panel does not switch the language, and does not know if its keys switched it.
 - **Dictation** goes on from what was typed: after a letter with a space, after a space without one, after an arrow as after
   a click. Its undo is disabled by any key that changes the text or the cursor. No modifier gets into dictated text.
 - What is typed is never written to a file or logged.
-- Leaving the panel, hiding the application and a lost link let go of everything.
+- Leaving the panel, turning the screen, hiding the application, a lost link and the start of a recording let go of
+  everything, and the lights go off.
 
 ## Dictation
 

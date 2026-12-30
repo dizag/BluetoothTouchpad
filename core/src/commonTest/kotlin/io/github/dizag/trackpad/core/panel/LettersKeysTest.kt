@@ -254,6 +254,16 @@ class LettersKeysTest {
     }
 
     @Test
+    fun lettingGoReleasesTheKeysDownOnce() {
+        keys.press(Keys.A)
+        keys.letGo()
+        val released = listOf(Keyboard(0, Keys.A), Keyboard(0, 0))
+        assertEquals(released, sent())
+        keys.release(Keys.A)
+        assertEquals(released, sent())
+    }
+
+    @Test
     fun clearForgetsTheKeysDown() {
         keys.press(Keys.A)
         keys.clear()

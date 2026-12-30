@@ -44,8 +44,10 @@ val ComputerProfile.hostWheel: HostWheel
         else -> HostWheel.MAC
     }
 
-fun ComputerProfile.wordModInForce(): Int =
-    wordMod ?: if (os == HostOs.MAC) Mods.ALT else Mods.CTRL
+fun ComputerProfile.wordModInForce(): Int = wordMod ?: os.wordMod
+
+/** The modifier that moves by words on this system. */
+val HostOs.wordMod: Int get() = if (this == HostOs.MAC) Mods.ALT else Mods.CTRL
 
 /** Whether [ComputerProfile.europeanKeyboard] means anything for this computer: only a Mac exchanges keys. */
 val ComputerProfile.asksKeyboardKind: Boolean get() = os == HostOs.MAC

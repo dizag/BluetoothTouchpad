@@ -17,25 +17,20 @@ class PanelScreen(
 ) {
     private val watching = Watching()
     private val switch = PanelSwitch(onLeave = ::leaveShown, onChange = ::show)
-    private val showTrackpad: () -> Unit = switch::backToTrackpad
+    private val showInUse: (PanelId) -> Unit = switch::show
 
     init {
         val arrows = ArrowsPanel(views.arrows, views.arrows.context::getString, host.panelActions)
         watching.add(host.litModifiers, arrows::showLit)
-        watching.add(host.wordModifier, arrows::showWordMod)
+        watching.add(host.computerLabels.wordModifier, arrows::showWordMod)
         NumbersPanel(views.numbers, views.numbers.context::getString, host.panelActions)
         val letters = LettersPanel(views.letters, views.letters.context::getString, host.lettersActions)
         watching.add(host.litLettersModifiers, letters::showLit)
-        watching.add(host.hostOs, letters::showOs)
+        watching.add(host.computerLabels.hostOs, letters::showOs)
         strip.connectPanels(switch::tap)
         // Heard also while another screen of the application is in front of this one.
-        host.appHidden.observe(showTrackpad)
+        host.panelInUse.observe(showInUse)
     }
-
-    val shown: PanelId get() = switch.current
-
-    /** Shows [panel] again on a screen that replaces another, such as after a turn of the phone. */
-    fun restore(panel: PanelId) = switch.show(panel)
 
     fun start() = watching.start()
 
@@ -46,16 +41,17 @@ class PanelScreen(
     }
 
     /** The screen goes for good. */
-    fun close() = host.appHidden.stopObserving(showTrackpad)
+    fun close() = host.panelInUse.stopObserving(showInUse)
 
     private fun leaveShown() {
         dropTouches()
-        host.panelActions.left()
+        host.panelLeaving.left()
     }
 
     private fun show(panel: PanelId) {
         views.show(panel)
         strip.lightPanel(panel)
         turn(panel.orientation())
+        host.panelInUse.use(panel)
     }
 }

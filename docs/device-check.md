@@ -124,6 +124,9 @@ Open checks: nothing from this task has been run on a phone (`./gradlew :app:ins
 | Microphone refused | The field shows “allow the microphone in the phone’s settings”. | Open |
 | Vibrations | One short when ready to listen, two for “heard nothing”, one long when there is no connection. | Open |
 | The bar in portrait and landscape | Not under the camera; the button and the field are whole; long text ends with an ellipsis. | Open |
+| Turning the phone while speaking, talk button held | The microphone stops at the turn and what was said until then is typed; it does not start again by itself. | Open |
+| Talk button held and speaking upright, then “ABC” with another finger; from the letters the same with “←→”, rotation off | As in the row above. | Open |
+| Home screen while speaking, talk button held, from the letters too | The microphone stops and nothing is typed. | Open |
 | Screen turning off while speaking | The microphone stops and what was said is not typed after returning. | Open |
 | Notifications pulled down while text is being typed | Typing runs to the end, without repeated or stuck letters. | Open |
 | Click and movement right after a dictation of about 100 characters, while the text is still being typed | Nothing of the text is lost; the click lands where it is aimed, and the cursor waits until the end of the text. The measured pause is written here (by calculation up to about 1.6 s). | Open |
@@ -174,6 +177,8 @@ Open checks: the keyboard on the phone connected to a Mac, to Windows and to Lin
 | The lit “ABC” again, “←→” or “123”, with rotation off and the phone upright | The screen is upright again with the panel chosen | Open |
 | Settings from the letters and back | The settings turn as the phone says; after them the letters are shown again | Open |
 | The phone's home screen from the letters and back | The touchpad is shown, turned as the phone says | Open |
+| Settings from the letters, then the phone's home screen, then the app and back from the settings | The touchpad is shown | Open |
+| A Windows or Linux computer that is disconnected while the letters or the arrows are shown | The labels stay “Alt”, “Win” or “Super”, “Ctrl” | Open |
 | Letters in a split screen that is taller than wide | The note to turn the phone is shown instead of the keys | Open |
 | All keys, with an English layout on the computer | The characters on the keys appear; Esc, Tab, Caps Lock, Enter, ⌫, Del and the arrows work | Open |
 | The letters with a Bulgarian and a French layout on the computer | The letters of that layout appear | Open |
@@ -186,6 +191,7 @@ Open checks: the keyboard on the phone connected to a Mac, to Windows and to Lin
 | ⌘+C, ⌘+V, ⌘+Z on a Mac, Ctrl with the same on the others | The commands work | Open |
 | Alt or Win tapped twice on Windows | No menu opens | Open |
 | Ctrl, then Esc on Windows | The Start menu opens | Open |
+| Shift tapped or a key held, then “БГ” held and nothing said | The light goes off and the key is released when the recording starts | Open |
 | Shift tapped, then “БГ”, “EN” or “FR” | Shift goes off and the dictated text is not changed by it | Open |
 | Dictation, then a letter, then a swipe left on the field | Nothing is deleted; the field says that the cursor has moved | Open |
 | A word typed, dictation; a word and a space typed, dictation | There is one space before the dictated text in both | Open |
@@ -302,7 +308,7 @@ Open checks: nothing of this has been run on a phone. The background and the voi
 | Both rings when the talk button is let go | They slow down while they fade, without a jump. | Open |
 | Both rings in ordinary speech | The direction does not change so often that it disturbs. If it does, the values to tune are `wordJump` and `turnPause` in `SkinConfig`. | Open |
 | Turning the phone with a finger on the trackpad | The background is drawn in the new direction; no wave is left over and nothing stays pressed. | Open |
-| Turning the phone while recording | The recording is cancelled and the equaliser is gone; the next press shows it again. | Open |
+| Turning the phone while recording | The recording ends, what was said is typed and the equaliser is gone; the next press shows it again. | Open |
 | Screen locked and unlocked | The background comes back and moves under the finger. | Open |
 | To the arrows or the numbers and back | The panels look as before; back on the trackpad the background moves again. | Open |
 | Battery saver on, then off, while the trackpad is shown; repeat several times | The plain background at once, then the chosen one again every time: at once from Android 13, within about a second before it. | Open |

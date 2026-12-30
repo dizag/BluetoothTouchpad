@@ -42,9 +42,8 @@ class LettersPanel(
         is LettersKey.Modifier -> modifier(key)
     }
 
-    /** With no computer yet a Mac is assumed. */
     private fun modifier(key: LettersKey.Modifier): KeySpec {
-        val cap = StrokeNames.cap(key.mod, HostOs.MAC)
+        val cap = StrokeNames.cap(key.mod, HostOs.ASSUMED)
         return KeySpec(idOf(key.mod), cap.label, key.width, cap.spoken, WORD_SP, toggle = true)
     }
 

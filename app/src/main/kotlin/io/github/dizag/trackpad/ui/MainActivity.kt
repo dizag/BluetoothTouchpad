@@ -6,7 +6,6 @@ import android.view.View
 import android.widget.TextView
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.hid.LinkState
-import io.github.dizag.trackpad.core.panel.PanelId
 import io.github.dizag.trackpad.skin.SkinHost
 import io.github.dizag.trackpad.skin.SkinSurface
 import io.github.dizag.trackpad.ui.panel.KeyGridView
@@ -39,6 +38,7 @@ class MainActivity : PairingActivity() {
         val mic = dictationHost.mic
         strip.connect(
             StripControls(dictationHost.dictation, mic::isGranted, { mic.request(this) }, ::openSettings),
+            ::isChangingConfigurations,
         )
         val panelViews = PanelViews(
             findViewById(R.id.panels),
@@ -49,7 +49,6 @@ class MainActivity : PairingActivity() {
             findViewById(R.id.turn_note),
         )
         panels = PanelScreen(strip, panelViews, application as PanelsHost, ::setRequestedOrientation, touch::drop)
-        savedInstanceState?.getString(PANEL)?.let { panels.restore(PanelId.valueOf(it)) }
         strip.connectSettings(::openSettings)
         watching.add(host.status, ::showState)
         watching.add(dictationHost.dictationStatus) { strip.show(describe(it)) }
@@ -57,12 +56,6 @@ class MainActivity : PairingActivity() {
         watching.add(skinHost.skinLook) { skin.show(it?.let(skinHost::skinScene)) }
         padForSystemBars()
         findViewById<View>(R.id.new_computer).setOnClickListener { host.pairing.begin(this) }
-    }
-
-    /** A turn of the phone makes the screen anew; the panel in use stays. */
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putString(PANEL, panels.shown.name)
     }
 
     override fun onStart() {
@@ -118,8 +111,4 @@ class MainActivity : PairingActivity() {
     private fun openSettings() = startActivity(
         Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
     )
-
-    private companion object {
-        const val PANEL = "panel"
-    }
 }

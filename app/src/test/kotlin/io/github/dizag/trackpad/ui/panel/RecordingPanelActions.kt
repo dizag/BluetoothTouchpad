@@ -22,8 +22,4 @@ class RecordingPanelActions : PanelActions {
     override fun clipboard(c: ClipboardCommand) {
         said.add("clipboard $c")
     }
-
-    override fun left() {
-        said.add("left")
-    }
 }

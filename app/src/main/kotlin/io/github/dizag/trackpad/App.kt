@@ -23,7 +23,6 @@ import io.github.dizag.trackpad.core.CaretListener
 import io.github.dizag.trackpad.core.command.CommandKeys
 import io.github.dizag.trackpad.core.command.CommandTable
 import io.github.dizag.trackpad.core.command.GestureShortcuts
-import io.github.dizag.trackpad.core.command.StrokeNames
 import io.github.dizag.trackpad.core.command.SwipeMapping
 import io.github.dizag.trackpad.core.dictation.DictationActions
 import io.github.dizag.trackpad.core.dictation.DictationNote
@@ -32,7 +31,6 @@ import io.github.dizag.trackpad.core.gesture.GestureRecognizer
 import io.github.dizag.trackpad.core.hid.CapsLock
 import io.github.dizag.trackpad.core.hid.LinkControl
 import io.github.dizag.trackpad.core.hid.LinkListeners
-import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.motion.Acceleration
 import io.github.dizag.trackpad.core.motion.MotionConfig
 import io.github.dizag.trackpad.core.motion.ScrollMotion
@@ -40,6 +38,7 @@ import io.github.dizag.trackpad.core.output.ButtonOut
 import io.github.dizag.trackpad.core.output.CaretButtons
 import io.github.dizag.trackpad.core.output.Output
 import io.github.dizag.trackpad.core.output.SharedButtons
+import io.github.dizag.trackpad.core.panel.PanelId
 import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.core.panel.TextChange
 import io.github.dizag.trackpad.core.panel.TextOutside
@@ -47,11 +46,9 @@ import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.CurrentComputer
 import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.core.profile.FirstConnectQuestion
-import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.profile.KeyboardKindLink
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.profile.hostWheel
-import io.github.dizag.trackpad.core.profile.wordModInForce
 import io.github.dizag.trackpad.core.session.PointerRouter
 import io.github.dizag.trackpad.core.session.Session
 import io.github.dizag.trackpad.core.settings.SettingsStore
@@ -78,15 +75,17 @@ import io.github.dizag.trackpad.ui.DictationStatus
 import io.github.dizag.trackpad.ui.FirstConnect
 import io.github.dizag.trackpad.ui.FirstConnectBridge
 import io.github.dizag.trackpad.ui.FirstConnectHost
-import io.github.dizag.trackpad.ui.HiddenSignal
 import io.github.dizag.trackpad.ui.LanguageStore
 import io.github.dizag.trackpad.ui.LinkStatus
 import io.github.dizag.trackpad.ui.ScreenComputers
 import io.github.dizag.trackpad.ui.ScreenHost
 import io.github.dizag.trackpad.ui.ScreenValue
 import io.github.dizag.trackpad.ui.StoredValue
+import io.github.dizag.trackpad.ui.panel.ComputerLabels
 import io.github.dizag.trackpad.ui.panel.LettersActions
 import io.github.dizag.trackpad.ui.panel.PanelActions
+import io.github.dizag.trackpad.ui.panel.PanelInUse
+import io.github.dizag.trackpad.ui.panel.PanelLeaving
 import io.github.dizag.trackpad.ui.panel.PanelsHost
 import io.github.dizag.trackpad.ui.settings.ProbeControl
 import io.github.dizag.trackpad.ui.settings.SettingsHost
@@ -106,8 +105,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
         CurrentComputer(profiles) {
             // Heard on the core thread. The old modifier is let go before the label changes.
             panels.wordModChanged()
-            wordModifier.set(StrokeNames.cap(it.wordModInForce(), it.os))
-            hostOs.set(it.os)
+            computerLabels.profileChanged(it)
             knownComputers.refresh()
         }
     }
@@ -197,6 +195,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
             typist,
             haptics,
             dictationStatus,
+            listener = { panels.hold.letGo() },
         )
     }
     private val skin by lazy { Skin(this, { skinSettingsStore.current }) { Log.w("Skin", it) } }
@@ -263,13 +262,11 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
 
     override val panelActions: PanelActions get() = panels.actions
     override val lettersActions: LettersActions get() = panels.lettersActions
-    override val appHidden = HiddenSignal()
+    override val panelInUse by lazy { PanelInUse(ScreenValue(mainExecutor, PanelId.TRACKPAD)) }
+    override val panelLeaving: PanelLeaving get() = panels.leaving
     override val litModifiers by lazy { ScreenValue(mainExecutor, emptySet<PanelMod>()) }
     override val litLettersModifiers by lazy { ScreenValue(mainExecutor, 0) }
-
-    // With no computer yet a Mac is assumed.
-    override val wordModifier by lazy { ScreenValue(mainExecutor, StrokeNames.cap(Mods.ALT, HostOs.MAC)) }
-    override val hostOs by lazy { ScreenValue(mainExecutor, HostOs.MAC) }
+    override val computerLabels by lazy { ComputerLabels(mainExecutor, ::isConnected) }
 
     override fun onCreate() {
         super.onCreate()
@@ -288,7 +285,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     private fun isConnected() = computer.connectedHost != null
 
     private fun hide() {
-        appHidden.hidden()
+        panelInUse.appHidden()
         // Both go through the core thread in this order, so the release still reaches the computer.
         // The dictation goes first: the session drops the typing, and no waiting text may follow.
         core.post {

@@ -8,6 +8,7 @@ import io.github.dizag.trackpad.core.panel.ClipboardCommand
 import io.github.dizag.trackpad.core.panel.PanelKey
 import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.core.profile.HostOs
+import io.github.dizag.trackpad.core.profile.wordMod
 
 /** The arrows with the two modifiers beside them, and copying and pasting below. */
 class ArrowsPanel(
@@ -26,7 +27,7 @@ class ArrowsPanel(
                 ),
                 KeyRow(
                     listOf(
-                        modifier(WORD, Mods.ALT, text(R.string.key_word_description)),
+                        modifier(WORD, HostOs.ASSUMED.wordMod, text(R.string.key_word_description)),
                         arrow(PanelKey.LEFT, R.string.key_left, R.string.key_left_description),
                         arrow(PanelKey.DOWN, R.string.key_down, R.string.key_down_description),
                         arrow(PanelKey.RIGHT, R.string.key_right, R.string.key_right_description),
@@ -60,9 +61,8 @@ class ArrowsPanel(
         else -> actions.keyUp(PanelKey.entries[id])
     }
 
-    /** With no computer yet a Mac is assumed. */
     private fun modifier(id: Int, mod: Int, description: String?) =
-        KeySpec(id, StrokeNames.cap(mod, HostOs.MAC).label, description = description, textSp = 20f, toggle = true)
+        KeySpec(id, StrokeNames.cap(mod, HostOs.ASSUMED).label, description = description, textSp = 20f, toggle = true)
 
     private fun command(id: Int, label: Int) = KeySpec(id, text(label), textSp = 20f)
 

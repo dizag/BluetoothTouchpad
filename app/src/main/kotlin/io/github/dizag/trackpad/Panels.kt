@@ -8,6 +8,7 @@ import io.github.dizag.trackpad.core.panel.ClipboardKeys
 import io.github.dizag.trackpad.core.panel.LetGoFirstKeyOut
 import io.github.dizag.trackpad.core.panel.LettersKeys
 import io.github.dizag.trackpad.core.panel.OneKeyMods
+import io.github.dizag.trackpad.core.panel.PanelHold
 import io.github.dizag.trackpad.core.panel.PanelInput
 import io.github.dizag.trackpad.core.panel.PanelKey
 import io.github.dizag.trackpad.core.panel.PanelKeys
@@ -18,6 +19,7 @@ import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.wordModInForce
 import io.github.dizag.trackpad.ui.panel.LettersActions
 import io.github.dizag.trackpad.ui.panel.PanelActions
+import io.github.dizag.trackpad.ui.panel.PanelLeaving
 
 /**
  * The parts behind the panels of keys put together. The callbacks are called on the
@@ -50,7 +52,7 @@ class Panels(
         os = { profile().os },
         onCaretMoved = { onText(TextChange.CARET_MOVED) },
     )
-    private val onCore: PanelActions = OnCore(keys, mods, clipboard, leave, onPressed)
+    private val onCore: PanelActions = OnCore(keys, mods, clipboard, onPressed)
     private val lettersMods = OneKeyMods(whileConnected, onLettersLit)
     private val letters = LettersKeys(whileConnected, lettersMods, onText)
     private val lettersOnCore: LettersActions = LettersOnCore(letters, lettersMods, onPressed)
@@ -63,8 +65,19 @@ class Panels(
         letters.clear()
     }
 
+    /** Everything that the panels have down on the computer. Core thread. */
+    val hold = PanelHold {
+        keys.letGo()
+        mods.letGo()
+        letters.letGo()
+        lettersMods.letGo()
+    }
+
     /** The arrows and the numbers, for the screen's thread. */
     val actions: PanelActions = CorePanelActions(queue) { onCore }
+
+    /** For the screen's thread. */
+    val leaving = PanelLeaving { queue.post(leave) }
 
     /** The letters, for the screen's thread. */
     val lettersActions: LettersActions = CoreLettersActions(queue) { lettersOnCore }
@@ -72,7 +85,11 @@ class Panels(
     /** The profile in force is another one. Called on the core thread. */
     fun wordModChanged() = mods.wordModChanged()
 
-    /** [out] for typing that no modifier that is on gets into. */
+    /**
+     * [out] for typing that no modifier that is on gets into. That [hold] was let go of when the
+     * recording started is not enough: one may be turned on while the words are recognised, and
+     * undoing, retyping, Enter and the test text have no recording.
+     */
     fun typingOut(out: KeyOut): KeyOut = LetGoFirstKeyOut(out) {
         mods.letGo()
         lettersMods.letGo()
@@ -82,7 +99,6 @@ class Panels(
         private val keys: PanelKeys,
         private val mods: StickyMods,
         private val clipboard: ClipboardKeys,
-        private val leave: () -> Unit,
         private val onPressed: () -> Unit,
     ) : PanelActions {
         override fun keyDown(k: PanelKey) {
@@ -98,8 +114,6 @@ class Panels(
         override fun clipboard(c: ClipboardCommand) {
             if (clipboard.press(c)) onPressed()
         }
-
-        override fun left() = leave()
     }
 
     private class LettersOnCore(

@@ -10,6 +10,7 @@ internal class Recording(
     private val scheduler: Scheduler,
     private val connected: () -> Boolean,
     private val signals: DictationSignals,
+    private val listener: RecordingListener,
     private val onSamples: (FloatArray, SpokenLanguage) -> Unit,
 ) {
     /** One run of the microphone; a callback of an earlier one no longer matches. */
@@ -61,6 +62,7 @@ internal class Recording(
         val mine = Take(spoken)
         take = mine
         mine.limit = scheduler.at(scheduler.nowMs() + LONGEST_RECORDING_MS) { finish() }
+        listener.onRecording()
         recorder.start(
             onReady = { if (take === mine) signals.listening() },
             onError = {

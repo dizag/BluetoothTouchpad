@@ -11,7 +11,7 @@ class LettersKeys(
     held: HeldKeys,
     private val mods: OneKeyMods,
     private val onText: (TextChange) -> Unit,
-) : PanelInput {
+) : PanelInput, PanelHold {
     private val down = StrokesDown<Int>(held)
 
     /** Returns whether the press was taken. */
@@ -27,4 +27,6 @@ class LettersKeys(
     fun release(usage: Int) = down.release(usage)
 
     override fun clear() = down.clear()
+
+    override fun letGo() = down.letGo()
 }

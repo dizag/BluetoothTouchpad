@@ -21,13 +21,13 @@ class CurrentComputer(
     val connectedHost: HostId? get() = connection?.host
 
     /**
-     * A computer without a profile, or none at all, is taken for a Mac. Its keys are not exchanged
-     * though: on any other computer that would type a wrong letter.
+     * A computer without a profile, or none at all, is taken for [HostOs.ASSUMED]. The keys of a Mac are not
+     * exchanged though: on any other computer that would type a wrong letter.
      */
     fun profile(): ComputerProfile = saved ?: ComputerProfile(
         connection?.host ?: NOBODY,
         connection?.name.orEmpty(),
-        HostOs.MAC,
+        HostOs.ASSUMED,
         europeanKeyboard = false,
     )
 

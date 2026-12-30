@@ -3,7 +3,7 @@ package io.github.dizag.trackpad.core.panel
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.output.HeldKeys
 
-/** [WORD] is the button labelled "Ctrl": the modifier that moves by words. */
+/** [WORD] is the modifier that moves by words: which one it is depends on the computer. */
 enum class PanelMod { WORD, SHIFT }
 
 /**

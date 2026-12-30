@@ -15,6 +15,4 @@ class CorePanelActions(
     override fun toggle(m: PanelMod) = queue.post { target().toggle(m) }
 
     override fun clipboard(c: ClipboardCommand) = queue.post { target().clipboard(c) }
-
-    override fun left() = queue.post { target().left() }
 }

@@ -211,6 +211,24 @@ class PanelsTest {
     }
 
     @Test
+    fun everythingThePanelsHaveDownIsLetGoOf() {
+        pressShift()
+        onCore { panels.actions.keyDown(PanelKey.LEFT) }
+        onCore { panels.lettersActions.keyDown(Keys.A) }
+        tapLettersMod(Mods.GUI)
+        sent.clear()
+        panels.hold.letGo()
+        val released = listOf("key ${Keys.LEFT_ARROW} false", "key ${Keys.A} false", "mod ${Mods.SHIFT} false")
+        assertEquals(emptyList(), released - sent.toSet())
+        assertEquals(emptySet(), lit)
+        assertEquals(0, lettersLit)
+        sent.clear()
+        onCore { panels.actions.keyUp(PanelKey.LEFT) }
+        onCore { panels.lettersActions.keyUp(Keys.A) }
+        assertEquals(emptyList<String>(), sent)
+    }
+
+    @Test
     fun aWordModifierThatIsOnDoesNotOutliveItsComputer() {
         os = HostOs.MAC
         onCore { panels.actions.toggle(PanelMod.WORD) }
@@ -234,7 +252,7 @@ class PanelsTest {
 
     @Test
     fun leavingIsPassedOnInOrder() {
-        panels.actions.left()
+        panels.leaving.left()
         panels.actions.keyDown(PanelKey.UP)
         assertEquals(0, left)
         queue.runAll()
