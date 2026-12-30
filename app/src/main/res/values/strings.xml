@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Touchpad</string>
+    <string name="app_name" translatable="false">LoudTouch</string>
 
     <string name="new_computer">New computer</string>
 
@@ -148,7 +148,7 @@
     <string name="state_unsupported">This phone cannot work as a Bluetooth mouse. The manufacturer has turned the feature off and the application cannot turn it on.</string>
     <string name="state_bluetooth_off">Bluetooth is off.</string>
     <string name="state_no_permission">No permission for Bluetooth. Press “New computer”.</string>
-    <string name="state_busy">Another application is already working as a Bluetooth mouse or keyboard. Close it and open “Touchpad” again.</string>
+    <string name="state_busy">Another application is already working as a Bluetooth mouse or keyboard. Close it and open “LoudTouch” again.</string>
     <string name="state_waiting">No computer connected.</string>
     <string name="state_connecting">Connecting to the computer…</string>
     <string name="state_connected">Connected to %1$s.</string>

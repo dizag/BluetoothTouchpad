@@ -108,7 +108,7 @@
     <string name="state_unsupported">Този телефон не позволява да работи като Bluetooth мишка. Производителят е изключил тази възможност и приложението не може да я включи.</string>
     <string name="state_bluetooth_off">Bluetooth е изключен.</string>
     <string name="state_no_permission">Няма разрешение за Bluetooth. Натиснете „Нов компютър“.</string>
-    <string name="state_busy">Друго приложение вече работи като Bluetooth мишка или клавиатура. Затворете го и отворете „Touchpad“ отново.</string>
+    <string name="state_busy">Друго приложение вече работи като Bluetooth мишка или клавиатура. Затворете го и отворете „LoudTouch“ отново.</string>
     <string name="state_waiting">Няма свързан компютър.</string>
     <string name="state_connecting">Свързване с компютъра…</string>
     <string name="state_connected">Свързан с %1$s.</string>

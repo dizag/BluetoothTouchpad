@@ -1,8 +1,8 @@
-# Touchpad
+# LoudTouch
 
 <img src="docs/logo.svg" width="96" alt="The logo: a cursor with a wave of hexagons around its tip">
 
-“Touchpad” is an Android app that turns the phone into a wireless touchpad and keyboard for a computer. The connection
+“LoudTouch” is an Android app that turns the phone into a wireless touchpad and keyboard for a computer. The connection
 is over Bluetooth. Nothing is installed on the computer: it sees the phone as an ordinary mouse with a keyboard.
 
 ## What it can do
@@ -28,7 +28,8 @@ have turned off the Bluetooth role the app needs. In that case the app says so o
 1. On the phone, open the [releases](https://github.com/dizag/BluetoothTouchpad/releases) and download the
    `.apk` file from the newest one.
 2. Open the downloaded file. If Android asks, allow the browser to install apps.
-3. Press “Install” and open “Touchpad”. The file is over 200 MB, because speech recognition is inside.
+3. Press “Install” and open “LoudTouch”. The file is over 200 MB, because speech recognition is inside.
+   Version 0.4 is still called “Touchpad” on the phone.
 
 Version 0.4 has no [LoudLens](#loudlens). For now it is only in an app [built from the source](#building-from-source).
 Such an app is larger: the release APK is about 333 MB (unsigned), the debug APK about 336 MB.
@@ -71,7 +72,7 @@ the photo. Inside this app it has not been tried on a phone, and sending the tex
 ## First connection
 
 1. Add a Bulgarian keyboard layout on the computer.
-2. Turn on Bluetooth on the phone and on the computer and open “Touchpad”.
+2. Turn on Bluetooth on the phone and on the computer and open “LoudTouch”.
 3. Press “New computer” (at the bottom). On Android 12 and up, allow “Nearby devices”. Then
    allow the phone to be visible (2 minutes).
 4. In the computer's Bluetooth settings, choose the phone and confirm the pairing. A Mac may show

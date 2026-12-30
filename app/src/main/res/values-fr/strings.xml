@@ -108,7 +108,7 @@
     <string name="state_unsupported">Ce téléphone ne peut pas servir de souris Bluetooth. Le fabricant a désactivé cette fonction et l’application ne peut pas l’activer.</string>
     <string name="state_bluetooth_off">Le Bluetooth est désactivé.</string>
     <string name="state_no_permission">Pas d’autorisation Bluetooth. Appuyez sur « Nouvel ordinateur ».</string>
-    <string name="state_busy">Une autre application sert déjà de souris ou de clavier Bluetooth. Fermez-la et rouvrez « Touchpad ».</string>
+    <string name="state_busy">Une autre application sert déjà de souris ou de clavier Bluetooth. Fermez-la et rouvrez « LoudTouch ».</string>
     <string name="state_waiting">Aucun ordinateur connecté.</string>
     <string name="state_connecting">Connexion à l’ordinateur…</string>
     <string name="state_connected">Connecté à %1$s.</string>

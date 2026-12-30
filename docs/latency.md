@@ -5,7 +5,7 @@ Goal: p95 under 10 ms from the touch to handing the report to Bluetooth. Two thi
 ## Inside the phone (`LatencyLog`, debug version only)
 
 1. Install the debug version: `./gradlew :app:installDebug`.
-2. Connect the phone to the computer over Bluetooth and open “Touchpad”.
+2. Connect the phone to the computer over Bluetooth and open “LoudTouch”.
 3. On the computer with the cable, run: `$ANDROID_HOME/platform-tools/adb logcat -s TrackpadLatency`
 4. Move your finger on the touchpad without a break for 60 seconds. A pause over 1 s starts the count over.
 5. After the minute, one line of this form appears:
