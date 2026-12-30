@@ -36,9 +36,9 @@ internal class PhoneSpeech(
         if (ok) finishIfAllIsSaid() else finish(SpeechEnd.FAILED)
     }
 
-    override fun say(text: String) {
+    override fun sayLines(lines: List<String>) {
         val ready = reader
-        if (ready == null) early += text else speak(text, ready)
+        if (ready == null) early += lines else lines.forEach { speak(it, ready) }
     }
 
     override fun stop() {

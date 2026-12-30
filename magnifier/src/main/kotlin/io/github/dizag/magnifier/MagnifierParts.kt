@@ -11,6 +11,7 @@ import io.github.dizag.magnifier.core.reading.Speaker
 import io.github.dizag.magnifier.core.text.PageCleaner
 import io.github.dizag.magnifier.core.text.WordFixer
 import io.github.dizag.magnifier.core.text.WordList
+import io.github.dizag.magnifier.core.voice.BreaksBetweenAmounts
 import io.github.dizag.magnifier.core.voice.KitchenAmounts
 import io.github.dizag.magnifier.core.voice.SentenceVoice
 import io.github.dizag.magnifier.ocr.CameraPageReader
@@ -69,7 +70,7 @@ class MagnifierParts(private val context: Context) {
         val phone = PhoneVoice({ onReady, onDone -> AndroidTtsEngine.open(context, onReady, onDone) }, main)
         return Magnifier(
             reader = { camera, onPhoto -> CameraPageReader(camera, models, main, { it.toPicture() }, onPhoto) },
-            cleaner = PageCleaner(WordFixer(NO_WORDS)),
+            cleaner = PageCleaner(WordFixer(NO_WORDS), BreaksBetweenAmounts),
             speaker = voices(phone),
             main = main,
             release = phone::close,

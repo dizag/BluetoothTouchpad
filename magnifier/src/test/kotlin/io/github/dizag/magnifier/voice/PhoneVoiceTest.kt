@@ -68,6 +68,15 @@ class PhoneVoiceTest {
     }
 
     @Test
+    fun eachLineIsSaidApart() {
+        val speech = begin()
+        speech.say("Serves 4\n250 g butter")
+        started()
+        speech.say("Eggs 2\n\n½ tsp salt")
+        assertEquals(listOf("Serves 4", "250 g butter", "Eggs 2", "½ tsp salt"), engine.texts)
+    }
+
+    @Test
     fun theVoiceIsOfTheLanguage() {
         begin(FRENCH).say("Un.")
         started()

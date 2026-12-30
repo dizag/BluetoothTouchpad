@@ -1,11 +1,12 @@
 package io.github.dizag.magnifier.core.text
 
+import io.github.dizag.magnifier.core.voice.BreaksBetweenAmounts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class PageCleanerTest {
-    private val cleaner = PageCleaner(WordFixer { it == "на" || it == "ъгъл" })
+    private val cleaner = PageCleaner(WordFixer { it == "на" || it == "ъгъл" }, BreaksBetweenAmounts)
     private var nextTop = 0f
 
     private fun lineAt(top: Float, text: String, confidence: Float = 0.95f) =
@@ -33,11 +34,15 @@ class PageCleanerTest {
     }
 
     @Test
-    fun keepsHyphenInsideALineAndBeforeACapitalOrDigit() {
+    fun keepsHyphenInsideALineAndBeforeACapital() {
         assertEquals("по-добре", clean(line("по-добре")).text)
         assertEquals("София- Варна", clean(line("София-"), line("Варна")).text)
-        assertEquals("от 5- 10", clean(line("от 5-"), line("10")).text)
         assertEquals("сутрин - вечер", clean(line("сутрин -"), line("вечер")).text)
+    }
+
+    @Test
+    fun aLineThatIsToStayApartIsAParagraph() {
+        assertEquals(listOf("Порции: 4", "250 г масло"), clean(line("Порции: 4"), line("250 г масло")).paragraphs)
     }
 
     @Test

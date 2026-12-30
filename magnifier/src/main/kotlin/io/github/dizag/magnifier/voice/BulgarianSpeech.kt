@@ -30,9 +30,8 @@ internal class BulgarianSpeech(
 
     override val lastEnd: SpeechEnd get() = if (isSomethingMissing) SpeechEnd.FAILED else SpeechEnd.FINISHED
 
-    /** Each paragraph is a line of its own: a heading without a mark does not run into what follows it. */
-    override fun say(text: String) {
-        text.lineSequence().filterTo(lines) { it.isNotBlank() }
+    override fun sayLines(lines: List<String>) {
+        this.lines += lines
         advance()
     }
 

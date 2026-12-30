@@ -6,6 +6,7 @@ import io.github.dizag.magnifier.core.text.ReadingLanguage.BULGARIAN
 import io.github.dizag.magnifier.core.text.ReadingLanguage.ENGLISH
 import io.github.dizag.magnifier.core.text.ReadingLanguage.FRENCH
 import io.github.dizag.magnifier.core.text.WordFixer
+import io.github.dizag.magnifier.core.voice.BreaksBetweenAmounts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -16,7 +17,7 @@ class ReadingFlowTest {
     private val reader = FakePageReader()
     private val speaker = FakeSpeaker()
     private val shown = mutableListOf<ReadingState>()
-    private val flow = ReadingFlow(reader, PageCleaner(WordFixer { false }), speaker) { shown += it }
+    private val flow = ReadingFlow(reader, PageCleaner(WordFixer { false }, BreaksBetweenAmounts), speaker) { shown += it }
     private var nextTop = 0f
 
     private val state get() = shown.last()
@@ -282,7 +283,7 @@ class ReadingFlowTest {
         capture(part("500! 20"))
         assertEquals(Stage.RECOGNISING, state.stage)
         reader.answer(part("30", last = true))
-        assertEquals(listOf(listOf("500! 20 30")), said)
+        assertEquals(listOf(listOf("500! 20\n30")), said)
         assertEquals(ENGLISH, speech.language)
     }
 

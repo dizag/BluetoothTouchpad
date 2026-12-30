@@ -11,6 +11,7 @@ import io.github.dizag.magnifier.core.text.PageLine
 import io.github.dizag.magnifier.core.text.ReadingLanguage
 import io.github.dizag.magnifier.core.text.WordFixer
 import io.github.dizag.magnifier.core.text.WordList
+import io.github.dizag.magnifier.core.voice.BreaksBetweenAmounts
 import io.github.dizag.shared.ManualQueue
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -51,7 +52,7 @@ class MagnifierTest {
     private var releases = 0
     private val magnifier = Magnifier(
         reader = { camera, onPhoto -> FakeReader(camera, onPhoto).also { reader = it } },
-        cleaner = PageCleaner(WordFixer(WordList { false })),
+        cleaner = PageCleaner(WordFixer(WordList { false }), BreaksBetweenAmounts),
         speaker = speaker,
         main = main,
         release = { releases++ },
