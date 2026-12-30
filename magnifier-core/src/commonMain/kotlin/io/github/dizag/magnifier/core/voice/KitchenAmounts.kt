@@ -2,7 +2,7 @@ package io.github.dizag.magnifier.core.voice
 
 /** Says the amounts of recipes in words, before the text goes to the rules for any text, which misread them. */
 object KitchenAmounts {
-    private val rules: List<TextRule> = kitchenUnits.map(::numbered) + knownUnits + fractionsWithNoUnit +
+    private val rules: List<TextRule> = kitchenUnits.map(::numbered) + knownUnits + oneAndTwo + fractionsWithNoUnit +
         kitchenUnits.filter { it.isReadAlone }.map(::alone)
 
     /** What is not an amount comes back as it was. */
@@ -21,6 +21,11 @@ private val knownUnits = quantityRule("""\s*(${anyOf(otherUnits.keys)})$AFTER_UN
     if (quantity.isSimple) null else quantity.of(otherUnits.getValue(found[3])) + found.endOf(found[3])
 }
 
+/** The other rules say every number with no unit in the neuter. */
+private val oneAndTwo = quantityRule("""(?=\s+[а-яА-Я])""") { found, quantity ->
+    genderOfCounted(found)?.takeIf { it != Gender.NEUTER }?.let { quantity.withNoUnit(isBeforeNoun = true, it) }
+}
+
 private val fractionsWithNoUnit = quantityRule("""(?!\w|-\w)""") { found, quantity ->
     if (!quantity.hasFraction || isNotFraction(found)) null else quantity.withNoUnit(found.isBeforeNoun)
 }
@@ -32,7 +37,6 @@ private fun quantityRule(end: String, read: (Found, Quantity) -> String?): TextR
         (if (found.isInsideNumber || !quantity.hasName) null else read(found, quantity)) ?: found.whole
     }
 
-private val numbersInWords = (2L..19L).flatMap { number -> Gender.entries.map { cardinal(number, it) } }.toSet()
 private val manyBefore =
     pattern("""(?<!\w)(?:${anyOf(numbersInWords + "няколко" + "половина")})\s+$""", anyCase = true)
 

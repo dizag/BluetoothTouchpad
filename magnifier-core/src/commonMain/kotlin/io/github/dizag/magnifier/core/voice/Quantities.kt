@@ -23,6 +23,7 @@ private class Part(private val text: String) {
         (decimals?.get(1) ?: if (fraction == null) text else mixed.matchEntire(text)?.groupValues?.get(1))
             ?.let(::numberIn)
     val isWhole = fraction == null && decimals == null
+    val hasOneOrTwo = decimals == null && whole != null && whole % 10 in 1..2 && whole % 100 !in 11..12
     val hasName = listOfNotNull(whole, decimals?.get(2)?.let(::numberIn)).all { it < TOO_LARGE_NUMBER }
 
     fun of(unit: UnitName): String = when {
@@ -44,6 +45,10 @@ internal class Quantity(from: String, to: String) {
     /** The whole part of the last number. */
     val number: Long = last.whole ?: 0
     val isSimple = first == null && last.fraction == null
+    val isOne = last.isWhole && number == 1L
+
+    /** Whether a number in it is said in another way for each gender. */
+    val hasOneOrTwo = parts.any { it.hasOneOrTwo }
     val hasFraction = parts.any { it.fraction != null }
 
     /** Whether the numbers are not too large to be said. */
@@ -52,8 +57,8 @@ internal class Quantity(from: String, to: String) {
     fun of(unit: UnitName): String = start(unit.gender) + last.of(unit)
 
     /** @param isBeforeNoun whether what is measured comes next */
-    fun withNoUnit(isBeforeNoun: Boolean): String =
-        start(Gender.NEUTER) + last.withNoUnit(Gender.NEUTER, isBeforeNoun)
+    fun withNoUnit(isBeforeNoun: Boolean, gender: Gender = Gender.NEUTER): String =
+        start(gender) + last.withNoUnit(gender, isBeforeNoun)
 
     /** In "тип 500 – 200 г" the dash is not between the ends of a range: the first number counts something else. */
     private fun start(gender: Gender): String = when {
@@ -72,7 +77,12 @@ private val insideNumber = pattern("""\d[.,/:\-–—]$""")
 /** Whether the number goes on before this place, as in a date, a time or a phone. */
 internal val Found.isInsideNumber: Boolean get() = insideNumber.containsMatchIn(before)
 
-private val nounNext = pattern("""^\s+(?!(?:от|в|във|на|и|или|с|със|за|до|при)(?!\w))[а-яА-Я]""")
+/** The numbers up to 19 as they are said, without "one". */
+internal val numbersInWords = (2L..19L).flatMap { number -> Gender.entries.map { cardinal(number, it) } }.toSet()
+
+/** What is counted does not begin with these. */
+internal val smallWords = setOf("от", "в", "във", "на", "и", "или", "с", "със", "за", "до", "при", "освен")
+private val nounNext = pattern("""^\s+(?!(?:${anyOf(smallWords)})(?!\w))[а-яА-Я]""")
 
 /** Whether what is measured may come next: a word that is not a small one, as in "1/2 от сместа". */
 internal val Found.isBeforeNoun: Boolean get() = nounNext.containsMatchIn(after)

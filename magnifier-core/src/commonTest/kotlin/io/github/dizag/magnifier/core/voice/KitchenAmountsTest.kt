@@ -1,26 +1,9 @@
 package io.github.dizag.magnifier.core.voice
 
 import kotlin.test.Test
-import kotlin.test.assertEquals
 
-/** What is heard of the amounts in a recipe: each text goes through [KitchenAmounts] and then the other rules. */
+/** The amounts in a recipe: units, ranges and fractions. */
 class KitchenAmountsTest {
-    private val normalizer = BulgarianNormalizer(
-        VoiceData(
-            acronyms = emptyMap(),
-            numberStress = emptyMap(),
-            latinWords = emptyMap(),
-            stressPieces = emptyList(),
-            symbols = emptyList(),
-        ),
-    )
-
-    private fun assertSaid(vararg expected: Pair<String, String>) = expected.forEach { (written, said) ->
-        assertEquals(said, normalizer.normalize(KitchenAmounts.inWords(written)), written)
-    }
-
-    private fun assertUnchanged(vararg texts: String) = texts.forEach { assertEquals(it, KitchenAmounts.inWords(it)) }
-
     @Test
     fun unitsFollowTheNumber() = assertSaid(
         "1 с.л. захар" to "една супена лъжица захар",
