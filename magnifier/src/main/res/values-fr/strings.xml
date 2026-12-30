@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="magnifier_app_name">Loupe</string>
 
     <string name="torch">Lampe</string>
@@ -34,7 +34,7 @@
     <string name="no_photo">La photo a échoué. Appuyez sur « Photographier ».</string>
     <string name="page_failed">La page n’a pas pu être lue. Appuyez sur « Photographier ».</string>
     <string name="rest_failed">Le reste de la page n’a pas pu être lu. Le texte n’est pas complet.</string>
-    <string name="lines_left_out">Lignes non lues : %d. Leur place dans le texte est marquée [...]. Comparez-le avec la photo.</string>
+    <string name="lines_left_out" tools:ignore="TypographyEllipsis">Lignes non lues : %d. Leur place dans le texte est marquée [...]. Comparez-le avec la photo.</string>
     <string name="no_model">Il manque la partie de l’application qui lit le texte. Réinstallez l’application.</string>
 
     <string name="no_voice">Il n’y a pas de voix hors ligne en %s sur ce téléphone.</string>
