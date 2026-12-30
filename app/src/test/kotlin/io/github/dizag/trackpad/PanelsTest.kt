@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad
 
+import io.github.dizag.shared.ManualQueue
 import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.Cancellable
 import io.github.dizag.trackpad.core.Scheduler

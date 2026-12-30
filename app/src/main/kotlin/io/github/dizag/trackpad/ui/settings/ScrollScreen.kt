@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.ui.settings
 
+import io.github.dizag.shared.Observed
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.motion.ScrollConfig
@@ -7,7 +8,6 @@ import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.settings.Settings
 import io.github.dizag.trackpad.core.settings.SettingsStore
-import io.github.dizag.trackpad.ports.Observed
 import io.github.dizag.trackpad.ui.connectedProfile
 
 /**

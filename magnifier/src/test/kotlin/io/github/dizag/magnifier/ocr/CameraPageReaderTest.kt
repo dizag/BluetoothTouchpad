@@ -1,7 +1,5 @@
 package io.github.dizag.magnifier.ocr
 
-import io.github.dizag.magnifier.LoadedOnce
-import io.github.dizag.magnifier.ManualQueue
 import io.github.dizag.magnifier.camera.PhotoSource
 import io.github.dizag.magnifier.core.ocr.CtcDecoder
 import io.github.dizag.magnifier.core.ocr.LineReader
@@ -15,6 +13,8 @@ import io.github.dizag.magnifier.core.reading.PageResult.Failed
 import io.github.dizag.magnifier.core.reading.PageResult.NoModel
 import io.github.dizag.magnifier.core.reading.PageResult.NoPhoto
 import io.github.dizag.magnifier.core.reading.PageResult.Part
+import io.github.dizag.shared.LoadedOnce
+import io.github.dizag.shared.ManualQueue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

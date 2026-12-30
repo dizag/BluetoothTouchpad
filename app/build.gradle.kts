@@ -26,6 +26,8 @@ android {
         ndk { abiFilters += "arm64-v8a" }
     }
 
+    sourceSets.getByName("test").kotlin.directories += rootDir.resolve("shared/src/testSupport/kotlin").path
+
     // The models are read straight from the APK.
     androidResources { noCompress += "onnx" }
     // The native libraries come ready; there is no NDK here to strip them with.
@@ -58,6 +60,7 @@ androidComponents {
 }
 
 dependencies {
+    implementation(project(":shared"))
     implementation(project(":core"))
     implementation(project(":magnifier"))
     implementation(files(sherpaLibrary))

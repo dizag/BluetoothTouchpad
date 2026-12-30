@@ -1,8 +1,8 @@
 package io.github.dizag.magnifier.voice
 
-import io.github.dizag.magnifier.TaskQueue
 import io.github.dizag.magnifier.core.reading.Speech
 import io.github.dizag.magnifier.core.reading.SpeechEnd
+import io.github.dizag.shared.TaskQueue
 
 /**
  * One speech at a time, for every [io.github.dizag.magnifier.core.reading.Speaker]: a new one stops the one before it.

@@ -21,4 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "trackpad"
 
-include(":core", ":app", ":magnifier-core", ":magnifier")
+include(":shared", ":core", ":app", ":magnifier-core", ":magnifier")

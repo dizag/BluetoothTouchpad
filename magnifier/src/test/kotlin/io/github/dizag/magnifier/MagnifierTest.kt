@@ -11,6 +11,7 @@ import io.github.dizag.magnifier.core.text.PageLine
 import io.github.dizag.magnifier.core.text.ReadingLanguage
 import io.github.dizag.magnifier.core.text.WordFixer
 import io.github.dizag.magnifier.core.text.WordList
+import io.github.dizag.shared.ManualQueue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

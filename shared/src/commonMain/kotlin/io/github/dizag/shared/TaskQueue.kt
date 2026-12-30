@@ -1,6 +1,6 @@
-package io.github.dizag.trackpad
+package io.github.dizag.shared
 
 /** Runs blocks one after another on a thread of its own. */
-interface TaskQueue {
+fun interface TaskQueue {
     fun post(block: () -> Unit)
 }

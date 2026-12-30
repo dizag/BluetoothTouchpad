@@ -1,10 +1,10 @@
 package io.github.dizag.magnifier.voice
 
-import io.github.dizag.magnifier.Answer
-import io.github.dizag.magnifier.LoadedOnce
 import io.github.dizag.magnifier.core.reading.SpeechEnd
 import io.github.dizag.magnifier.core.voice.SentenceVoice
 import io.github.dizag.magnifier.core.voice.SpeechPiece
+import io.github.dizag.shared.Answer
+import io.github.dizag.shared.LoadedOnce
 
 /**
  * One speech of [BulgarianVoice]. While a piece is heard the next one is made, and no more than that, so that little is

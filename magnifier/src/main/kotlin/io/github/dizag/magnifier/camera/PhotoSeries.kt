@@ -1,6 +1,6 @@
 package io.github.dizag.magnifier.camera
 
-import io.github.dizag.magnifier.TaskQueue
+import io.github.dizag.shared.TaskQueue
 
 /** What a camera does for a series of photos. Every answer comes later, once, on the main thread. */
 interface Lens<out P> {

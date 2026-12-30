@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.ui.settings
 
+import io.github.dizag.shared.Observed
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.layout.LayoutId
@@ -8,7 +9,6 @@ import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.typing.LayoutProbe
 import io.github.dizag.trackpad.core.typing.ProbeState
-import io.github.dizag.trackpad.ports.Observed
 import io.github.dizag.trackpad.ui.label
 import io.github.dizag.trackpad.ui.withoutProfile
 

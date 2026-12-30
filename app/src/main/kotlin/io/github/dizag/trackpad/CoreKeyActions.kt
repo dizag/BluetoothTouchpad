@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad
 
+import io.github.dizag.shared.TaskQueue
 import io.github.dizag.trackpad.ui.panel.KeyActions
 
 /** Carries the presses of keys from the screen's thread to [queue]. */

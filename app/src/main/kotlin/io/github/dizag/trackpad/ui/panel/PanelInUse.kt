@@ -1,7 +1,7 @@
 package io.github.dizag.trackpad.ui.panel
 
+import io.github.dizag.shared.Observed
 import io.github.dizag.trackpad.core.panel.PanelId
-import io.github.dizag.trackpad.ports.Observed
 import io.github.dizag.trackpad.ui.ScreenValue
 
 /**

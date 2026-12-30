@@ -9,6 +9,9 @@ kotlin {
     iosSimulatorArm64()
 
     sourceSets {
+        commonMain.dependencies {
+            api(project(":shared"))
+        }
         commonTest.dependencies {
             implementation(kotlin("test"))
         }

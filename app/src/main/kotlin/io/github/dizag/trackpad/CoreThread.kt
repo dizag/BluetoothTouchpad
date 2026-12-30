@@ -3,6 +3,7 @@ package io.github.dizag.trackpad
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Process
+import io.github.dizag.shared.TaskQueue
 import io.github.dizag.trackpad.core.Scheduler
 
 /** The one thread of the core. It lives as long as the process. */

@@ -11,7 +11,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import io.github.dizag.trackpad.TaskQueue
+import io.github.dizag.shared.TaskQueue
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.Cancellable
 import io.github.dizag.trackpad.core.hid.EncodedReport

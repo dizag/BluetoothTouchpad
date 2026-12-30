@@ -1,7 +1,7 @@
 package io.github.dizag.trackpad.skin
 
+import io.github.dizag.shared.Observed
 import io.github.dizag.trackpad.core.Cancellable
-import io.github.dizag.trackpad.ports.Observed
 
 /** The answer of [isAllowed], asked again at each of [signals]. They are watched only while somebody follows it. */
 class MotionAllowed(private val signals: List<Signal>, private val isAllowed: () -> Boolean) : Observed<Boolean> {

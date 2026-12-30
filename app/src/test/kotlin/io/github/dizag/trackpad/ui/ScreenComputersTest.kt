@@ -1,6 +1,6 @@
 package io.github.dizag.trackpad.ui
 
-import io.github.dizag.trackpad.TaskQueue
+import io.github.dizag.shared.TaskQueue
 import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.profile.ComputerProfile

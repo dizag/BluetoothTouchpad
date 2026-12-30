@@ -25,6 +25,7 @@ import io.github.dizag.magnifier.voice.PhoneVoice
 import io.github.dizag.magnifier.voice.TrackSink
 import io.github.dizag.magnifier.voice.VoiceByLanguage
 import io.github.dizag.magnifier.voice.VoiceFiles
+import io.github.dizag.shared.LoadedOnce
 
 /** Puts the magnifier together. It lives as long as the process, and so do the threads and the models. */
 class MagnifierParts(private val context: Context) {

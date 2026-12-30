@@ -1,4 +1,4 @@
-package io.github.dizag.magnifier
+package io.github.dizag.shared
 
 /** Keeps the posted blocks until the test runs them. */
 class ManualQueue : TaskQueue {

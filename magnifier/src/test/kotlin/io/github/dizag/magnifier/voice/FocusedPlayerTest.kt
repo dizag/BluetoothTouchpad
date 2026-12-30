@@ -1,9 +1,9 @@
 package io.github.dizag.magnifier.voice
 
-import io.github.dizag.magnifier.ManualQueue
 import io.github.dizag.magnifier.voice.PlayEnd.FAILED
 import io.github.dizag.magnifier.voice.PlayEnd.INTERRUPTED
 import io.github.dizag.magnifier.voice.PlayEnd.PLAYED
+import io.github.dizag.shared.ManualQueue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

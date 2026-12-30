@@ -1,6 +1,6 @@
 package io.github.dizag.trackpad.skin
 
-import io.github.dizag.trackpad.ports.Observed
+import io.github.dizag.shared.Observed
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

@@ -1,6 +1,6 @@
 package io.github.dizag.magnifier.voice
 
-import io.github.dizag.magnifier.TaskQueue
+import io.github.dizag.shared.TaskQueue
 
 /**
  * Plays on [worker] while this app is the one that is heard. [focus] is taken for the first piece and kept until

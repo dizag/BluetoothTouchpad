@@ -231,7 +231,7 @@ tools/fetch-magnifier.sh <folder "extension" of a clone of https://github.com/di
 
 ```sh
 # tests without a phone
-./gradlew :core:jvmTest :magnifier-core:jvmTest :magnifier:testDebugUnitTest :app:testDebugUnitTest
+./gradlew :shared:jvmTest :core:jvmTest :magnifier-core:jvmTest :magnifier:testDebugUnitTest :app:testDebugUnitTest
 ./gradlew :app:assembleDebug                     # debug APK
 ./gradlew :app:installDebug                      # installs on a phone connected by cable
 ```
@@ -240,6 +240,7 @@ tools/fetch-magnifier.sh <folder "extension" of a clone of https://github.com/di
 
 | Module | What is in it |
 |---|---|
+| `shared` | what both sides need, without Android: a queue of a thread, a value that is observed, something loaded once |
 | `core` | the logic without Android: gestures, movement, commands per system, layouts, typing, the course of a dictation, panels, profiles and settings |
 | `app` | everything for Android: Bluetooth, microphone, recognition model, screens, saving the settings |
 | `magnifier-core` | the logic of the magnifier without Android: the text of a page, reading it, the Bulgarian voice |

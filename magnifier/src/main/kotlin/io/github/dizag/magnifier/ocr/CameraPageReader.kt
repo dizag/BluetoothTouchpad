@@ -1,13 +1,13 @@
 package io.github.dizag.magnifier.ocr
 
-import io.github.dizag.magnifier.Answer
-import io.github.dizag.magnifier.LoadedOnce
-import io.github.dizag.magnifier.TaskQueue
 import io.github.dizag.magnifier.camera.PhotoSource
 import io.github.dizag.magnifier.core.ocr.PageRecogniser
 import io.github.dizag.magnifier.core.ocr.Picture
 import io.github.dizag.magnifier.core.reading.PageReader
 import io.github.dizag.magnifier.core.reading.PageResult
+import io.github.dizag.shared.Answer
+import io.github.dizag.shared.LoadedOnce
+import io.github.dizag.shared.TaskQueue
 
 /**
  * Photographs a page and recognises it. It is used on the main thread. Once there are photos the [camera] is not needed

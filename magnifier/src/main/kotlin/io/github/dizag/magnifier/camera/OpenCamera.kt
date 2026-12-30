@@ -8,8 +8,8 @@ import androidx.camera.core.CameraState
 import androidx.camera.core.DisplayOrientedMeteringPointFactory
 import androidx.camera.core.FocusMeteringAction
 import androidx.camera.lifecycle.ProcessCameraProvider
-import io.github.dizag.magnifier.TaskQueue
 import io.github.dizag.magnifier.asExecutor
+import io.github.dizag.shared.TaskQueue
 
 /**
  * The camera from one opening to its closing, on the main thread. It throws [IllegalArgumentException] or

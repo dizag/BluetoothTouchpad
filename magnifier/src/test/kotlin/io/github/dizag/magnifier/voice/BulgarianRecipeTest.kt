@@ -1,7 +1,5 @@
 package io.github.dizag.magnifier.voice
 
-import io.github.dizag.magnifier.LoadedOnce
-import io.github.dizag.magnifier.ManualQueue
 import io.github.dizag.magnifier.core.reading.PageReader
 import io.github.dizag.magnifier.core.reading.PageResult
 import io.github.dizag.magnifier.core.reading.ReadingFlow
@@ -18,6 +16,8 @@ import io.github.dizag.magnifier.core.voice.KitchenAmounts
 import io.github.dizag.magnifier.core.voice.SoundNetwork
 import io.github.dizag.magnifier.core.voice.StressNetwork
 import io.github.dizag.magnifier.core.voice.VoiceData
+import io.github.dizag.shared.LoadedOnce
+import io.github.dizag.shared.ManualQueue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

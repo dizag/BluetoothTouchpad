@@ -1,6 +1,6 @@
 package io.github.dizag.trackpad.bluetooth
 
-import io.github.dizag.trackpad.TaskQueue
+import io.github.dizag.shared.TaskQueue
 
 /** Carries the pause from any thread to [core]. */
 class QueuedReconnectPause(

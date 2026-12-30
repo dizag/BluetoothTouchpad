@@ -1,6 +1,6 @@
 package io.github.dizag.trackpad.audio
 
-import io.github.dizag.trackpad.TaskQueue
+import io.github.dizag.shared.TaskQueue
 import io.github.dizag.trackpad.core.dictation.Recorder
 import kotlin.concurrent.thread
 

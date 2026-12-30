@@ -1,6 +1,6 @@
 package io.github.dizag.trackpad.audio
 
-import io.github.dizag.trackpad.ManualQueue
+import io.github.dizag.shared.ManualQueue
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

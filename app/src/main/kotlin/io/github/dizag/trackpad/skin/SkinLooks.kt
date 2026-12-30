@@ -1,6 +1,6 @@
 package io.github.dizag.trackpad.skin
 
-import io.github.dizag.trackpad.ports.Observed
+import io.github.dizag.shared.Observed
 import java.util.concurrent.Executor
 
 /** What to show. Null in its place means no skin at all. */

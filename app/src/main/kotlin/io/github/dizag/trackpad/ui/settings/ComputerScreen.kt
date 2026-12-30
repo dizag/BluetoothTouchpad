@@ -1,6 +1,7 @@
 package io.github.dizag.trackpad.ui.settings
 
 import android.app.AlertDialog
+import io.github.dizag.shared.Observed
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.command.StrokeNames
 import io.github.dizag.trackpad.core.hid.HostId
@@ -13,7 +14,6 @@ import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.profile.Language
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.profile.wordModInForce
-import io.github.dizag.trackpad.ports.Observed
 import io.github.dizag.trackpad.ui.describe
 import io.github.dizag.trackpad.ui.label
 import io.github.dizag.trackpad.ui.offeredLayouts

@@ -1,6 +1,6 @@
 package io.github.dizag.trackpad.speech
 
-import io.github.dizag.trackpad.ManualQueue
+import io.github.dizag.shared.ManualQueue
 import io.github.dizag.trackpad.core.dictation.Recognition
 import io.github.dizag.trackpad.core.dictation.Recognition.NoModel
 import io.github.dizag.trackpad.core.dictation.Recognition.Text

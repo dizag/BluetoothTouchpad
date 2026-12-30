@@ -1,5 +1,6 @@
 package io.github.dizag.magnifier
 
+import io.github.dizag.shared.TaskQueue
 import java.util.concurrent.Executors
 
 /** A thread of its own that lives as long as the process. */

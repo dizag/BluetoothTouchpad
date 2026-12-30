@@ -1,8 +1,8 @@
-package io.github.dizag.magnifier
+package io.github.dizag.shared
 
-import io.github.dizag.magnifier.Answer.Failed
-import io.github.dizag.magnifier.Answer.NotLoaded
-import io.github.dizag.magnifier.Answer.Ready
+import io.github.dizag.shared.Answer.Failed
+import io.github.dizag.shared.Answer.NotLoaded
+import io.github.dizag.shared.Answer.Ready
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

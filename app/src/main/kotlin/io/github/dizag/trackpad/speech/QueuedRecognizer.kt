@@ -1,6 +1,9 @@
 package io.github.dizag.trackpad.speech
 
-import io.github.dizag.trackpad.TaskQueue
+import io.github.dizag.shared.Answer
+import io.github.dizag.shared.LoadedOnce
+import io.github.dizag.shared.TaskQueue
+import io.github.dizag.shared.attempt
 import io.github.dizag.trackpad.core.dictation.Recognition
 
 /**
@@ -9,33 +12,29 @@ import io.github.dizag.trackpad.core.dictation.Recognition
  * recognition failed. [report] gets the failures, never the words or the sound.
  */
 class QueuedRecognizer(
-    private val load: () -> SpeechEngine,
-    private val worker: TaskQueue,
-    private val core: TaskQueue,
+    load: () -> SpeechEngine,
+    worker: TaskQueue,
+    core: TaskQueue,
     private val report: (String) -> Unit,
     private val quiet: QuietCheck = QuietCheck(),
 ) : ModelRecognizer {
-    /** Only the worker touches it. */
-    private val engine by lazy(LazyThreadSafetyMode.NONE) { attempt("Speech model not loaded", load) }
+    private val engine = LoadedOnce(load, worker, core, "Speech model", report)
 
     /** Loads the engine before anything is said. */
-    fun prepare() = worker.post { engine }
+    fun prepare() = engine.prepare()
 
-    override fun recognize(samples: FloatArray, onResult: (Recognition) -> Unit) = worker.post {
-        val result = engine?.let { Recognition.Text(textOf(samples, it)) } ?: Recognition.NoModel
-        core.post { onResult(result) }
+    override fun recognize(samples: FloatArray, onResult: (Recognition) -> Unit) =
+        engine.ask({ textOf(samples, it) }) { onResult(recognitionOf(it)) }
+
+    private fun recognitionOf(answer: Answer<String>): Recognition = when (answer) {
+        is Answer.Ready -> Recognition.Text(answer.value)
+        Answer.NotLoaded -> Recognition.NoModel
+        Answer.Failed -> Recognition.Text("")
     }
 
+    /** A failure is caught here, to be reported as one of the recognition and not of the model. */
     private fun textOf(samples: FloatArray, engine: SpeechEngine): String =
-        attempt("Speech recognition failed") {
+        attempt("Speech recognition failed", report) {
             if (quiet.isTooQuiet(samples)) "" else engine.transcribe(samples)
         }.orEmpty()
-
-    /** Errors too: a missing native library or too little memory must not leave a request open. */
-    private fun <T> attempt(failure: String, block: () -> T): T? = try {
-        block()
-    } catch (e: Throwable) {
-        report("$failure: ${e.javaClass.simpleName}")
-        null
-    }
 }

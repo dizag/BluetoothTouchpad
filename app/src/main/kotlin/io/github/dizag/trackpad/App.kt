@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.Log
 import io.github.dizag.magnifier.MagnifierHost
 import io.github.dizag.magnifier.MagnifierParts
+import io.github.dizag.shared.Observed
 import io.github.dizag.trackpad.audio.AndroidPcmSource
 import io.github.dizag.trackpad.audio.MicAccess
 import io.github.dizag.trackpad.audio.MicPermission
@@ -60,7 +61,6 @@ import io.github.dizag.trackpad.core.typing.LayoutProbe
 import io.github.dizag.trackpad.core.typing.ProbeRun
 import io.github.dizag.trackpad.core.typing.ProbeState
 import io.github.dizag.trackpad.core.typing.Typist
-import io.github.dizag.trackpad.ports.Observed
 import io.github.dizag.trackpad.ports.Refreshed
 import io.github.dizag.trackpad.ports.TouchInput
 import io.github.dizag.trackpad.skin.Skin

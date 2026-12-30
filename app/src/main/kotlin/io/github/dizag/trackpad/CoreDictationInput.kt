@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad
 
+import io.github.dizag.shared.TaskQueue
 import io.github.dizag.trackpad.core.dictation.DictationActions
 import io.github.dizag.trackpad.core.typing.SpokenLanguage
 

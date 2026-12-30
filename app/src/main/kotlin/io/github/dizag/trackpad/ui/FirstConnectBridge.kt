@@ -1,11 +1,11 @@
 package io.github.dizag.trackpad.ui
 
-import io.github.dizag.trackpad.TaskQueue
+import io.github.dizag.shared.Observed
+import io.github.dizag.shared.TaskQueue
 import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
-import io.github.dizag.trackpad.ports.Observed
 
 /** Carries the question from the core thread to the screens and the answers back to the core. */
 class FirstConnectBridge(

@@ -21,4 +21,4 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - run: ./gradlew :core:jvmTest :magnifier-core:jvmTest
+      - run: ./gradlew :shared:jvmTest :core:jvmTest :magnifier-core:jvmTest

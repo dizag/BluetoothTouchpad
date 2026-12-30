@@ -12,6 +12,7 @@ import io.github.dizag.magnifier.core.reading.ReadingState
 import io.github.dizag.magnifier.core.reading.Speaker
 import io.github.dizag.magnifier.core.reading.Stage
 import io.github.dizag.magnifier.core.text.PageCleaner
+import io.github.dizag.shared.TaskQueue
 
 /** What the magnifier needs of the screen. */
 interface MagnifierScreen<in P> {

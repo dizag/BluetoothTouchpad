@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad
 
+import io.github.dizag.shared.TaskQueue
 import io.github.dizag.trackpad.ui.panel.KeyActions
 import io.github.dizag.trackpad.ui.panel.LettersActions
 

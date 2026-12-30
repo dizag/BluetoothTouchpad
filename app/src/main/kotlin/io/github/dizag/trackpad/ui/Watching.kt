@@ -1,6 +1,6 @@
 package io.github.dizag.trackpad.ui
 
-import io.github.dizag.trackpad.ports.Observed
+import io.github.dizag.shared.Observed
 
 /** All that one screen follows: started and stopped together. */
 class Watching {

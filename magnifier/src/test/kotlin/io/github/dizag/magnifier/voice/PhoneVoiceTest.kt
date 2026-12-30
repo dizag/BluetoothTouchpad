@@ -1,6 +1,5 @@
 package io.github.dizag.magnifier.voice
 
-import io.github.dizag.magnifier.ManualQueue
 import io.github.dizag.magnifier.core.reading.Speech
 import io.github.dizag.magnifier.core.reading.SpeechEnd
 import io.github.dizag.magnifier.core.reading.SpeechEnd.FAILED
@@ -12,6 +11,7 @@ import io.github.dizag.magnifier.core.text.ReadingLanguage
 import io.github.dizag.magnifier.core.text.ReadingLanguage.BULGARIAN
 import io.github.dizag.magnifier.core.text.ReadingLanguage.ENGLISH
 import io.github.dizag.magnifier.core.text.ReadingLanguage.FRENCH
+import io.github.dizag.shared.ManualQueue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

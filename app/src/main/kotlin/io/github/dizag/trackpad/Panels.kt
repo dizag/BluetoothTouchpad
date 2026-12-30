@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad
 
+import io.github.dizag.shared.TaskQueue
 import io.github.dizag.trackpad.core.Scheduler
 import io.github.dizag.trackpad.core.output.HeldKeys
 import io.github.dizag.trackpad.core.output.HeldKeysWhileConnected

@@ -29,6 +29,8 @@ android {
         listOf("test", "androidTest").forEach { getByName(it).kotlin.directories += "src/sharedTest/kotlin" }
     }
 
+    sourceSets.getByName("test").kotlin.directories += rootDir.resolve("shared/src/testSupport/kotlin").path
+
     // An application of its own is made of the library only for the tests on a phone.
     testOptions { targetSdk = 37 }
     // The models are read straight from the APK.
@@ -60,6 +62,7 @@ androidComponents {
 }
 
 dependencies {
+    implementation(project(":shared"))
     implementation(project(":magnifier-core"))
     implementation(libs.onnxruntime.android)
     implementation(libs.androidx.camera.core)

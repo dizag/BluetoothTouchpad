@@ -1,6 +1,6 @@
 package io.github.dizag.trackpad.speech
 
-import io.github.dizag.trackpad.TaskQueue
+import io.github.dizag.shared.TaskQueue
 import java.util.concurrent.Executors
 
 /** A thread of its own that lives as long as the process. */

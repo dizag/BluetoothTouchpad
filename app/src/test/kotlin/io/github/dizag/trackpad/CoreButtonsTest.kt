@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad
 
+import io.github.dizag.shared.ManualQueue
 import io.github.dizag.trackpad.core.hid.MouseButton
 import io.github.dizag.trackpad.core.output.ButtonOut
 import kotlin.test.Test

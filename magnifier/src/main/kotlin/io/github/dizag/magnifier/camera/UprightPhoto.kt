@@ -3,8 +3,8 @@ package io.github.dizag.magnifier.camera
 import android.graphics.Bitmap
 import android.graphics.Matrix
 import androidx.camera.core.ImageProxy
-import io.github.dizag.magnifier.attempt
 import io.github.dizag.magnifier.ocr.shrinking
+import io.github.dizag.shared.attempt
 
 /** The photo as [uprightPhoto] makes it, or null when that fails. The image is closed in any case. */
 fun ImageProxy.unpacked(report: (String) -> Unit): Bitmap? =

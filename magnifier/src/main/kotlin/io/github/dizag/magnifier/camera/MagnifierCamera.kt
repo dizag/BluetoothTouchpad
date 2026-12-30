@@ -8,8 +8,8 @@ import android.util.Log
 import androidx.camera.core.CameraInfoUnavailableException
 import androidx.camera.core.CameraSelector
 import androidx.camera.lifecycle.ProcessCameraProvider
-import io.github.dizag.magnifier.TaskQueue
 import io.github.dizag.magnifier.asExecutor
+import io.github.dizag.shared.TaskQueue
 import java.util.concurrent.ExecutionException
 
 /**

@@ -1,10 +1,10 @@
 package io.github.dizag.magnifier.voice
 
-import io.github.dizag.magnifier.TaskQueue
 import io.github.dizag.magnifier.core.reading.Speaker
 import io.github.dizag.magnifier.core.reading.Speech
 import io.github.dizag.magnifier.core.reading.SpeechEnd
 import io.github.dizag.magnifier.core.text.ReadingLanguage
+import io.github.dizag.shared.TaskQueue
 
 /**
  * The voices of the phone, one speech at a time: a new one stops the one before it. All calls come on the thread of

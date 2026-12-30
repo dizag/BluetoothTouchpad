@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad
 
+import io.github.dizag.shared.TaskQueue
 import io.github.dizag.trackpad.core.gesture.TouchFrame
 import io.github.dizag.trackpad.core.session.TouchReceiver
 import io.github.dizag.trackpad.ports.TouchInput

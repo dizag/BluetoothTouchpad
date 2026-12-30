@@ -1,7 +1,7 @@
 package io.github.dizag.magnifier.camera
 
-import io.github.dizag.magnifier.ManualQueue
 import io.github.dizag.magnifier.core.reading.FrameLook
+import io.github.dizag.shared.ManualQueue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

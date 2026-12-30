@@ -1,6 +1,6 @@
 package io.github.dizag.trackpad.ui
 
-import io.github.dizag.trackpad.ManualQueue
+import io.github.dizag.shared.ManualQueue
 import io.github.dizag.trackpad.core.dictation.DictationNote
 import java.util.concurrent.Executor
 import kotlin.test.Test

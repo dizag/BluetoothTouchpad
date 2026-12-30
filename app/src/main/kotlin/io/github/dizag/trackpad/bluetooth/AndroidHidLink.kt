@@ -1,6 +1,6 @@
 package io.github.dizag.trackpad.bluetooth
 
-import io.github.dizag.trackpad.TaskQueue
+import io.github.dizag.shared.TaskQueue
 import io.github.dizag.trackpad.core.hid.HidLink
 import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.LinkControl

@@ -1,6 +1,7 @@
 package io.github.dizag.magnifier
 
 import io.github.dizag.magnifier.camera.PhotoSource
+import io.github.dizag.shared.TaskQueue
 
 /**
  * The camera of the present screen. A turned phone has a new screen with a new camera, and the reading goes on. Without

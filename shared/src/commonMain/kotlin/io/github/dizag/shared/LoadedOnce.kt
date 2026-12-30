@@ -1,4 +1,4 @@
-package io.github.dizag.magnifier
+package io.github.dizag.shared
 
 /** What a question to something loaded once comes back with. */
 sealed interface Answer<out R> {

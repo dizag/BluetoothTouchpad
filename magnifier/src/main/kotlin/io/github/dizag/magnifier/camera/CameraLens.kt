@@ -8,8 +8,8 @@ import androidx.camera.core.Camera
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
-import io.github.dizag.magnifier.TaskQueue
 import io.github.dizag.magnifier.asExecutor
+import io.github.dizag.shared.TaskQueue
 import java.util.concurrent.ExecutionException
 
 /** Photos and light of one open camera. The photos are unpacked on [worker]. */
