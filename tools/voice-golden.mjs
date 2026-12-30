@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import {fileURLToPath, pathToFileURL} from "node:url";
+import {originalWorker} from "./original-worker.mjs";
 
 const [extension] = process.argv.slice(2);
 if (!extension) {
@@ -27,21 +28,7 @@ const ort = await load("vendor/ort-1.20.1/ort.wasm.min.mjs");
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.wasmPaths = `${pathToFileURL(original("vendor/ort-1.20.1")).href}/`;
 
-/** worker.js runs only in a browser, so the parts that are needed are taken out of its source. */
-const worker = (source => {
-    const upTo = (start, end) => {
-        const from = source.indexOf(start), to = source.indexOf(end, from);
-        if (from < 0 || to < 0) throw new Error(`worker.js has no "${start}"`);
-        return source.slice(from, to + end.length);
-    };
-    const parts = [
-        upTo("const DEFAULTS =", "\n};"),
-        upTo("function pieces(", "\n}"),
-        upTo("function pauseFit(", "\n}"),
-    ];
-    return new Function(`const SR = 24000; ${parts.join("\n")}; return {DEFAULTS, pieces, pauseFit};`)();
-})(text("js/worker.js"));
-
+const worker = originalWorker(extension, ["pieces", "pauseFit"]);
 const symbols = JSON.parse(text("models/symbols.json"));
 const symbolIds = new Map(symbols.map((symbol, id) => [symbol, id]));
 const stressParts = JSON.parse(text("stress/models.json")).small.parts;

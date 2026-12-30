@@ -3,8 +3,13 @@ plugins {
 }
 
 // Not in git: tools/fetch-magnifier.sh puts them in place.
-val modelFiles = listOf("detection.onnx", "eslav.onnx", "eslav.txt", "latin.onnx", "latin.txt")
-    .map { "src/main/assets/ocr/$it" }
+val modelFiles = mapOf(
+    "ocr" to listOf("detection.onnx", "eslav.onnx", "eslav.txt", "latin.onnx", "latin.txt"),
+    "voice" to listOf(
+        "stress.onnx", "text.onnx", "decoder.onnx",
+        "stress-pieces.txt", "symbols.txt", "acronyms.tsv", "number-stress.tsv", "latin-words.tsv",
+    ),
+).flatMap { (folder, files) -> files.map { "src/main/assets/$folder/$it" } }
 
 android {
     namespace = "io.github.dizag.magnifier"
@@ -21,6 +26,11 @@ android {
         versionName = "0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += "arm64-v8a" }
+    }
+
+    // What must be the same on the computer and on a phone is tested on both.
+    sourceSets {
+        listOf("test", "androidTest").forEach { getByName(it).kotlin.directories += "src/sharedTest/kotlin" }
     }
 
     // The models are read straight from the APK.
@@ -41,9 +51,19 @@ kotlin {
     jvmToolchain(21)
 }
 
+// Compiled against the same versions of the libraries that go into the APK.
+androidComponents {
+    onVariants { variant ->
+        variant.components.forEach { it.compileConfiguration.shouldResolveConsistentlyWith(variant.runtimeConfiguration) }
+    }
+}
+
 dependencies {
     implementation(project(":magnifier-core"))
     implementation(libs.onnxruntime.android)
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
 
     testImplementation(libs.kotlin.test.junit)
 
@@ -57,7 +77,10 @@ val checkModelFiles = tasks.register("checkModelFiles") {
     doLast {
         val missing = files.filterNot { it.isFile }
         if (missing.isNotEmpty()) {
-            throw GradleException("Missing model files:\n${missing.joinToString("\n")}\nRun tools/fetch-magnifier.sh.")
+            throw GradleException(
+                "Missing model files:\n${missing.joinToString("\n")}\n" +
+                    "Run tools/fetch-magnifier.sh <folder of the browser extension>.",
+            )
         }
     }
 }

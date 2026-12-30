@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Behind everything. -->
+    <color name="screen">#101214</color>
+    <color name="text">#FFFFFF</color>
+    <color name="button">#33383D</color>
+    <color name="button_pressed">#6B747D</color>
+    <color name="button_off">#1B1E21</color>
+    <color name="button_active">#2E6DA4</color>
+    <color name="label_off">#8A9198</color>
+</resources>
