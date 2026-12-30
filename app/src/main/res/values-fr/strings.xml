@@ -78,7 +78,7 @@
     <string name="background_hexagons">Hexagones</string>
     <string name="background_triangles">Triangles</string>
     <string name="show_voice">Afficher la voix pendant la dictée</string>
-    <string name="look_note">Désactivé en économie de batterie et sans animations système</string>
+    <string name="look_note">Ni le fond ni la voix ne sont dessinés en économie de batterie ou sans animations système</string>
 
     <string name="settings_language">Langue / Language</string>
     <string name="app_language">Langue de l’application</string>

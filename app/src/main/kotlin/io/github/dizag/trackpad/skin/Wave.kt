@@ -39,6 +39,7 @@ class Wave(private val mesh: Mesh, private val config: SkinConfig) {
         var moving = abs(press - pressTarget) > config.restPress
         val width = config.waveWidth * config.radius
         val force = config.strength * press
+        val left = wayLeft(config.followRate, seconds)
         for (i in x.indices) {
             val awayX = mesh.x[i] - fingerX
             val awayY = mesh.y[i] - fingerY
@@ -50,9 +51,9 @@ class Wave(private val mesh: Mesh, private val config: SkinConfig) {
             val targetY = mesh.y[i] + awayY * scale
             val lit = z + config.glowInset
             val targetGlow = min(1f, config.glowGain * force * exp(-config.glowFocus * lit * lit))
-            x[i] = ease(x[i], targetX, config.followRate, seconds)
-            y[i] = ease(y[i], targetY, config.followRate, seconds)
-            glow[i] = ease(glow[i], targetGlow, config.followRate, seconds)
+            x[i] = ease(x[i], targetX, left)
+            y[i] = ease(y[i], targetY, left)
+            glow[i] = ease(glow[i], targetGlow, left)
             val leftX = targetX - x[i]
             val leftY = targetY - y[i]
             if (leftX * leftX + leftY * leftY > config.restDistance * config.restDistance) moving = true

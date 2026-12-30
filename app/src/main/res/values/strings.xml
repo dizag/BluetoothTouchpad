@@ -115,7 +115,7 @@
     <string name="background_hexagons">Hexagons</string>
     <string name="background_triangles">Triangles</string>
     <string name="show_voice">Show the voice while talking</string>
-    <string name="look_note">Off in battery saver and when system animations are off</string>
+    <string name="look_note">Neither is drawn in battery saver or when system animations are off</string>
 
     <string name="settings_language">Language</string>
     <string name="app_language">Language of the application</string>

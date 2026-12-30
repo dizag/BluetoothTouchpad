@@ -7,4 +7,10 @@ import kotlin.math.exp
  * depends only on the time, not on how many frames it was cut into.
  */
 fun ease(value: Float, target: Float, rate: Float, seconds: Float): Float =
-    target + (value - target) * exp(-rate * seconds)
+    ease(value, target, wayLeft(rate, seconds))
+
+/** The same for many values that share a rate and a time: [left] is their [wayLeft], worked out once. */
+fun ease(value: Float, target: Float, left: Float): Float = target + (value - target) * left
+
+/** The share of the way to a target that is still left after [seconds]. */
+fun wayLeft(rate: Float, seconds: Float): Float = exp(-rate * seconds)

@@ -20,7 +20,7 @@
 - All numbers below live in `SkinConfig`. Lengths are in dp; the canvas is scaled once by the density.
 - minSdk 29, arm64-v8a only. User texts in English (default), Bulgarian and French. Code, comments and commits in English.
 - Tests first. Commits end with `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`. No task pushes.
-- Every build call: `cd /Users/dizag/BluetoothTouchpad` and `export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ANDROID_HOME=/opt/homebrew/share/android-commandlinetools`.
+- Every build call runs in the repository's root, with `JAVA_HOME` set to JDK 21 and `ANDROID_HOME` to the Android SDK.
 - No implementer touches the phone.
 
 Values from the spec: strength 0.35, radius 80, wave width 0.36 × radius, push factor 1.1, hexagon side 14, 72 bars, bar length 2 to 80, bar thickness 1.3 to 2.8, loudness power 1.5, at most 60 frames a second. Colours: background `#080C12`, quiet `#1E4260`, middle `#7DD3FC`, loud `#F0FAFF`, grid at rest `#243648`.

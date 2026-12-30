@@ -78,7 +78,7 @@
     <string name="background_hexagons">Шестоъгълници</string>
     <string name="background_triangles">Триъгълници</string>
     <string name="show_voice">Показвай гласа, докато говоря</string>
-    <string name="look_note">Изключва се при пестене на батерията и при спрени анимации в системата</string>
+    <string name="look_note">Нито фонът, нито гласът се рисуват при пестене на батерията или при спрени анимации в системата</string>
 
     <string name="settings_language">Език / Language</string>
     <string name="app_language">Език на приложението</string>

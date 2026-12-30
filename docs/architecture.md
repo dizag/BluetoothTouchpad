@@ -66,8 +66,8 @@ listens to both paths and is part of neither. `core`, the Bluetooth code and the
 | `SkinSurface`, `SkinThreads`, `FrameLoop` | A surface under `TrackpadView`, drawn by a low-priority thread of its own, at most 60 frames a second, asleep while nothing moves |
 | `SkinLayer` | One thing drawn: the plate, the grid or the voice |
 
-- **No shared lock.** The paths write a value and wake the drawing thread; they never wait for a frame. The screen's
-  thread waits only as under “The one wait”. Android may draw the surface on the render thread that the app's views
+- **No shared lock.** The paths write a value and wake the drawing thread; they never wait for a frame. The app's own
+  code makes the screen's thread wait only as under “The one wait”. Android may draw the surface on the render thread that the app's views
   share; whether drawing the skin slows the views through it is not measured yet.
 - **Off.** With the plain background and the voice off, which is the default, and also in battery saver or with system
   animations off, there is no skin thread, no surface and no copy of the sound. The touch decorator stays and does a
@@ -79,7 +79,8 @@ listens to both paths and is part of neither. `core`, the Bluetooth code and the
   on. Processor, graphics and battery use are not measured.
 - **Errors.** The first error while the drawing thread is started, prepares or draws, or inside the two decorators, turns
   the skin off until the app's process starts again. Only its kind is logged, and the trackpad and the dictation go on.
-  The skin's other code on the screen's thread is not guarded this way.
+  An error of a drawing thread already told to stop is ignored, since its surface may be gone. The skin's other code on
+  the screen's thread is not guarded this way.
 - **The one wait.** When the surface goes away (leaving the app, turning the phone, or the skin going off, as in battery
   saver), drawing on it must have stopped. The screen's thread waits for the frame in progress, and the app's own wait
   is at most 250 ms.

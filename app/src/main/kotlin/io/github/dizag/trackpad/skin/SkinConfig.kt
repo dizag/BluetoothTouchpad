@@ -1,6 +1,5 @@
 package io.github.dizag.trackpad.skin
 
-import android.os.Process
 import io.github.dizag.trackpad.core.dictation.SAMPLE_RATE
 
 /** A thin circle inside the bars, broken into [arcs] of which [share] is drawn. */
@@ -27,8 +26,11 @@ data class Pace(
 /** Every number of the skin, so that its look is tuned in one place. Lengths are in dp, rates per second. */
 data class SkinConfig(
     val pace: Pace = Pace(),
-    /** Of the skin's thread: a little below the threads of the screen and of the touches. */
-    val threadPriority: Int = 5 * Process.THREAD_PRIORITY_LESS_FAVORABLE,
+    /**
+     * Of the skin's thread: a little below the threads of the screen and of the touches. On the
+     * scale of [android.os.Process], where a higher number gives way: 0 is ordinary, 10 background.
+     */
+    val threadPriority: Int = 5,
     /** The screen waits this long at most for the frame in progress when the surface goes. */
     val longestWaitMs: Long = 250,
     /** Before Android 13: how long after a change of battery saver the system animations are looked at again. */
@@ -77,9 +79,15 @@ data class SkinConfig(
     /** Frequencies of the first and the last band, in Hz. */
     val lowestFrequency: Float = 100f,
     val highestFrequency: Float = 6000f,
-    /** A band listens for tones at most this far apart, in Hz. A tone half this far from a probed one is still heard nearly in full: about 1.4 dB less. */
+    /**
+     * A band listens for tones at most this far apart, in Hz. A tone half this far from a probed
+     * one is still heard nearly in full: about 1.4 dB less.
+     */
     val toneSpacing: Float = 50f,
-    /** Loudness that gives no height and full height, in dB of full scale. To be set on the phone. */
+    /**
+     * Loudness that gives no height and full height, in dB of full scale. Both are estimates, not
+     * measured on a phone.
+     */
     val floorDb: Float = -65f,
     val ceilingDb: Float = -20f,
     /** Above 1, so that quiet speech stays low and loud speech stands out. */

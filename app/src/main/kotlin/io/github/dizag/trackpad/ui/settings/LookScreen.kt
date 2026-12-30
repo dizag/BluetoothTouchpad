@@ -15,9 +15,10 @@ class LookScreen(private val store: SkinSettingsStore) : SettingsScreen {
             now.background,
             { rows.context.getString(name(it)) },
         ) { store.current = store.current.copy(background = it) }
-        rows.addSwitchRow(R.string.show_voice, now.showVoice, R.string.look_note) {
+        rows.addSwitchRow(R.string.show_voice, now.showVoice) {
             store.current = store.current.copy(showVoice = it)
         }
+        rows.addTextRow(rows.context.getString(R.string.look_note))
     }
 
     private fun name(background: Background) = when (background) {
