@@ -78,7 +78,7 @@ class PageCleanerTest {
 
     @Test
     fun aSpeckInARealGapDoesNotHideIt() {
-        assertEquals(listOf("Първи", "втори"), around(secondTop = 60f, unsure(38f, 43f)))
+        assertEquals(listOf("Първи", "втори"), around(secondTop = 60f, unsure(36f, 45f)))
     }
 
     @Test
