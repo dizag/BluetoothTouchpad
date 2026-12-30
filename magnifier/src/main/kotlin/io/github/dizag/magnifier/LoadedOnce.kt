@@ -20,7 +20,7 @@ class LoadedOnce<E : Any>(
     private val report: (String) -> Unit,
 ) {
     /** Only the worker touches it. */
-    private val loaded by lazy(LazyThreadSafetyMode.NONE) { attempt("not loaded", load) }
+    private val loaded by lazy(LazyThreadSafetyMode.NONE) { attempt("$name not loaded", report, load) }
 
     /** Loads before the first question. */
     fun prepare() = worker.post { loaded }
@@ -32,14 +32,6 @@ class LoadedOnce<E : Any>(
 
     private fun <R : Any> answerTo(use: (E) -> R): Answer<R> {
         val engine = loaded ?: return Answer.NotLoaded
-        return attempt("failed") { Answer.Ready(use(engine)) } ?: Answer.Failed
-    }
-
-    /** Errors too: a missing native library or too little memory must not leave a question open. */
-    private fun <T> attempt(failure: String, block: () -> T): T? = try {
-        block()
-    } catch (e: Throwable) {
-        report("$name $failure: ${e.javaClass.simpleName}")
-        null
+        return attempt("$name failed", report) { Answer.Ready(use(engine)) } ?: Answer.Failed
     }
 }

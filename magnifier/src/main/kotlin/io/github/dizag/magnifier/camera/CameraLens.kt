@@ -24,7 +24,7 @@ class CameraLens(
     override fun shoot(onPhoto: (Bitmap?) -> Unit) {
         capture.takePicture(worker.asExecutor(), object : ImageCapture.OnImageCapturedCallback() {
             override fun onCaptureSuccess(image: ImageProxy) {
-                val photo = image.use(::unpacked)
+                val photo = image.unpacked { Log.w(TAG, it) }
                 main.post { onPhoto(photo) }
             }
 
@@ -46,13 +46,6 @@ class CameraLens(
             }
             later.postDelayed({ onDone(worked) }, if (worked) SETTLING_MS else 0)
         }, main.asExecutor())
-    }
-
-    private fun unpacked(image: ImageProxy): Bitmap? = try {
-        image.uprightPhoto()
-    } catch (failure: RuntimeException) {
-        Log.w(TAG, "The photo was not unpacked: ${failure.javaClass.simpleName}")
-        null
     }
 
     private companion object {

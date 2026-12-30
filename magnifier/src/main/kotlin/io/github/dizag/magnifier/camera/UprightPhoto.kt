@@ -3,13 +3,18 @@ package io.github.dizag.magnifier.camera
 import android.graphics.Bitmap
 import android.graphics.Matrix
 import androidx.camera.core.ImageProxy
+import io.github.dizag.magnifier.attempt
 import io.github.dizag.magnifier.ocr.shrinking
+
+/** The photo as [uprightPhoto] makes it, or null when that fails. The image is closed in any case. */
+fun ImageProxy.unpacked(report: (String) -> Unit): Bitmap? =
+    attempt("The photo was not unpacked", report) { use { it.uprightPhoto() } }
 
 /**
  * The part of the photo that was seen on the screen, upright and no larger than the recognition needs. It is turned and
  * made smaller in one step, so that the full photo is in memory only once and not for long.
  */
-fun ImageProxy.uprightPhoto(): Bitmap {
+private fun ImageProxy.uprightPhoto(): Bitmap {
     val whole = toBitmap()
     val seen = cropRect
     val scale = shrinking(seen.width(), seen.height())
