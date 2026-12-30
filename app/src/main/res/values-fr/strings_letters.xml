@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_delete_description">Effacer en avant</string>
+    <string name="key_equal_description">Égal</string>
+    <string name="key_left_bracket_description">Crochet ouvrant</string>
+    <string name="key_right_bracket_description">Crochet fermant</string>
+    <string name="key_backslash_description">Barre oblique inverse</string>
+    <string name="key_semicolon_description">Point-virgule</string>
+    <string name="key_apostrophe_description">Apostrophe</string>
+    <string name="key_grave_description">Accent grave</string>
+    <string name="key_slash_description">Barre oblique</string>
+</resources>

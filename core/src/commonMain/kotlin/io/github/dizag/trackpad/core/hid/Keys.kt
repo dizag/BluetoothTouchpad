@@ -87,6 +87,7 @@ object Keys {
     const val F12 = 0x45
 
     const val PAGE_UP = 0x4B
+    const val DELETE = 0x4C
     const val PAGE_DOWN = 0x4E
     const val RIGHT_ARROW = 0x4F
     const val LEFT_ARROW = 0x50

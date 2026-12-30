@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_delete_description">Изтриване напред</string>
+    <string name="key_equal_description">Равно</string>
+    <string name="key_left_bracket_description">Отваряща квадратна скоба</string>
+    <string name="key_right_bracket_description">Затваряща квадратна скоба</string>
+    <string name="key_backslash_description">Обратна наклонена черта</string>
+    <string name="key_semicolon_description">Точка и запетая</string>
+    <string name="key_apostrophe_description">Апостроф</string>
+    <string name="key_grave_description">Обратен апостроф</string>
+    <string name="key_slash_description">Наклонена черта</string>
+</resources>
