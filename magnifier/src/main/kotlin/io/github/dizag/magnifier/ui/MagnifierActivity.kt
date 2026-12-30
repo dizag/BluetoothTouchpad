@@ -3,6 +3,7 @@ package io.github.dizag.magnifier.ui
 import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -13,7 +14,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.View
 import io.github.dizag.magnifier.Magnifier
-import io.github.dizag.magnifier.MagnifierApp
+import io.github.dizag.magnifier.MagnifierHost
 import io.github.dizag.magnifier.MagnifierScreen
 import io.github.dizag.magnifier.Moment
 import io.github.dizag.magnifier.R
@@ -25,7 +26,7 @@ import io.github.dizag.magnifier.voice.VoiceDownload
 
 /** The one screen of the magnifier. It only connects the parts to the phone. */
 class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
-    private val parts by lazy { (application as MagnifierApp).parts }
+    private val parts by lazy { hostOf(this).magnifierParts }
     private lateinit var magnifier: Magnifier<Bitmap>
     private lateinit var view: MagnifierView
     private lateinit var camera: MagnifierCamera
@@ -35,8 +36,14 @@ class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
     /** What a turned phone hands to its new screen. It stays in memory. */
     private class Kept(val magnifier: Magnifier<Bitmap>, val place: Int)
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(hostOf(newBase).inChosenLanguage(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The phone took the name of the screen in its own language.
+        setTitle(R.string.magnifier_app_name)
         // The phone would keep a picture of the page in a file.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
         val kept = lastNonConfigurationInstance as Kept?
@@ -125,6 +132,9 @@ class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
     private fun notOpened(failure: Exception) {
         Log.w("Magnifier", "The screen was not opened: ${failure.javaClass.simpleName}")
     }
+
+    // The application is not attached to the screen from the beginning, so it is reached through the context.
+    private fun hostOf(context: Context) = context.applicationContext as MagnifierHost
 
     private fun appSettings() =
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))

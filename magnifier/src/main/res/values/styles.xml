@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="MagnifierTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-        <item name="android:windowBackground">@color/screen</item>
-        <item name="android:statusBarColor">@color/screen</item>
-        <item name="android:navigationBarColor">@color/screen</item>
+        <item name="android:windowBackground">@color/magnifier_screen</item>
+        <item name="android:statusBarColor">@color/magnifier_screen</item>
+        <item name="android:navigationBarColor">@color/magnifier_screen</item>
     </style>
 
     <!-- What stands above what; values-land puts the same parts side by side. -->

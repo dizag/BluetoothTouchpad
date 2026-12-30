@@ -39,7 +39,7 @@ class NoticeView(context: Context, attributes: AttributeSet?) : LinearLayout(con
         line.language?.let { context.getString(line.text, context.getString(nameOf(it))) } ?: context.getString(line.text)
 
     private fun nameOf(language: ReadingLanguage): Int = when (language) {
-        ReadingLanguage.BULGARIAN -> R.string.language_bulgarian
+        ReadingLanguage.BULGARIAN -> R.string.magnifier_language_bulgarian
         ReadingLanguage.ENGLISH -> R.string.language_english
         ReadingLanguage.FRENCH -> R.string.language_french
     }

@@ -20,22 +20,11 @@
         </intent>
     </queries>
 
-    <application
-        android:name=".MagnifierApp"
-        android:allowBackup="false"
-        android:dataExtractionRules="@xml/data_extraction_rules"
-        android:fullBackupContent="false"
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
-        android:theme="@style/MagnifierTheme">
-
+    <application>
         <activity
             android:name=".ui.MagnifierActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:exported="false"
+            android:label="@string/magnifier_app_name"
+            android:theme="@style/MagnifierTheme" />
     </application>
 </manifest>

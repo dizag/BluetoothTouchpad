@@ -30,7 +30,7 @@
             style="@style/Halves"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/screen"
+            android:background="@color/magnifier_screen"
             android:baselineAligned="false"
             android:visibility="invisible">
 
@@ -88,7 +88,7 @@
                     <Button
                         android:id="@+id/language_bulgarian"
                         style="@style/LanguageButton"
-                        android:contentDescription="@string/language_bulgarian"
+                        android:contentDescription="@string/magnifier_language_bulgarian"
                         android:text="@string/language_bulgarian_short" />
 
                     <Button

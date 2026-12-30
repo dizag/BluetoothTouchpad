@@ -212,7 +212,7 @@ keyboard” setting. The same switch is also in “Test text”. In the new phon
 You need JDK 21 and the Android SDK (platform 37.2, build tools 37.0.0). The path to the SDK is set with the variable
 `ANDROID_HOME` or with `sdk.dir` in `local.properties`.
 
-**The app does not build without this step; `:core:jvmTest` does.** The recognition library and the two models are not in
+**The app does not build without these steps; `:core:jvmTest` does.** The recognition library and the two models are not in
 git:
 
 ```sh
@@ -223,8 +223,15 @@ The script downloads the library from GitHub and **copies** the models from the 
 themselves; where they come from is written in [NOTICE.md](NOTICE.md). The four files needed for each are listed in
 [the script](tools/fetch-speech.sh).
 
+The magnifier has models of its own, and the app does not build without them either:
+
 ```sh
-./gradlew :core:jvmTest :app:testDebugUnitTest   # tests without a phone
+tools/fetch-magnifier.sh <folder "extension" of a clone of https://github.com/dizag/ChromeAddonTalkBG>
+```
+
+```sh
+# tests without a phone
+./gradlew :core:jvmTest :magnifier-core:jvmTest :magnifier:testDebugUnitTest :app:testDebugUnitTest
 ./gradlew :app:assembleDebug                     # debug APK
 ./gradlew :app:installDebug                      # installs on a phone connected by cable
 ```
@@ -235,6 +242,8 @@ themselves; where they come from is written in [NOTICE.md](NOTICE.md). The four 
 |---|---|
 | `core` | the logic without Android: gestures, movement, commands per system, layouts, typing, the course of a dictation, panels, profiles and settings |
 | `app` | everything for Android: Bluetooth, microphone, recognition model, screens, saving the settings |
+| `magnifier-core` | the logic of the magnifier without Android: the text of a page, reading it, the Bulgarian voice |
+| `magnifier` | the screen that reads a printed page aloud: camera, recognition of print, voices. It knows nothing of the trackpad |
 
 How the parts fit together, on one page: [architecture](docs/architecture.md).
 The decisions and the reasons for them: [design](docs/superpowers/specs/2026-12-29-bluetooth-trackpad-design.md).

@@ -322,9 +322,7 @@ class MagnifierScreenTest {
     @Test
     fun theScreenLivesThroughATurnWithNothingUnderTheBars() {
         assumeTrue("A large screen is not turned by an app", app.resources.configuration.smallestScreenWidthDp < 600)
-        // Without it the question about the camera would lie over the screen.
-        InstrumentationRegistry.getInstrumentation().uiAutomation
-            .grantRuntimePermission(app.packageName, Manifest.permission.CAMERA)
+        allowCamera()
         ActivityScenario.launch(MagnifierActivity::class.java).use { scenario ->
             scenario.turn(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, Configuration.ORIENTATION_PORTRAIT)
             scenario.onActivity(::assertNothingUnderTheBars)
@@ -332,6 +330,27 @@ class MagnifierScreenTest {
             scenario.onActivity(::assertNothingUnderTheBars)
         }
     }
+
+    @Test
+    fun theScreenIsInTheLanguageThatItsApplicationGives() {
+        allowCamera()
+        val host = app as TestHost
+        host.chosen = Locale.FRENCH
+        try {
+            ActivityScenario.launch(MagnifierActivity::class.java).use { scenario ->
+                scenario.onActivity {
+                    assertEquals("Loupe", it.title)
+                    assertEquals("Photographier", it.findViewById<Button>(R.id.capture).text)
+                }
+            }
+        } finally {
+            host.chosen = null
+        }
+    }
+
+    /** Without it the question about the camera would lie over the screen. */
+    private fun allowCamera() = InstrumentationRegistry.getInstrumentation().uiAutomation
+        .grantRuntimePermission(app.packageName, Manifest.permission.CAMERA)
 
     /** Asks for the turn and waits until the new screen is laid out. */
     private fun ActivityScenario<MagnifierActivity>.turn(asked: Int, expected: Int) {

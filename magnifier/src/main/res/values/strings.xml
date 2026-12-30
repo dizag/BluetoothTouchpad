@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Magnifier</string>
+    <string name="magnifier_app_name">Magnifier</string>
 
     <!-- The large buttons. -->
     <string name="torch">Torch</string>
@@ -15,7 +15,7 @@
     <string name="language_english_short" translatable="false">EN</string>
     <string name="language_french_short" translatable="false">FR</string>
     <string name="language_auto_description">Language: automatic</string>
-    <string name="language_bulgarian">Bulgarian</string>
+    <string name="magnifier_language_bulgarian">Bulgarian</string>
     <string name="language_english">English</string>
     <string name="language_french">French</string>
 

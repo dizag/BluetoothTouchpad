@@ -1,7 +1,10 @@
 package io.github.dizag.trackpad
 
 import android.app.Application
+import android.content.Context
 import android.util.Log
+import io.github.dizag.magnifier.MagnifierHost
+import io.github.dizag.magnifier.MagnifierParts
 import io.github.dizag.trackpad.audio.AndroidPcmSource
 import io.github.dizag.trackpad.audio.MicAccess
 import io.github.dizag.trackpad.audio.MicPermission
@@ -76,11 +79,14 @@ import io.github.dizag.trackpad.ui.FirstConnect
 import io.github.dizag.trackpad.ui.FirstConnectBridge
 import io.github.dizag.trackpad.ui.FirstConnectHost
 import io.github.dizag.trackpad.ui.LanguageStore
+import io.github.dizag.trackpad.ui.LanguageWatch
 import io.github.dizag.trackpad.ui.LinkStatus
 import io.github.dizag.trackpad.ui.ScreenComputers
 import io.github.dizag.trackpad.ui.ScreenHost
 import io.github.dizag.trackpad.ui.ScreenValue
 import io.github.dizag.trackpad.ui.StoredValue
+import io.github.dizag.trackpad.ui.TranslatedContext
+import io.github.dizag.trackpad.ui.TranslationHost
 import io.github.dizag.trackpad.ui.panel.ComputerLabels
 import io.github.dizag.trackpad.ui.panel.LettersActions
 import io.github.dizag.trackpad.ui.panel.PanelActions
@@ -92,7 +98,16 @@ import io.github.dizag.trackpad.ui.settings.SettingsHost
 import java.io.File
 
 /** Puts the concrete parts together and keeps the link up while a screen is open. */
-class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnectHost, PanelsHost, SkinHost {
+class App :
+    Application(),
+    ScreenHost,
+    DictationHost,
+    SettingsHost,
+    FirstConnectHost,
+    PanelsHost,
+    SkinHost,
+    TranslationHost,
+    MagnifierHost {
     private val core by lazy { CoreThread() }
     private val access by lazy {
         BluetoothAccess(this, QueuedReconnectPause(core) { linkController.reconnectPause })
@@ -269,6 +284,9 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     override val litLettersModifiers by lazy { ScreenValue(mainExecutor, 0) }
     override val computerLabels by lazy { ComputerLabels(mainExecutor, ::isConnected) }
 
+    /** Not made before the magnifier is opened: its threads and models are its own. */
+    override val magnifierParts by lazy { MagnifierParts(this) }
+
     override fun onCreate() {
         super.onCreate()
         // Made now so that the model is loaded by the first press.
@@ -276,11 +294,14 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
         registerActivityLifecycleCallbacks(
             ScreenCounter(onFirst = ::retryLink, onNone = ::hide),
         )
+        registerActivityLifecycleCallbacks(LanguageWatch { languageStore.current })
     }
 
     override fun skinScene(look: SkinLook): SkinScene = skin.skinScene(look)
 
     override fun retryLink() = link.start()
+
+    override fun inChosenLanguage(base: Context): Context = TranslatedContext(base, languageStore.current)
 
     /** Core thread only. */
     private fun isConnected() = computer.connectedHost != null

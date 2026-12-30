@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.android.application)
+    alias(libs.plugins.android.library)
 }
 
 // Not in git: tools/fetch-magnifier.sh puts them in place.
@@ -19,11 +19,7 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "io.github.dizag.magnifier"
         minSdk = 29
-        targetSdk = 37
-        versionCode = 1
-        versionName = "0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += "arm64-v8a" }
     }
@@ -33,13 +29,18 @@ android {
         listOf("test", "androidTest").forEach { getByName(it).kotlin.directories += "src/sharedTest/kotlin" }
     }
 
+    // An application of its own is made of the library only for the tests on a phone.
+    testOptions { targetSdk = 37 }
     // The models are read straight from the APK.
     androidResources { noCompress += "onnx" }
     // The native libraries come ready; there is no NDK here to strip them with.
     packaging { jniLibs { keepDebugSymbols += "**/*.so" } }
 
-    // arm64 only on purpose: the recognition and the voice run on the phone.
-    lint { disable += "ChromeOsAbiSupport" }
+    lint {
+        targetSdk = 37
+        // arm64 only on purpose: the recognition and the voice run on the phone.
+        disable += "ChromeOsAbiSupport"
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21

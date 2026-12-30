@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Loupe</string>
+    <string name="magnifier_app_name">Loupe</string>
 
     <string name="torch">Lampe</string>
     <string name="capture">Photographier</string>
@@ -10,7 +10,7 @@
 
     <string name="language_auto">Auto</string>
     <string name="language_auto_description">Langue : automatique</string>
-    <string name="language_bulgarian">bulgare</string>
+    <string name="magnifier_language_bulgarian">bulgare</string>
     <string name="language_english">anglais</string>
     <string name="language_french">français</string>
 

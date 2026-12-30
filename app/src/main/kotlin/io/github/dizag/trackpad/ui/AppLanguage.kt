@@ -12,7 +12,7 @@ interface LanguageStore {
     var current: AppLanguage
 }
 
-/** What a translated screen needs from the application. */
+/** What the screen where the language is chosen needs from the application. */
 interface LanguageHost {
     val languageStore: LanguageStore
 }

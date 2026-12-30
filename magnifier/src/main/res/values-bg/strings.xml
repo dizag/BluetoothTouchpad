@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Лупа</string>
+    <string name="magnifier_app_name">Лупа</string>
 
     <string name="torch">Фенерче</string>
     <string name="capture">Снимайте</string>
@@ -11,7 +11,7 @@
 
     <string name="language_auto">Авто</string>
     <string name="language_auto_description">Език: автоматично</string>
-    <string name="language_bulgarian">български</string>
+    <string name="magnifier_language_bulgarian">български</string>
     <string name="language_english">английски</string>
     <string name="language_french">френски</string>
 

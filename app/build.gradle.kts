@@ -29,7 +29,16 @@ android {
     // The models are read straight from the APK.
     androidResources { noCompress += "onnx" }
     // The native libraries come ready; there is no NDK here to strip them with.
-    packaging { jniLibs { keepDebugSymbols += "**/*.so" } }
+    packaging {
+        jniLibs {
+            keepDebugSymbols += "**/*.so"
+            // Not shipped, but two libraries bring the same file for it. For arm64 that would rightly stop the build.
+            excludes += "lib/x86/*.so"
+        }
+    }
+
+    // arm64 only on purpose: the recognition and the voice run on the phone.
+    lint { disable += "ChromeOsAbiSupport" }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
@@ -41,8 +50,16 @@ kotlin {
     jvmToolchain(21)
 }
 
+// Compiled against the same versions of the libraries that go into the APK.
+androidComponents {
+    onVariants { variant ->
+        variant.components.forEach { it.compileConfiguration.shouldResolveConsistentlyWith(variant.runtimeConfiguration) }
+    }
+}
+
 dependencies {
     implementation(project(":core"))
+    implementation(project(":magnifier"))
     implementation(files(sherpaLibrary))
 
     testImplementation(libs.kotlin.test.junit)

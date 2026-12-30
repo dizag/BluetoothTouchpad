@@ -2,7 +2,7 @@
 
 ## The trackpad
 
-The Android app contains the following third-party components. None of them is in git: `tools/fetch-speech.sh` puts them in place before the build.
+For the trackpad and the dictation, the Android app contains the following third-party components. None of them is in git: `tools/fetch-speech.sh` puts them in place before the build.
 
 | Component | Author | Licence | Source |
 |---|---|---|---|
@@ -17,7 +17,7 @@ The model for English and French belongs to NVIDIA and [NVIDIA's terms](https://
 
 ## The magnifier
 
-The magnifier is an app of its own and contains other third-party components. The models are not in git: `tools/fetch-magnifier.sh` puts them in place before the build. Gradle downloads the libraries.
+The magnifier is a part of the same Android app and brings other third-party components into it. The models are not in git: `tools/fetch-magnifier.sh` puts them in place before the build. Gradle downloads the libraries.
 
 | Component | Author | Licence | Source |
 |---|---|---|---|
