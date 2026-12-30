@@ -3,7 +3,7 @@ package io.github.dizag.magnifier.core.reading
 /** All that decides when a photo is taken and the torch lit, in the measures of [FrameLook]. To be tuned on a phone. */
 object AimingLimits {
     const val SHARP_FROM = 0.3f
-    const val STILL_UP_TO = 0.06f
+    const val STILL_UP_TO = 0.35f
     const val DARK_BELOW = 20f
 
     const val STILL_FOR_MS = 600L
