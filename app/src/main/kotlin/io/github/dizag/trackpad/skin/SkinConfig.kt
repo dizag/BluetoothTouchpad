@@ -24,6 +24,6 @@ data class SkinConfig(
     val glowInset: Float = 0.7f,
     /** A corner this close to its target no longer moves. */
     val restDistance: Float = 0.05f,
-    /** A press this close to full or to none no longer changes. */
-    val restPress: Float = 0.01f,
+    /** A press this close to full or to none no longer changes. A faded one then leaves no corner 0.1 away. */
+    val restPress: Float = 0.004f,
 )

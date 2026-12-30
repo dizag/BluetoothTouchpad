@@ -1,6 +1,5 @@
 package io.github.dizag.trackpad.skin
 
-import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -28,14 +27,7 @@ class WaveTest {
     fun theRingIsPushedStraightAway() {
         hold(wave)
         assertEquals(11.09f, mesh.x.indices.maxOf { moved(it) }, 0.3f)
-        for (corner in mesh.x.indices.filter { moved(it) > 0.1f }) {
-            val rayX = mesh.x[corner] - FINGER_X
-            val rayY = mesh.y[corner] - FINGER_Y
-            val movedX = wave.x[corner] - mesh.x[corner]
-            val movedY = wave.y[corner] - mesh.y[corner]
-            assertEquals(0f, (rayX * movedY - rayY * movedX) / distance(corner), 0.01f)
-            assertTrue(rayX * movedX + rayY * movedY > 0f)
-        }
+        assertMovedStraightAwayFromTheFinger()
     }
 
     @Test
@@ -58,19 +50,22 @@ class WaveTest {
 
     @Test
     fun itSettlesAndThenRests() {
+        // The usual frame, a slow one and one so long that everything happens in it.
+        for (frame in listOf(FRAME, 0.033f, 1f)) {
+            // Fingers all over the pad, so that some corner is at the ring for one of them.
+            for (column in 0..6) {
+                for (row in 0..8) assertRestsInPlace(column * 49f, row * 49f, frame)
+            }
+        }
+    }
+
+    @Test
+    fun theWaveFadesWhereTheFingerWas() {
         hold(wave)
         wave.lift()
-        assertTrue(wave.step(FRAME))
-        var seconds = FRAME
-        while (wave.step(FRAME)) {
-            seconds += FRAME
-            assertTrue(seconds < 3f)
-        }
-        assertFalse(wave.step(FRAME))
-        for (corner in mesh.x.indices) {
-            assertTrue(abs(wave.x[corner] - mesh.x[corner]) < 0.1f)
-            assertTrue(abs(wave.y[corner] - mesh.y[corner]) < 0.1f)
-        }
+        wave.step(FRAME)
+        assertTrue(mesh.x.indices.any { moved(it) > 0.1f })
+        assertMovedStraightAwayFromTheFinger()
     }
 
     @Test
@@ -79,6 +74,35 @@ class WaveTest {
         wave.step(FRAME)
         assertTrue(wave.x.none { it.isNaN() } && wave.y.none { it.isNaN() })
         assertTrue(wave.glow.none { it.isNaN() })
+    }
+
+    private fun assertMovedStraightAwayFromTheFinger() {
+        for (corner in mesh.x.indices.filter { moved(it) > 0.1f }) {
+            val rayX = mesh.x[corner] - FINGER_X
+            val rayY = mesh.y[corner] - FINGER_Y
+            val movedX = wave.x[corner] - mesh.x[corner]
+            val movedY = wave.y[corner] - mesh.y[corner]
+            assertEquals(0f, (rayX * movedY - rayY * movedX) / distance(corner), 0.01f)
+            assertTrue(rayX * movedX + rayY * movedY > 0f)
+        }
+    }
+
+    private fun assertRestsInPlace(fingerX: Float, fingerY: Float, frame: Float) {
+        val wave = Wave(mesh, config)
+        wave.press(fingerX, fingerY)
+        repeat(10) { wave.step(1f) }
+        wave.lift()
+        var seconds = frame
+        while (wave.step(frame)) {
+            seconds += frame
+            assertTrue(seconds < 3f)
+        }
+        // Measured at the first frame that reports rest, as no further frame is drawn.
+        for (corner in mesh.x.indices) {
+            val left = hypot(wave.x[corner] - mesh.x[corner], wave.y[corner] - mesh.y[corner])
+            assertTrue(left < 0.1f, "corner $corner is $left away, finger $fingerX $fingerY, frame $frame")
+        }
+        assertFalse(wave.step(frame))
     }
 
     private fun hold(wave: Wave) {
