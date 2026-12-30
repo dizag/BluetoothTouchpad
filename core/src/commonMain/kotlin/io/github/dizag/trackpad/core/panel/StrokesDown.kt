@@ -10,8 +10,8 @@ internal class StrokesDown<K>(private val held: HeldKeys) : PanelInput {
     /** Returns whether the press was taken. */
     fun press(k: K, stroke: KeyStroke): Boolean {
         if (k in down) return false
-        // The modifiers a key took with it would get into this one too: fingers overlap in fast typing.
-        down.filterValues { it.mods != 0 }.keys.forEach(::release)
+        // Modifiers that only an earlier key has would get into this one: fingers overlap in fast typing.
+        down.filterValues { it.mods and stroke.mods.inv() != 0 }.keys.forEach(::release)
         if (!held.key(stroke.usage, true, stroke.mods)) return false
         down[k] = stroke
         return true

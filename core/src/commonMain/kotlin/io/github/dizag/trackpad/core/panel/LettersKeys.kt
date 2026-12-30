@@ -5,7 +5,7 @@ import io.github.dizag.trackpad.core.output.HeldKeys
 
 /**
  * The keys of the letters panel, named by their usage and down on the computer for as long as they
- * are touched. Each takes the waiting [mods] with it. [onText] says what a press does to the text there.
+ * are touched. Each takes the [mods] that are on with it. [onText] says what a press does to the text there.
  */
 class LettersKeys(
     held: HeldKeys,
@@ -17,10 +17,10 @@ class LettersKeys(
     /** Returns whether the press was taken. */
     fun press(usage: Int): Boolean {
         // They stay down as long as the key, so that the computer repeats the key with them.
-        if (!down.press(usage, KeyStroke(usage, mods.waiting))) return false
-        val sent = KeyStroke(usage, mods.lit)
+        val stroke = KeyStroke(usage, mods.lit)
+        if (!down.press(usage, stroke)) return false
         mods.keyUsed()
-        onText(sent.textChange())
+        onText(stroke.textChange())
         return true
     }
 

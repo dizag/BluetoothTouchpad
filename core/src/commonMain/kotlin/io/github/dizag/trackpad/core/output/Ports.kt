@@ -37,6 +37,9 @@ interface KeyOut {
 
 /** Keys and modifiers that stay down until released. */
 interface HeldKeys {
+    /** Whether a press would be taken now, for what shows it before anything is sent. */
+    fun takesPresses(): Boolean
+
     /**
      * [withMods] are down exactly as long as the key, apart from those held by [mod].
      * Returns false if nothing changed: a press was not taken.

@@ -20,6 +20,8 @@ class PanelsTest {
     private val sent = mutableListOf<String>()
     private var taken = true
     private val held = object : HeldKeys {
+        override fun takesPresses() = taken
+
         override fun key(usage: Int, down: Boolean, withMods: Int): Boolean {
             sent.add("key $usage $down")
             return taken

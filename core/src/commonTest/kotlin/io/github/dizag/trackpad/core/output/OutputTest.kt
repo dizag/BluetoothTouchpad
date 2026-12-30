@@ -282,6 +282,25 @@ class OutputTest {
     }
 
     @Test
+    fun pressesAreTakenExceptWhileATextIsTyped() {
+        assertTrue(out.takesPresses())
+        out.submit(taps(A))
+        assertFalse(out.takesPresses())
+        sched.advanceBy(100)
+        assertTrue(out.takesPresses())
+    }
+
+    @Test
+    fun aModifierThatIsDownWithAKeyIsNotReportedTwice() {
+        out.key(A, down = true, withMods = Mods.GUI)
+        assertTrue(out.mod(Mods.GUI, true))
+        out.key(A, down = false)
+        assertTrue(out.mod(Mods.GUI, false))
+        sched.advanceBy(100)
+        assertEquals(listOf(Keyboard(Mods.GUI, A), Keyboard(Mods.GUI, 0), Keyboard(0, 0)), link.sent)
+    }
+
+    @Test
     fun batchSubmittedAfterClickRunsAfterIt() {
         out.submit(taps(A))
         out.button(LEFT, true)

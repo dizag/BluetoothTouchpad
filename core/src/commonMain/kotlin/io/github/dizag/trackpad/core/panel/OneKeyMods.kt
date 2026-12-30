@@ -6,6 +6,10 @@ import io.github.dizag.trackpad.core.output.HeldKeys
 /**
  * Modifiers that last for one key: a tap turns one on until the next key or the next tap. Under a
  * finger it stays on for any number of keys. Each is a bit of [Mods]; [onChange] hears which are on.
+ *
+ * Nothing goes to the computer until a key does: Alt or Win by itself opens a menu there, and here
+ * it may be a tap that was thought better of. The key takes with it what is [lit]; what is under a
+ * finger then stays down until the finger is lifted, so that Cmd held through Tab, Tab goes on switching.
  */
 class OneKeyMods(
     private val held: HeldKeys,
@@ -20,18 +24,15 @@ class OneKeyMods(
 
     private val on = mutableMapOf<Int, On>()
 
-    /** Those that are on. */
-    val lit: Int get() = bits(on.keys)
-
-    /** Those on without a finger: the next key takes them with it. */
-    val waiting: Int get() = bits(untouched())
+    /** Those that are on: the next key takes them with it. */
+    val lit: Int get() = on.keys.fold(0, Int::or)
 
     /** Returns whether the press was taken. */
     fun press(mod: Int): Boolean {
         val already = on[mod]
         if (already == null) {
-            // Refused while a text is typed; then it must not look on either.
-            if (!held.mod(mod, true)) return false
+            // Where a key would be refused, it must not look on either.
+            if (!held.takesPresses()) return false
             on[mod] = On()
             onChange(lit)
             return true
@@ -45,20 +46,27 @@ class OneKeyMods(
     fun release(mod: Int) {
         val released = on[mod]?.takeIf { it.touched } ?: return
         released.touched = false
-        if (released.endsWithTouch) turnOff(setOf(mod))
+        if (released.endsWithTouch) turnOff(listOf(mod))
+    }
+
+    /** The touch was taken away, not lifted: that is no tap, and nothing may stay on after it. */
+    fun cancel(mod: Int) {
+        if (on[mod]?.touched == true) turnOff(listOf(mod))
     }
 
     /** A key was pressed, with everything that is on. */
     fun keyUsed() {
-        on.values.filter { it.touched }.forEach { it.endsWithTouch = true }
-        turnOff(untouched())
+        val (touched, waiting) = on.keys.partition { on.getValue(it).touched }
+        touched.forEach {
+            on.getValue(it).endsWithTouch = true
+            held.mod(it, true)
+        }
+        turnOff(waiting)
     }
 
-    override fun clear() = turnOff(on.keys.toSet())
+    override fun clear() = turnOff(on.keys.toList())
 
-    private fun untouched(): Set<Int> = on.filterValues { !it.touched }.keys
-
-    private fun turnOff(mods: Set<Int>) {
+    private fun turnOff(mods: List<Int>) {
         if (mods.isEmpty()) return
         mods.forEach {
             on.remove(it)
@@ -66,6 +74,4 @@ class OneKeyMods(
         }
         onChange(lit)
     }
-
-    private fun bits(mods: Set<Int>): Int = mods.fold(0, Int::or)
 }

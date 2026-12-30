@@ -64,6 +64,16 @@ class StrokesDownTest {
     }
 
     @Test
+    fun keysWithTheSameModifiersOverlap() {
+        strokes.press("a", KeyStroke(Keys.A, Mods.SHIFT))
+        strokes.press("b", KeyStroke(Keys.B, Mods.SHIFT))
+        assertEquals(
+            listOf(Keyboard(Mods.SHIFT, Keys.A), Keyboard(Mods.SHIFT, listOf(Keys.A, Keys.B))),
+            sent(),
+        )
+    }
+
+    @Test
     fun aRefusedKeyIsNotDown() {
         output.submit(listOf(KeyStep.Tap(KeyStroke(Keys.C))))
         assertFalse(strokes.press("a", KeyStroke(Keys.A)))

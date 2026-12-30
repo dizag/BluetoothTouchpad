@@ -80,17 +80,20 @@ class Output(
         enqueue(Event.Typing(TypingBatch(batch, onSent, onDone, computer, keyRelease, scheduler)))
     }
 
-    override fun key(usage: Int, down: Boolean, withMods: Int): Boolean {
-        if (down && isTyping()) return false
-        val changed = held.key(usage, down, withMods)
-        if (changed) enqueue(Event.Hold(held.report()))
-        return changed
-    }
+    override fun takesPresses(): Boolean = !isTyping()
 
-    override fun mod(mod: Int, down: Boolean): Boolean {
-        if (down && isTyping()) return false
-        val changed = held.mod(mod, down)
-        if (changed) enqueue(Event.Hold(held.report()))
+    override fun key(usage: Int, down: Boolean, withMods: Int): Boolean =
+        hold(down) { held.key(usage, down, withMods) }
+
+    override fun mod(mod: Int, down: Boolean): Boolean = hold(down) { held.mod(mod, down) }
+
+    private fun hold(down: Boolean, change: () -> Boolean): Boolean {
+        if (down && !takesPresses()) return false
+        val before = held.report()
+        val changed = change()
+        val now = held.report()
+        // A modifier may be down with a key and by itself: then one of them changes nothing there.
+        if (now != before) enqueue(Event.Hold(now))
         return changed
     }
 
