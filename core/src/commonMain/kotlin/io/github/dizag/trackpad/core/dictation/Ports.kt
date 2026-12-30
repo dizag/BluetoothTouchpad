@@ -5,6 +5,9 @@ import io.github.dizag.trackpad.core.typing.SpokenLanguage
 /** Samples a second in every recording: what the microphone gives and the models take. */
 const val SAMPLE_RATE = 16_000
 
+/** A recording stops by itself after this long. */
+const val LONGEST_RECORDING_MS = 60_000L
+
 /** The microphone. */
 interface Recorder {
     /**

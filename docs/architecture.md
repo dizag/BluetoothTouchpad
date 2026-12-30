@@ -66,6 +66,7 @@ panels do not refer to it.
 | `MotionAllowed` | Says whether battery saver and the system animations allow motion. It asks again at each `Signal`, and tells only a changed answer |
 | `SkinSurface`, `SkinThreads`, `FrameLoop` | A surface under `TrackpadView`, drawn by a low-priority thread of its own, at most 60 frames a second, asleep while nothing moves |
 | `SkinLayer` | One thing drawn: the plate, the grid or the voice |
+| `VoicePart` | One part of the voice: the equaliser, the parts of the second or the trace of the voice so far. They show what `VoiceState` holds, which follows `LatestSound` |
 
 - **No shared lock.** The paths write a value and wake the drawing thread; they never wait for a frame. The app's own
   code makes the screen's thread wait only as under “The one wait”. Android may draw the surface on the render thread that the app's views

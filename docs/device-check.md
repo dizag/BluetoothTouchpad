@@ -244,6 +244,9 @@ Open checks: nothing of this has been run on a phone. The background and the voi
 | “Triangles”, upright and sideways | The same with triangles. | Open |
 | A grid, untouched, then touched, then left alone, indoors and in bright light | Barely visible at rest; a touch brightens all of it smoothly; after the last finger it fades slowly. | Open |
 | “Show the voice while talking”, with a grid and with “Plain” | While a talk button is held, the equaliser is in the middle and the grid dims; after release it goes. Quiet speech stays low, loud speech stands out. | Open |
+| The outer ring inside the equaliser, over several seconds of a recording | An arc fills from the top, clockwise, during one second; during the next its start follows until it is empty; no jump between them. | Open |
+| The inner ring: loud speech, a pause of a few seconds, then loud speech again | One line for each second, clockwise from the top: long and bright for speech, short for the pause, short and quiet for the seconds to come. | Open |
+| Both rings in a recording of 60 seconds, then in one begun right after another | The inner ring is full when the recording stops by itself. The new recording starts with both rings empty. | Open |
 | Turning the phone with a finger on the trackpad | The background is drawn in the new direction; no wave is left over and nothing stays pressed. | Open |
 | Turning the phone while recording | The recording is cancelled and the equaliser is gone; the next press shows it again. | Open |
 | Screen locked and unlocked | The background comes back and moves under the finger. | Open |

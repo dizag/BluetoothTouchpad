@@ -60,7 +60,7 @@ internal class Recording(
         if (!connected()) return signals.noLink()
         val mine = Take(spoken)
         take = mine
-        mine.limit = scheduler.at(scheduler.nowMs() + LONGEST_MS) { finish() }
+        mine.limit = scheduler.at(scheduler.nowMs() + LONGEST_RECORDING_MS) { finish() }
         recorder.start(
             onReady = { if (take === mine) signals.listening() },
             onError = {
@@ -84,6 +84,5 @@ internal class Recording(
 
     private companion object {
         const val HOLD_MS = 200L
-        const val LONGEST_MS = 60_000L
     }
 }

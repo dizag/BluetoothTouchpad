@@ -1,10 +1,7 @@
 package io.github.dizag.trackpad.skin
 
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.LockSupport
 import kotlin.math.min
-
-private val NANOS_PER_SECOND = TimeUnit.SECONDS.toNanos(1)
 
 /** Time for a [FrameLoop], on its thread. */
 interface FramePause {
@@ -75,7 +72,7 @@ class FrameLoop(
     }
 
     private fun secondsSince(start: Long) =
-        min((pause.nanos() - start).toFloat() / NANOS_PER_SECOND, pace.longestStep)
+        min(secondsOf(pause.nanos() - start), pace.longestStep)
 
     /** For good, after the frame in progress. Any thread; does not wait. */
     fun stop() {

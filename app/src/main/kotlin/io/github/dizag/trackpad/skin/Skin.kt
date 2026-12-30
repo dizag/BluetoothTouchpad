@@ -62,8 +62,18 @@ class Skin(
         return listOfNotNull(
             plate(if (grid == null) R.drawable.pad_background else R.drawable.pad_skin_background),
             grid?.let { GridLayer(it, touch, shades, config, padInset, dp(R.dimen.pad_corner)) },
-            if (look.showVoice) VoiceLayer(sound, shades, config, padInset) else null,
+            if (look.showVoice) voice(shades, padInset) else null,
         )
+    }
+
+    private fun voice(shades: Shades, padInset: Float): VoiceLayer {
+        val state = VoiceState(sound, config)
+        val parts = listOf(
+            TraceRing(state, shades, config),
+            SecondRing(state, config),
+            VoiceBars(state.bands, shades, config),
+        )
+        return VoiceLayer(state, parts, config, padInset)
     }
 
     private fun grid(background: Background): Grid? = when (background) {

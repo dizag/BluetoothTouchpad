@@ -14,9 +14,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** 20 ms at 16 kHz, as the microphone gives it. */
-private const val PIECE = 320
-
 class VoiceBandsTest {
     private val config = SkinConfig()
     private val bands = VoiceBands(config)
@@ -92,6 +89,20 @@ class VoiceBandsTest {
         // The mean square root of a sine is its amplitude over the root of two.
         settle(tone(frequency = 1000f, amplitude(share = 0.5f) * sqrt(2f)))
         assertEquals(0.5f.pow(config.loudnessPower), bands.level, 0.01f)
+    }
+
+    @Test
+    fun theLoudnessIsOfTheNewestPieceAtOnce() {
+        val sound = tone(frequency = 1000f, amplitude(share = 0.5f) * sqrt(2f))
+        bands.hear(sound)
+        assertEquals(0.5f.pow(config.loudnessPower), bands.loudness, 0.01f)
+
+        bands.hear(ShortArray(PIECE))
+        assertEquals(0f, bands.loudness)
+
+        bands.hear(sound)
+        bands.silence()
+        assertEquals(0f, bands.loudness)
     }
 
     @Test

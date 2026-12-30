@@ -179,7 +179,7 @@ class WatchedPcmSourceTest {
         val source = watched(real, sound, fault)
         source.read(buffer)
 
-        whileTheSkinHangs(read = { sound.take() }) {
+        whileTheSkinHangs(read = { sound.recorded?.let(sound::take) }) {
             repeat(1000) { source.read(buffer) }
             source.close()
         }

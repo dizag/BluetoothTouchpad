@@ -18,28 +18,31 @@ class VoiceBands(private val config: SkinConfig) {
     var level = 0f
         private set
 
+    /** 0..1, of the newest piece, where [level] comes to smoothly. */
+    var loudness = 0f
+        private set
+
     private val meter = BandMeter(config)
     private val targets = FloatArray(config.bands)
-    private var levelTarget = 0f
 
     fun hear(sound: ShortArray) {
         // Less than two samples say nothing about any frequency.
         if (sound.size < 2) return
-        for (band in targets.indices) targets[band] = loudness(meter.amplitude(sound, band))
+        for (band in targets.indices) targets[band] = loudnessOf(meter.amplitude(sound, band))
         var squares = 0.0
         for (sample in sound) squares += sample.toDouble() * sample
-        levelTarget = loudness(sqrt(squares / sound.size).toFloat())
+        loudness = loudnessOf(sqrt(squares / sound.size).toFloat())
     }
 
     fun silence() {
         targets.fill(0f)
-        levelTarget = 0f
+        loudness = 0f
     }
 
     /** False once at rest. */
     fun step(seconds: Float): Boolean {
-        level = follow(level, levelTarget, seconds)
-        var moving = level != levelTarget
+        level = follow(level, loudness, seconds)
+        var moving = level != loudness
         for (band in targets.indices) {
             val height = follow(heights[band], targets[band], seconds)
             heights[band] = height
@@ -53,7 +56,7 @@ class VoiceBands(private val config: SkinConfig) {
         settle(value, target, if (target > value) config.riseRate else config.fallRate, seconds, config.restHeight)
 
     /** 0..1 for an amplitude in units of a sample. */
-    private fun loudness(amplitude: Float): Float {
+    private fun loudnessOf(amplitude: Float): Float {
         val decibels = 20 * log10(amplitude / FULL_SCALE)
         val share = (decibels - config.floorDb) / (config.ceilingDb - config.floorDb)
         return share.coerceIn(0f, 1f).pow(config.loudnessPower)

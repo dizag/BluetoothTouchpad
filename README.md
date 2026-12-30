@@ -13,7 +13,7 @@ is over Bluetooth. Nothing is installed on the computer: it sees the phone as an
 - **Portrait and landscape:** the buttons are at the top, and in landscape in a column on the left.
 - **English, Bulgarian and French interface.**
 - **A look for the trackpad**: a grid, barely visible until you touch it, that moves under the finger, and your voice
-  while you talk. Both can be turned off in the settings.
+  while you talk, with the seconds of the recording. Both can be turned off in the settings.
 - **Separate settings for each computer:** Mac, Windows or Linux, layout, language switching.
 
 You need a phone with Android 10 or newer and a 64-bit ARM processor (arm64). The phone manufacturer may

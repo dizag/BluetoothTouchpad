@@ -1,19 +1,7 @@
 package io.github.dizag.trackpad.skin
 
+import io.github.dizag.trackpad.core.dictation.LONGEST_RECORDING_MS
 import io.github.dizag.trackpad.core.dictation.SAMPLE_RATE
-
-/** A thin circle inside the bars, broken into [arcs] of which [share] is drawn. */
-data class Ring(
-    /** Radius in silence, and how much the loudness of all sound adds to it. */
-    val radius: Float,
-    val swell: Float,
-    val arcs: Int,
-    val share: Float,
-    /** How fast it turns, in radians. */
-    val turn: Float,
-    val opacity: Float,
-    val thickness: Float,
-)
 
 /** How fast frames follow each other. */
 data class Pace(
@@ -119,16 +107,24 @@ data class SkinConfig(
     val barGlowThickness: Float = 6f,
     /** Room for the glow beyond the longest bar. */
     val glowRoom: Float = 5f,
-    val rings: List<Ring> = listOf(
-        Ring(radius = 62f, swell = 5f, arcs = 3, share = 0.74f, turn = 0.35f, opacity = 0.8f, thickness = 1.2f),
-        Ring(radius = 53f, swell = 5f, arcs = 60, share = 0.35f, turn = -0.25f, opacity = 0.55f, thickness = 3f),
-        Ring(radius = 43f, swell = 6f, arcs = 2, share = 0.62f, turn = -0.9f, opacity = 0.95f, thickness = 1.6f),
-        Ring(radius = 32f, swell = 7f, arcs = 4, share = 0.55f, turn = 1.2f, opacity = 0.75f, thickness = 1.2f),
-        Ring(radius = 20f, swell = 8f, arcs = 1, share = 1f, turn = 0f, opacity = 0.5f, thickness = 1f),
-    ),
-    /** Loudness whose colour the rings have in silence, and how much the loudness of all sound adds to it. */
-    val ringShade: Float = 0.4f,
-    val ringShadeSwell: Float = 0.35f,
+    /** The trace of the voice has a line for each second that a recording can have. */
+    val traceSeconds: Int = (LONGEST_RECORDING_MS / 1000).toInt(),
+    /** Radius of the circle its lines start from. */
+    val traceRadius: Float = 24f,
+    val traceShortest: Float = 1.5f,
+    val traceLongest: Float = 30f,
+    val traceThickness: Float = 1.4f,
+    val traceOpacity: Float = 0.9f,
+    /** Loudness whose colour a silent second has, and how much a loud one adds to it. */
+    val traceShade: Float = 0.3f,
+    val traceShadeSwell: Float = 0.6f,
+    /** The arc that shows the parts of the second. */
+    val secondRadius: Float = 63f,
+    val secondThickness: Float = 2f,
+    val secondOpacity: Float = 0.95f,
+    /** What is not reached yet: the circle under the arc and the lines of the seconds to come. */
+    val trackThickness: Float = 1f,
+    val trackOpacity: Float = 0.6f,
     /** Colours, as opaque ARGB. */
     val quietColor: Int = 0xFF1E4260.toInt(),
     val middleColor: Int = 0xFF7DD3FC.toInt(),
