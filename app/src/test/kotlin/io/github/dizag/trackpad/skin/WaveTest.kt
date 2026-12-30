@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.skin
 
+import io.github.dizag.trackpad.core.gesture.Finger
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.test.Test
@@ -43,7 +44,7 @@ class WaveTest {
     fun theWaveNeverFoldsTheGrid() {
         val ray = Mesh(FloatArray(200) { it.toFloat() }, FloatArray(200), IntArray(0), IntArray(0))
         val folded = Wave(ray, config)
-        folded.press(0f, 0f)
+        folded.touch(oneFinger(0f, 0f))
         repeat(10) { folded.step(1f) }
         for (corner in 1 until ray.x.size) assertTrue(folded.x[corner] > folded.x[corner - 1])
     }
@@ -63,7 +64,7 @@ class WaveTest {
     fun theWaveFadesWhereTheFingerWas() {
         hold(wave)
         val held = mesh.x.indices.maxOf { moved(it) }
-        wave.lift()
+        wave.touch(NO_FINGERS)
         wave.step(FRAME)
         val fading = mesh.x.indices.maxOf { moved(it) }
         assertTrue(fading > 0.1f && fading < held, "held $held, fading $fading")
@@ -83,10 +84,10 @@ class WaveTest {
 
     @Test
     fun theRingRisesFasterThanTheTrailFades() {
-        wave.press(FINGER_X, FINGER_Y)
+        wave.touch(oneFinger(FINGER_X, FINGER_Y))
         repeat(20) { wave.step(FRAME) }
         val risen = mesh.x.indices.maxOf { moved(it) }
-        wave.lift()
+        wave.touch(NO_FINGERS)
         repeat(20) { wave.step(FRAME) }
         val left = mesh.x.indices.maxOf { moved(it) }
         assertTrue(left > risen / 2, "risen $risen, left $left")
@@ -95,11 +96,7 @@ class WaveTest {
     @Test
     fun noLineCollapsesOnTheTrail() {
         for (speed in listOf(150f, 600f, 2000f)) swipe(speed) {
-            val shortest = mesh.from.indices.minOf { line ->
-                val a = mesh.from[line]
-                val b = mesh.to[line]
-                hypot(wave.x[a] - wave.x[b], wave.y[a] - wave.y[b])
-            }
+            val shortest = shortestLine(mesh, wave)
             assertTrue(shortest > config.cell / 4, "shortest $shortest at $speed")
         }
     }
@@ -108,7 +105,7 @@ class WaveTest {
     private fun swipe(speed: Float, eachFrame: () -> Unit = {}) {
         var x = 0f
         while (x < 300f) {
-            wave.press(x, FINGER_Y)
+            wave.touch(oneFinger(x, FINGER_Y))
             wave.step(FRAME)
             eachFrame()
             x += speed * FRAME
@@ -117,10 +114,101 @@ class WaveTest {
 
     @Test
     fun aFingerExactlyOnACornerGivesNumbers() {
-        wave.press(mesh.x[0], mesh.y[0])
+        wave.touch(oneFinger(mesh.x[0], mesh.y[0]))
         wave.step(FRAME)
         assertTrue(wave.x.none { it.isNaN() } && wave.y.none { it.isNaN() })
         assertTrue(wave.glow.none { it.isNaN() })
+    }
+
+    @Test
+    fun fingersFarApartHaveAWaveEachAndNothingMovesBetweenThem() {
+        val pad = HexagonGrid(config.cell).mesh(600f, 400f)
+        val both = settled(pad, Finger(0, 120f, 200f), Finger(1, 480f, 200f))
+        val left = settled(pad, Finger(0, 120f, 200f))
+        val right = settled(pad, Finger(0, 480f, 200f))
+
+        for (corner in pad.x.indices) {
+            val near = if (pad.x[corner] < 300f) left else right
+            assertEquals(near.x[corner], both.x[corner], 0.5f)
+            assertEquals(near.y[corner], both.y[corner], 0.5f)
+            assertEquals(near.glow[corner], both.glow[corner], 0.05f)
+        }
+    }
+
+    @Test
+    fun fingersSideBySideShareOneOutlineAndNothingMovesUnderThem() {
+        val fingers = arrayOf(Finger(0, 110f, 200f), Finger(1, 190f, 200f))
+        val wave = settled(mesh, *fingers)
+
+        val under = mesh.x.indices.filter { corner -> fingers.any { away(corner, it) <= 20f } }
+        val pushed = mesh.x.indices.maxOf { hypot(wave.x[it] - mesh.x[it], wave.y[it] - mesh.y[it]) }
+        assertTrue(under.isNotEmpty())
+        for (corner in under) {
+            assertTrue(hypot(wave.x[corner] - mesh.x[corner], wave.y[corner] - mesh.y[corner]) < 0.5f)
+        }
+        assertTrue(pushed in 8f..11.5f, "pushed $pushed")
+    }
+
+    @Test
+    fun noLineCollapsesBetweenFingersAtAnyDistance() {
+        val pad = HexagonGrid(config.cell).mesh(400f, 400f)
+        for (apart in 0..300 step 10) {
+            val a = Finger(0, 50f, 200f)
+            val b = Finger(1, 50f + apart, 200f)
+            val c = Finger(2, 50f + apart / 2f, 200f + apart / 2f)
+            for (fingers in listOf(arrayOf(a, b), arrayOf(a, b, c))) {
+                val shortest = shortestLine(pad, settled(pad, *fingers))
+                assertTrue(shortest > config.cell / 4, "shortest $shortest, ${fingers.size} fingers $apart apart")
+            }
+        }
+    }
+
+    @Test
+    fun aSecondFingerDoesNotMakeTheWaveJump() {
+        hold(wave)
+        val x = wave.x.copyOf()
+        wave.touch(oneFinger(FINGER_X, FINGER_Y) + Finger(1, FINGER_X + 90f, FINGER_Y))
+        wave.step(FRAME)
+        assertTrue(x.indices.maxOf { abs(wave.x[it] - x[it]) } < 2f)
+    }
+
+    @Test
+    fun aLiftedFingerFadesWhereItWasWhileTheOtherStays() {
+        val pad = HexagonGrid(config.cell).mesh(600f, 400f)
+        val wave = settled(pad, Finger(0, 120f, 200f), Finger(1, 480f, 200f))
+        wave.touch(listOf(Finger(1, 480f, 200f)))
+        fun pushedAt(side: (Float) -> Boolean) = pad.x.indices.filter { side(pad.x[it]) }
+            .maxOf { hypot(wave.x[it] - pad.x[it], wave.y[it] - pad.y[it]) }
+
+        wave.step(FRAME)
+        assertTrue(pushedAt { it < 300f } > 5f)
+        repeat(420) { wave.step(FRAME) }
+        assertTrue(pushedAt { it < 300f } < 0.1f)
+        assertTrue(pushedAt { it > 300f } > 10f)
+        assertFalse(wave.step(FRAME))
+    }
+
+    @Test
+    fun aHandfulOfTouchesAndMoreIsNoError() {
+        wave.touch(List(40) { Finger(it, it * 7f, it * 9f) })
+        repeat(10) { wave.step(1f) }
+        assertTrue(wave.x.none { it.isNaN() } && wave.glow.none { it.isNaN() })
+        wave.touch(NO_FINGERS)
+        repeat(10) { wave.step(1f) }
+        assertFalse(wave.step(FRAME))
+    }
+
+    private fun settled(mesh: Mesh, vararg fingers: Finger) = Wave(mesh, config).apply {
+        touch(fingers.toList())
+        repeat(10) { step(1f) }
+    }
+
+    private fun away(corner: Int, finger: Finger) = hypot(mesh.x[corner] - finger.x, mesh.y[corner] - finger.y)
+
+    private fun shortestLine(mesh: Mesh, wave: Wave) = mesh.from.indices.minOf { line ->
+        val a = mesh.from[line]
+        val b = mesh.to[line]
+        hypot(wave.x[a] - wave.x[b], wave.y[a] - wave.y[b])
     }
 
     private fun assertMovedStraightAwayFromTheFinger() {
@@ -136,9 +224,9 @@ class WaveTest {
 
     private fun assertRestsInPlace(fingerX: Float, fingerY: Float, frame: Float) {
         val wave = Wave(mesh, config)
-        wave.press(fingerX, fingerY)
+        wave.touch(oneFinger(fingerX, fingerY))
         repeat(10) { wave.step(1f) }
-        wave.lift()
+        wave.touch(NO_FINGERS)
         var seconds = frame
         while (wave.step(frame)) {
             seconds += frame
@@ -154,7 +242,7 @@ class WaveTest {
     }
 
     private fun hold(wave: Wave) {
-        wave.press(FINGER_X, FINGER_Y)
+        wave.touch(oneFinger(FINGER_X, FINGER_Y))
         repeat(10) { wave.step(1f) }
     }
 

@@ -5,7 +5,7 @@ import android.graphics.Paint
 import android.graphics.Path
 
 /**
- * The grid with the wave under the finger. It is seen only around the finger and its trail, and
+ * The grid with the wave around the fingers. It is seen only around them and their trails, and
  * dims while the voice is shown.
  */
 class GridLayer(
@@ -21,7 +21,6 @@ class GridLayer(
     private lateinit var lines: LineGroups
     private val plate = Path()
     private val paint = linePaint(Paint.Cap.ROUND)
-    private val finger = FloatArray(2)
     private var opacity = 0f
 
     override fun resize(width: Float, height: Float) {
@@ -37,13 +36,9 @@ class GridLayer(
     }
 
     override fun step(moment: Moment): Boolean {
-        if (touch.read(finger)) {
-            wave.press(finger[0], finger[1])
-            light.press(finger[0], finger[1])
-        } else {
-            wave.lift()
-            light.lift()
-        }
+        val fingers = touch.read()
+        wave.touch(fingers)
+        light.touch(fingers)
         val waving = wave.step(moment.seconds)
         val changing = light.step(moment.seconds)
         lines.sort(wave.x, wave.y, wave.glow, light.lit)

@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.skin
 
+import io.github.dizag.trackpad.core.gesture.Finger
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.test.Test
@@ -23,7 +24,7 @@ class GridLightTest {
 
     @Test
     fun aTouchStartsToBrightenTheGridUnderIt() {
-        light.press(FINGER_X, FINGER_Y)
+        light.touch(oneFinger(FINGER_X, FINGER_Y))
 
         assertTrue(light.step(FRAME))
         assertEquals(ease(0f, 1f, config.litRate, FRAME), light.lit.max())
@@ -31,7 +32,7 @@ class GridLightTest {
 
     @Test
     fun aHeldFingerLightsOnlyWhatIsAroundItAndThenNothingMoves() {
-        light.press(FINGER_X, FINGER_Y)
+        light.touch(oneFinger(FINGER_X, FINGER_Y))
         fiveSeconds()
 
         for (corner in mesh.x.indices) {
@@ -50,7 +51,7 @@ class GridLightTest {
         val shortSide = 420f
         val pad = HexagonGrid(config.cell).mesh(2 * shortSide, shortSide)
         val light = GridLight(pad, config)
-        light.press(shortSide, shortSide / 2)
+        light.touch(oneFinger(shortSide, shortSide / 2))
         repeat((5 / FRAME).toInt()) { light.step(FRAME) }
 
         val outside = pad.y.indices.filter { pad.y[it] <= 0f || pad.y[it] >= shortSide }
@@ -59,7 +60,7 @@ class GridLightTest {
 
     @Test
     fun theLightEndsWithoutAnEdge() {
-        light.press(FINGER_X, FINGER_Y)
+        light.touch(oneFinger(FINGER_X, FINGER_Y))
         fiveSeconds()
 
         val steepest = mesh.from.indices.maxOf { abs(light.lit[mesh.from[it]] - light.lit[mesh.to[it]]) }
@@ -70,7 +71,7 @@ class GridLightTest {
     fun aMovingFingerLeavesALitTrailThatFades() {
         var x = 0f
         while (x < 600f) {
-            light.press(x, FINGER_Y)
+            light.touch(oneFinger(x, FINGER_Y))
             light.step(FRAME)
             x += 1500f * FRAME
         }
@@ -83,15 +84,27 @@ class GridLightTest {
 
     @Test
     fun afterTheFingerTheGridFadesSlowlyToRest() {
-        light.press(FINGER_X, FINGER_Y)
+        light.touch(oneFinger(FINGER_X, FINGER_Y))
         fiveSeconds()
-        light.lift()
+        light.touch(NO_FINGERS)
 
         assertTrue(light.step(FRAME))
         assertTrue(light.lit.max() > 0.95f)
         fiveSeconds()
         assertTrue(light.lit.all { it == 0f })
         assertFalse(light.step(FRAME))
+    }
+
+    @Test
+    fun everyFingerLightsWhatIsAroundItAndNotTheMiddleBetweenThem() {
+        light.touch(listOf(Finger(0, 50f, 50f), Finger(1, 550f, 550f)))
+        fiveSeconds()
+
+        fun litNear(x: Float, y: Float) =
+            mesh.x.indices.filter { hypot(mesh.x[it] - x, mesh.y[it] - y) < 30f }.map { light.lit[it] }
+        assertTrue(litNear(50f, 50f).all { it == 1f })
+        assertTrue(litNear(550f, 550f).all { it == 1f })
+        assertTrue(litNear(300f, 300f).all { it == 0f })
     }
 
     private fun fiveSeconds() = repeat((5 / FRAME).toInt()) { light.step(FRAME) }

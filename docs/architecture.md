@@ -53,14 +53,14 @@ Both end in one queue, `Output`, which alone decides the order and the pace.
 
 ## The skin, a side branch
 
-The skin is the look of the trackpad, which can be turned off: a grid with a wave under the finger, quiet until touched,
+The skin is the look of the trackpad, which can be turned off: a grid with a wave around each finger, quiet until touched,
 and the voice while you talk. It listens to both paths and is part of neither. `core`, the Bluetooth code and the key
 panels do not refer to it.
 
 | Part | What it does |
 |---|---|
 | `Skin` | Puts the parts together. `App.kt` wraps the touch input and the microphone source with it, and `MainActivity` hosts the surface |
-| `WatchedTouchInput` | Decorates `TouchInput`: passes the touch on first, then leaves the newest finger position in `LatestTouch` |
+| `WatchedTouchInput` | Decorates `TouchInput`: passes the touch on first, then leaves the newest places of the fingers in `LatestTouch` |
 | `WatchedPcmSource` | Decorates `PcmSource`: gives the recorder its sound unchanged and leaves a copy of the newest piece in `LatestSound`, in memory |
 | `SkinLooks` | Decides what to show from the settings, `MotionAllowed` and earlier failures |
 | `MotionAllowed` | Says whether battery saver and the system animations allow motion. It asks again at each `Signal`, and tells only a changed answer |

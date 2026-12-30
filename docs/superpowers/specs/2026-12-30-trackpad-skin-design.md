@@ -34,7 +34,7 @@ settles as slowly. Nothing folds or tears, because only the shared corners move:
 - a corner at distance `r` from the finger is pushed straight away from it by
   `1.1 * strength * width * exp(-((r - radius) / width)^2)`, with `width = 0.36 * radius`;
 - starting values, taken from the mockup: strength 0.35 (the owner's choice), radius 80 dp, side of a hexagon 14 dp;
-- with several fingers there is one wave, in the middle between them.
+- every finger has its own wave and light; fingers close together share one outline.
 
 **The voice.** While the microphone records, the middle of the trackpad shows a round equaliser:
 72 lines pointing outwards. Loudness changes a line in three ways at once: its length (2 to 80 dp),

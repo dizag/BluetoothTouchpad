@@ -1,14 +1,15 @@
 package io.github.dizag.trackpad.skin
 
+import io.github.dizag.trackpad.core.gesture.Finger
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.min
-import kotlin.math.sqrt
 
 /**
- * The wave around the finger: the cells under it keep their size, the ring around it grows
- * and lights up. The light goes with the finger, but the cells take their size back slowly, so a
- * moving finger leaves a trail of shape alone. Only the shared corners move, so nothing tears.
+ * The wave around the fingers: the cells under them keep their size, the ring around them grows
+ * and lights up. Fingers far apart have a ring each, close ones share it. The light goes with the
+ * finger, but the cells take their size back slowly, so a moving finger leaves a trail of shape
+ * alone. Only the shared corners move, so nothing tears.
  * [step] allocates nothing, as it runs for every frame.
  */
 class Wave(private val mesh: Mesh, private val config: SkinConfig) {
@@ -18,39 +19,25 @@ class Wave(private val mesh: Mesh, private val config: SkinConfig) {
     /** 0..1 for each corner. */
     val glow = FloatArray(mesh.x.size)
 
-    private var fingerX = 0f
-    private var fingerY = 0f
-    private var press = 0f
-    private var pressTarget = 0f
+    private val presses = Presses(config)
+    private val outline = Outline(presses, config.melt)
 
-    fun press(x: Float, y: Float) {
-        fingerX = x
-        fingerY = y
-        pressTarget = 1f
-    }
-
-    /** The wave fades where the finger last was. */
-    fun lift() {
-        pressTarget = 0f
-    }
+    /** Every finger that is down now. The wave fades where a lifted one last was. */
+    fun touch(fingers: List<Finger>) = presses.touch(fingers)
 
     /** False once nothing moves any more. */
     fun step(seconds: Float): Boolean {
-        press = settle(press, pressTarget, config.pressRate, seconds, config.restPress)
-        var moving = press != pressTarget
+        var moving = presses.step(seconds)
         val width = config.waveWidth * config.radius
-        val force = config.strength * press
         val followLeft = wayLeft(config.followRate, seconds)
         val trailLeft = wayLeft(config.trailRate, seconds)
         for (i in x.indices) {
-            val awayX = mesh.x[i] - fingerX
-            val awayY = mesh.y[i] - fingerY
-            val distance = sqrt(awayX * awayX + awayY * awayY)
-            val z = (distance - config.radius) / width
-            // A corner right under the finger has no direction to go.
-            val scale = if (distance > 0f) config.push * force * width * exp(-z * z) / distance else 0f
-            val targetX = mesh.x[i] + awayX * scale
-            val targetY = mesh.y[i] + awayY * scale
+            outline.seenFrom(mesh.x[i], mesh.y[i])
+            val z = (outline.distance - config.radius) / width
+            val force = config.strength * outline.force
+            val pushed = config.push * force * width * exp(-z * z)
+            val targetX = mesh.x[i] + outline.awayX * pushed
+            val targetY = mesh.y[i] + outline.awayY * pushed
             val lit = z + config.glowInset
             val targetGlow = min(1f, config.glowGain * force * exp(-config.glowFocus * lit * lit))
             val shrinks = squared(targetX - mesh.x[i], targetY - mesh.y[i]) < squared(x[i] - mesh.x[i], y[i] - mesh.y[i])
