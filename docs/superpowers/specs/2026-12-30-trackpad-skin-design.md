@@ -1,6 +1,7 @@
 # Trackpad skin: design
 
-Status: approved by the owner on 2026-12-30.
+Status: approved by the owner on 2026-12-30. Amended the same day after a second mockup: the rings
+show time and the voice so far, the grid is quiet until touched, and the skin is on by default.
 
 ## Intent
 
@@ -18,6 +19,10 @@ panels keep their own colours.
 **The grid.** One connected grid: neighbouring cells share a line. Hexagons have a flat side up
 and down. Triangles are the other choice.
 
+**The quiet grid.** Untouched, the grid is barely visible: 30% of its full opacity. A touch brightens
+all of it smoothly to its full look (rate 6 a second), and after the last finger it fades slowly
+(rate 2.5 a second).
+
 **The wave.** Under the finger the cells keep their size. The ring of cells around it grows and
 lights up, the next ring shrinks, and beyond that the grid is still. It follows the finger and
 settles when the finger is lifted. Nothing folds or tears, because only the shared corners move:
@@ -31,15 +36,33 @@ settles when the finger is lifted. Nothing folds or tears, because only the shar
 72 lines pointing outwards. Loudness changes a line in three ways at once: its length (2 to 80 dp),
 its thickness (1.3 to 2.8 dp) and its colour, from quiet through middle to loud; the strongest
 lines also get a faint glow. The scale is a curve (power 1.5), so quiet speech stays low and loud
-speech stands out. Lines rise fast and fall more slowly. Inside it are five thin circles, some of
-them broken into arcs and turning slowly at different speeds. The grid dims meanwhile.
+speech stands out. Lines rise fast and fall more slowly. The grid dims meanwhile. Inside the lines
+are two rings, and nothing else:
+
+- **Parts of the second**, radius 63 dp: an arc over a thin quiet circle. During one second it fills
+  from nothing to 360°; during the next its start follows in the same direction until it is empty;
+  and so on. A full cycle is two seconds.
+- **The trace of the voice**, 60 lines from radius 24 dp outwards, one for each second of the
+  recording. A line is as long (1.5 to 30 dp) and as bright as the loudest moment of its second, so
+  the ring shows what was heard, the pauses, and how much is left: a recording stops by itself
+  after 60 seconds. Seconds still to come are short quiet lines.
+
+Both start again with each recording and count its real time, not frames.
+
+**The turning.** Both rings turn slowly while recording, in opposite directions: 0.35 radians a
+second, the trace at 0.8 of that. When a new word starts after a pause, or the sound suddenly gets
+louder, both change direction: they slow down and turn back, without a jump, at most twice a
+second. A word is recognised by loudness only. Nothing marks where the rings start. The 72 lines
+do not turn.
 
 ## Settings
 
 A screen "Look" in the settings, in English, Bulgarian and French:
 
-- Background: plain (as now, the default), hexagons, triangles.
-- Show the voice while talking: on or off; off by default.
+- Background: plain, hexagons (the default), triangles.
+- Show the voice while talking: on (the default) or off.
+
+What a user has already chosen stays.
 
 The numbers above live in one configuration class and are not settings.
 
@@ -68,6 +91,10 @@ The owner asked for the animation to be called when something is sent over Bluet
 started by the touch itself instead: the link carries only movements, not where the finger is,
 and it is the part most sensitive to delay.
 
+For the middle ring a gauge of the present loudness was considered; the owner chose the trace,
+because the 72 lines already show the present loudness. A ring of 60 seconds was tried and dropped:
+the trace already has one line for each second.
+
 ## Parts
 
 | Part | Its only job |
@@ -79,6 +106,9 @@ and it is the part most sensitive to delay.
 | `Grid` (hexagons, triangles) | Makes corners and shared lines for a size. A new pattern is a new implementation. |
 | `Wave` | Moves the corners. Pure arithmetic, tested without Android. |
 | `VoiceBands` | Turns sound into 72 band heights. Pure arithmetic. |
+| `GridLight` | How bright the grid is, from touched or not. Pure arithmetic. |
+| `VoiceTrace` | The loudest moment of each second. Pure arithmetic. |
+| `VoiceTurn` | How far the rings have turned, and when they change direction. Pure arithmetic. |
 | `SkinLayer` (grid, voice) | Draws itself on a canvas. Layers do not know each other. |
 | `SkinSurface` | The surface and its thread: starts, stops, limits to 60 frames a second. |
 | `SkinSettings` | The two choices, stored apart from the pointer settings. |
@@ -95,7 +125,9 @@ animations are switched off in the system.
 
 ## Checks
 
-- Unit tests: neighbouring cells share lines; the cells under the finger keep their size; the wave
+- Unit tests: the grid brightens, fades and comes to rest; the arc fills and empties without a jump;
+  a second recording starts with an empty trace; steady speech does not keep changing the direction;
+  neighbouring cells share lines; the cells under the finger keep their size; the wave
   never folds the grid; silence gives flat bands; the newest value wins; a skin that throws or
   hangs does not stop touches or recording.
 - On the phone: delay from touch to send with the skin off and on, on the Pixel and on the
