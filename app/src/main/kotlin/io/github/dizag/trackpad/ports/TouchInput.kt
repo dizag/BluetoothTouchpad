@@ -1,4 +1,4 @@
-package io.github.dizag.trackpad.ui
+package io.github.dizag.trackpad.ports
 
 import io.github.dizag.trackpad.core.gesture.TouchFrame
 

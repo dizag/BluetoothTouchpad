@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.ui
 
+import io.github.dizag.trackpad.ports.Observed
 import java.util.concurrent.Executor
 
 /**

@@ -2,6 +2,7 @@ package io.github.dizag.trackpad.ui
 
 import io.github.dizag.trackpad.core.gesture.Finger
 import io.github.dizag.trackpad.core.gesture.TouchFrame
+import io.github.dizag.trackpad.ports.TouchInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

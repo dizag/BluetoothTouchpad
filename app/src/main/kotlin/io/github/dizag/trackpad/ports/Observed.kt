@@ -1,4 +1,4 @@
-package io.github.dizag.trackpad.ui
+package io.github.dizag.trackpad.ports
 
 /** Something a screen follows while it is seen. Used on the screens' thread. */
 interface Observed<out T> {

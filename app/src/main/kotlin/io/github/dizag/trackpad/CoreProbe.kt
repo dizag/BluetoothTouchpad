@@ -2,7 +2,7 @@ package io.github.dizag.trackpad
 
 import io.github.dizag.trackpad.core.typing.ProbeRun
 import io.github.dizag.trackpad.core.typing.ProbeState
-import io.github.dizag.trackpad.ui.Observed
+import io.github.dizag.trackpad.ports.Observed
 import io.github.dizag.trackpad.ui.settings.ProbeControl
 
 /** Starts the probe on the core thread; [state] is where it says how it goes. */

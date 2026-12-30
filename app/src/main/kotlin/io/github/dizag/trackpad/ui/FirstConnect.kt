@@ -2,6 +2,7 @@ package io.github.dizag.trackpad.ui
 
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
+import io.github.dizag.trackpad.ports.Observed
 
 /**
  * The question about a new computer, as the screens see it: the computer to ask about, or null when

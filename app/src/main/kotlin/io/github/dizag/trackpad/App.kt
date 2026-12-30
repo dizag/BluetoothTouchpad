@@ -56,6 +56,9 @@ import io.github.dizag.trackpad.core.typing.LayoutProbe
 import io.github.dizag.trackpad.core.typing.ProbeRun
 import io.github.dizag.trackpad.core.typing.ProbeState
 import io.github.dizag.trackpad.core.typing.Typist
+import io.github.dizag.trackpad.ports.Observed
+import io.github.dizag.trackpad.ports.Refreshed
+import io.github.dizag.trackpad.ports.TouchInput
 import io.github.dizag.trackpad.skin.Skin
 import io.github.dizag.trackpad.skin.SkinHost
 import io.github.dizag.trackpad.skin.SkinLook
@@ -74,13 +77,10 @@ import io.github.dizag.trackpad.ui.FirstConnectHost
 import io.github.dizag.trackpad.ui.HiddenSignal
 import io.github.dizag.trackpad.ui.LanguageStore
 import io.github.dizag.trackpad.ui.LinkStatus
-import io.github.dizag.trackpad.ui.Observed
-import io.github.dizag.trackpad.ui.Refreshed
 import io.github.dizag.trackpad.ui.ScreenComputers
 import io.github.dizag.trackpad.ui.ScreenHost
 import io.github.dizag.trackpad.ui.ScreenValue
 import io.github.dizag.trackpad.ui.StoredValue
-import io.github.dizag.trackpad.ui.TouchInput
 import io.github.dizag.trackpad.ui.panel.PanelActions
 import io.github.dizag.trackpad.ui.panel.PanelsHost
 import io.github.dizag.trackpad.ui.settings.ProbeControl

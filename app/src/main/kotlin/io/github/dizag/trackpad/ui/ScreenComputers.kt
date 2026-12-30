@@ -5,6 +5,7 @@ import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.ProfileEditor
+import io.github.dizag.trackpad.ports.Refreshed
 import java.util.concurrent.Executor
 
 /**

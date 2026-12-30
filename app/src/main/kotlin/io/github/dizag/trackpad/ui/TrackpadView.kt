@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import io.github.dizag.trackpad.ports.TouchInput
 
 /** The surface of the trackpad: hands every touch on, without waiting for the next frame. */
 class TrackpadView(context: Context, attrs: AttributeSet?) : View(context, attrs) {

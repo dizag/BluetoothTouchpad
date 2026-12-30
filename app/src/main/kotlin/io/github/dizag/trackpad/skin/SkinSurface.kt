@@ -7,8 +7,8 @@ import android.view.SurfaceView
 
 /**
  * Where the skin is drawn, by a thread that is there only while there is a scene, a surface,
- * and somebody to see it. It lies under the [io.github.dizag.trackpad.ui.TrackpadView] and has
- * its size, so a place in dp is the same in both.
+ * and somebody to see it. It lies under the view that takes the touches and has its size, so
+ * a place in dp is the same in both.
  */
 class SkinSurface(context: Context, attrs: AttributeSet?) : SurfaceView(context, attrs) {
     private val pxPerDp = resources.displayMetrics.density

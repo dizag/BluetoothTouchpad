@@ -2,7 +2,7 @@ package io.github.dizag.trackpad
 
 import io.github.dizag.trackpad.core.gesture.TouchFrame
 import io.github.dizag.trackpad.core.session.TouchReceiver
-import io.github.dizag.trackpad.ui.TouchInput
+import io.github.dizag.trackpad.ports.TouchInput
 
 /** Carries the touches from the screen's thread to [queue], timing each frame there. */
 class CoreTouchInput(

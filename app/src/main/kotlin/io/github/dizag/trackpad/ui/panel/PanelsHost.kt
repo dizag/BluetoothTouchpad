@@ -1,8 +1,8 @@
 package io.github.dizag.trackpad.ui.panel
 
 import io.github.dizag.trackpad.core.panel.PanelMod
+import io.github.dizag.trackpad.ports.Observed
 import io.github.dizag.trackpad.ui.AppHidden
-import io.github.dizag.trackpad.ui.Observed
 
 /** What the screen with the panels needs from the application. */
 interface PanelsHost {

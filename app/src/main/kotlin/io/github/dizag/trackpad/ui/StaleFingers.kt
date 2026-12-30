@@ -1,6 +1,7 @@
 package io.github.dizag.trackpad.ui
 
 import io.github.dizag.trackpad.core.gesture.TouchFrame
+import io.github.dizag.trackpad.ports.TouchInput
 
 /**
  * Lets a surface forget the fingers that are on it: after [drop] they say nothing more, while a

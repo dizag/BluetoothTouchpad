@@ -3,6 +3,7 @@ package io.github.dizag.trackpad.ui
 import android.view.MotionEvent
 import io.github.dizag.trackpad.core.gesture.Finger
 import io.github.dizag.trackpad.core.gesture.TouchFrame
+import io.github.dizag.trackpad.ports.TouchInput
 
 /** Turns motion events into touch frames in dp, one for every sample the system has. */
 class TouchConverter(private val pxPerDp: Float, private val input: TouchInput) {

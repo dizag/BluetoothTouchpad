@@ -2,7 +2,7 @@ package io.github.dizag.trackpad.skin
 
 import io.github.dizag.trackpad.core.gesture.Finger
 import io.github.dizag.trackpad.core.gesture.TouchFrame
-import io.github.dizag.trackpad.ui.TouchInput
+import io.github.dizag.trackpad.ports.TouchInput
 
 /** Gives the touches to [next] first and only then tells [watcher] where the finger is. */
 class WatchedTouchInput(

@@ -8,7 +8,7 @@ import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.typing.LayoutProbe
 import io.github.dizag.trackpad.core.typing.ProbeState
-import io.github.dizag.trackpad.ui.Observed
+import io.github.dizag.trackpad.ports.Observed
 import io.github.dizag.trackpad.ui.label
 import io.github.dizag.trackpad.ui.withoutProfile
 

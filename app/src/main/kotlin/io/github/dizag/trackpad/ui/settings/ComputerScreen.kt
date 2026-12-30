@@ -13,7 +13,7 @@ import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.profile.Language
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.profile.wordModInForce
-import io.github.dizag.trackpad.ui.Observed
+import io.github.dizag.trackpad.ports.Observed
 import io.github.dizag.trackpad.ui.describe
 import io.github.dizag.trackpad.ui.label
 import io.github.dizag.trackpad.ui.offeredLayouts

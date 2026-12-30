@@ -1,7 +1,7 @@
 package io.github.dizag.trackpad.ui.settings
 
 import android.view.ViewGroup
-import io.github.dizag.trackpad.ui.Observed
+import io.github.dizag.trackpad.ports.Observed
 import io.github.dizag.trackpad.ui.Watching
 
 /** A screen that follows what changes while it is seen. */

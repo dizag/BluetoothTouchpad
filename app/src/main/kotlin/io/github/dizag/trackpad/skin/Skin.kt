@@ -4,8 +4,8 @@ import android.content.Context
 import android.os.Process
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.audio.PcmSource
-import io.github.dizag.trackpad.ui.Observed
-import io.github.dizag.trackpad.ui.TouchInput
+import io.github.dizag.trackpad.ports.Observed
+import io.github.dizag.trackpad.ports.TouchInput
 
 /** What a screen needs to show the skin. */
 interface SkinHost {

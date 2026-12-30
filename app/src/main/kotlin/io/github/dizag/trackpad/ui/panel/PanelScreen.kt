@@ -4,8 +4,8 @@ import android.view.View
 import io.github.dizag.trackpad.core.panel.PanelId
 import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.core.panel.PanelSwitch
+import io.github.dizag.trackpad.ports.Observed
 import io.github.dizag.trackpad.ui.AppHidden
-import io.github.dizag.trackpad.ui.Observed
 import io.github.dizag.trackpad.ui.StripView
 import io.github.dizag.trackpad.ui.Watching
 
