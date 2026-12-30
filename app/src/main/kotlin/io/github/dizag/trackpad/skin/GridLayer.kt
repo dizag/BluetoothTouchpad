@@ -5,7 +5,7 @@ import android.graphics.Paint
 import android.graphics.Path
 
 /**
- * The grid with the wave under the finger. It is quiet except around the finger and its trail, and
+ * The grid with the wave under the finger. It is seen only around the finger and its trail, and
  * dims while the voice is shown.
  */
 class GridLayer(
@@ -55,9 +55,9 @@ class GridLayer(
         canvas.save()
         canvas.clipPath(plate)
         for (group in 0 until lines.size) {
-            if (lines.count(group) == 0) continue
+            val sight = lines.sight(group)
+            if (sight == 0f || lines.count(group) == 0) continue
             val glow = lines.glow(group)
-            val sight = between(config.gridAtRest, 1f, lines.sight(group))
             paint.setLine(
                 shades.grid(glow),
                 between(config.gridFaintest, config.gridClearest, glow) * sight * opacity,

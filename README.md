@@ -12,7 +12,7 @@ is over Bluetooth. Nothing is installed on the computer: it sees the phone as an
 - **Arrow panel** with “Shift” and a **numbers-only panel**, which replace the touchpad with one tap.
 - **Portrait and landscape:** the buttons are at the top, and in landscape in a column on the left.
 - **English, Bulgarian and French interface.**
-- **A look for the trackpad**: a grid, barely visible until you touch it, that moves under the finger, and your voice
+- **A look for the trackpad**: a grid, unseen until you touch it, that moves under the finger, and your voice
   while you talk, with the seconds of the recording. Both can be turned off in the settings.
 - **Separate settings for each computer:** Mac, Windows or Linux, layout, language switching.
 

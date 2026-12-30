@@ -53,20 +53,21 @@ data class SkinConfig(
     val restPress: Float = 0.004f,
     /** The lines are drawn in groups: this many steps of their glow, and of how clearly they are seen. */
     val glowGroups: Int = 8,
-    val sightGroups: Int = 8,
-    /** A line of the grid at rest and fully lit. */
+    val sightGroups: Int = 16,
+    /** A line of the grid without glow and with all of it. */
     val gridFaintest: Float = 0.75f,
     val gridClearest: Float = 1f,
     val gridThinnest: Float = 1f,
     val gridThickest: Float = 1.7f,
-    /** The share of its opacity that the grid keeps while nothing touches it. */
-    val gridAtRest: Float = 0.3f,
-    /** The grid is seen in full to the edge of the wave; over the next [sightFade], about six hexagons, it goes quiet. */
-    val sightRadius: Float = 110f,
-    val sightFade: Float = 140f,
+    /**
+     * The grid is seen in full to the top of the wave; over the next [sightFade], about five hexagons,
+     * it disappears. Together less than half of a phone's short side, so that its ends stay unseen.
+     */
+    val sightRadius: Float = 90f,
+    val sightFade: Float = 120f,
     /** How fast a touch brightens the grid around it. */
     val litRate: Float = 12f,
-    /** A corner this close to quiet or to fully lit no longer changes. */
+    /** A corner this close to unseen or to fully lit no longer changes. */
     val restLight: Float = 0.004f,
     /** How much of the grid's opacity the voice takes away. */
     val gridDimming: Float = 0.65f,

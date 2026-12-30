@@ -3,11 +3,11 @@ package io.github.dizag.trackpad.skin
 import kotlin.math.sqrt
 
 /**
- * Where the grid is seen clearly: around the finger and, fading slowly, where it has been. The
- * rest stays barely visible. [step] allocates nothing, as it runs for every frame.
+ * Where the grid is seen: around the finger and, fading slowly, where it has been. The rest is
+ * not there. [step] allocates nothing, as it runs for every frame.
  */
 class GridLight(private val mesh: Mesh, private val config: SkinConfig) {
-    /** For each corner: 0 is quiet, 1 is seen in full. */
+    /** For each corner: 0 is unseen, 1 is seen in full. */
     val lit = FloatArray(mesh.x.size)
 
     private var fingerX = 0f

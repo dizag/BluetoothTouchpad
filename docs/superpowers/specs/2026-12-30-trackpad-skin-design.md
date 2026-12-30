@@ -19,10 +19,11 @@ panels keep their own colours.
 **The grid.** One connected grid: neighbouring cells share a line. Hexagons have a flat side up
 and down. Triangles are the other choice.
 
-**The quiet grid.** Untouched, the grid is barely visible: 30% of its full opacity. A touch brightens
-it smoothly (rate 12 a second) only around the finger: in full up to 110 dp, the edge of the wave,
-then less and less over the next 140 dp, about six hexagons, without an edge. Where the finger has been it goes quiet as slowly as the trail below, so it
-looks as if the finger changed a surface.
+**The quiet grid.** Untouched, the grid is not seen at all. A touch shows it smoothly (rate 12 a
+second) only around the finger: in full up to 90 dp, just past the top of the wave, then less and less
+over the next 120 dp, about five hexagons, until it is gone. So its ends are seen only when the finger is
+near them. Where the finger has been it disappears as slowly as the trail below, so it looks as if the
+finger changed a surface.
 
 **The wave.** Under the finger the cells keep their size. The ring of cells around it grows and
 lights up, the next ring shrinks, and beyond that the grid is still. It follows the finger.

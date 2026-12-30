@@ -46,6 +46,18 @@ class GridLightTest {
     }
 
     @Test
+    fun aFingerInTheMiddleOfAPhoneDoesNotShowWhereTheGridEnds() {
+        val shortSide = 420f
+        val pad = HexagonGrid(config.cell).mesh(2 * shortSide, shortSide)
+        val light = GridLight(pad, config)
+        light.press(shortSide, shortSide / 2)
+        repeat((5 / FRAME).toInt()) { light.step(FRAME) }
+
+        val outside = pad.y.indices.filter { pad.y[it] <= 0f || pad.y[it] >= shortSide }
+        assertTrue(outside.isNotEmpty() && outside.all { light.lit[it] == 0f })
+    }
+
+    @Test
     fun theLightEndsWithoutAnEdge() {
         light.press(FINGER_X, FINGER_Y)
         fiveSeconds()
