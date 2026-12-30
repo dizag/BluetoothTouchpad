@@ -19,10 +19,15 @@ phone, hears it, and can send the same text to the computer as if it were typed.
 - While it types, the button is **Stop** („Спри“, « Arrêter »). A stop takes effect within about three
   seconds, and leaves the computer in its usual language. By calculation 1000 characters take about
   half a minute; it is not measured.
-- With no computer connected the button is disabled and says why.
+- With no computer connected, or while the page is still being recognised, the button is disabled and
+  says why.
+- After "New photo" a text on its way goes on, and **Stop** is over the picture of the camera.
 - What has no key is not lost in silence: fractions and typographic marks are written with plain ones
   („½“ as „1/2“, „1½“ as „1 1/2“, „–“ as „-“); any other character without a key is skipped, and the
   skipped ones are shown when the typing ends.
+- No lost mark joins two amounts. On a layout without them a bracket becomes a comma („1 (200 г) масло“
+  as „1, 200 г, масло“), a star between amounts the letter „х“, „[...]“ becomes „...“, and any other
+  skipped mark between two numbers leaves a comma.
 - Leaving the application, or closing LoudLens, stops the typing. Turning the phone does not.
 
 ## How the text is typed

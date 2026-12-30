@@ -239,7 +239,8 @@ Some messages in it call it “the magnifier”.
 To enlarge the photo, move two fingers apart on it (up to 8 times). One finger moves it. A double tap enlarges it
 3 times, or shows it whole again.
 
-Recognition can be wrong. Compare amounts and units with the photo.
+Recognition can be wrong. Compare amounts and units with the photo. A line that could not be read has “[...]” in its
+place; the screen says how many there are, and the voice says once that there are some.
 
 ### Which voice reads
 
@@ -253,23 +254,26 @@ so, with the button “Get the voice” if the phone has a screen for that.
 
 ### Send the text to the computer
 
-Connect the computer, wait until the whole page is read into text, put the cursor of the computer where the text is to
-go, and press “Send”. It types the whole text that is shown, with its line breaks. With no computer connected the
-button is disabled and says so.
+Connect the computer, put its cursor where the text is to go, and press “Send”. It types the whole text that is shown,
+with its line breaks. The button is disabled, and says why, with no computer connected and until the whole page is
+recognised.
 
 - While it types, the button is “Stop”. Stopping takes up to about three seconds (by calculation, not measured).
 - The computer's language is handled as for [dictation](#dictation): with “By hand” you switch it yourself.
 - Fractions and typographic marks are typed as plain ones (“½” as “1/2”). French letters with accents come out as for
   [dictation](#dictation): without the accent on Windows and Linux (“é” as “e”), and on a Mac too while Caps Lock is on.
   A character with no key and no plain form is skipped, and the skipped ones are shown when the typing ends.
-- Closing LoudLens or leaving the app stops the typing. Turning the phone does not, and neither does “New photo”: then
-  “Stop” is shown again with the next page.
+- Where the layout has no key for a mark that keeps two amounts apart, another mark is typed: on BDS “1 (200 г) масло”
+  comes out as “1, 200 г, масло”, “2 * 3” as “2 х 3” and “[...]” as “...”.
+- Closing LoudLens or leaving the app stops the typing. Turning the phone does not, and neither does “New photo”:
+  “Stop” is then shown over the picture of the camera.
 
 ### What happens to photos and texts
 
 The app keeps them in memory only. It does not write them to files or logs, and it has no internet permission. The text
 leaves the app in two cases: “Send” types it on your computer, and English or French text goes to the phone's speech
-engine. On Android 10 to 12 the phone itself may keep a picture of the screen for the list of recent apps.
+engine. The phone keeps no picture of LoudLens for the list of recent apps. On Android 10 to 12 this also means that no
+screenshot of it can be taken.
 
 ## Building from source
 

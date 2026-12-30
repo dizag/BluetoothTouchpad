@@ -113,7 +113,8 @@ G100 and the sound of the voice are not checked yet. The aim is 98 % of words on
 **Recognition.** The photo has a long side of at most 3200 px. Lines are found on a copy of at most 1600 px; each is straightened along its
 own curve from the larger one and recognised. The three longest lines are read first with `eslav`. They decide two things:
 if they are weak (mean confidence under 0.8) the other three rotations are tried, and if at least half of the letters are Cyrillic the page
-stays with `eslav`, otherwise it is read with `latin`. Lines under 0.5 confidence are dropped.
+stays with `eslav`, otherwise it is read with `latin`. Lines under 0.5 confidence are left out;
+unless such a line is only noise, "[...]" stands in its place, the screen tells how many there are and the voice says it once.
 
 **Order.** Columns are read one after the other: a white channel through all lines of a block divides it left and right, a white band
 divides it above and below. Within a block lines go top to bottom, then left to right.
@@ -121,7 +122,7 @@ divides it above and below. Within a block lines go top to bottom, then left to 
 **In parts.** The first three lines are given as soon as they are ready, then groups of six. A sentence is spoken when it is complete, the rest at the
 end of the page. What has been spoken is never changed by later lines.
 
-**Cleaning.** Lines are joined into paragraphs and words split by a hyphen are joined. In Cyrillic words, "ь" not before "о" and "ы"
+**Cleaning.** Lines are joined into paragraphs, but not where two amounts would become one, and words split by a hyphen are joined. In Cyrillic words, "ь" not before "о" and "ы"
 become "ъ". A word is corrected from a word list only if it is unknown, exactly one listed word is one typical
 confusion away, and it is written in small letters only. Words with digits, capitals or Latin letters are never changed: those are
 amounts and names. The application has no word list now, so only letters that no word can have are put right.

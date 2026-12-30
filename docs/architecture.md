@@ -133,7 +133,8 @@ The two sides meet at two ports, and `App` implements the one and provides the o
 **A page sent.** Send button → `PageSending` → `TextOutlet` → `PageTyping` → `PieceRun` → `Typist` → `Output` →
 Bluetooth.
 
-- `PageTyping` writes fractions and typographic marks in plain ones and cuts the text into pieces. A piece is of one
+- `PageTyping` writes fractions and typographic marks in plain ones, puts other marks for those that keep two amounts
+  apart and have no key (`KeylessMarks`; which have one is asked through the port `ComputerKeys`), and cuts the text into pieces. A piece is of one
   alphabet, so that the computer's language is switched as for dictation, and of at most 100 characters, cut at a space
   or a line break where there is one.
 - `PieceRun` gives the next piece only when the last one is typed. A stop gives no more, so the piece on its way still
