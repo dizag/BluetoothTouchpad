@@ -2,6 +2,7 @@ package io.github.dizag.magnifier.camera
 
 import io.github.dizag.magnifier.core.reading.CaptureTrigger
 import io.github.dizag.magnifier.core.reading.FrameLook
+import io.github.dizag.magnifier.core.reading.MovedAgain
 import io.github.dizag.magnifier.core.reading.TorchPolicy
 
 /**
@@ -13,6 +14,7 @@ class Aiming(
     private val torch: (Boolean) -> Unit,
     private val capture: CaptureTrigger = CaptureTrigger(),
     private val policy: TorchPolicy = TorchPolicy(),
+    private val moved: MovedAgain = MovedAgain(),
     private val onSteady: () -> Unit,
 ) {
     private var isOn = false
@@ -23,7 +25,14 @@ class Aiming(
     fun begin() {
         capture.again()
         policy.again()
+        moved.forget()
         isOn = true
+    }
+
+    /** As [begin], after a photo without text. The next one is taken only when the phone has been moved. */
+    fun beginAgain() {
+        begin()
+        moved.await()
     }
 
     /** The torch is left as it is, for the photo may still need it. The take puts it out. */
@@ -40,7 +49,8 @@ class Aiming(
     /** The torch is told for every frame, so that a camera that was closed meanwhile learns of it too. */
     fun onFrame(look: FrameLook) {
         if (!isOn) return
-        torch(policy.onFrame(look))
-        if (capture.onFrame(look)) onSteady()
+        val isLit = policy.onFrame(look)
+        torch(isLit)
+        if (moved.onFrame(look, isLit) && capture.onFrame(look)) onSteady()
     }
 }

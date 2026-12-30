@@ -63,6 +63,31 @@ class AimingTest {
     }
 
     @Test
+    fun afterAPhotoWithoutTextTheSamePictureIsNotCapturedAgain() {
+        aiming.beginAgain()
+        frames(light = 1000f)
+        assertEquals(0, captures)
+        aiming.onFrame(FrameLook(now, sharpness = 1f, movement = 1f, light = 1000f))
+        frames(light = 1000f)
+        assertEquals(1, captures)
+    }
+
+    @Test
+    fun afterAPhotoWithoutTextTheTorchStillWorks() {
+        aiming.beginAgain()
+        frames(light = 0f)
+        assertEquals(true, torch.last())
+    }
+
+    @Test
+    fun aNewPageDoesNotWaitForAMove() {
+        aiming.beginAgain()
+        aiming.begin()
+        frames(light = 1000f)
+        assertEquals(1, captures)
+    }
+
+    @Test
     fun openedAgainTheButtonIsForgotten() {
         aiming.begin()
         aiming.torchByHand(false)

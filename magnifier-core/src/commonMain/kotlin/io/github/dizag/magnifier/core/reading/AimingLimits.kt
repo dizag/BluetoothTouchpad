@@ -9,6 +9,9 @@ object AimingLimits {
     const val STILL_FOR_MS = 600L
     const val DARK_FOR_MS = 500L
 
+    /** The camera needs this long at most to get used to the torch. */
+    const val NEW_LIGHT_FOR_MS = 1000L
+
     /** Frames come about every 100 ms. What was between two that are farther apart than this is not known. */
     const val LONGEST_GAP_MS = 400L
 }

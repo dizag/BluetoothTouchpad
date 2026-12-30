@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One layout for both ways to hold the phone: the styles in values-land put side by side what is above each other here. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/magnifier"
+    style="@style/Halves"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false">
+
+    <FrameLayout
+        style="@style/Half"
+        android:layout_weight="1">
+
+        <io.github.dizag.magnifier.camera.CameraView
+            android:id="@+id/camera"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/camera_picture" />
+
+        <include
+            android:id="@+id/camera_notice"
+            layout="@layout/notice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom" />
+
+        <LinearLayout
+            android:id="@+id/page"
+            style="@style/Halves"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/screen"
+            android:baselineAligned="false"
+            android:visibility="invisible">
+
+            <ImageView
+                android:id="@+id/photo"
+                style="@style/Half"
+                android:layout_weight="2"
+                android:contentDescription="@string/page_photo"
+                android:scaleType="fitCenter" />
+
+            <LinearLayout
+                style="@style/Half"
+                android:layout_weight="3"
+                android:orientation="vertical">
+
+                <ScrollView
+                    android:id="@+id/reading"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:fadeScrollbars="false"
+                    android:saveEnabled="false"
+                    tools:ignore="NestedWeights">
+
+                    <TextView
+                        android:id="@+id/page_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:breakStrategy="simple"
+                        android:hyphenationFrequency="none"
+                        android:lineSpacingMultiplier="1.2"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="8dp"
+                        android:saveEnabled="false"
+                        android:textColor="@color/text"
+                        android:textSize="26sp" />
+                </ScrollView>
+
+                <include
+                    android:id="@+id/page_notice"
+                    layout="@layout/notice" />
+
+                <LinearLayout
+                    android:id="@+id/languages"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="4dp">
+
+                    <Button
+                        android:id="@+id/language_auto"
+                        style="@style/LanguageButton"
+                        android:contentDescription="@string/language_auto_description"
+                        android:text="@string/language_auto" />
+
+                    <Button
+                        android:id="@+id/language_bulgarian"
+                        style="@style/LanguageButton"
+                        android:contentDescription="@string/language_bulgarian"
+                        android:text="@string/language_bulgarian_short" />
+
+                    <Button
+                        android:id="@+id/language_english"
+                        style="@style/LanguageButton"
+                        android:contentDescription="@string/language_english"
+                        android:text="@string/language_english_short" />
+
+                    <Button
+                        android:id="@+id/language_french"
+                        style="@style/LanguageButton"
+                        android:contentDescription="@string/language_french"
+                        android:text="@string/language_french_short" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- New photo takes the place of the torch, so that a second press on Capture does not throw the page away. -->
+    <LinearLayout style="@style/ButtonBar">
+
+        <Button
+            android:id="@+id/torch"
+            style="@style/LargeButton"
+            android:layout_weight="2"
+            android:drawableTop="@drawable/ic_torch"
+            android:text="@string/torch" />
+
+        <Button
+            android:id="@+id/new_photo"
+            style="@style/LargeButton"
+            android:layout_weight="1"
+            android:drawableTop="@drawable/ic_new_photo"
+            android:text="@string/new_photo"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/capture"
+            style="@style/LargeButton"
+            android:layout_weight="2"
+            android:drawableTop="@drawable/ic_capture"
+            android:text="@string/capture" />
+
+        <Button
+            android:id="@+id/read"
+            style="@style/LargeButton"
+            android:layout_weight="2"
+            android:drawableTop="@drawable/ic_read"
+            android:text="@string/read_again" />
+    </LinearLayout>
+</LinearLayout>

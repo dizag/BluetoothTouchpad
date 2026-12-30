@@ -1,4 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Magnifier</string>
+
+    <!-- The large buttons. -->
+    <string name="torch">Torch</string>
+    <string name="capture">Capture</string>
+    <string name="read_again">Read again</string>
+    <string name="stop">Stop</string>
+    <string name="new_photo">New photo</string>
+
+    <!-- The language of the voice. The short names are on the buttons, the long ones are read out. -->
+    <string name="language_auto">Auto</string>
+    <string name="language_bulgarian_short" translatable="false">BG</string>
+    <string name="language_english_short" translatable="false">EN</string>
+    <string name="language_french_short" translatable="false">FR</string>
+    <string name="language_auto_description">Language: automatic</string>
+    <string name="language_bulgarian">Bulgarian</string>
+    <string name="language_english">English</string>
+    <string name="language_french">French</string>
+
+    <!-- What is going on. -->
+    <string name="aim">Point the phone at the text and hold still.</string>
+    <string name="taking_photo">Hold still…</string>
+    <string name="reading_page">Reading the page…</string>
+    <string name="page_photo">Photo of the page</string>
+    <string name="camera_picture">Picture from the camera</string>
+
+    <!-- What went wrong with a page. -->
+    <string name="no_text">No text found. Move closer and hold still.</string>
+    <string name="no_photo">The photo did not succeed. Press Capture.</string>
+    <string name="page_failed">The page could not be read. Press Capture.</string>
+    <string name="rest_failed">The rest of the page could not be read. The text is not complete.</string>
+    <string name="no_model">A part of the app that reads is missing. Install the app again.</string>
+
+    <!-- Why there is no sound. %s is the name of a language. -->
+    <string name="no_voice">There is no offline %s voice on this phone.</string>
+    <string name="get_voice">Get the voice</string>
+    <string name="no_speech_engine">This phone has no speech engine.</string>
+    <string name="voice_failed">Some of the text could not be read aloud.</string>
+
+    <!-- Why there is no picture. -->
+    <string name="camera_opening">The camera is opening…</string>
+    <string name="camera_needed">The magnifier needs the camera to see the text.</string>
+    <string name="camera_refused">The magnifier may not use the camera, so it cannot see the text. Allow the camera in the settings.</string>
+    <string name="no_camera">This phone has no camera that the magnifier can use.</string>
+    <string name="camera_in_use">Another app is using the camera. The picture comes back when that app is closed.</string>
+    <string name="camera_failed">The camera did not open.</string>
+    <string name="allow_camera">Allow the camera</string>
+    <string name="open_settings">Open the settings</string>
+    <string name="try_again">Try again</string>
 </resources>

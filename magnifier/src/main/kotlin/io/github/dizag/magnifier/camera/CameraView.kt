@@ -1,6 +1,7 @@
 package io.github.dizag.magnifier.camera
 
 import android.content.Context
+import android.util.AttributeSet
 import android.util.Size
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -10,7 +11,8 @@ import androidx.camera.core.Preview
 import androidx.camera.core.SurfaceRequest
 
 /** Shows the picture of the camera over the whole view. What does not fit is cut off at the sides. */
-class CameraView(context: Context) : ViewGroup(context), Preview.SurfaceProvider {
+class CameraView @JvmOverloads constructor(context: Context, attributes: AttributeSet? = null) :
+    ViewGroup(context, attributes), Preview.SurfaceProvider {
     private val executor = context.mainExecutor
     private val surface = SurfaceView(context)
     private var request: SurfaceRequest? = null
