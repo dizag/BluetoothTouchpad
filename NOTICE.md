@@ -25,6 +25,7 @@ The magnifier is an app of its own and contains other third-party components. Th
 | eslav_PP-OCRv5_mobile_rec (`eslav.onnx`, `eslav.txt`), reads Cyrillic letters | PaddlePaddle (PaddleOCR) | Apache-2.0 | https://huggingface.co/PaddlePaddle/eslav_PP-OCRv5_mobile_rec_onnx |
 | latin_PP-OCRv5_mobile_rec (`latin.onnx`, `latin.txt`), reads Latin letters | PaddlePaddle (PaddleOCR) | Apache-2.0 | https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx |
 | ONNX Runtime 1.28.0 (Android library) | Microsoft | MIT | https://github.com/microsoft/onnxruntime |
+| bgmtts2, the rules and tables that turn a Bulgarian text into sounds (rewritten in Kotlin in `core/voice`) and the test data in `jvmTest/resources/voice` | © 2026 Mony Dochev | MIT | https://huggingface.co/monydochev/bgmtts2 |
 
 The networks are renamed and not changed. The two `.txt` files are the lists of characters taken from the `inference.yml` beside each network.
 
@@ -40,5 +41,6 @@ For the trackpad, the information about authors and licences comes from the `NOT
 For the magnifier, still to be verified:
 
 - the licence of the three models, which is written here as that of PaddleOCR;
+- the word lists of bgmtts2, of which the test data has a few entries: part of them comes from statistics of HPLT 3.0, whose terms apply too;
 - the other libraries embedded in ONNX Runtime, and their licences;
 - that the full licence texts and copyright notices are shipped with the app.
