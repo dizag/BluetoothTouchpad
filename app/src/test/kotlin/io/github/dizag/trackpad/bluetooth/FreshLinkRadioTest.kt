@@ -203,12 +203,12 @@ class FreshLinkRadioTest {
         hid(ConnectionPhase.CONNECTED)
         hid(ConnectionPhase.DISCONNECTED)
         links.change(mac, up = false)
-        assertEquals(listOf(LinkState.Waiting, LinkState.Connecting(mac)), listener.states.distinct())
+        assertEquals(listOf(LinkState.Waiting, LinkState.Connecting(mac)), listener.states)
 
         links.change(mac, up = true)
         hid(ConnectionPhase.CONNECTED)
         assertEquals(LinkState.Connected(mac, "Mac"), listener.states.last())
-        assertEquals(3, listener.states.distinct().size)
+        assertEquals(3, listener.states.size)
     }
 
     @Test
@@ -297,6 +297,32 @@ class FreshLinkRadioTest {
         registered()
 
         assertNull(links.onChange)
+    }
+
+    @Test
+    fun `a computer that connects while being left for another is still left`() {
+        val listener = RecordingListener()
+        val link = LinkController(radio, scheduler, listener, HostReports(listener), FakePicker(), {}, {})
+        link.start(mac)
+        inner.profile.events.onReady()
+        registered()
+        link.connect(pc)
+        hid(ConnectionPhase.CONNECTED)
+        hid(ConnectionPhase.DISCONNECTED)
+
+        assertEquals(listOf("register", "connect AA", "disconnect AA", "connect BB"), calls)
+    }
+
+    @Test
+    fun `a computer left once is renewed when it is asked for again`() {
+        registered()
+        profile.connect(mac)
+        profile.disconnect(mac)
+        hid(ConnectionPhase.DISCONNECTED)
+        profile.connect(mac)
+        hid(ConnectionPhase.CONNECTED)
+
+        assertEquals(listOf("connect AA", "disconnect AA", "connect AA", "disconnect AA"), calls)
     }
 
     @Test
