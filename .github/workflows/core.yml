@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   core:
-    # Only the core: the app also needs the speech library and models, which git does not keep.
+    # Only the cores: the apps also need libraries and models, which git does not keep.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -21,4 +21,4 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - run: ./gradlew :core:jvmTest
+      - run: ./gradlew :core:jvmTest :magnifier-core:jvmTest
