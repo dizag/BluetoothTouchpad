@@ -1,0 +1,104 @@
+# Architecture
+
+One page on how the code is put together, why, and what is not good enough yet. The full reasoning is in the
+[design](superpowers/specs/2026-12-29-bluetooth-trackpad-design.md).
+
+## The shape
+
+```mermaid
+flowchart LR
+    subgraph app["app (Android)"]
+        UI[Views]
+        MIC[Microphone]
+        ASR[Speech models]
+        BT[Bluetooth HID]
+        ST[Storage]
+    end
+    subgraph core["core (pure Kotlin)"]
+        G[Gestures and motion]
+        D[Dictation]
+        T[Text and typing]
+        O[Output queue]
+    end
+    UI --> G --> O
+    UI --> D --> T --> O
+    MIC --> D
+    ASR --> D
+    O --> BT
+    ST --> T
+```
+
+- `core` holds the main logic: what a touch on the pad means, what a text becomes, what is sent and when. It uses no
+  Android and no Java classes and also compiles for iOS, which proves it.
+- `app` holds the adapters: Bluetooth, microphone, speech recognition, storage and the views, with the decisions that
+  belong to them, such as when to reconnect and what a touch on the text field means. It depends on `core`, never the
+  reverse. They meet at small interfaces such as `HidLink`, `Recorder`, `SpeechRecognizer`, `ProfileStore`
+  and `Scheduler`.
+- [`App.kt`](../app/src/main/kotlin/io/github/dizag/trackpad/App.kt) is the composition root, the place where the main
+  parts are created and connected. There is no dependency injection framework: the wiring fits in one readable file.
+
+## Two paths
+
+**A touch.** `TrackpadView` → `Session` → `GestureRecognizer` → `PointerRouter` → acceleration, scrolling or a
+shortcut → `Output` → Bluetooth.
+
+**A dictation.** Talk button → `DictationFlow` → `Recorder` → `SpeechRecognizer` → `Delivery` → `TextComposer` →
+`Typist` → `Output` → Bluetooth.
+
+Both end in one queue, `Output`, which alone decides the order and the pace.
+
+## Decisions and what they cost
+
+| Decision | Why | Cost |
+|---|---|---|
+| All `core` logic on one thread; views reach it through proxies that post to it, such as `CoreTouchInput` | No locks in the logic, and tests that run in virtual time | Nothing slow may run there |
+| One output queue, paced at one report per 12 ms; button changes do not wait | Bluetooth takes one report in about 11 ms; sending faster builds up lag | Movement in between is added up, not sent step by step |
+| The down and up of a typed key are handed over together | A gap between them makes the computer repeat the letter | What follows waits for both |
+| Time only through `Scheduler` | Holds, retries and inertia are tested without waiting | One more parameter in the constructors |
+| Plain Android views | Full control over touch events and latency | More drawing code by hand |
+| The phone is a standard mouse and keyboard | Nothing to install on the computer | It cannot see the computer's language, cursor or text, so the user has to say how the computer is set up |
+
+`FreshLinkRadio` deserves a mention. When the computer opens the radio link before the app is registered, Android lets
+that link sleep for up to 0.75 s, and the computer repeats whichever key was down. No public call changes this on a
+living link, so the app drops an inherited link once and makes a new one.
+
+## Speech recognition
+
+The models run on the phone. The app has no internet permission, and the sound stays in memory.
+
+- **Behind an interface.** `core` knows only `SpeechRecognizer`. The library is touched in one class, `SherpaEngine`.
+- **Routing by the user, not by a guess.** The button says the language, and `LanguageRecognizer` picks the model.
+- **Memory.** The Bulgarian model loads at the start; the larger English and French one loads when first used.
+- **A gate before the model.** `QuietCheck` stops near-silence, from which a model may still make up words.
+- **Order.** `Delivery` types the texts in the order they were spoken, whenever each result arrives.
+- **Failure.** A model that does not load or fails gives an answer, not a crash. Logs carry the kind of the error, never
+  the words.
+- **Undo.** The text is typed without a preview, so a swipe takes the last one back. It is refused once something
+  done on the phone may have moved the caret. The computer's own mouse and keyboard are not seen, so after using them a
+  swipe can delete other text.
+
+## Tests
+
+The tests check behaviour through hand-written fakes and virtual time, without a mocking library. The core tests run on
+every push to `main`. The app tests need the speech library and models, which are not in git, so they run only on a
+machine that has them.
+
+## How it was built
+
+The code was written with an AI coding agent (Claude Code), directed by the owner, who set the requirements, chose
+between the options and tried the builds on a real phone. The process was: a design, a
+[plan](superpowers/plans/2026-12-29-bluetooth-trackpad.md) split into tasks, tests first, and a separate review of each
+task by an agent that had not written it. Problems seen only on the device were measured first, in logs from the phone
+and the computer, and then fixed.
+
+## Known limits
+
+- Tried on one phone (Pixel 10 Pro XL) with one Mac. Windows, Linux and older Android versions are untested.
+- The renewal in `FreshLinkRadio` is covered by tests but has not yet been seen to run on a phone.
+- The Android Bluetooth adapter, the wiring in `App.kt` and most of the views have no automatic tests without a phone.
+- The small computer profiles are read and written on the core thread.
+- `KeyGridView` and `ButtonBarView` share the tracking of fingers, but each repeats the code that passes touch events to it
+  and lets go when the view is hidden.
+- Some `core` packages know each other in both directions (`profile` with `typing` and `command`, `typing` with
+  `layout`).
+- A fresh copy builds `core` only; `app` needs the files described in the [README](../README.md#building-from-source).

@@ -1,6 +1,9 @@
 # Bluetooth trackpad and voice keyboard: Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Historical document.** This is the plan the first version was built from, kept apart from this note. The checkboxes were not
+> updated during the work, so they do not show what is done; later changes are not in it either. What the app does now is
+> in the [README](../../../README.md), how it is built in [architecture](../../architecture.md), and what has been checked
+> on a phone in [device-check](../../device-check.md).
 
 **Goal:** An Android application that turns the phone into a Bluetooth trackpad for any computer and enters into it text dictated in Bulgarian. The trackpad can be swapped for a panel with arrows or with numbers.
 

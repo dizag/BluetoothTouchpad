@@ -192,7 +192,7 @@ keyboard” setting. The same switch is also in “Test text”. In the new phon
 You need JDK 21 and the Android SDK (platform 37.2, build tools 37.0.0). The path to the SDK is set with the variable
 `ANDROID_HOME` or with `sdk.dir` in `local.properties`.
 
-**A fresh copy of the repository does not build without this step.** The recognition library and the two models are not in
+**The app does not build without this step; `:core:jvmTest` does.** The recognition library and the two models are not in
 git:
 
 ```sh
@@ -216,6 +216,7 @@ themselves; where they come from is written in [NOTICE.md](NOTICE.md). The four 
 | `core` | the logic without Android: gestures, movement, commands per system, layouts, typing, the course of a dictation, panels, profiles and settings |
 | `app` | everything for Android: Bluetooth, microphone, recognition model, screens, saving the settings |
 
+How the parts fit together, on one page: [architecture](docs/architecture.md).
 The decisions and the reasons for them: [design](docs/superpowers/specs/2026-12-29-bluetooth-trackpad-design.md).
 Measuring speed: [docs/latency.md](docs/latency.md).
 

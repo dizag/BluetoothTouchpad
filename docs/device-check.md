@@ -103,7 +103,7 @@ The recording for `recognisesKnownPhrase()` is still missing: the owner records 
 
 | Check | Expected | Result |
 |---|---|---|
-| `transcribesSoundAndAVeryShortPiece()` | The model loads and accepts a sound and a very short piece without an error. | Open |
+| `everyModelTranscribesSoundAndAVeryShortPiece()` | Each model loads and accepts a sound and a very short piece without an error. | Open |
 
 ## Dictation: the bar and the button (task 11)
 
