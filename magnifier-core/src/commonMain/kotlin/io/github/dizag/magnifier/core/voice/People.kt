@@ -21,7 +21,7 @@ internal val numbersOfPeople = PatternRule(
     if (found.isInsideNumber || numbers.any { it >= TOO_LARGE_NUMBER } || !isOfPeople(found)) {
         found.whole
     } else {
-        spoken(numbers, found[2])
+        spoken(numbers, found[2], isRange = numbers.first() < numbers.last() && !isNumberOfPlace(found))
     }
 }
 
@@ -31,14 +31,12 @@ internal val numbersEndingAsPeople = PatternRule("""(?<![\w+])([2-6])-ма(?!\w)
 }
 
 /** @param between the word between the two numbers, or empty when it is a dash */
-private fun spoken(numbers: List<Long>, between: String): String {
-    val isRange = numbers.first() < numbers.last()
-    return when {
+private fun spoken(numbers: List<Long>, between: String, isRange: Boolean): String =
+    when {
         numbers.size == 1 || between.isNotEmpty() || isRange ->
             sameKind(numbers).joinToString(" ${between.ifEmpty { "до" }} ")
         else -> "${cardinal(numbers.first())} – ${sameKind(numbers.takeLast(1)).single()}"
     }
-}
 
 /** The two kinds of numbers do not go together: "шест до осем души" and not "шестима до осем". */
 private fun sameKind(numbers: List<Long>): List<String> {

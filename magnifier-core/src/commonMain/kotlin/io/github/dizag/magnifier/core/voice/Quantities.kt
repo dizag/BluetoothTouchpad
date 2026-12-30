@@ -2,14 +2,22 @@ package io.github.dizag.magnifier.core.voice
 
 /** A line that ends in a number does not go on in the next: that is another amount. */
 internal const val SAME_LINE = """[ \u00A0]*"""
-private val andFraction = """$SAME_LINE(?:и$SAME_LINE)?$fractionPattern"""
-private val partPattern = """(?:$NUMBER)$andFraction|$fractionPattern|(?:$NUMBER)(?:[.,]\d+)?"""
+
+/** The end of what is before a number, on the line of the number: `$` would also take the end of the line before. */
+internal const val UP_TO_HERE = """$SAME_LINE(?![\s\S])"""
+
+/** "1-1/2" is one and a half too. After a large number, as in "тип 500 ½ кг", the fraction is another amount. */
+private val andFraction = """(?:$SAME_LINE(?:и$SAME_LINE)?|[-–])$fractionPattern"""
+private const val SMALL_NUMBER = """\d{1,2}"""
+private val partPattern = """$SMALL_NUMBER$andFraction|$fractionPattern|(?:$NUMBER)(?:[.,]\d+)?"""
 
 /** One number or two with a dash between them, in a pattern. They are its first two groups. */
 internal val quantityPattern = """(?<![\w+])($partPattern)(?:$SAME_LINE[-–—]\s*($partPattern))?"""
 
-private val mixed = pattern("($NUMBER)$andFraction")
+private val mixed = pattern("($SMALL_NUMBER)$andFraction")
 private val withDecimals = pattern("""($NUMBER)[.,](\d+)""")
+
+private const val WIDEST_RANGE = 10
 
 private fun nameless(gender: Gender) = UnitName("", "", gender)
 
@@ -25,6 +33,15 @@ private class Part(private val text: String) {
     val isWhole = fraction == null && decimals == null
     val hasOneOrTwo = decimals == null && whole != null && whole % 10 in 1..2 && whole % 100 !in 11..12
     val hasName = listOfNotNull(whole, decimals?.get(2)?.let(::numberIn)).all { it < TOO_LARGE_NUMBER }
+
+    /** Only for finding out which of two is more. */
+    val value: Double
+        get() = when {
+            decimals == null -> (whole ?: 0).toDouble() + (fraction?.value ?: 0.0)
+            partsThousands(decimals[1], text.filterNot { it.isDigit() }, decimals[2]) ->
+                numberIn(decimals[1] + decimals[2]).toDouble()
+            else -> "${numberIn(decimals[1])}.${digitsIn(decimals[2]).joinToString("")}".toDouble()
+        }
 
     fun of(unit: UnitName): String = when {
         fraction == null -> amount(text, unit)
@@ -44,6 +61,11 @@ internal class Quantity(from: String, to: String) {
 
     /** The whole part of the last number. */
     val number: Long = last.whole ?: 0
+
+    /** Two numbers are the ends of a range only from less to more and not too far: "5 - 200 г" counts two things. */
+    val isRange = first != null && first.value < last.value &&
+        !(first.isWhole && last.isWhole && last.value > first.value * WIDEST_RANGE)
+    val hasTwoNumbers = first != null
     val isSimple = first == null && last.fraction == null
     val isOne = last.isWhole && number == 1L
 
@@ -60,12 +82,10 @@ internal class Quantity(from: String, to: String) {
     fun withNoUnit(isBeforeNoun: Boolean, gender: Gender = Gender.NEUTER): String =
         start(gender) + last.withNoUnit(gender, isBeforeNoun)
 
-    /** In "тип 500 – 200 г" the dash is not between the ends of a range: the first number counts something else. */
     private fun start(gender: Gender): String = when {
         first == null -> ""
-        !first.isWhole || !last.isWhole -> "${first.withNoUnit(gender)} до "
-        (first.whole ?: 0) < number -> "${first.withNoUnit(gender)}-"
-        else -> "${first.withNoUnit(Gender.NEUTER)} – "
+        first.isWhole && last.isWhole -> "${first.withNoUnit(gender)}-"
+        else -> "${first.withNoUnit(gender)} до "
     }
 }
 

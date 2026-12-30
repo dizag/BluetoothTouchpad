@@ -9,13 +9,15 @@ package io.github.dizag.magnifier.core.voice
  */
 internal class Fraction(
     sign: Char,
-    over: Int,
-    under: Int,
+    private val over: Int,
+    private val under: Int,
     val beforeNoun: String,
     val alone: String = beforeNoun,
 ) {
     /** Its sign or its numbers with a line between them, in a pattern. */
     val written = """$sign|(?<!\d)$over\s?[/\u2044]\s?$under"""
+
+    val value: Double get() = over.toDouble() / under
 }
 
 private val fractions = listOf(
@@ -25,6 +27,15 @@ private val fractions = listOf(
     Fraction('⅓', 1, 3, "една трета"),
     Fraction('⅔', 2, 3, "две трети"),
     Fraction('⅛', 1, 8, "една осма"),
+    Fraction('⅜', 3, 8, "три осми"),
+    Fraction('⅝', 5, 8, "пет осми"),
+    Fraction('⅞', 7, 8, "седем осми"),
+    Fraction('⅕', 1, 5, "една пета"),
+    Fraction('⅖', 2, 5, "две пети"),
+    Fraction('⅗', 3, 5, "три пети"),
+    Fraction('⅘', 4, 5, "четири пети"),
+    Fraction('⅙', 1, 6, "една шеста"),
+    Fraction('⅚', 5, 6, "пет шести"),
 )
 
 /** Any known fraction in a pattern. What goes on after it is a date or another number. */
