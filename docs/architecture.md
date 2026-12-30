@@ -61,7 +61,8 @@ listens to both paths and is part of neither. `core`, the Bluetooth code and the
 | `Skin` | Puts the parts together. `App.kt` wraps the touch input and the microphone source with it, and `MainActivity` hosts the surface |
 | `WatchedTouchInput` | Decorates `TouchInput`: passes the touch on first, then leaves the newest finger position in `LatestTouch` |
 | `WatchedPcmSource` | Decorates `PcmSource`: gives the recorder its sound unchanged and leaves a copy of the newest piece in `LatestSound`, in memory |
-| `SkinLooks` | Decides what to show from the settings, battery saver, system animations and earlier failures |
+| `SkinLooks` | Decides what to show from the settings, `MotionAllowed` and earlier failures |
+| `MotionAllowed` | Says whether battery saver and the system animations allow motion. It asks again at each `Signal`, and tells only a changed answer |
 | `SkinSurface`, `SkinThreads`, `FrameLoop` | A surface under `TrackpadView`, drawn by a low-priority thread of its own, at most 60 frames a second, asleep while nothing moves |
 | `SkinLayer` | One thing drawn: the plate, the grid or the voice |
 
@@ -71,6 +72,9 @@ listens to both paths and is part of neither. `core`, the Bluetooth code and the
 - **Off.** With the plain background and the voice off, which is the default, and also in battery saver or with system
   animations off, there is no skin thread, no surface and no copy of the sound. The touch decorator stays and does a
   few operations per touch.
+- **Back again.** Battery saver switches the system animations off too, and they return a little after it ends. From
+  Android 13 the system tells of the animations, so a change of them is also noticed while the app is shown. Before that
+  the app looks once more a second after a change of battery saver, and otherwise when it is opened again.
 - **On.** It costs one more thread and a surface, and a copy of each piece of sound of a recording made with the voice
   on. Processor, graphics and battery use are not measured.
 - **Errors.** The first error while the drawing thread is started, prepares or draws, or inside the two decorators, turns

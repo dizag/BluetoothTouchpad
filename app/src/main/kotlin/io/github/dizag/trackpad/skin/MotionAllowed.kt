@@ -1,35 +1,31 @@
 package io.github.dizag.trackpad.skin
 
-import android.animation.ValueAnimator
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.os.PowerManager
+import io.github.dizag.trackpad.core.Cancellable
 import io.github.dizag.trackpad.ui.Observed
 
-/** False in battery saver and when animations are switched off in the system. */
-class MotionAllowed(private val context: Context) : Observed<Boolean> {
+/** The answer of [isAllowed], asked again at each of [signals]. They are watched only while somebody follows it. */
+class MotionAllowed(private val signals: List<Signal>, private val isAllowed: () -> Boolean) : Observed<Boolean> {
     private val observers = mutableSetOf<(Boolean) -> Unit>()
-    private val receiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            val now = isAllowed()
-            observers.forEach { it(now) }
-        }
-    }
+    private var watches = emptyList<Cancellable>()
+    private var answer = false
 
     override fun observe(observer: (Boolean) -> Unit) {
-        if (observers.isEmpty()) {
-            context.registerReceiver(receiver, IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED))
-        }
+        // Before the question, so that no change falls between the two.
+        if (observers.isEmpty()) watches = signals.map { it.watch(::ask) }
+        ask()
         observers += observer
-        observer(isAllowed())
+        observer(answer)
     }
 
     override fun stopObserving(observer: (Boolean) -> Unit) {
-        if (observers.remove(observer) && observers.isEmpty()) context.unregisterReceiver(receiver)
+        if (observers.remove(observer) && observers.isEmpty()) watches.forEach { it.cancel() }
     }
 
-    private fun isAllowed() =
-        ValueAnimator.areAnimatorsEnabled() && !context.getSystemService(PowerManager::class.java).isPowerSaveMode
+    /** Only a changed answer is told: a repeated one would restart what follows it. */
+    private fun ask() {
+        val now = isAllowed()
+        if (now == answer) return
+        answer = now
+        observers.forEach { it(now) }
+    }
 }

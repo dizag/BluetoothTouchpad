@@ -31,6 +31,8 @@ data class SkinConfig(
     val threadPriority: Int = 5 * Process.THREAD_PRIORITY_LESS_FAVORABLE,
     /** The screen waits this long at most for the frame in progress when the surface goes. */
     val longestWaitMs: Long = 250,
+    /** Before Android 13: how long after a change of battery saver the system animations are looked at again. */
+    val askMotionAgainMs: Long = 1000,
     val strength: Float = 0.35f,
     /** Distance from the finger to the ring that the wave lights up. */
     val radius: Float = 80f,

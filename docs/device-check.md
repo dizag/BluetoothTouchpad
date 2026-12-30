@@ -247,8 +247,9 @@ Open checks: nothing of this has been run on a phone. The background and the voi
 | Turning the phone while recording | The recording is cancelled and the equaliser is gone; the next press shows it again. | Open |
 | Screen locked and unlocked | The background comes back and moves under the finger. | Open |
 | To the arrows or the numbers and back | The panels look as before; back on the trackpad the background moves again. | Open |
-| Battery saver on, then off, while the trackpad is shown | The plain background at once, then the chosen one again. | Open |
+| Battery saver on, then off, while the trackpad is shown; repeat several times | The plain background at once, then the chosen one again every time: at once from Android 13, within about a second before it. | Open |
 | Animations switched off in the system, then back to the app; then on again | The plain background; after switching animations on and returning, the chosen one. | Open |
+| Android 13 or later: the same while the app stays shown, for example in split screen with the system settings | The background changes at once, without leaving the app. | Open |
 | Leaving the app while the background moves, and returning | No freeze or crash; the background works on return. | Open |
 | Both settings off (the default) | The trackpad looks as before. | Open |
 | Battery over the same length of use, with the skin off and on (Pixel 10 Pro XL; Moto G100 when at hand) | The difference is written down. | Open |

@@ -25,7 +25,12 @@ class Skin(
     private val config = SkinConfig()
     private val waker = Waker()
     private val fault = SkinFault(report, ::letGo)
-    private val looks = SkinLooks(settings, MotionAllowed(context), { fault.failed }, context.mainExecutor)
+    private val looks = SkinLooks(
+        settings,
+        motionAllowed(context, config.askMotionAgainMs),
+        { fault.failed },
+        context.mainExecutor,
+    )
     private val touch = LatestTouch({ looks.look?.showGrid == true }, waker::wake)
     private val sound = LatestSound({ looks.look?.showVoice == true }, waker::wake)
 
