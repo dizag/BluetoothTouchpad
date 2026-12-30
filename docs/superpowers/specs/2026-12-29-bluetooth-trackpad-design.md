@@ -129,8 +129,8 @@ portrait                              landscape
   first steps at once, and their speed only adds to them.
 - One such step moves the page of a Mac by about 60 to 100 points at once, which shows as jumps when the fingers
   are slow. So the wheel declares a resolution of 1270 units per inch, and macOS then scrolls a small part of a step
-  for each unit. A Mac is expected to read the declaration when it is paired; whether
-  reconnecting is enough is still to be checked. The phone cannot ask which one it has, so each computer
+  for each unit. A Mac keeps the description it got when it was paired: reconnecting to
+  the new version did not change it. The phone cannot ask which one it has, so each computer
   has the setting “Smooth scrolling”: on for computers added from now on, off for those saved before.
 
 ## Arrows and numbers
