@@ -2,8 +2,10 @@ package io.github.dizag.trackpad.skin
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.ln
 import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -131,20 +133,21 @@ class VoiceBandsTest {
     @Test
     fun itRestsOnceItHasArrived() {
         bands.hear(tone(frequency = 1000f, amplitude = 8000f))
-        assertRestsAfterMoving()
+        assertRestsAfterMoving(config.riseRate)
         assertEquals(bands.loudness, bands.level)
 
         bands.silence()
-        assertRestsAfterMoving()
+        assertRestsAfterMoving(config.fallRate)
         assertTrue(shown().all { it == 0f })
     }
 
-    private fun assertRestsAfterMoving() {
+    /** Runs only until [SkinConfig.restHeight] is reached at [rate]: without it the bands would still move. */
+    private fun assertRestsAfterMoving(rate: Float) {
         val before = shown()
         bands.step(FRAME)
         assertNotEquals(before, shown())
 
-        settle()
+        repeat(ceil(ln(1 / config.restHeight) / rate / FRAME).toInt()) { bands.step(FRAME) }
         val settled = shown()
         bands.step(FRAME)
         assertEquals(settled, shown())

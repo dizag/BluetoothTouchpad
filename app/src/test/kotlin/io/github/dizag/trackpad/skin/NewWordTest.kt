@@ -39,7 +39,10 @@ class NewWordTest {
     @Test
     fun aSuddenLouderSoundIsAWordWithoutAPauseBeforeIt() {
         for (wait in listOf(1f, 2f, 10f)) {
-            assertEquals(2, words(seconds = wait + 2) { if (it < wait) 0.35f else 0.9f }.size, "after $wait s")
+            val words = words(seconds = wait + 2) { if (it < wait) 0.35f else 0.9f }
+
+            assertEquals(2, words.size, "after $wait s")
+            assertTrue(words.first() < wait && words.last() >= wait, "$words, louder after $wait s")
         }
     }
 

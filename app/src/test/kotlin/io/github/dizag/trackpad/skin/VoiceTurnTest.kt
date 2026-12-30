@@ -66,6 +66,18 @@ class VoiceTurnTest {
     }
 
     @Test
+    fun aSecondWordTurnsThemBack() {
+        pause()
+        run(seconds = 2f) { 0.8f }
+        assertEquals(-config.turnSpeed, speeds.last(), settled)
+
+        pause()
+        run(seconds = 2f) { 0.8f }
+
+        assertEquals(config.turnSpeed, speeds.last(), settled)
+    }
+
+    @Test
     fun afterTheRecordingItComesToAStop() {
         run(seconds = 2f) { 0f }
         assertEquals(config.turnSpeed, speeds.last(), settled)
