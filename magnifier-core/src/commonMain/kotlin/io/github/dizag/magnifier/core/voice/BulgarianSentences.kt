@@ -24,7 +24,7 @@ class BulgarianSentences(
     private val stress: StressNetwork,
     private val sound: SoundNetwork,
     private val data: VoiceData,
-    private val rewrite: (String) -> String = { it },
+    private val rewrite: (String) -> String,
 ) : SentenceVoice {
     private val input = StressInput(data)
     private val phonemes = BulgarianPhonemes(data)

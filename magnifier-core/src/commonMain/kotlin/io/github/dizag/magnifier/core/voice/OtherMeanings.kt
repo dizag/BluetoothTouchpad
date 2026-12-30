@@ -102,7 +102,7 @@ internal fun isAgain(found: Found): Boolean = atTime.containsMatchIn(found.befor
 
 private const val ADDRESS = "стр|страница|бл|вх|ет|ап|ул|бул"
 private val address = pattern("""(?:№|(?<!\w)(?:$ADDRESS)(?!\w))[^,;:\n]*$HERE""", anyCase = true)
-private val monthNext = pattern("""^\s+(?:${months.joinToString("|")})(?!\w)""")
+private val monthNext = pattern("""^\s+(?:${months.joinToString("|")})(?!\w)""", anyCase = true)
 private val placeBefore = pattern(
     """(?:№|(?<!\w)(?:(?:$ADDRESS|т)\.?|стъпка|етап|част|глава|точка|номер|вариант|рецепта|стая|етаж|вход|""" +
         """блок|група|клас|урок|канал|линия|том|фигура|таблица|размер|тип|степен|ниво|ден|задача|отбор))$UP_TO_HERE""",
@@ -112,13 +112,29 @@ private val classNext = pattern("""^\s*клас(?!\w)""")
 private const val LAST_CLASS = 12
 private val afterDash = pattern("""\s[-–—]\s*$""")
 private val onlyDigits = pattern("""(?:\d+[-–])?\d$SAME_LINE[/\u2044]$SAME_LINE\d""")
+private val partOfProduct = pattern("""1[/\u2044][2348]|2[/\u2044]3|3[/\u2044]4""")
+private val nameNext = pattern("""^$SAME_LINE[А-Я]""")
+private val wordBefore = pattern("""([а-яА-Я]+)$UP_TO_HERE""")
+private val addedToAmount = pattern("""[а-я]\.?[ \u00A0]и$UP_TO_HERE""")
 
-/** "1/2" may be a page, a door or two days: with no unit it is a fraction only before a word or after a dash. */
+/** "1/2 Лимон", "Лимон 1/2" and "1 с.л. и 1/2". After a small word, as in "от 1/2", it may be a date. */
+private fun isPartOfProduct(found: Found): Boolean {
+    if (!partOfProduct.matches(found.whole) || isNumberOfPlace(found)) return false
+    val before = wordBefore.find(found.before)?.groupValues?.get(1)?.lowercase()
+    return nameNext.containsMatchIn(found.after) || addedToAmount.containsMatchIn(found.before) ||
+        before != null && before !in smallWords && !during.containsMatchIn(found.before)
+}
+
+/**
+ * "1/2" may be a page, a door or two days: with no unit it is a fraction only before a word, after a dash or next to
+ * the name of a product.
+ */
 internal fun isNotFraction(found: Found): Boolean = onlyDigits.matches(found.whole) &&
     (
         address.containsMatchIn(found.before) || monthNext.containsMatchIn(found.after) ||
             classNext.containsMatchIn(found.after) ||
-            !(wordNext.containsMatchIn(found.after) || afterDash.containsMatchIn(found.before))
+            !(wordNext.containsMatchIn(found.after) || afterDash.containsMatchIn(found.before) ||
+                isPartOfProduct(found))
         )
 
 /** "Стъпка 2": the number says which one it is and not how many there are. */
