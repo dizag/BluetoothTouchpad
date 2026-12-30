@@ -2,7 +2,6 @@ package io.github.dizag.trackpad.ui
 
 import android.content.Context
 import android.util.AttributeSet
-import android.view.View
 import android.widget.LinearLayout
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.typing.SpokenLanguage
@@ -13,7 +12,7 @@ interface TalkActions {
 
     fun talkUp(spoken: SpokenLanguage)
 
-    /** The hold was interrupted, not ended by the finger. */
+    /** The hold was interrupted, not ended by the finger or a turn of the screen. */
     fun talkCancelled(spoken: SpokenLanguage)
 }
 
@@ -21,33 +20,21 @@ interface TalkActions {
 interface StripListener : TalkActions, FieldActions
 
 /**
- * The strip: a talk button for each spoken language, the field, the buttons of the panels and the
- * button of the settings. How they are arranged is up to the layout. It gives events and shows a
- * text and which panel button is lit.
+ * The strip: a talk button for each spoken language and the field. How they are arranged is up to
+ * the layout. It gives events and shows a text.
  */
 class StripView(context: Context, attrs: AttributeSet?) : LinearLayout(context, attrs) {
-    fun connect(listener: StripListener) {
+    /** [beingReplaced] is for the talk buttons, see [TalkButton.connect]. */
+    fun connect(listener: StripListener, beingReplaced: () -> Boolean) {
         TALK_BUTTONS.forEach { (id, spoken) ->
             findViewById<TalkButton>(id).connect(
                 onDown = { listener.talkDown(spoken) },
                 onUp = { listener.talkUp(spoken) },
                 onCancel = { listener.talkCancelled(spoken) },
+                beingReplaced = beingReplaced,
             )
         }
         findViewById<FieldView>(R.id.field).connect(listener)
-    }
-
-    fun connectSettings(onSettings: () -> Unit) =
-        findViewById<View>(R.id.settings_button).setOnClickListener { onSettings() }
-
-    fun connectPanels(onArrows: () -> Unit, onNumbers: () -> Unit) {
-        findViewById<View>(R.id.arrows_button).setOnClickListener { onArrows() }
-        findViewById<View>(R.id.numbers_button).setOnClickListener { onNumbers() }
-    }
-
-    fun lightPanels(arrows: Boolean, numbers: Boolean) {
-        findViewById<View>(R.id.arrows_button).isActivated = arrows
-        findViewById<View>(R.id.numbers_button).isActivated = numbers
     }
 
     fun show(text: String) {

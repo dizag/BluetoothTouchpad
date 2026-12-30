@@ -53,14 +53,14 @@ Both end in one queue, `Output`, which alone decides the order and the pace.
 
 ## The skin, a side branch
 
-The skin is the look of the trackpad, which can be turned off: a grid with a wave under the finger, quiet until touched,
+The skin is the look of the trackpad, which can be turned off: a grid with a wave around each finger, quiet until touched,
 and the voice while you talk. It listens to both paths and is part of neither. `core`, the Bluetooth code and the key
 panels do not refer to it.
 
 | Part | What it does |
 |---|---|
 | `Skin` | Puts the parts together. `App.kt` wraps the touch input and the microphone source with it, and `MainActivity` hosts the surface |
-| `WatchedTouchInput` | Decorates `TouchInput`: passes the touch on first, then leaves the newest finger position in `LatestTouch` |
+| `WatchedTouchInput` | Decorates `TouchInput`: passes the touch on first, then leaves the newest places of the fingers in `LatestTouch` |
 | `WatchedPcmSource` | Decorates `PcmSource`: gives the recorder its sound unchanged and leaves a copy of the newest piece in `LatestSound`, in memory |
 | `SkinLooks` | Decides what to show from the settings, `MotionAllowed` and earlier failures |
 | `MotionAllowed` | Says whether battery saver and the system animations allow motion. It asks again at each `Signal`, and tells only a changed answer |
@@ -94,7 +94,7 @@ panels do not refer to it.
 |---|---|---|
 | All `core` logic on one thread; views reach it through proxies that post to it, such as `CoreTouchInput` | No locks in the logic, and tests that run in virtual time | Nothing slow may run there |
 | One output queue, paced at one report per 12 ms; button changes do not wait | Bluetooth takes one report in about 11 ms; sending faster builds up lag | Movement in between is added up, not sent step by step |
-| The down and up of a typed key are handed over together | A gap between them makes the computer repeat the letter | What follows waits for both |
+| The down and up of every key, typed or touched, are handed over together | On a slow link a gap between them makes the computer repeat the letter | What follows waits for both. The phone repeats a touched key, so the computer’s own repeat settings do not apply |
 | Time only through `Scheduler` | Holds, retries and inertia are tested without waiting | One more parameter in the constructors |
 | Plain Android views | Full control over touch events and latency | More drawing code by hand |
 | The phone is a standard mouse and keyboard | Nothing to install on the computer | It cannot see the computer's language, cursor or text, so the user has to say how the computer is set up |

@@ -20,11 +20,11 @@ class KeyFingers(private val listener: KeyListener) {
         if (key !in keys.values) listener.keyUp(key)
     }
 
-    /** Lets go of every key. */
+    /** Lets go of every key, with no finger lifted. */
     fun cancel() {
         val down = keys.values.toSet()
         keys.clear()
-        down.forEach(listener::keyUp)
+        down.forEach(listener::keyCancelled)
     }
 
     /** A press and a release of its own, as a screen reader clicks. */

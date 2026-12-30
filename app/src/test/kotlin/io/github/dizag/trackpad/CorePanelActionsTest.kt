@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad
 
+import io.github.dizag.trackpad.core.panel.ClipboardCommand
 import io.github.dizag.trackpad.core.panel.PanelKey
 import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.ui.panel.RecordingPanelActions
@@ -18,10 +19,9 @@ class CorePanelActionsTest {
     @Test
     fun whatTheScreenSaysArrivesOnTheQueueInOrder() {
         input.keyDown(PanelKey.UP)
-        input.modDown(PanelMod.SHIFT)
+        input.toggle(PanelMod.SHIFT)
         input.keyUp(PanelKey.UP)
-        input.modUp(PanelMod.SHIFT)
-        input.left()
+        input.clipboard(ClipboardCommand.PASTE)
         input.keyDown(PanelKey.N1)
         assertEquals(emptyList<String>(), target.said)
         assertEquals(0, asked)
@@ -29,7 +29,7 @@ class CorePanelActionsTest {
         queue.runAll()
 
         assertEquals(
-            listOf("keyDown UP", "modDown SHIFT", "keyUp UP", "modUp SHIFT", "left", "keyDown N1"),
+            listOf("keyDown UP", "toggle SHIFT", "keyUp UP", "clipboard PASTE", "keyDown N1"),
             target.said,
         )
     }

@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.ui.panel
 
+import io.github.dizag.trackpad.core.panel.ClipboardCommand
 import io.github.dizag.trackpad.core.panel.PanelKey
 import io.github.dizag.trackpad.core.panel.PanelMod
 
@@ -14,15 +15,11 @@ class RecordingPanelActions : PanelActions {
         said.add("keyUp $k")
     }
 
-    override fun modDown(m: PanelMod) {
-        said.add("modDown $m")
+    override fun toggle(m: PanelMod) {
+        said.add("toggle $m")
     }
 
-    override fun modUp(m: PanelMod) {
-        said.add("modUp $m")
-    }
-
-    override fun left() {
-        said.add("left")
+    override fun clipboard(c: ClipboardCommand) {
+        said.add("clipboard $c")
     }
 }

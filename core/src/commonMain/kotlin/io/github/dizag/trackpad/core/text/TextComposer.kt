@@ -61,6 +61,12 @@ class TextComposer(private val spokenPunctuation: () -> Boolean) : CaretListener
         previous = null
     }
 
+    /** A space was typed at the caret: the next text brings none, and is a capital only if it was to be. */
+    fun spacedOutside() {
+        position = position.copy(space = false)
+        previous = null
+    }
+
     fun undoLast() {
         position = previous ?: return
         previous = null

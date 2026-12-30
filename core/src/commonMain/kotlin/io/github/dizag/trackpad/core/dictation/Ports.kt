@@ -20,6 +20,11 @@ interface Recorder {
     fun stop(): FloatArray
 }
 
+/** Hears that a recording starts, before the microphone does. */
+fun interface RecordingListener {
+    fun onRecording()
+}
+
 /** What became of a recording. */
 sealed interface Recognition {
     /** The words, "" for nothing. */

@@ -6,12 +6,12 @@ import android.view.View
 import android.widget.TextView
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.hid.LinkState
-import io.github.dizag.trackpad.core.panel.PanelId
 import io.github.dizag.trackpad.skin.SkinHost
 import io.github.dizag.trackpad.skin.SkinSurface
 import io.github.dizag.trackpad.ui.panel.KeyGridView
 import io.github.dizag.trackpad.ui.panel.MouseButtonsPanel
 import io.github.dizag.trackpad.ui.panel.PanelScreen
+import io.github.dizag.trackpad.ui.panel.PanelViews
 import io.github.dizag.trackpad.ui.panel.PanelsHost
 import io.github.dizag.trackpad.ui.settings.SettingsActivity
 import io.github.dizag.trackpad.ui.settings.SettingsHost
@@ -38,34 +38,30 @@ class MainActivity : PairingActivity() {
         val mic = dictationHost.mic
         strip.connect(
             StripControls(dictationHost.dictation, mic::isGranted, { mic.request(this) }, ::openSettings),
+            ::isChangingConfigurations,
         )
-        val panelsHost = application as PanelsHost
-        panels = PanelScreen(
-            strip,
+        val panelViews = PanelViews(
             findViewById(R.id.panels),
             findViewById(R.id.trackpad),
             findViewById(R.id.arrows),
             findViewById(R.id.numbers),
-            panelsHost.panelActions,
-            panelsHost.litModifiers,
-            panelsHost.wordModifier,
-            panelsHost.appHidden,
+            findViewById(R.id.letters),
+            findViewById(R.id.turn_note),
+        )
+        panels = PanelScreen(
+            findViewById(R.id.panel_buttons),
+            panelViews,
+            application as PanelsHost,
+            ::setRequestedOrientation,
             touch::drop,
         )
-        savedInstanceState?.getString(PANEL)?.let { panels.restore(PanelId.valueOf(it)) }
-        strip.connectSettings(::openSettings)
+        findViewById<View>(R.id.settings_button).setOnClickListener { openSettings() }
         watching.add(host.status, ::showState)
         watching.add(dictationHost.dictationStatus) { strip.show(describe(it)) }
         val skin = findViewById<SkinSurface>(R.id.skin)
         watching.add(skinHost.skinLook) { skin.show(it?.let(skinHost::skinScene)) }
         padForSystemBars()
         findViewById<View>(R.id.new_computer).setOnClickListener { host.pairing.begin(this) }
-    }
-
-    /** A turn of the phone makes the screen anew; the panel in use stays. */
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putString(PANEL, panels.shown.name)
     }
 
     override fun onStart() {
@@ -103,7 +99,9 @@ class MainActivity : PairingActivity() {
         val beside = resources.getBoolean(R.bool.strip_at_side)
         findViewById<View>(R.id.strip).padForSystemBars(atRight = !beside, atBottom = beside)
         findViewById<View>(R.id.panels).padForSystemBars(atLeft = !beside, atTop = beside, atBottom = false)
-        findViewById<View>(R.id.bar).padForSystemBars(atLeft = !beside, atTop = false)
+        findViewById<View>(R.id.bar).padForSystemBars(atLeft = !beside, atTop = false, atBottom = beside)
+        // Only an upright screen has it.
+        findViewById<View?>(R.id.bottom_row)?.padForSystemBars(atTop = false)
     }
 
     private fun showState(state: LinkState?) {
@@ -121,8 +119,4 @@ class MainActivity : PairingActivity() {
     private fun openSettings() = startActivity(
         Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
     )
-
-    private companion object {
-        const val PANEL = "panel"
-    }
 }

@@ -16,6 +16,7 @@ plus text entry by speaking in Bulgarian.
 2. A trackpad with gestures like Apple's. [O]
 3. Dictation that is switched on by hand; the text is entered as if from a keyboard. [O]
    The trackpad can easily be swapped for a keyboard with only arrows, Ctrl and Shift, or with only numbers. [O]
+   Later also for a whole keyboard with letters, only with the phone sideways. [O]
 4. Works with Mac, Windows and Linux without installing anything there. [O]
 5. Works on mid-range Android phones. [O]
 6. The core should also be usable for a later iPhone version. [O: the version; P: the way]
@@ -25,7 +26,6 @@ plus text entry by speaking in Bulgarian.
 - iPhone (a separate project, see below).
 - A helper program on the computer.
 - Windows Precision Touchpad mode.
-- A full on-screen keyboard with letters. Only the arrows and the numbers are included.
 - Controlling a monitor connected to the phone itself (DeX / Ready For).
 
 ## What would count as failure
@@ -64,25 +64,30 @@ what the two systems share is the logic, not the screen.
 ```
 portrait                              landscape
 ┌─────────────────────────────┐      ┌─────────┬─────────────────────┐
-│ mic │ БГ │ EN │ FR │ gear   │      │ mic gear│ ╭─────────────────╮ │
-│ last text…        │ ←→ │123 │      │   БГ    │ │                 │ │
+│ mic │   БГ  │   EN  │   FR  │      │ mic gear│ ╭─────────────────╮ │
+│ last text…                  │      │   БГ    │ │                 │ │
 ├─────────────────────────────┤      │   EN    │ │    trackpad     │ │
 │ ╭─────────────────────────╮ │      │   FR    │ │                 │ │
-│ │        trackpad         │ │      │ ←→ │123 │ │                 │ │
+│ │        trackpad         │ │      │←→123 ABC│ │                 │ │
 │ ╰─────────────────────────╯ │      │ text…   │ ╰─────────────────╯ │
-└─────────────────────────────┘      └─────────┴─────────────────────┘
+├─────────────────────────────┤      └─────────┴─────────────────────┘
+│  ←→   │  123  │  ABC  │gear │
+└─────────────────────────────┘
 ```
 
-- Phone upright: the strip is at the top, in two rows. Sideways: a column on the left, and the panel takes the rest. [O]
+- Phone upright: the strip is at the top, in two rows, and a row with the panels and the settings is at the bottom.
+  Sideways: a column on the left holds all of it, and the panel takes the rest. [O]
 - A microphone icon, then three talk buttons: БГ (Bulgarian), EN, FR. They are the largest in the strip. [O]
 - A small gear opens the settings. [O]
-- Next to the field there are two buttons: arrows and numbers. See “Arrows and numbers”. [P]
+- Three buttons, upright in the row at the bottom and sideways above the field: arrows, numbers and letters. See “Arrows and numbers” and “Letters”. [P]
 - The trackpad is a dark plate with rounded corners and a rim, so that you can see where the finger moves. The background is its own only. [O]
 - A short tap on the field sends `Enter`. [O]
-- Rotation redraws the screen; the chosen panel and the connection stay. [P]
-- The field is at most two lines: the last recognised text or a short message (“heard nothing”, “no connection”). It serves
+- Rotation redraws the screen; the chosen panel and the connection stay. Nothing stays pressed on the computer, and the
+  lights of the modifiers go off. A recording ends as if the button were let go: what was said is typed. [P]
+- The field is at most two lines upright and four sideways, with smaller letters for a long text: the last recognised text or a short message (“heard nothing”, “no connection”). It serves
   for checking; normal work does not depend on it. [O]
-- Under the strip there is only one panel: trackpad, arrows or numbers. Dark background, the screen does not sleep, works upright and sideways. [P]
+- Under the strip there is only one panel: trackpad, arrows, numbers or letters. Dark background, the screen does not sleep,
+  works upright and sideways; the letters only sideways. [P]
 - Holding the field also opens the settings. [P]
 - System edge gestures are suppressed as far as Android allows. [P]
 - A touch belongs to the zone where it started, until the finger is lifted. [P]
@@ -141,27 +146,71 @@ The two panels were requested by the owner [O]; the details are [P].
 ```
 Arrows                           Numbers
 ┌────────┬─────────────────┐     ┌────┬────┬────┬────┐
-│ Shift  │       ↑         │     │ ⌫  │ /  │ *  │ −  │
-├────────┤                 │     │ 7  │ 8  │ 9  │ +  │
-│ Ctrl   │   ←   ↓   →     │     │ 4  │ 5  │ 6  │ ,  │
-└────────┴─────────────────┘     │ 1  │ 2  │ 3  │ .  │
-                                 │    0    │  Enter  │
-                                 └─────────┴─────────┘
+│  Del   │                 │     │ ⌫  │ /  │ *  │ −  │
+├────────┤       ↑         │     │ 7  │ 8  │ 9  │ +  │
+│ Shift  │                 │     │ 4  │ 5  │ 6  │ ,  │
+├────────┼─────────────────┤     │ 1  │ 2  │ 3  │ .  │
+│ Ctrl   │   ←   ↓   →     │     │    0    │  Enter  │
+├────────┴───┬─────────────┤     └─────────┴─────────┘
+│    Copy    │    Paste    │
+└────────────┴─────────────┘
 ```
 
-- **Switching:** one tap on the button in the strip opens the panel, a second brings the trackpad back. You can go from arrows to numbers
-  directly. The application always opens with the trackpad. The talk buttons work with all three panels.
+- **Switching:** one tap on its button opens the panel, a second brings the trackpad back. You can go from arrows to numbers
+  directly. The application opens with the trackpad, also after it was hidden. The talk buttons work with all the panels.
 - On switching, all pressed buttons and keys are released and scroll inertia stops.
-- **Holding a key** repeats it, as on a real keyboard. The computer does the repeating.
-- **Ctrl and Shift** work in two ways: you hold them with one finger and press an arrow with another, or you tap them
-  briefly and they stay on (the button is lit) until the next tap. So it can also be done with one hand.
+- **Holding a key** repeats it, as on a real keyboard. The phone does the repeating: a computer would go on until the release
+  arrives, which is too late on a slow link. Caps Lock alone is sent once, because each time turns it over.
+- **Ctrl and Shift** are switches [O]: one press turns them on (the button is lit) and the next turns them off, however long
+  the finger stays. Arrows do not turn them off. Leaving the panel, turning the screen, hiding the application, a lost link,
+  the start of a recording, typing a text, Copy, Paste and Del do.
+- **Copy and Paste** [O] send the computer's own shortcut: `Cmd+C` and `Cmd+V` on a Mac, `Ctrl+C` and `Ctrl+V` on Windows
+  and Linux, whatever the word button sends. Once for each press, without repeating. A held arrow is let go of and
+  Ctrl and Shift are turned off first, so that they do not change the shortcut. For dictation, Paste is like an arrow; Copy changes nothing.
+- **Del** deletes the selected text or what is after the cursor. It is above Shift, or beside Paste with the phone sideways.
+  Ctrl and Shift are turned off first, and turning one on while Del is held ends its repeating: with Shift, Windows and Linux
+  would cut the text and lose what was copied. A held arrow goes on with the switch, so that it selects.
 - **Ctrl on a Mac:** there `Ctrl+←/→` switches the desktop, and moving by words is with `Option`. So on a Mac the button by
-  default sends `Option` and shows “⌥”. For each computer you can choose `Ctrl`, `Option` or `Cmd`.
+  default sends `Option` and shows “⌥”. With no computer connected the label stays as for the last one.
+  For each computer you can choose `Ctrl`, `Option` or `Cmd`.
 - **The digits** are sent as the top row of the keyboard, not as the numeric keypad. Otherwise, with Num Lock off in
   Windows and Linux, arrows would come out instead of numbers. There is both a comma and a point, because the decimal mark differs.
 - A short vibration on every press, so it can be felt without looking. A setting, on by default.
-- After a key from these panels, the swipes for undoing dictation are disabled. After a number the next dictation
+- With no computer connected, or while text is being typed, a press on these panels does nothing and there is no
+  vibration. The key may show the colour of the finger on it, but it does not stay lit.
+- After a key from these panels other than Copy, the swipes for undoing dictation are disabled. After a number the next dictation
   starts with a space and a lowercase letter; after an arrow or `Enter` it starts as after a click.
+
+## Letters
+
+A keyboard with letters, only with the phone sideways, was requested by the owner [O]; the details are [P].
+
+```
+┌─────┬───┬───┬───┬───┬───┬───┬───┬───┬───┬───┬───┬───┬─────┐
+│ Esc │ 1 │ 2 │ 3 │ 4 │ 5 │ 6 │ 7 │ 8 │ 9 │ 0 │ - │ = │  ⌫  │
+│ Tab  │ Q │ W │ E │ R │ T │ Y │ U │ I │ O │ P │ [ │ ]       │
+│ Caps  │ A │ S │ D │ F │ G │ H │ J │ K │ L │ ; │ ' │ Enter  │
+│ Shift   │ Z │ X │ C │ V │ B │ N │ M │ , │ . │ / │ ↑ │ Del  │
+│ Ctrl │ ⌥ │ ⌘ │ ` │        Space        │ \ │ ← │ ↓ │ →     │
+└──────┴───┴───┴───┴─────────────────────┴───┴───┴───┴───────┘
+```
+
+- **Orientation:** choosing the letters asks the system to lay the screen sideways, also when rotation is off. Leaving them
+  gives the orientation back. On a screen that stays upright (split screen, some tablets) there is a note instead of the keys.
+- **Keys** are sent when they are touched, and the phone repeats the latest while it stays so, as on the arrows. A key that
+  went with a modifier under a finger stops repeating when that finger is lifted.
+- **Modifiers** last for one key: a tap turns one on, the next key or a second tap turns it off. Under a finger one stays
+  on for any number of keys. They are apart from the switches of the arrows, which last until the next press.
+- A modifier goes to the computer only together with a key. Alone, Alt or Win would open a menu after a tap that was
+  thought better of. The Start menu opens with `Ctrl+Esc`.
+- **The labels** are those of an American keyboard, and the modifiers are named as on the computer in force,
+  or the last one while none is connected. What comes out
+  follows the layout of the computer; the panel does not switch the language, and does not know if its keys switched it.
+- **Dictation** goes on from what was typed: after a letter with a space, after a space without one, after an arrow as after
+  a click. Its undo is disabled by any key that changes the text or the cursor. No modifier gets into dictated text.
+- What is typed is never written to a file or logged.
+- Leaving the panel, turning the screen, hiding the application, a lost link and the start of a recording let go of
+  everything, and the lights go off.
 
 ## Dictation
 
@@ -242,8 +291,8 @@ Each part has one responsibility and sees the others only through a small interf
 | Microphone (Android) | recording while requested | the model |
 | Recognition (Android) | audio → text | keyboard, screen |
 | Profiles (model and interface in the core, storage in Android) | settings for each computer | how they are used |
-| Key panels (core) | pressed panel key → key to the output; held Ctrl and Shift | screen, Bluetooth |
-| Strip, trackpad, arrows, numbers, settings (Android) | separate views; a new panel is added without touching the others | each other |
+| Key panels (core) | pressed panel key → key to the output; Ctrl and Shift as switches; copy and paste; letters with modifiers for one key | screen, Bluetooth |
+| Strip, trackpad, arrows, numbers, letters, settings (Android) | separate views; a new panel is added without touching the others | each other |
 
 Two connections go through small interfaces: “Gestures” only ask whether inertia is running, and “Typing” receives a
 neutral event “the cursor position may have changed”, without knowing about clicks.

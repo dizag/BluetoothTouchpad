@@ -12,23 +12,27 @@ import io.github.dizag.trackpad.core.layout.LayoutId
 import io.github.dizag.trackpad.core.layout.Layouts
 import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.output.Output
+import io.github.dizag.trackpad.core.panel.TextChange.CARET_MOVED
+import io.github.dizag.trackpad.core.panel.TextChange.NONE
+import io.github.dizag.trackpad.core.panel.TextChange.TYPED
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.profile.Language.BULGARIAN
 import io.github.dizag.trackpad.core.profile.Language.OTHER
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class PanelKeysTest {
     private val link = FakeLink()
     private val sched = FakeScheduler()
     private val output = Output(link, sched)
     private var profile = ComputerProfile(HostId("01"), "PC", HostOs.MAC, layout = LayoutId.BDS)
-    private val heard = mutableListOf<String>()
+    private val heard = mutableListOf<TextChange>()
     private var keys = keys(Layouts::get)
 
     private fun keys(layouts: (LayoutId) -> Layout) =
-        PanelKeys(output, { profile }, { heard.add("caret") }, { heard.add("typed") }, layouts)
+        PanelKeys(output, sched, { profile }, heard::add, layouts)
 
     private fun run() = sched.advanceBy(100)
 
@@ -38,20 +42,37 @@ class PanelKeysTest {
         link.sent.clear()
         keys.press(k)
         run()
-        val report = sent().single()
         keys.release(k)
         run()
-        assertEquals(Keyboard(0, 0), sent().last())
+        val (report, up) = sent()
+        assertEquals(2, sent().size)
+        assertEquals(Keyboard(0, 0), up)
         assertEquals(0, report.mods)
         return report.usages.single()
     }
 
     @Test
+    fun aHeldKeyRepeatsUntilLetGo() {
+        keys.press(PanelKey.LEFT)
+        sched.advanceBy(2_000)
+        val repeated = sent()
+        assertTrue(repeated.size > 10, "$repeated")
+        keys.letGo()
+        run()
+        sched.advanceBy(2_000)
+        keys.release(PanelKey.LEFT)
+        assertEquals(repeated, sent())
+        assertEquals(listOf(CARET_MOVED), heard)
+    }
+
+    @Test
     fun arrowsAndEditingKeys() {
         assertEquals(
-            listOf(0x52, 0x51, 0x50, 0x4F, 0x28, 0x2A),
-            listOf(PanelKey.UP, PanelKey.DOWN, PanelKey.LEFT, PanelKey.RIGHT, PanelKey.ENTER, PanelKey.BACKSPACE)
-                .map(::usageOf),
+            listOf(0x52, 0x51, 0x50, 0x4F, 0x28, 0x2A, 0x4C),
+            listOf(
+                PanelKey.UP, PanelKey.DOWN, PanelKey.LEFT, PanelKey.RIGHT,
+                PanelKey.ENTER, PanelKey.BACKSPACE, PanelKey.DELETE,
+            ).map(::usageOf),
         )
     }
 
@@ -88,6 +109,19 @@ class PanelKeysTest {
         profile = profile.copy(current = BULGARIAN)
         assertEquals(0x37, usageOf(PanelKey.POINT))
         assertEquals(0x36, usageOf(PanelKey.COMMA))
+    }
+
+    @Test
+    fun theShiftOfAMarkDoesNotGetIntoTheDigitAfterIt() {
+        shiftedComma()
+        keys.press(PanelKey.COMMA)
+        keys.press(PanelKey.N1)
+        keys.release(PanelKey.COMMA)
+        run()
+        assertEquals(
+            listOf(Keyboard(Mods.SHIFT, Keys.Q), Keyboard(0, 0), Keyboard(0, Keys.D1), Keyboard(0, 0)),
+            sent(),
+        )
     }
 
     private fun shiftedComma() {
@@ -128,17 +162,6 @@ class PanelKeysTest {
     }
 
     @Test
-    fun releaseLetsGoOfWhatWasSentEvenIfTheLanguageChanged() {
-        profile = profile.copy(current = BULGARIAN)
-        keys.press(PanelKey.POINT)
-        run()
-        profile = profile.copy(current = OTHER)
-        keys.release(PanelKey.POINT)
-        run()
-        assertEquals(listOf(Keyboard(0, 0x2E), Keyboard(0, 0)), sent())
-    }
-
-    @Test
     fun aSecondPressAndAStrayReleaseDoNothing() {
         keys.release(PanelKey.UP)
         keys.press(PanelKey.UP)
@@ -148,31 +171,32 @@ class PanelKeysTest {
         keys.release(PanelKey.UP)
         run()
         assertEquals(listOf(Keyboard(0, Keys.UP_ARROW), Keyboard(0, 0)), sent())
-        assertEquals(listOf("caret"), heard)
+        assertEquals(listOf(CARET_MOVED), heard)
     }
 
     @Test
-    fun clearForgetsWithoutSending() {
+    fun afterClearAKeyIsPressedAnew() {
         keys.press(PanelKey.UP)
         run()
         keys.clear()
-        keys.release(PanelKey.UP)
-        run()
-        assertEquals(listOf(Keyboard(0, Keys.UP_ARROW)), sent())
-        // The caller lets the output's keys go, as clear() expects.
-        output.letGo()
         keys.press(PanelKey.UP)
-        assertEquals(listOf("caret", "caret"), heard)
+        assertEquals(listOf(CARET_MOVED, CARET_MOVED), heard)
     }
 
     @Test
-    fun arrowsAndEnterMoveTheCaretTheRestType() {
+    fun arrowsAndEnterMoveTheCaretDeleteLeavesItTheRestType() {
         val caret = setOf(PanelKey.UP, PanelKey.DOWN, PanelKey.LEFT, PanelKey.RIGHT, PanelKey.ENTER)
         PanelKey.entries.forEach {
             heard.clear()
             keys.press(it)
             keys.release(it)
-            assertEquals(listOf(if (it in caret) "caret" else "typed"), heard, it.name)
+            val expected = when (it) {
+                in caret -> CARET_MOVED
+                // What stands before the cursor is as it was.
+                PanelKey.DELETE -> NONE
+                else -> TYPED
+            }
+            assertEquals(listOf(expected), heard, it.name)
         }
     }
 
@@ -182,12 +206,12 @@ class PanelKeysTest {
         keys.press(PanelKey.LEFT)
         keys.press(PanelKey.N1)
         run()
-        assertEquals(emptyList<String>(), heard)
+        assertEquals(emptyList(), heard)
         // The typing is over: the same key is pressed anew, without a release in between.
         link.sent.clear()
         keys.press(PanelKey.LEFT)
         run()
-        assertEquals(Keyboard(0, Keys.LEFT_ARROW), sent().single())
-        assertEquals(listOf("caret"), heard)
+        assertEquals(listOf(Keyboard(0, Keys.LEFT_ARROW), Keyboard(0, 0)), sent())
+        assertEquals(listOf(CARET_MOVED), heard)
     }
 }

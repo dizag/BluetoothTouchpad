@@ -2,7 +2,8 @@ package io.github.dizag.trackpad.ui
 
 /**
  * A button held by one finger: the one that pressed it. Others change nothing. A hold ends either
- * with [onUp], when that finger lifts, or with [onCancel], when something else interrupts it.
+ * with [onUp], when that finger lifts or the screen turns under it, or with [onCancel], when
+ * something else interrupts it.
  */
 class HoldFinger(
     private val onDown: () -> Unit,
@@ -23,8 +24,9 @@ class HoldFinger(
         if (id == finger) end(onUp)
     }
 
-    fun cancel() {
-        if (isHeld) end(onCancel)
+    /** The system takes the touch or the button away; [byTurn] when that is because the screen turns. */
+    fun interrupt(byTurn: Boolean) {
+        if (isHeld) end(if (byTurn) onUp else onCancel)
     }
 
     private fun end(tell: () -> Unit) {

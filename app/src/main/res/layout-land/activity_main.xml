@@ -68,7 +68,8 @@
             android:contentDescription="@string/talk_french_description"
             android:text="@string/talk_french" />
 
-        <LinearLayout
+        <io.github.dizag.trackpad.ui.panel.PanelButtons
+            android:id="@+id/panel_buttons"
             android:layout_width="@dimen/strip_side_width"
             android:layout_height="@dimen/touch_target"
             android:layout_marginTop="6dp"
@@ -78,7 +79,7 @@
 
             <TextView
                 android:id="@+id/arrows_button"
-                style="@style/StripButton"
+                style="@style/StripButton.Panel"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
@@ -87,14 +88,24 @@
 
             <TextView
                 android:id="@+id/numbers_button"
-                style="@style/StripButton"
+                style="@style/StripButton.Panel"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:contentDescription="@string/panel_numbers"
                 android:text="@string/panel_numbers_label" />
-        </LinearLayout>
+
+            <TextView
+                android:id="@+id/letters_button"
+                style="@style/StripButton.Panel"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/panel_letters"
+                android:text="@string/panel_letters_label" />
+        </io.github.dizag.trackpad.ui.panel.PanelButtons>
 
         <io.github.dizag.trackpad.ui.FieldView
             android:id="@+id/field"

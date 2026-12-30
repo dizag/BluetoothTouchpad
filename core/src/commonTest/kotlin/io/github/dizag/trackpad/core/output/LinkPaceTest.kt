@@ -63,8 +63,7 @@ class LinkPaceTest {
             out.wheel(400, 0)
             sched.advanceBy(8)
         }
-        out.key(A, true)
-        out.key(A, false)
+        out.tap(KeyStroke(A))
         sched.advanceBy(100)
         assertEquals(0, link.lost)
         assertTrue(link.mostWaiting <= 5, "waiting: ${link.mostWaiting}")

@@ -35,13 +35,16 @@ interface KeyOut {
     )
 }
 
-/** Keys and modifiers that stay down until released. */
+/**
+ * Single keys under modifiers that stay down until released. A key itself never stays down: on a
+ * slow link its release comes late, and meanwhile the computer would repeat it.
+ */
 interface HeldKeys {
-    /**
-     * [withMods] are down exactly as long as the key, apart from those held by [mod].
-     * Returns false if nothing changed: a press was not taken.
-     */
-    fun key(usage: Int, down: Boolean, withMods: Int = 0): Boolean
+    /** Whether a press would be taken now, for what shows it before anything is sent. */
+    fun takesPresses(): Boolean
+
+    /** Presses [stroke] and lets go of it, but not of what [mod] holds. Returns false if it was not taken. */
+    fun tap(stroke: KeyStroke): Boolean
 
     /** Returns false if nothing changed: a press was not taken. */
     fun mod(mod: Int, down: Boolean): Boolean
@@ -53,7 +56,7 @@ interface Releasable {
     fun releaseAll()
 
     /**
-     * Lets go of buttons and held keys and drops what waits for them, but typing runs to its end.
+     * Lets go of buttons and held modifiers and drops what waits for them, but typing runs to its end.
      */
     fun letGo()
 

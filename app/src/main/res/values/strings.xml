@@ -23,6 +23,7 @@
     <string name="computer_switch">How the computer switches language</string>
     <string name="switch_manual">By hand</string>
     <string name="switch_win_space" translatable="false">Win+Space</string>
+    <string name="switch_super_space" translatable="false">Super+Space</string>
     <string name="switch_cmd_space" translatable="false">Cmd+Space</string>
     <string name="switch_alt_shift" translatable="false">Alt+Shift</string>
     <string name="switch_option_shift" translatable="false">Option+Shift</string>
@@ -54,11 +55,10 @@
     <string name="panel_arrows_label" translatable="false">←→</string>
     <string name="panel_numbers">Numbers</string>
     <string name="panel_numbers_label" translatable="false">123</string>
+    <string name="panel_letters">Letters</string>
+    <string name="panel_letters_label" translatable="false">ABC</string>
+    <string name="panel_turn_note">Turn the phone on its side for the keyboard</string>
 
-    <string name="key_shift" translatable="false">Shift</string>
-    <string name="key_ctrl" translatable="false">Ctrl</string>
-    <string name="key_option" translatable="false">⌥</string>
-    <string name="key_command" translatable="false">⌘</string>
     <string name="key_word_description">Move by words</string>
     <string name="key_up" translatable="false">↑</string>
     <string name="key_up_description">Up arrow</string>
@@ -68,6 +68,8 @@
     <string name="key_left_description">Left arrow</string>
     <string name="key_right" translatable="false">→</string>
     <string name="key_right_description">Right arrow</string>
+    <string name="key_copy">Copy</string>
+    <string name="key_paste">Paste</string>
     <string name="key_backspace" translatable="false">⌫</string>
     <string name="key_backspace_description">Backspace</string>
     <string name="key_divide" translatable="false">/</string>
@@ -83,6 +85,16 @@
     <string name="key_point" translatable="false">.</string>
     <string name="key_point_description">Point</string>
     <string name="key_enter" translatable="false">Enter</string>
+    <string name="key_delete" translatable="false">Del</string>
+    <string name="key_delete_description">Delete forward</string>
+    <string name="key_equal_description">Equals</string>
+    <string name="key_left_bracket_description">Left bracket</string>
+    <string name="key_right_bracket_description">Right bracket</string>
+    <string name="key_backslash_description">Backslash</string>
+    <string name="key_semicolon_description">Semicolon</string>
+    <string name="key_apostrophe_description">Apostrophe</string>
+    <string name="key_grave_description">Grave accent</string>
+    <string name="key_slash_description">Slash</string>
 
     <string name="settings">Settings</string>
     <string name="cursor_speed">Cursor speed</string>

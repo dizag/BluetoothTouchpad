@@ -3,15 +3,16 @@ package io.github.dizag.trackpad.core.output
 import io.github.dizag.trackpad.core.Scheduler
 import io.github.dizag.trackpad.core.hid.HidLink
 import io.github.dizag.trackpad.core.hid.HidReport
+import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.MouseButton
 
 /**
- * The single way to the computer. Decides the order: batches, button changes and held keys go
+ * The single way to the computer. Decides the order: batches, button changes and single keys go
  * first in, first out, each after the movement made before it; movement overtakes everything except
  * a waiting button change.
  *
  * Everything shares one pace, a report per [intervalMs]: Bluetooth takes one in about 11 ms. Movement
- * is added up meanwhile, and takes turns with the keys. A typed key is two reports at once, and what
+ * is added up meanwhile, and takes turns with the keys. A key is always two reports at once, and what
  * follows waits for both. Only a button change does not wait.
  */
 class Output(
@@ -24,7 +25,8 @@ class Output(
             val motionAfter = Motion()
         }
 
-        class Hold(val report: HidReport.Keyboard) : Event
+        /** What one key or modifier does to the keyboard, sent without a gap. */
+        class Keys(vararg val reports: HidReport.Keyboard) : Event
 
         class Typing(val batch: TypingBatch) : Event {
             /** Whether its turn has come and the movement made before it is sent. */
@@ -34,7 +36,9 @@ class Output(
 
     private val computer = Computer(link, scheduler, intervalMs)
     private val wakeup = Wakeup(scheduler, ::pump)
-    private val held = Held()
+
+    /** The modifiers the user wants down. */
+    private var heldMods = 0
     private val queue = ArrayDeque<Event>()
 
     /** Movement that no button change is ahead of. */
@@ -53,9 +57,9 @@ class Output(
     private val keyRelease = ReleaseRetry(
         scheduler,
         intervalMs,
-        isStuck = { computer.hasKeysDownBeyond(held.report()) },
+        isStuck = { computer.hasKeysDownBeyond(onlyHeld()) },
         readyAtMs = { computer.readyAtMs },
-        resend = { computer.send(held.report()) },
+        resend = { computer.send(onlyHeld()) },
         afterAttempt = ::wake,
     )
 
@@ -76,23 +80,28 @@ class Output(
         onSent: (steps: Int) -> Unit,
         onDone: (completed: Boolean) -> Unit,
     ) {
-        held.clear()
+        heldMods = 0
         enqueue(Event.Typing(TypingBatch(batch, onSent, onDone, computer, keyRelease, scheduler)))
     }
 
-    override fun key(usage: Int, down: Boolean, withMods: Int): Boolean {
-        if (down && isTyping()) return false
-        val changed = held.key(usage, down, withMods)
-        if (changed) enqueue(Event.Hold(held.report()))
-        return changed
+    override fun takesPresses(): Boolean = !isTyping()
+
+    override fun tap(stroke: KeyStroke): Boolean {
+        if (!takesPresses()) return false
+        enqueue(Event.Keys(HidReport.Keyboard(heldMods or stroke.mods, stroke.usage), onlyHeld()))
+        return true
     }
 
     override fun mod(mod: Int, down: Boolean): Boolean {
-        if (down && isTyping()) return false
-        val changed = held.mod(mod, down)
-        if (changed) enqueue(Event.Hold(held.report()))
-        return changed
+        if (down && !takesPresses()) return false
+        val before = heldMods
+        heldMods = if (down) before or mod else before and mod.inv()
+        if (heldMods == before) return false
+        enqueue(Event.Keys(onlyHeld()))
+        return true
     }
+
+    private fun onlyHeld() = HidReport.Keyboard(heldMods, 0)
 
     override fun releaseAll() {
         val dropped = reset()
@@ -104,7 +113,7 @@ class Output(
 
     override fun letGo() {
         queue.removeAll { it !is Event.Typing }
-        held.clear()
+        heldMods = 0
         motion = Motion()
         buttons = 0
         buttonRelease.cancel()
@@ -130,7 +139,7 @@ class Output(
         buttonRelease.cancel()
         keyRelease.cancel()
         queue.clear()
-        held.clear()
+        heldMods = 0
         motion = Motion()
         buttons = 0
         return dropped
@@ -161,11 +170,11 @@ class Output(
                     motion = event.motionAfter
                     sendMotion()
                 }
-                is Event.Hold -> {
+                is Event.Keys -> {
                     if (scheduler.nowMs() < computer.readyAtMs) return wakeup.at(computer.readyAtMs)
                     flushMotion()
                     queue.removeFirst()
-                    if (!computer.send(event.report)) keyRelease.startIfStuck()
+                    if (!event.reports.all(computer::send)) keyRelease.startIfStuck()
                 }
                 is Event.Typing -> {
                     if (!event.isNext) {
@@ -199,7 +208,7 @@ class Output(
     private fun motionDueMs(): Long {
         val sentAtMs = motionSentAtMs
         val keysWait = when (val next = queue.firstOrNull()) {
-            is Event.Hold -> true
+            is Event.Keys -> true
             is Event.Typing -> next.batch.pausedUntilMs <= computer.readyAtMs
             else -> false
         }

@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.core.panel
 
+import io.github.dizag.trackpad.core.Scheduler
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.layout.Layout
@@ -13,45 +14,36 @@ enum class PanelKey {
     UP, DOWN, LEFT, RIGHT,
     N0, N1, N2, N3, N4, N5, N6, N7, N8, N9,
     COMMA, POINT, PLUS, MINUS, TIMES, DIVIDE,
-    ENTER, BACKSPACE,
+    ENTER, BACKSPACE, DELETE,
 }
 
 /**
- * The keys of the arrows and numbers panels, down on the computer for as long as they are touched.
- * [onCaretMoved] and [onTyped] say what a press does to the text there.
+ * The keys of the arrows and numbers panels. A key that stays touched repeats.
+ * [onText] says what a press does to the text there.
  */
 class PanelKeys(
-    private val held: HeldKeys,
+    held: HeldKeys,
+    scheduler: Scheduler,
     private val profile: () -> ComputerProfile,
-    private val onCaretMoved: () -> Unit,
-    private val onTyped: () -> Unit,
+    private val onText: (TextChange) -> Unit,
     private val layouts: (LayoutId) -> Layout = Layouts::get,
-) : PanelInput {
-    /** What each key under a finger sent. */
-    private val pressed = mutableMapOf<PanelKey, KeyStroke>()
+) : PanelInput, PanelHold {
+    private val touched = TouchedKeys<PanelKey>(held, scheduler)
 
     /** Returns whether the press was taken. */
     fun press(k: PanelKey): Boolean {
-        if (k in pressed) return false
         val stroke = strokeOf(k)
-        // Refused while a text is typed; then the text on the computer is not touched either.
-        if (!held.key(stroke.usage, true, stroke.mods)) return false
-        pressed[k] = stroke
-        if (k.movesCaret()) onCaretMoved() else onTyped()
+        // Refused while a text is typed or with no computer; then the text there is not touched either.
+        if (!touched.press(k, stroke)) return false
+        onText(stroke.textChange())
         return true
     }
 
-    fun release(k: PanelKey) {
-        val stroke = pressed.remove(k) ?: return
-        held.key(stroke.usage, false)
-    }
+    fun release(k: PanelKey) = touched.release(k)
 
-    override fun clear() = pressed.clear()
+    override fun clear() = touched.clear()
 
-    private fun PanelKey.movesCaret(): Boolean = when (this) {
-        PanelKey.UP, PanelKey.DOWN, PanelKey.LEFT, PanelKey.RIGHT, PanelKey.ENTER -> true
-        else -> false
-    }
+    override fun letGo() = touched.letGo()
 
     private fun strokeOf(k: PanelKey): KeyStroke = when (k) {
         // The decimal marks depend on the language; the rest of the keys do not.
@@ -93,6 +85,7 @@ class PanelKeys(
         PanelKey.DIVIDE -> Keys.KEYPAD_DIVIDE
         PanelKey.ENTER -> Keys.ENTER
         PanelKey.BACKSPACE -> Keys.BACKSPACE
+        PanelKey.DELETE -> Keys.DELETE
         PanelKey.COMMA, PanelKey.POINT -> error("$k has no fixed usage")
     }
 }

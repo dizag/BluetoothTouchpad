@@ -99,6 +99,23 @@ class TextComposerTest {
         assertEquals(" лева", c.compose("лева", BULGARIAN))
     }
 
+    @Test fun aSpaceTypedByHandIsNotDoubled() {
+        c.typedOutside()
+        c.spacedOutside()
+        assertEquals("лева", c.compose("лева", BULGARIAN))
+        c.caretMoved()
+        c.compose("едно точка", BULGARIAN)
+        c.spacedOutside()
+        assertEquals("Две", c.compose("две", BULGARIAN))
+    }
+
+    @Test fun undoDoesNotUndoASpaceTypedLater() {
+        c.compose("едно", BULGARIAN)
+        c.spacedOutside()
+        c.undoLast()
+        assertEquals("две", c.compose("две", BULGARIAN))
+    }
+
     @Test fun undoDoesNotUndoLaterTyping() {
         c.compose("едно точка", BULGARIAN)
         c.typedOutside()

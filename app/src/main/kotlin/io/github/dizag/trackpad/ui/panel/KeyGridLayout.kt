@@ -8,18 +8,16 @@ data class KeyRect(val id: Int, val left: Float, val top: Float, val right: Floa
 /** The keys of [rows] filling [width] by [height], with [gap] between neighbours. */
 fun keyRects(rows: List<KeyRow>, width: Float, height: Float, gap: Float): List<KeyRect> {
     val heights = rows.sumOf { it.height.toDouble() }.toFloat()
+    // Where each row begins, and last where they all end.
+    val edges = rows.runningFold(0f) { top, row -> top + height * row.height / heights }
     val half = gap / 2
-    var top = 0f
-    return rows.flatMap { row ->
-        val bottom = top + height * row.height / heights
-        val widths = row.keys.sumOf { it.weight.toDouble() }.toFloat()
+    return rows.flatMapIndexed { index, row ->
         var left = 0f
-        val rects = row.keys.map { key ->
-            val right = left + width * key.weight / widths
-            KeyRect(key.id, left + half, top + half, right - half, bottom - half).also { left = right }
+        row.keys.map { key ->
+            val right = left + width * key.weight / row.width
+            val bottom = edges[index + key.rows]
+            KeyRect(key.id, left + half, edges[index] + half, right - half, bottom - half).also { left = right }
         }
-        top = bottom
-        rects
     }
 }
 

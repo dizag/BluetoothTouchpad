@@ -124,6 +124,9 @@ Open checks: nothing from this task has been run on a phone (`./gradlew :app:ins
 | Microphone refused | The field shows “allow the microphone in the phone’s settings”. | Open |
 | Vibrations | One short when ready to listen, two for “heard nothing”, one long when there is no connection. | Open |
 | The bar in portrait and landscape | Not under the camera; the button and the field are whole; long text ends with an ellipsis. | Open |
+| Turning the phone while speaking, talk button held | The microphone stops at the turn and what was said until then is typed; it does not start again by itself. | Open |
+| Talk button held and speaking upright, then “ABC” with another finger; from the letters the same with “←→”, rotation off | As in the row above. | Open |
+| Home screen while speaking, talk button held, from the letters too | The microphone stops and nothing is typed. | Open |
 | Screen turning off while speaking | The microphone stops and what was said is not typed after returning. | Open |
 | Notifications pulled down while text is being typed | Typing runs to the end, without repeated or stuck letters. | Open |
 | Click and movement right after a dictation of about 100 characters, while the text is still being typed | Nothing of the text is lost; the click lands where it is aimed, and the cursor waits until the end of the text. The measured pause is written here (by calculation up to about 1.6 s). | Open |
@@ -139,8 +142,23 @@ Open checks: the two panels and switching between them, on the phone connected t
 | ⌥ and left or right arrow on a Mac | The cursor jumps one word at a time | Open |
 | Numbers, comma and point in a table with an English layout on the computer | Exactly the pressed characters appear | Open |
 | Numbers, comma and point in a table with a Bulgarian layout on the computer | Exactly the pressed characters appear | Open |
-| Short tap on Shift | The button stays lit and the following arrows select; a second tap turns it off | Open |
-| Two hands at once: Shift held and arrows pressed | Both fingers work; after lifting nothing stays pressed | Open |
+| One press on Shift | The button lights up under the finger and stays lit, and the following arrows select; the next press turns it off | Open |
+| Shift held for a few seconds, then lifted | It stays lit; only the next press turns it off | Open |
+| Shift and ⌥ (Ctrl) both on, then arrows | The text is selected word by word; each goes off on its own | Open |
+| Two hands at once: Shift under one finger and arrows under another | Both fingers work; after lifting only the lit Shift stays pressed | Open |
+| Shift lit and an arrow held, then Copy with another finger | The arrow stops, Shift goes off, the selected text is copied and stays selected | Open |
+| Shift, an arrow, a number, Copy and Paste with no computer connected | No button stays lit after the finger is lifted and nothing vibrates; after connecting all of them work | Open |
+| “Shift” and the word button beside the other keys | The labels are in the middle of the keys, as on the arrows | Open |
+| Shift with TalkBack | It is read as checked or not checked, and a double tap switches it; so is the word button, and no other key | Open |
+| Copy and Paste on a Mac, on Windows and on Linux | The selected text is copied and appears at the cursor | Open |
+| Text selected with Shift on, then Copy, then Paste | Shift goes off with Copy; Paste is an ordinary paste, not “Paste and Match Style” | Open |
+| Paste held for a few seconds | The text is pasted once | Open |
+| Text selected with Shift on, then Del, then Paste, on a Mac, on Windows and on Linux | Shift goes off with Del; the selected text is deleted and Paste gives what was copied before | Open |
+| Del, an arrow and “⌫” held for a few seconds, then lifted | They repeat after about a third of a second and stop at once | Open |
+| Del on the arrows, upright and with the phone on its side | It is above Shift, or beside Paste; the up arrow is as tall as Del and Shift together | Open |
+| Dictation, then Copy, then a swipe left on the field | The dictation is deleted | Open |
+| Dictation, then Paste, then a swipe left on the field | Nothing is deleted; the field says that the cursor has moved | Open |
+| Copy, Paste and Del in Bulgarian, English and French, on a 360 dp wide phone and in landscape | The labels are whole and the buttons are easy to hit | Open |
 | Switching panels while a finger is still on the touchpad | The cursor does not move and there is no click; a new touch works at once | Open |
 | Switching panels while a finger is still on a key | The key is released and does not repeat | Open |
 | The БГ, EN and FR buttons with touchpad, arrows and numbers | Dictation works the same with all three | Open |
@@ -150,6 +168,44 @@ Open checks: the two panels and switching between them, on the phone connected t
 | The two panels with the phone in portrait | All keys are visible and easy to hit | Open |
 | The two panels with the phone in landscape | All keys are visible; the chosen panel stays after rotation | Open |
 | Swiping inwards from the side edges over the panels | The phone does not go back; the key under the finger is pressed | Open |
+
+## Panel with letters
+
+Open checks: the keyboard on the phone connected to a Mac, to Windows and to Linux.
+
+| Check | Expected | Result |
+|---|---|---|
+| “ABC” with the phone upright, with rotation on and with rotation off | The screen turns sideways and the keyboard is shown; for a moment there may be a note to turn the phone. The connection stays. | Open |
+| The phone turned to the other side with the letters shown | The screen follows it, the letters stay, nothing stays pressed | Open |
+| The lit “ABC” again, “←→” or “123”, with rotation off and the phone upright | The screen is upright again with the panel chosen | Open |
+| Settings from the letters and back | The settings turn as the phone says; after them the letters are shown again | Open |
+| The phone's home screen from the letters and back | The touchpad is shown, turned as the phone says | Open |
+| Settings from the letters, then the phone's home screen, then the app and back from the settings | The touchpad is shown | Open |
+| A Windows or Linux computer that is disconnected while the letters or the arrows are shown | The labels stay “Alt”, “Win” or “Super”, “Ctrl” | Open |
+| Letters in a split screen that is taller than wide | The note to turn the phone is shown instead of the keys | Open |
+| All keys, with an English layout on the computer | The characters on the keys appear; Esc, Tab, Caps Lock, Enter, ⌫, Del and the arrows work | Open |
+| The letters with a Bulgarian and a French layout on the computer | The letters of that layout appear | Open |
+| A letter, ⌫ and an arrow held | They repeat until the finger is lifted | Open |
+| Fast typing with two thumbs, the next key before the previous is lifted | No letter is lost, doubled or out of order | Open |
+| Shift tapped, then two letters | Only the first is a capital; the light goes off with it | Open |
+| Shift held under one finger, several letters with another | All are capitals; after lifting Shift the next is small | Open |
+| Shift tapped twice | It lights up, then goes off; the next letter is small | Open |
+| ⌘ held, Tab three times on a Mac; Alt held on Windows and Linux | The window list stays open and moves on; lifting the finger chooses | Open |
+| ⌘+C, ⌘+V, ⌘+Z on a Mac, Ctrl with the same on the others | The commands work | Open |
+| Alt or Win tapped twice on Windows | No menu opens | Open |
+| Ctrl, then Esc on Windows | The Start menu opens | Open |
+| Shift tapped or a key held, then “БГ” held and nothing said | The light goes off and the key is released when the recording starts | Open |
+| Shift tapped, then “БГ”, “EN” or “FR” | Shift goes off and the dictated text is not changed by it | Open |
+| Dictation, then a letter, then a swipe left on the field | Nothing is deleted; the field says that the cursor has moved | Open |
+| A word typed, dictation; a word and a space typed, dictation | There is one space before the dictated text in both | Open |
+| Shift lit, then another panel, home screen, settings or a lost connection | It is off and not pressed on the computer | Open |
+| A key held while the notifications are pulled down | The key is released; a modifier under a finger goes off | Open |
+| Letters and modifiers with no computer connected | No button stays lit after the finger is lifted and nothing vibrates | Open |
+| The labels with a Mac, Windows and Linux connected | ⌥ and ⌘; Alt and Win; Alt and Super | Open |
+| The keyboard with TalkBack | Signs are read with words; ⌥ and ⌘ as “Option” and “Command”; only the modifiers are read as checked or not | Open |
+| The keyboard on a 360 dp wide phone turned sideways, and with the largest font | Every key can be hit and its label can be recognised | Open |
+| The strip upright on a 360 dp wide phone, also with the largest font | “←→”, “123” and “ABC” are whole and easy to hit; the longest messages in the field can be read | Open |
+| Touchpad, arrows and numbers, upright and sideways | They look and work as before the letters were added | Open |
 
 ## Settings: touch, scrolling, dictation and visible buttons (task 13a)
 
@@ -255,7 +311,7 @@ Open checks: nothing of this has been run on a phone. The background and the voi
 | Both rings when the talk button is let go | They slow down while they fade, without a jump. | Open |
 | Both rings in ordinary speech | The direction does not change so often that it disturbs. If it does, the values to tune are `wordJump` and `turnPause` in `SkinConfig`. | Open |
 | Turning the phone with a finger on the trackpad | The background is drawn in the new direction; no wave is left over and nothing stays pressed. | Open |
-| Turning the phone while recording | The recording is cancelled and the equaliser is gone; the next press shows it again. | Open |
+| Turning the phone while recording | The recording ends, what was said is typed and the equaliser is gone; the next press shows it again. | Open |
 | Screen locked and unlocked | The background comes back and moves under the finger. | Open |
 | To the arrows or the numbers and back | The panels look as before; back on the trackpad the background moves again. | Open |
 | Battery saver on, then off, while the trackpad is shown; repeat several times | The plain background at once, then the chosen one again every time: at once from Android 13, within about a second before it. | Open |

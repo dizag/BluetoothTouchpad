@@ -48,10 +48,26 @@ class HoldFingerTest {
     }
 
     @Test
-    fun anInterruptedHoldIsCancelledOnceAndNotLetGo() {
+    fun aHoldInterruptedByATurnOfTheScreenEndsAsIfTheFingerWereLifted() {
         hold.down(0)
-        hold.cancel()
-        hold.cancel()
+        hold.interrupt(byTurn = true)
+        hold.interrupt(byTurn = false)
+        hold.up(0)
+        assertFalse(hold.isHeld)
+        assertEquals(listOf("down", "up"), said)
+    }
+
+    @Test
+    fun aTurnOfTheScreenWithNoFingerOnItSaysNothing() {
+        hold.interrupt(byTurn = true)
+        assertEquals(emptyList<String>(), said)
+    }
+
+    @Test
+    fun aHoldInterruptedOtherwiseIsCancelledOnceAndNotLetGo() {
+        hold.down(0)
+        hold.interrupt(byTurn = false)
+        hold.interrupt(byTurn = true)
         hold.up(0)
         assertFalse(hold.isHeld)
         assertEquals(listOf("down", "cancelled"), said)

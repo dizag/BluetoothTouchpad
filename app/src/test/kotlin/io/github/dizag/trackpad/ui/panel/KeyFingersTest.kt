@@ -13,6 +13,10 @@ class KeyFingersTest {
         override fun keyUp(id: Int) {
             said.add("up $id")
         }
+
+        override fun keyCancelled(id: Int) {
+            said.add("cancelled $id")
+        }
     })
 
     @Test
@@ -58,7 +62,7 @@ class KeyFingersTest {
         fingers.cancel()
         fingers.up(0)
         fingers.up(2)
-        assertEquals(listOf("down 5", "down 6", "up 5", "up 6"), said)
+        assertEquals(listOf("down 5", "down 6", "cancelled 5", "cancelled 6"), said)
     }
 
     @Test

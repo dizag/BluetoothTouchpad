@@ -1,6 +1,7 @@
 package io.github.dizag.trackpad.core.panel
 
 import io.github.dizag.trackpad.core.panel.PanelId.ARROWS
+import io.github.dizag.trackpad.core.panel.PanelId.LETTERS
 import io.github.dizag.trackpad.core.panel.PanelId.NUMBERS
 import io.github.dizag.trackpad.core.panel.PanelId.TRACKPAD
 import kotlin.test.Test
@@ -47,19 +48,19 @@ class PanelSwitchTest {
     }
 
     @Test
-    fun anyPanelGoesBackToTheTrackpad() {
-        for (panel in listOf(ARROWS, NUMBERS)) {
+    fun anyPanelGivesWayToTheTrackpad() {
+        for (panel in listOf(ARROWS, NUMBERS, LETTERS)) {
             panels.tap(panel)
             heard.clear()
-            panels.backToTrackpad()
+            panels.show(TRACKPAD)
             assertEquals(listOf("leave", "TRACKPAD"), heard)
             assertEquals(TRACKPAD, panels.current)
         }
     }
 
     @Test
-    fun theTrackpadStaysWhenGoingBackToIt() {
-        panels.backToTrackpad()
+    fun theTrackpadStaysWhenNamedAgain() {
+        panels.show(TRACKPAD)
         assertEquals(emptyList<String>(), heard)
         assertEquals(TRACKPAD, panels.current)
     }

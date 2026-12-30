@@ -32,6 +32,8 @@ data class SkinConfig(
     val triangleScale: Float = 1.9f,
     /** Width of the wave, in radii. */
     val waveWidth: Float = 0.36f,
+    /** Between two fingers, over about this distance, the push of one turns into that of the other. */
+    val melt: Float = 24f,
     /** How far a corner is pushed, in wave widths at full strength. */
     val push: Float = 1.1f,
     /** How fast the wave rises under a new finger and fades after it. */

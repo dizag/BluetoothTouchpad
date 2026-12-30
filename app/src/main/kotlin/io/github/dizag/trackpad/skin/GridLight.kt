@@ -1,27 +1,22 @@
 package io.github.dizag.trackpad.skin
 
+import io.github.dizag.trackpad.core.gesture.Finger
+import kotlin.math.max
 import kotlin.math.sqrt
 
 /**
- * Where the grid is seen: around the finger and, fading slowly, where it has been. The rest is
+ * Where the grid is seen: around the fingers and, fading slowly, where they have been. The rest is
  * not there. [step] allocates nothing, as it runs for every frame.
  */
 class GridLight(private val mesh: Mesh, private val config: SkinConfig) {
     /** For each corner: 0 is unseen, 1 is seen in full. */
     val lit = FloatArray(mesh.x.size)
 
-    private var fingerX = 0f
-    private var fingerY = 0f
-    private var touched = false
+    private var fingers: List<Finger> = emptyList()
 
-    fun press(x: Float, y: Float) {
-        fingerX = x
-        fingerY = y
-        touched = true
-    }
-
-    fun lift() {
-        touched = false
+    /** Every finger that is down now. */
+    fun touch(fingers: List<Finger>) {
+        this.fingers = fingers
     }
 
     /** True while it still changes. */
@@ -30,11 +25,18 @@ class GridLight(private val mesh: Mesh, private val config: SkinConfig) {
         val trailLeft = wayLeft(config.trailRate, seconds)
         var changing = false
         for (i in lit.indices) {
-            val target = if (touched) around(mesh.x[i] - fingerX, mesh.y[i] - fingerY) else 0f
+            val target = target(mesh.x[i], mesh.y[i])
             lit[i] = settle(lit[i], target, if (target > lit[i]) riseLeft else trailLeft, config.restLight)
             if (lit[i] != target) changing = true
         }
         return changing
+    }
+
+    /** As the finger that lights it most. */
+    private fun target(x: Float, y: Float): Float {
+        var most = 0f
+        for (i in fingers.indices) most = max(most, around(x - fingers[i].x, y - fingers[i].y))
+        return most
     }
 
     /** In full near the finger, then less and less, without an edge. */

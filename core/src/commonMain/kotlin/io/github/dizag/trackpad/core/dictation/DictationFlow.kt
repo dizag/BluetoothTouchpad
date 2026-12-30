@@ -16,10 +16,11 @@ class DictationFlow(
     status: StatusSink,
     scheduler: Scheduler,
     connected: () -> Boolean,
+    listener: RecordingListener,
 ) : DictationActions {
     private val signals = DictationSignals(haptics, status)
     private val delivery = Delivery(composer, typist, connected, signals)
-    private val recording = Recording(recorder, scheduler, connected, signals) { samples, spoken ->
+    private val recording = Recording(recorder, scheduler, connected, signals, listener) { samples, spoken ->
         recognizer.recognize(samples, spoken, delivery.expect(spoken))
     }
     private val corrections = Corrections(typist, composer, signals) {

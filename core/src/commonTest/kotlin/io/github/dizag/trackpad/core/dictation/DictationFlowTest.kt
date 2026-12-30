@@ -33,8 +33,11 @@ class DictationFlowTest {
     private val composer = TextComposer { true }
     private val typist =
         Typist(out, { profile }, { _, _ -> }, { false }, { KeyStroke(Keys.ENTER, Mods.SHIFT) })
+    /** How many times the microphone had been started at each call. */
+    private val startsWhenTold = mutableListOf<Int>()
     private val flow = DictationFlow(
         recorder, recognizer, composer, typist, haptics, status, scheduler, { connected },
+        { startsWhenTold.add(recorder.starts) },
     )
 
     private fun hold() {
@@ -80,6 +83,28 @@ class DictationFlowTest {
         assertEquals(0, recorder.starts)
         assertEquals(emptyList(), buzzes())
         assertEquals(emptyList(), status.shown.toList())
+    }
+
+    @Test
+    fun aRecordingIsToldOfOnceAndBeforeTheMicrophoneStarts() {
+        flow.press(BULGARIAN)
+        scheduler.advanceBy(150)
+        assertEquals(emptyList(), startsWhenTold)
+        scheduler.advanceBy(50)
+        assertEquals(listOf(0), startsWhenTold)
+        recorder.ready()
+        flow.release(BULGARIAN)
+        recognizer.answer("да")
+        assertEquals(listOf(0), startsWhenTold)
+    }
+
+    @Test
+    fun aPressThatRecordsNothingIsNotToldOf() {
+        flow.press(BULGARIAN)
+        flow.release(BULGARIAN)
+        connected = false
+        hold()
+        assertEquals(emptyList(), startsWhenTold)
     }
 
     @Test

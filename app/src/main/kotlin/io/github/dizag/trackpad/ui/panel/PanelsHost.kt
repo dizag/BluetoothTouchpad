@@ -1,18 +1,24 @@
 package io.github.dizag.trackpad.ui.panel
 
+import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.ports.Observed
-import io.github.dizag.trackpad.ui.AppHidden
 
 /** What the screen with the panels needs from the application. */
 interface PanelsHost {
+    val panelInUse: PanelInUse
+
+    val panelLeaving: PanelLeaving
+
     val panelActions: PanelActions
 
-    /** The modifiers that are down or latched. */
+    val lettersActions: LettersActions
+
+    /** The modifiers of the arrows that are on. */
     val litModifiers: Observed<Set<PanelMod>>
 
-    /** The modifier the word button sends to the computer in force. */
-    val wordModifier: Observed<Int>
+    /** The modifiers of the letters that are on, as bits of [Mods]. */
+    val litLettersModifiers: Observed<Int>
 
-    val appHidden: AppHidden
+    val computerLabels: ComputerLabels
 }

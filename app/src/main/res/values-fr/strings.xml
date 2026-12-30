@@ -35,12 +35,16 @@
 
     <string name="panel_arrows">Flèches</string>
     <string name="panel_numbers">Chiffres</string>
+    <string name="panel_letters">Lettres</string>
+    <string name="panel_turn_note">Tournez le téléphone sur le côté pour le clavier</string>
 
     <string name="key_word_description">Se déplacer par mots</string>
     <string name="key_up_description">Flèche haut</string>
     <string name="key_down_description">Flèche bas</string>
     <string name="key_left_description">Flèche gauche</string>
     <string name="key_right_description">Flèche droite</string>
+    <string name="key_copy">Copier</string>
+    <string name="key_paste">Coller</string>
     <string name="key_backspace_description">Effacer en arrière</string>
     <string name="key_divide_description">Diviser</string>
     <string name="key_times_description">Multiplier</string>
@@ -48,6 +52,15 @@
     <string name="key_plus_description">Plus</string>
     <string name="key_comma_description">Virgule</string>
     <string name="key_point_description">Point</string>
+    <string name="key_delete_description">Effacer en avant</string>
+    <string name="key_equal_description">Égal</string>
+    <string name="key_left_bracket_description">Crochet ouvrant</string>
+    <string name="key_right_bracket_description">Crochet fermant</string>
+    <string name="key_backslash_description">Barre oblique inverse</string>
+    <string name="key_semicolon_description">Point-virgule</string>
+    <string name="key_apostrophe_description">Apostrophe</string>
+    <string name="key_grave_description">Accent grave</string>
+    <string name="key_slash_description">Barre oblique</string>
 
     <string name="settings">Réglages</string>
     <string name="cursor_speed">Vitesse du curseur</string>

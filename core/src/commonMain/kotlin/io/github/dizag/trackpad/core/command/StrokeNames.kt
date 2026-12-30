@@ -5,6 +5,9 @@ import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.profile.HostOs
 
+/** What is written on a key. A sign is [spoken] with a word. */
+data class KeyCap(val label: String, val spoken: String? = null)
+
 /** The keys and combinations as they are written on the keys of a computer. */
 object StrokeNames {
     private val modifiers = listOf(Mods.CTRL, Mods.ALT, Mods.SHIFT, Mods.GUI)
@@ -45,7 +48,18 @@ object StrokeNames {
         Mods.CTRL -> "Ctrl"
         Mods.SHIFT -> "Shift"
         Mods.ALT -> if (os == HostOs.MAC) "Option" else "Alt"
-        else -> if (os == HostOs.MAC) "Cmd" else "Win"
+        else -> when (os) {
+            HostOs.MAC -> "Cmd"
+            HostOs.WINDOWS -> "Win"
+            HostOs.LINUX_GNOME, HostOs.LINUX_KDE -> "Super"
+        }
+    }
+
+    /** A modifier as it is written on its key. */
+    fun cap(mod: Int, os: HostOs): KeyCap = when {
+        os == HostOs.MAC && mod == Mods.ALT -> KeyCap("⌥", "Option")
+        os == HostOs.MAC && mod == Mods.GUI -> KeyCap("⌘", "Command")
+        else -> KeyCap(modifier(mod, os))
     }
 
     /** A key without a name here, which only a newer version could have stored, gets its number. */
