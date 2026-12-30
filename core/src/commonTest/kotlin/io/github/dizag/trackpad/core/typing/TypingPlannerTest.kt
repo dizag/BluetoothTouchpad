@@ -4,10 +4,13 @@ import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.Mods
+import io.github.dizag.trackpad.core.layout.LayoutId
 import io.github.dizag.trackpad.core.layout.Layouts
 import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
+import io.github.dizag.trackpad.core.profile.Language
+import io.github.dizag.trackpad.core.profile.LanguageSwitch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

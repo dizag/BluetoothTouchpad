@@ -3,7 +3,6 @@ package io.github.dizag.trackpad.core.layout
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.Mods
-import io.github.dizag.trackpad.core.typing.LayoutId
 
 /** The Bulgarian layouts, written as what each key types. */
 object Layouts {

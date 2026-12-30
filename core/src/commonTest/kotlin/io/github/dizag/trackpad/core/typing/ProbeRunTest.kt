@@ -1,24 +1,13 @@
 package io.github.dizag.trackpad.core.typing
 
 import io.github.dizag.trackpad.core.CaretListener
-import io.github.dizag.trackpad.core.output.KeyOut
-import io.github.dizag.trackpad.core.output.KeyStep
+import io.github.dizag.trackpad.core.output.FakeKeyOut
+import io.github.dizag.trackpad.core.profile.LanguageSwitch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ProbeRunTest {
-    private val pending = ArrayDeque<(Boolean) -> Unit>()
-    private var batches = 0
-    private val out = object : KeyOut {
-        override fun submit(
-            batch: List<KeyStep>,
-            onSent: (steps: Int) -> Unit,
-            onDone: (completed: Boolean) -> Unit,
-        ) {
-            batches++
-            pending += onDone
-        }
-    }
+    private val out = FakeKeyOut().apply { atOnce = false }
     private var connected = true
     private var dictating = false
     private var caretMoves = 0
@@ -31,12 +20,12 @@ class ProbeRunTest {
         onState = { states += it },
     )
 
-    private fun finish(completed: Boolean = true) = repeat(pending.size) { pending.removeFirst()(completed) }
+    private fun finish(completed: Boolean = true) = repeat(out.waiting) { out.finish(completed) }
 
     @Test
     fun allVariantsAreTypedAndCountAsAMoveOfTheCaret() {
         run.start()
-        assertEquals(3, batches)
+        assertEquals(3, out.batches.size)
         assertEquals(1, caretMoves)
         assertEquals(listOf(ProbeState.TYPING), states)
         finish()
@@ -46,20 +35,20 @@ class ProbeRunTest {
     @Test
     fun aSecondStartWhileTypingDoesNothing() {
         run.start()
-        pending.removeFirst()(true)
+        out.finish()
         run.start()
-        assertEquals(3, batches)
+        assertEquals(3, out.batches.size)
         assertEquals(listOf(ProbeState.TYPING), states)
         finish()
         run.start()
-        assertEquals(6, batches)
+        assertEquals(6, out.batches.size)
     }
 
     @Test
     fun itIsRefusedWhileADictationIsTyped() {
         dictating = true
         run.start()
-        assertEquals(0, batches)
+        assertEquals(0, out.batches.size)
         assertEquals(0, caretMoves)
         assertEquals(listOf(ProbeState.DICTATION), states)
     }
@@ -68,7 +57,7 @@ class ProbeRunTest {
     fun withNoComputerNothingHappens() {
         connected = false
         run.start()
-        assertEquals(0, batches)
+        assertEquals(0, out.batches.size)
         assertEquals(emptyList<ProbeState>(), states)
     }
 

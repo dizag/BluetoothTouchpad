@@ -1,7 +1,6 @@
 package io.github.dizag.trackpad.ui.settings
 
 import android.app.AlertDialog
-import android.view.ViewGroup
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.command.StrokeNames
 import io.github.dizag.trackpad.core.hid.HostId
@@ -11,11 +10,10 @@ import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.core.profile.HostOs
+import io.github.dizag.trackpad.core.profile.Language
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.profile.wordModInForce
-import io.github.dizag.trackpad.core.typing.Language
-import io.github.dizag.trackpad.ui.ComputerList
-import io.github.dizag.trackpad.ui.LinkStatus
+import io.github.dizag.trackpad.ui.Observed
 import io.github.dizag.trackpad.ui.describe
 import io.github.dizag.trackpad.ui.label
 import io.github.dizag.trackpad.ui.offeredLayouts
@@ -23,44 +21,29 @@ import io.github.dizag.trackpad.ui.offeredLayouts
 /** One computer; every change is saved as it is made. */
 class ComputerScreen(
     private val id: HostId?,
-    private val computers: ComputerList,
+    computers: Observed<List<ComputerProfile>?>,
     private val editor: ProfileEditor,
-    private val status: LinkStatus,
+    status: Observed<LinkState?>,
     private val link: LinkControl,
     private val answers: FirstConnectAnswers,
     private val navigation: SettingsNavigation,
-) : SettingsScreen, LiveScreen {
-    private lateinit var rows: ViewGroup
-    private val dialog = ScreenDialog()
+) : LiveScreen() {
     private var profile: ComputerProfile? = null
     private var read = false
     private var state: LinkState? = null
 
-    private val showKnown: (List<ComputerProfile>?) -> Unit = { list ->
-        val now = list?.find { it.id == id }
-        val changed = now != profile || read != (list != null)
-        profile = now
-        read = list != null
-        if (changed) draw()
-    }
-    private val showState: (LinkState?) -> Unit = {
-        state = it
-        draw()
-    }
-
-    override fun show(rows: ViewGroup) {
-        this.rows = rows
-    }
-
-    override fun start() {
-        status.observe(showState)
-        computers.observe(showKnown)
-    }
-
-    override fun stop() {
-        dialog.dismiss()
-        status.stopObserving(showState)
-        computers.stopObserving(showKnown)
+    init {
+        watch(status) {
+            state = it
+            draw()
+        }
+        watch(computers) { list ->
+            val now = list?.find { it.id == id }
+            val changed = now != profile || read != (list != null)
+            profile = now
+            read = list != null
+            if (changed) draw()
+        }
     }
 
     private fun draw() {

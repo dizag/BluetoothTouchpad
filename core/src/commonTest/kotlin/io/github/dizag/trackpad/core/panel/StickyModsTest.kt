@@ -10,9 +10,9 @@ import io.github.dizag.trackpad.core.layout.Layouts
 import io.github.dizag.trackpad.core.output.Output
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
+import io.github.dizag.trackpad.core.profile.Language
+import io.github.dizag.trackpad.core.profile.LanguageSwitch
 import io.github.dizag.trackpad.core.profile.wordModInForce
-import io.github.dizag.trackpad.core.typing.LanguageSwitch
-import io.github.dizag.trackpad.core.typing.Language
 import io.github.dizag.trackpad.core.typing.Typist
 import kotlin.test.Test
 import kotlin.test.assertEquals

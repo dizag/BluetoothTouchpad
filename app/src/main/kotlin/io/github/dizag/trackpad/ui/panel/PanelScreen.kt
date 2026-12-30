@@ -5,8 +5,9 @@ import io.github.dizag.trackpad.core.panel.PanelId
 import io.github.dizag.trackpad.core.panel.PanelMod
 import io.github.dizag.trackpad.core.panel.PanelSwitch
 import io.github.dizag.trackpad.ui.AppHidden
-import io.github.dizag.trackpad.ui.ScreenValue
+import io.github.dizag.trackpad.ui.Observed
 import io.github.dizag.trackpad.ui.StripView
+import io.github.dizag.trackpad.ui.Watching
 
 /** The panels of one screen: which is shown, and what reaches them from outside. */
 class PanelScreen(
@@ -16,19 +17,20 @@ class PanelScreen(
     private val arrows: KeyGridView,
     private val numbers: KeyGridView,
     private val actions: PanelActions,
-    private val lit: ScreenValue<Set<PanelMod>>,
-    private val wordMod: ScreenValue<Int>,
+    lit: Observed<Set<PanelMod>>,
+    wordMod: Observed<Int>,
     private val appHidden: AppHidden,
     /** The fingers on the trackpad say nothing more. */
     private val dropTouches: () -> Unit,
 ) {
-    private val arrowsPanel = ArrowsPanel(arrows, arrows.context::getString, actions)
-    private val showLit: (Set<PanelMod>) -> Unit = arrowsPanel::showLit
-    private val showWordMod: (Int) -> Unit = arrowsPanel::showWordMod
+    private val watching = Watching()
     private val switch = PanelSwitch(onLeave = ::leaveShown, onChange = ::show)
     private val showTrackpad: () -> Unit = switch::backToTrackpad
 
     init {
+        val arrowsPanel = ArrowsPanel(arrows, arrows.context::getString, actions)
+        watching.add(lit, arrowsPanel::showLit)
+        watching.add(wordMod, arrowsPanel::showWordMod)
         NumbersPanel(numbers, numbers.context::getString, actions)
         strip.connectPanels(
             onArrows = { switch.tap(PanelId.ARROWS) },
@@ -43,16 +45,12 @@ class PanelScreen(
     /** Shows [panel] again on a screen that replaces another, such as after a turn of the phone. */
     fun restore(panel: PanelId) = switch.show(panel)
 
-    fun start() {
-        lit.observe(showLit)
-        wordMod.observe(showWordMod)
-    }
+    fun start() = watching.start()
 
     /** Out of sight nothing of the panel may stay down or latched. */
     fun stop() {
         switch.letGo()
-        lit.stopObserving(showLit)
-        wordMod.stopObserving(showWordMod)
+        watching.stop()
     }
 
     /** The screen goes for good. */

@@ -1,6 +1,7 @@
 package io.github.dizag.trackpad.core.command
 
 import io.github.dizag.trackpad.core.gesture.Direction
+import io.github.dizag.trackpad.core.profile.SystemCommand
 import io.github.dizag.trackpad.core.session.SystemGestures
 import kotlin.math.abs
 

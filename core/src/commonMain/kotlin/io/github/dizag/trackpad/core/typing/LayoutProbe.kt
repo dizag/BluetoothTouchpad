@@ -3,9 +3,12 @@ package io.github.dizag.trackpad.core.typing
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.Mods
+import io.github.dizag.trackpad.core.layout.LayoutId
 import io.github.dizag.trackpad.core.layout.Layouts
 import io.github.dizag.trackpad.core.output.KeyOut
 import io.github.dizag.trackpad.core.output.KeyStep
+import io.github.dizag.trackpad.core.profile.LanguageSwitch
+import io.github.dizag.trackpad.core.profile.takesCapsLock
 
 /**
  * Types a sample with one layout, numbered, so that the user can point at the one that came out

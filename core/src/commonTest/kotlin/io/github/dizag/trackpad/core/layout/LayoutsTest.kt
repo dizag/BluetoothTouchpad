@@ -3,10 +3,9 @@ package io.github.dizag.trackpad.core.layout
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.Mods
-import io.github.dizag.trackpad.core.typing.LayoutId
-import io.github.dizag.trackpad.core.typing.LayoutId.BDS
-import io.github.dizag.trackpad.core.typing.LayoutId.PHONETIC_NEW
-import io.github.dizag.trackpad.core.typing.LayoutId.PHONETIC_TRADITIONAL
+import io.github.dizag.trackpad.core.layout.LayoutId.BDS
+import io.github.dizag.trackpad.core.layout.LayoutId.PHONETIC_NEW
+import io.github.dizag.trackpad.core.layout.LayoutId.PHONETIC_TRADITIONAL
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

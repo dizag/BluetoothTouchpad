@@ -3,6 +3,7 @@ package io.github.dizag.trackpad.core.command
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.output.KeyOut
 import io.github.dizag.trackpad.core.output.KeyStep
+import io.github.dizag.trackpad.core.profile.SystemCommand
 
 /** Types the keys of a command. */
 class CommandKeys(

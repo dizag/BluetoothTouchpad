@@ -17,7 +17,7 @@ class RegistrationTest {
     private val asked get() = profile.calls.count { it == "register" }
 
     private fun ask() {
-        link.start(null)
+        link.start()
         profile.events.onReady()
     }
 
@@ -25,12 +25,12 @@ class RegistrationTest {
     fun `a quick stop and start registers again`() {
         val service = FakeHidService(scheduler)
         val link = LinkController(service, scheduler, listener, HostReports(listener), FakePicker(), {}, {})
-        link.start(null)
+        link.start()
         service.answerProfile()
         scheduler.advance(50)
         link.stop()
 
-        link.start(null)
+        link.start()
         service.answerProfile()
         scheduler.advance(5_000)
 

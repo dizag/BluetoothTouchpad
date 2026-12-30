@@ -5,31 +5,24 @@ import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import io.github.dizag.trackpad.R
-import io.github.dizag.trackpad.core.dictation.DictationNote
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.panel.PanelId
+import io.github.dizag.trackpad.ui.panel.KeyGridView
+import io.github.dizag.trackpad.ui.panel.MouseButtonsPanel
 import io.github.dizag.trackpad.ui.panel.PanelScreen
 import io.github.dizag.trackpad.ui.panel.PanelsHost
 import io.github.dizag.trackpad.ui.settings.SettingsActivity
 import io.github.dizag.trackpad.ui.settings.SettingsHost
 
 /** The trackpad or a panel of keys, with the strip above or beside it and the state of the link under. */
-class MainActivity : TranslatedActivity() {
+class MainActivity : PairingActivity() {
     private val host get() = application as ScreenHost
     private val dictationHost get() = application as DictationHost
     private val firstConnect by lazy {
         FirstConnectPrompt(this, (application as FirstConnectHost).firstConnect)
     }
     private lateinit var panels: PanelScreen
-    private val showState: (LinkState?) -> Unit = {
-        findViewById<TextView>(R.id.state).text = describe(it)
-        // The design has only the strip and one panel: the bar is for getting a computer.
-        findViewById<View>(R.id.bar_content).visibility = if (it is LinkState.Connected) View.GONE else View.VISIBLE
-    }
-
-    private val showDictation: (DictationNote?) -> Unit = {
-        findViewById<StripView>(R.id.strip).show(describe(it))
-    }
+    private val watching = Watching()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,7 +30,7 @@ class MainActivity : TranslatedActivity() {
         val touch = StaleFingers(host.touch)
         val pad = findViewById<TrackpadView>(R.id.pad)
         pad.connect(touch)
-        findViewById<ButtonBarView>(R.id.buttons).connect(host.buttons)
+        MouseButtonsPanel(findViewById<KeyGridView>(R.id.buttons), ::getString, host.buttons)
         val strip = findViewById<StripView>(R.id.strip)
         val mic = dictationHost.mic
         strip.connect(
@@ -58,6 +51,8 @@ class MainActivity : TranslatedActivity() {
         )
         savedInstanceState?.getString(PANEL)?.let { panels.restore(PanelId.valueOf(it)) }
         strip.connectSettings(::openSettings)
+        watching.add(host.status, ::showState)
+        watching.add(dictationHost.dictationStatus) { strip.show(describe(it)) }
         padForSystemBars()
         findViewById<View>(R.id.new_computer).setOnClickListener { host.pairing.begin(this) }
     }
@@ -70,16 +65,10 @@ class MainActivity : TranslatedActivity() {
 
     override fun onStart() {
         super.onStart()
-        host.status.observe(showState)
-        dictationHost.dictationStatus.observe(showDictation)
+        watching.start()
         firstConnect.start()
         panels.start()
         showButtons()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        host.retryLink()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -88,8 +77,7 @@ class MainActivity : TranslatedActivity() {
     }
 
     override fun onStop() {
-        host.status.stopObserving(showState)
-        dictationHost.dictationStatus.stopObserving(showDictation)
+        watching.stop()
         firstConnect.stop()
         panels.stop()
         super.onStop()
@@ -100,18 +88,8 @@ class MainActivity : TranslatedActivity() {
         super.onDestroy()
     }
 
-    @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        host.pairing.onActivityResult(requestCode, resultCode)
-    }
-
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        host.retryLink()
-        val canPair = host.pairing.onPermissionResult(this, requestCode)
-        // No answers at all means the question was interrupted, not refused.
-        if (!canPair && grantResults.isNotEmpty()) showPermissionRefused(this)
         dictationHost.mic.onPermissionResult(requestCode, grantResults)
     }
 
@@ -121,6 +99,12 @@ class MainActivity : TranslatedActivity() {
         findViewById<View>(R.id.strip).padForSystemBars(atRight = !beside, atBottom = beside)
         findViewById<View>(R.id.panels).padForSystemBars(atLeft = !beside, atTop = beside, atBottom = false)
         findViewById<View>(R.id.bar).padForSystemBars(atLeft = !beside, atTop = false)
+    }
+
+    private fun showState(state: LinkState?) {
+        findViewById<TextView>(R.id.state).text = describe(state)
+        // The design has only the strip and one panel: the bar is for getting a computer.
+        findViewById<View>(R.id.bar_content).visibility = if (state is LinkState.Connected) View.GONE else View.VISIBLE
     }
 
     private fun showButtons() {

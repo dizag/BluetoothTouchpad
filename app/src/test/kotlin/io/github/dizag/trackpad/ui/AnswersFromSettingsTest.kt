@@ -30,7 +30,7 @@ class AnswersFromSettingsTest {
 
     private val store by lazy { JsonProfileStore(folder.root) { error(it) } }
     private val computer by lazy { CurrentComputer(store) }
-    private val bridge: FirstConnectBridge = FirstConnectBridge(atOnce, queue) { question }
+    private val bridge: FirstConnectBridge = FirstConnectBridge(ScreenValue(atOnce, null), queue) { question }
     private val question: FirstConnectQuestion by lazy { FirstConnectQuestion(computer, bridge::publish) }
     private val computers by lazy { ScreenComputers(queue, atOnce, { computer }) { store.all() } }
     private val answers by lazy { AnswersFromSettings(bridge, computers::refresh) }

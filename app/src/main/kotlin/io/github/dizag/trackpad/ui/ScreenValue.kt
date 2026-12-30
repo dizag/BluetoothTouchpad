@@ -6,19 +6,19 @@ import java.util.concurrent.Executor
  * The last of a value, for the screens. Set from any thread; observers are added, removed and
  * called on the thread of [screens].
  */
-class ScreenValue<T>(private val screens: Executor, initial: T) {
+class ScreenValue<T>(private val screens: Executor, initial: T) : Observed<T> {
     @Volatile
     var value = initial
         private set
 
     private val observers = mutableSetOf<(T) -> Unit>()
 
-    fun observe(observer: (T) -> Unit) {
+    override fun observe(observer: (T) -> Unit) {
         observers += observer
         observer(value)
     }
 
-    fun stopObserving(observer: (T) -> Unit) {
+    override fun stopObserving(observer: (T) -> Unit) {
         observers -= observer
     }
 

@@ -2,7 +2,6 @@ package io.github.dizag.trackpad.core.layout
 
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Mods
-import io.github.dizag.trackpad.core.typing.LayoutId
 
 /**
  * The strokes of a text in its order; [skipped] are the characters the layout has no key for.

@@ -1,4 +1,4 @@
-package io.github.dizag.trackpad.core.typing
+package io.github.dizag.trackpad.core.profile
 
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys

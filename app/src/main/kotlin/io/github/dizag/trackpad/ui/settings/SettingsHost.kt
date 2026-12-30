@@ -1,26 +1,25 @@
 package io.github.dizag.trackpad.ui.settings
 
-import io.github.dizag.trackpad.bluetooth.Pairing
+import io.github.dizag.trackpad.bluetooth.PairedComputer
 import io.github.dizag.trackpad.core.hid.LinkControl
+import io.github.dizag.trackpad.core.hid.LinkState
+import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.settings.SettingsStore
-import io.github.dizag.trackpad.ui.ComputerList
 import io.github.dizag.trackpad.ui.LanguageHost
-import io.github.dizag.trackpad.ui.LinkStatus
-import io.github.dizag.trackpad.ui.PairedList
+import io.github.dizag.trackpad.ui.Observed
+import io.github.dizag.trackpad.ui.PairingHost
+import io.github.dizag.trackpad.ui.Refreshed
 
 /** What the settings screens need from the application; each screen gets only its part. */
-interface SettingsHost : LanguageHost {
+interface SettingsHost : LanguageHost, PairingHost {
     val settingsStore: SettingsStore
-    val computers: ComputerList
-    val pairedComputers: PairedList
+    val computers: Observed<List<ComputerProfile>?>
+    val pairedComputers: Refreshed<List<PairedComputer>>
     val profileEditor: ProfileEditor
     val newComputerAnswers: FirstConnectAnswers
-    val status: LinkStatus
+    val status: Observed<LinkState?>
     val linkControl: LinkControl
     val layoutProbe: ProbeControl
-    val pairing: Pairing
-
-    fun retryLink()
 }

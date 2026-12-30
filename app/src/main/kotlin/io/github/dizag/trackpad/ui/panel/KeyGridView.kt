@@ -20,6 +20,9 @@ import kotlin.math.roundToInt
 class KeyGridView(context: Context, attrs: AttributeSet?) : ViewGroup(context, attrs), KeyGrid {
     private var rows = emptyList<KeyRow>()
     private var rects = emptyList<KeyRect>()
+
+    /** Where a finger counts for a key: the gaps are only for the look, so no press is lost in them. */
+    private var cells = emptyList<KeyRect>()
     private val keys = mutableMapOf<Int, TextView>()
     private var fingers: KeyFingers? = null
     private val gap = GAP_DP * resources.displayMetrics.density
@@ -58,6 +61,8 @@ class KeyGridView(context: Context, attrs: AttributeSet?) : ViewGroup(context, a
         it.setTextColor(Color.WHITE)
         it.setTextSize(TypedValue.COMPLEX_UNIT_SP, spec.textSp)
         it.setBackgroundResource(R.drawable.key_background)
+        // Touches never get this far: a click comes from a screen reader.
+        it.setOnClickListener { fingers?.click(spec.id) }
         addView(it)
     }
 
@@ -66,6 +71,7 @@ class KeyGridView(context: Context, attrs: AttributeSet?) : ViewGroup(context, a
         val height = MeasureSpec.getSize(heightMeasureSpec)
         setMeasuredDimension(width, height)
         rects = keyRects(rows, width.toFloat(), height.toFloat(), gap)
+        cells = keyRects(rows, width.toFloat(), height.toFloat(), gap = 0f)
         rects.forEach {
             keys[it.id]?.measure(
                 MeasureSpec.makeMeasureSpec((it.right - it.left).roundToInt(), MeasureSpec.EXACTLY),
@@ -98,7 +104,7 @@ class KeyGridView(context: Context, attrs: AttributeSet?) : ViewGroup(context, a
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 // With the first finger no other is down, whatever became of the previous touch.
                 if (event.actionMasked == MotionEvent.ACTION_DOWN) fingers?.cancel()
-                fingers?.down(finger, rects.keyAt(event.getX(index), event.getY(index)))
+                fingers?.down(finger, cells.keyAt(event.getX(index), event.getY(index)))
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> fingers?.up(finger)
             MotionEvent.ACTION_CANCEL -> fingers?.cancel()

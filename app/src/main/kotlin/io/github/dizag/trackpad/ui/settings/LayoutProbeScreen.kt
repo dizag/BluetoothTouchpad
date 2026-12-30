@@ -1,29 +1,25 @@
 package io.github.dizag.trackpad.ui.settings
 
-import android.view.ViewGroup
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.hid.LinkState
+import io.github.dizag.trackpad.core.layout.LayoutId
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.core.profile.ProfileEditor
-import io.github.dizag.trackpad.core.typing.LayoutId
 import io.github.dizag.trackpad.core.typing.LayoutProbe
 import io.github.dizag.trackpad.core.typing.ProbeState
-import io.github.dizag.trackpad.ui.ComputerList
-import io.github.dizag.trackpad.ui.LinkStatus
+import io.github.dizag.trackpad.ui.Observed
 import io.github.dizag.trackpad.ui.label
 import io.github.dizag.trackpad.ui.withoutProfile
 
 /** Finds the layout of the connected computer by typing a sample in each. */
 class LayoutProbeScreen(
-    private val status: LinkStatus,
+    status: Observed<LinkState?>,
     private val probe: ProbeControl,
     private val editor: ProfileEditor,
-    private val computers: ComputerList,
+    computers: Observed<List<ComputerProfile>?>,
     private val answers: FirstConnectAnswers,
-) : SettingsScreen, LiveScreen {
-    private lateinit var rows: ViewGroup
-    private val dialog = ScreenDialog()
+) : LiveScreen() {
     private var known: List<ComputerProfile>? = null
     private var state: LinkState? = null
     private var progress = ProbeState.IDLE
@@ -32,35 +28,19 @@ class LayoutProbeScreen(
     private var asked = false
     private var saved: LayoutId? = null
 
-    private val showState: (LinkState?) -> Unit = {
-        state = it
-        draw()
-    }
-    private val showProgress: (ProbeState) -> Unit = {
-        progress = it
-        draw()
-    }
-
-    private val showKnown: (List<ComputerProfile>?) -> Unit = {
-        known = it
-        draw()
-    }
-
-    override fun show(rows: ViewGroup) {
-        this.rows = rows
-    }
-
-    override fun start() {
-        status.observe(showState)
-        probe.observe(showProgress)
-        computers.observe(showKnown)
-    }
-
-    override fun stop() {
-        dialog.dismiss()
-        computers.stopObserving(showKnown)
-        status.stopObserving(showState)
-        probe.stopObserving(showProgress)
+    init {
+        watch(status) {
+            state = it
+            draw()
+        }
+        watch(probe) {
+            progress = it
+            draw()
+        }
+        watch(computers) {
+            known = it
+            draw()
+        }
     }
 
     private fun draw() {

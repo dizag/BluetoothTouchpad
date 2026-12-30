@@ -7,46 +7,24 @@ import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import java.util.concurrent.Executor
 
-/** The known computers, for the screens. Null until they are first read. */
-interface ComputerList {
-    fun observe(observer: (List<ComputerProfile>?) -> Unit)
-
-    fun stopObserving(observer: (List<ComputerProfile>?) -> Unit)
-}
-
 /**
- * The known computers for the screens: reads and changes them on [queue], where [editor] and
- * [all] live, and shows what is stored afterwards on the thread of [screens].
+ * The known computers for the screens, null until they are first read. Reads and changes them on
+ * [queue], where [editor] and [all] live, and shows what is stored afterwards.
  */
 class ScreenComputers(
     private val queue: TaskQueue,
     screens: Executor,
     private val editor: () -> ProfileEditor,
-    private val all: () -> List<ComputerProfile>,
-) : ComputerList, ProfileEditor {
-    private val list = ScreenValue<List<ComputerProfile>?>(screens, null)
+    all: () -> List<ComputerProfile>,
+) : ProfileEditor, Refreshed<List<ComputerProfile>?> by StoredValue(queue, screens, null, all) {
+    override fun edit(id: HostId, change: (ComputerProfile) -> ComputerProfile) = changed { editor().edit(id, change) }
 
-    override fun observe(observer: (List<ComputerProfile>?) -> Unit) {
-        list.observe(observer)
+    override fun forget(id: HostId) = changed { editor().forget(id) }
+
+    private fun changed(change: () -> Unit) {
+        queue.post(change)
         refresh()
     }
-
-    override fun stopObserving(observer: (List<ComputerProfile>?) -> Unit) = list.stopObserving(observer)
-
-    override fun edit(id: HostId, change: (ComputerProfile) -> ComputerProfile) = queue.post {
-        editor().edit(id, change)
-        read()
-    }
-
-    override fun forget(id: HostId) = queue.post {
-        editor().forget(id)
-        read()
-    }
-
-    /** Something other than a screen may have changed a profile. */
-    fun refresh() = queue.post(::read)
-
-    private fun read() = list.set(all())
 }
 
 /** The connected computer on top, the others by name. */

@@ -97,8 +97,4 @@ and the computer, and then fixed.
 - The renewal in `FreshLinkRadio` is covered by tests but has not yet been seen to run on a phone.
 - The Android Bluetooth adapter, the wiring in `App.kt` and most of the views have no automatic tests without a phone.
 - The small computer profiles are read and written on the core thread.
-- `KeyGridView` and `ButtonBarView` share the tracking of fingers, but each repeats the code that passes touch events to it
-  and lets go when the view is hidden.
-- Some `core` packages know each other in both directions (`profile` with `typing` and `command`, `typing` with
-  `layout`).
 - A fresh copy builds `core` only; `app` needs the files described in the [README](../README.md#building-from-source).

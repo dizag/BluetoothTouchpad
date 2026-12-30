@@ -2,8 +2,10 @@ package io.github.dizag.trackpad.core.typing
 
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.output.KeyStep
-import io.github.dizag.trackpad.core.typing.Language.BULGARIAN
-import io.github.dizag.trackpad.core.typing.Language.OTHER
+import io.github.dizag.trackpad.core.profile.Language
+import io.github.dizag.trackpad.core.profile.Language.BULGARIAN
+import io.github.dizag.trackpad.core.profile.Language.OTHER
+import io.github.dizag.trackpad.core.profile.LanguageSwitch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

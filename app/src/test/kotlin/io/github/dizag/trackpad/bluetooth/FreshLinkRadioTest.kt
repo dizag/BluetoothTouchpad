@@ -25,6 +25,16 @@ class FreshLinkRadioTest {
 
     private fun hid(phase: ConnectionPhase, host: HostId = mac) = inner.profile.events.onConnection(host, "Mac", phase)
 
+    /** A whole link over the radio, registered and calling [host]. */
+    private fun linkTo(host: HostId, listener: RecordingListener): LinkController {
+        val picker = FakePicker().apply { known = host }
+        val link = LinkController(radio, scheduler, listener, HostReports(listener), picker, {}, {})
+        link.start()
+        inner.profile.events.onReady()
+        registered()
+        return link
+    }
+
     /** The computer opened the link before the app was there. */
     private fun connectOverAnInheritedLink() {
         registered()
@@ -196,10 +206,7 @@ class FreshLinkRadioTest {
     @Test
     fun `the user sees one connect, not the change of the link`() {
         val listener = RecordingListener()
-        val link = LinkController(radio, scheduler, listener, HostReports(listener), FakePicker(), {}, {})
-        link.start(mac)
-        inner.profile.events.onReady()
-        registered()
+        linkTo(mac, listener)
         hid(ConnectionPhase.CONNECTED)
         hid(ConnectionPhase.DISCONNECTED)
         links.change(mac, up = false)
@@ -214,10 +221,7 @@ class FreshLinkRadioTest {
     @Test
     fun `a computer calling in without a word before counts as connecting while its link is made anew`() {
         val listener = RecordingListener()
-        val link = LinkController(radio, scheduler, listener, HostReports(listener), FakePicker(), {}, {})
-        link.start(mac)
-        inner.profile.events.onReady()
-        registered()
+        linkTo(mac, listener)
         hid(ConnectionPhase.DISCONNECTED)
         hid(ConnectionPhase.CONNECTED, pc)
         assertEquals(LinkState.Connecting(pc), listener.states.last())
@@ -231,10 +235,7 @@ class FreshLinkRadioTest {
     @Test
     fun `a renewal the system never answers is given up and tried again`() {
         val listener = RecordingListener()
-        val link = LinkController(radio, scheduler, listener, HostReports(listener), FakePicker(), {}, {})
-        link.start(mac)
-        inner.profile.events.onReady()
-        registered()
+        linkTo(mac, listener)
         hid(ConnectionPhase.CONNECTED)
         scheduler.advance(17_000)
         assertEquals("connect AA", calls.last())
@@ -301,11 +302,7 @@ class FreshLinkRadioTest {
 
     @Test
     fun `a computer that connects while being left for another is still left`() {
-        val listener = RecordingListener()
-        val link = LinkController(radio, scheduler, listener, HostReports(listener), FakePicker(), {}, {})
-        link.start(mac)
-        inner.profile.events.onReady()
-        registered()
+        val link = linkTo(mac, RecordingListener())
         link.connect(pc)
         hid(ConnectionPhase.CONNECTED)
         hid(ConnectionPhase.DISCONNECTED)

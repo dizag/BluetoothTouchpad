@@ -1,7 +1,7 @@
 package io.github.dizag.trackpad.core.dictation
 
+import io.github.dizag.trackpad.core.profile.Language
 import io.github.dizag.trackpad.core.text.TextComposer
-import io.github.dizag.trackpad.core.typing.Language
 import io.github.dizag.trackpad.core.typing.Typist
 
 /** Takes the last dictation back, or types it again in the other language. */

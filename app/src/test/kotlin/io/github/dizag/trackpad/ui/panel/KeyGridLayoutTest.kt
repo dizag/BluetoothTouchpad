@@ -32,4 +32,14 @@ class KeyGridLayoutTest {
         assertNull(rects.keyAt(50f, 50f))
         assertNull(rects.keyAt(-1f, 20f))
     }
+
+    @Test
+    fun withoutAGapEveryPointUpToTheEdgesHasAKey() {
+        val cells = keyRects(rows, width = 400f, height = 200f, gap = 0f)
+        assertEquals(1, cells.keyAt(0f, 0f))
+        assertEquals(1, cells.keyAt(99f, 49f))
+        assertEquals(2, cells.keyAt(100f, 49f))
+        assertEquals(3, cells.keyAt(0f, 199f))
+        assertEquals(4, cells.keyAt(399f, 50f))
+    }
 }

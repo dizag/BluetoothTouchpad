@@ -43,10 +43,10 @@ interface LinkListener {
 
 interface LinkControl {
     /**
-     * Makes the computers able to reach this device and connects to [lastHost], if any.
+     * Makes the computers able to reach this device and connects to the one it knows, if any.
      * Calling it again while running retries whatever blocked the link and otherwise does nothing.
      */
-    fun start(lastHost: HostId?)
+    fun start()
 
     fun connect(host: HostId)
 

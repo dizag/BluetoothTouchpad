@@ -3,11 +3,11 @@ package io.github.dizag.trackpad.core.panel
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.layout.Layout
+import io.github.dizag.trackpad.core.layout.LayoutId
 import io.github.dizag.trackpad.core.layout.Layouts
 import io.github.dizag.trackpad.core.output.HeldKeys
 import io.github.dizag.trackpad.core.profile.ComputerProfile
-import io.github.dizag.trackpad.core.typing.Language
-import io.github.dizag.trackpad.core.typing.LayoutId
+import io.github.dizag.trackpad.core.profile.Language
 
 enum class PanelKey {
     UP, DOWN, LEFT, RIGHT,

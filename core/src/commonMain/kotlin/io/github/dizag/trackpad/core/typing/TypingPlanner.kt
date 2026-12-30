@@ -4,6 +4,8 @@ import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.profile.ComputerProfile
+import io.github.dizag.trackpad.core.profile.Language
+import io.github.dizag.trackpad.core.profile.takesCapsLock
 
 /** A text as key steps. [typed] counts the characters that reach the computer. */
 internal class TypingPlan(

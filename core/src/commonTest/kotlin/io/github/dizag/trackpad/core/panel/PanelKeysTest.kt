@@ -8,14 +8,14 @@ import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.layout.Layout
+import io.github.dizag.trackpad.core.layout.LayoutId
 import io.github.dizag.trackpad.core.layout.Layouts
 import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.output.Output
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
-import io.github.dizag.trackpad.core.typing.Language.BULGARIAN
-import io.github.dizag.trackpad.core.typing.Language.OTHER
-import io.github.dizag.trackpad.core.typing.LayoutId
+import io.github.dizag.trackpad.core.profile.Language.BULGARIAN
+import io.github.dizag.trackpad.core.profile.Language.OTHER
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

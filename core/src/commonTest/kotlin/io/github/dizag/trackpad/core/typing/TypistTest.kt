@@ -5,13 +5,15 @@ import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.layout.Layouts
-import io.github.dizag.trackpad.core.output.KeyOut
+import io.github.dizag.trackpad.core.output.FakeKeyOut
 import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
+import io.github.dizag.trackpad.core.profile.Language
+import io.github.dizag.trackpad.core.profile.Language.BULGARIAN
+import io.github.dizag.trackpad.core.profile.Language.OTHER
+import io.github.dizag.trackpad.core.profile.LanguageSwitch
 import io.github.dizag.trackpad.core.settings.Settings
-import io.github.dizag.trackpad.core.typing.Language.BULGARIAN
-import io.github.dizag.trackpad.core.typing.Language.OTHER
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -27,24 +29,7 @@ class TypistTest {
     private var caps = false
     private var settings = Settings()
 
-    /** With [atOnce] a batch is over before submit returns, otherwise when [finish] says. */
-    private var atOnce = true
-    private val batches = mutableListOf<List<KeyStep>>()
-    private val pending = ArrayDeque<(Boolean, Int) -> Unit>()
-    private val out = object : KeyOut {
-        override fun submit(
-            batch: List<KeyStep>,
-            onSent: (steps: Int) -> Unit,
-            onDone: (completed: Boolean) -> Unit,
-        ) {
-            batches += batch
-            val end = { completed: Boolean, sent: Int ->
-                onSent(sent)
-                onDone(completed)
-            }
-            if (atOnce) end(true, batch.size) else pending += end
-        }
-    }
+    private val out = FakeKeyOut()
     private val typist = Typist(
         out,
         { profile },
@@ -60,9 +45,6 @@ class TypistTest {
 
     private fun type(text: String) = typist.type(text, BULGARIAN) { results += text to it }
 
-    private fun finish(completed: Boolean = true, sent: Int = if (completed) Int.MAX_VALUE else 0) =
-        pending.removeFirst()(completed, sent)
-
     private fun tap(s: KeyStroke) = KeyStep.Tap(s)
 
     private fun letters(text: String, capsLock: Boolean = false) =
@@ -74,18 +56,18 @@ class TypistTest {
 
     @Test
     fun itIsIdleOnlyWithNothingToType() {
-        atOnce = false
+        out.atOnce = false
         assertTrue(typist.isIdle)
         type("да")
         assertFalse(typist.isIdle)
-        finish()
+        out.finish()
         assertTrue(typist.isIdle)
     }
 
     @Test
     fun togglesAroundText() {
         type("да")
-        assertEquals(listOf(switched("да")), batches.toList())
+        assertEquals(listOf(switched("да")), out.batches.toList())
         assertEquals(listOf("да" to TypeResult(true, "")), results.toList())
         assertEquals(emptyList(), saved)
     }
@@ -94,7 +76,7 @@ class TypistTest {
     fun bulgarianAsUsualNeverSwitches() {
         profile = profile.copy(usual = BULGARIAN, current = BULGARIAN)
         type("да")
-        assertEquals(listOf(letters("да")), batches.toList())
+        assertEquals(listOf(letters("да")), out.batches.toList())
     }
 
     @Test
@@ -102,7 +84,7 @@ class TypistTest {
         profile = profile.copy(switch = LanguageSwitch.Manual)
         type("да")
         assertTrue(typist.retypeInOtherLanguage())
-        assertEquals(listOf(letters("да"), backspaces(2) + letters("да")), batches.toList())
+        assertEquals(listOf(letters("да"), backspaces(2) + letters("да")), out.batches.toList())
         assertEquals(emptyList(), saved)
     }
 
@@ -112,7 +94,7 @@ class TypistTest {
         type("да")
         assertEquals(
             listOf(listOf(tap(toBg), KeyStep.Pause(120)) + letters("да") + tap(back)),
-            batches.toList(),
+            out.batches.toList(),
         )
     }
 
@@ -120,16 +102,16 @@ class TypistTest {
     fun directWithoutBackStays() {
         profile = profile.copy(switch = LanguageSwitch.Direct(toBg, null))
         type("да")
-        assertEquals(listOf(listOf(tap(toBg), KeyStep.Pause(120)) + letters("да")), batches.toList())
+        assertEquals(listOf(listOf(tap(toBg), KeyStep.Pause(120)) + letters("да")), out.batches.toList())
         assertEquals(listOf(BULGARIAN), saved.toList())
     }
 
     @Test
     fun undoDeletesExactly() {
         type(" две")
-        batches.clear()
+        out.batches.clear()
         assertTrue(typist.undo())
-        assertEquals(listOf(backspaces(4)), batches.toList())
+        assertEquals(listOf(backspaces(4)), out.batches.toList())
         assertFalse(typist.undo())
         assertFalse(typist.retypeInOtherLanguage())
     }
@@ -138,17 +120,17 @@ class TypistTest {
     fun undoIgnoresSkipped() {
         type("а€б")
         assertEquals("€", results.single().second.skipped)
-        batches.clear()
+        out.batches.clear()
         typist.undo()
-        assertEquals(listOf(backspaces(2)), batches.toList())
+        assertEquals(listOf(backspaces(2)), out.batches.toList())
     }
 
     @Test
     fun retypeFlipsTheGuess() {
         type("да")
-        batches.clear()
+        out.batches.clear()
         assertTrue(typist.retypeInOtherLanguage())
-        assertEquals(listOf(backspaces(2) + letters("да") + tap(next)), batches.toList())
+        assertEquals(listOf(backspaces(2) + letters("да") + tap(next)), out.batches.toList())
         assertEquals(emptyList(), saved)
     }
 
@@ -156,13 +138,13 @@ class TypistTest {
     fun theRetypedTextCanBeUndone() {
         type("да")
         typist.retypeInOtherLanguage()
-        batches.clear()
+        out.batches.clear()
         assertTrue(typist.undo())
-        assertEquals(listOf(backspaces(2)), batches.toList())
+        assertEquals(listOf(backspaces(2)), out.batches.toList())
     }
 
     @Test
-    fun caretMovedDisablesUndo() {
+    fun aCaretMoveDisablesUndoAndRetype() {
         type("да")
         typist.caretMoved()
         assertFalse(typist.undo())
@@ -172,29 +154,29 @@ class TypistTest {
     /** One toggle was sent, the one back was not. */
     @Test
     fun aTextCutShortLeavesTheComputerInItsLanguage() {
-        atOnce = false
+        out.atOnce = false
         type("да")
-        finish(completed = false, sent = 3)
+        out.finish(completed = false, sent = 3)
         assertEquals(BULGARIAN, profile.current)
         type("не")
-        assertEquals(letters("не") + tap(next), batches.last())
-        finish()
+        assertEquals(letters("не") + tap(next), out.batches.last())
+        out.finish()
         assertEquals(OTHER, profile.current)
     }
 
     @Test
     fun aTextCutShortBeforeTheSwitchChangesNothing() {
-        atOnce = false
+        out.atOnce = false
         type("да")
-        finish(completed = false, sent = 0)
+        out.finish(completed = false, sent = 0)
         assertEquals(OTHER, profile.current)
     }
 
     @Test
     fun aTextCutShortAfterTheSwitchBackIsInTheUsualLanguage() {
-        atOnce = false
+        out.atOnce = false
         type("да")
-        finish(completed = false, sent = batches.single().size)
+        out.finish(completed = false, sent = out.batches.single().size)
         assertEquals(OTHER, profile.current)
     }
 
@@ -203,9 +185,9 @@ class TypistTest {
     fun aRetypeCutShortKnowsWhetherItSwitched() {
         profile = profile.copy(usual = BULGARIAN, current = BULGARIAN)
         type("да")
-        atOnce = false
+        out.atOnce = false
         assertTrue(typist.retypeInOtherLanguage())
-        finish(completed = false, sent = 2)
+        out.finish(completed = false, sent = 2)
         assertEquals(OTHER, profile.current)
     }
 
@@ -213,18 +195,18 @@ class TypistTest {
     fun aRetypeCutShortAfterItsSwitchIsInTheNewLanguage() {
         profile = profile.copy(usual = BULGARIAN, current = BULGARIAN)
         type("да")
-        atOnce = false
+        out.atOnce = false
         assertTrue(typist.retypeInOtherLanguage())
-        finish(completed = false, sent = 3)
+        out.finish(completed = false, sent = 3)
         assertEquals(BULGARIAN, profile.current)
     }
 
     @Test
     fun interruptedTypingCannotBeUndone() {
-        atOnce = false
+        out.atOnce = false
         profile = profile.copy(switch = LanguageSwitch.Direct(toBg, null))
         type("да")
-        finish(completed = false)
+        out.finish(completed = false)
         assertEquals(TypeResult(false, ""), results.single().second)
         assertFalse(typist.undo())
         assertEquals(emptyList(), saved)
@@ -235,7 +217,7 @@ class TypistTest {
         profile = profile.copy(switch = LanguageSwitch.Toggle(KeyStroke(Keys.CAPS_LOCK)))
         caps = true
         type("Аа")
-        val strokes = batches.single().filterIsInstance<KeyStep.Tap>().map { it.stroke }
+        val strokes = out.batches.single().filterIsInstance<KeyStep.Tap>().map { it.stroke }
         assertEquals(listOf(Mods.SHIFT, 0), strokes.subList(1, 3).map { it.mods })
     }
 
@@ -243,7 +225,7 @@ class TypistTest {
     fun capsLockTurnsShiftOver() {
         caps = true
         type("Аа")
-        val caseStrokes = batches.single().subList(2, 4)
+        val caseStrokes = out.batches.single().subList(2, 4)
         assertEquals(letters("Аа", capsLock = true), caseStrokes)
         assertEquals(listOf(0, Mods.SHIFT), caseStrokes.map { (it as KeyStep.Tap).stroke.mods })
     }
@@ -256,20 +238,20 @@ class TypistTest {
         type("\n")
         assertEquals(
             listOf(listOf(tap(KeyStroke(Keys.ENTER, Mods.SHIFT))), listOf(tap(KeyStroke(Keys.ENTER)))),
-            batches.toList(),
+            out.batches.toList(),
         )
-        batches.clear()
+        out.batches.clear()
         typist.undo()
-        assertEquals(listOf(backspaces(1)), batches.toList())
+        assertEquals(listOf(backspaces(1)), out.batches.toList())
     }
 
     @Test
     fun nothingToTypeSwitchesNothingAndKeepsTheLastDictation() {
         type("да")
-        batches.clear()
+        out.batches.clear()
         type("")
         type("€£")
-        assertEquals(emptyList(), batches.toList())
+        assertEquals(emptyList(), out.batches.toList())
         assertEquals(
             listOf("" to TypeResult(true, ""), "€£" to TypeResult(true, "€£")),
             results.drop(1),
@@ -279,25 +261,25 @@ class TypistTest {
 
     @Test
     fun aWaitingTextIsPlannedInItsTurnWithTheProfileOfThatMoment() {
-        atOnce = false
+        out.atOnce = false
         type("да")
         type("не")
-        assertEquals(1, batches.size)
+        assertEquals(1, out.batches.size)
         profile = profile.copy(switch = LanguageSwitch.Manual)
-        finish()
-        assertEquals(letters("не"), batches.last())
-        finish()
+        out.finish()
+        assertEquals(letters("не"), out.batches.last())
+        out.finish()
         assertEquals(listOf("да", "не"), results.map { it.first })
     }
 
     @Test
     fun nothingCanBeUndoneWhileTypingOrWaiting() {
         type("да")
-        atOnce = false
+        out.atOnce = false
         type("не")
         assertFalse(typist.undo())
         assertFalse(typist.retypeInOtherLanguage())
-        finish()
+        out.finish()
         assertTrue(typist.undo())
         type("те")
         assertFalse(typist.undo())
@@ -306,22 +288,22 @@ class TypistTest {
     @Test
     fun aTextTypedDuringAnUndoWaits() {
         type("да")
-        atOnce = false
+        out.atOnce = false
         typist.undo()
         type("не")
-        assertEquals(2, batches.size)
-        finish()
-        assertEquals(switched("не"), batches.last())
+        assertEquals(2, out.batches.size)
+        out.finish()
+        assertEquals(switched("не"), out.batches.last())
     }
 
     @Test
     fun anInterruptionDropsEverythingWaitingAndReportsEachOnce() {
-        atOnce = false
+        out.atOnce = false
         type("да")
         type("не")
         type("те")
-        finish(completed = false)
-        assertEquals(1, batches.size)
+        out.finish(completed = false)
+        assertEquals(1, out.batches.size)
         assertEquals(listOf("да", "не", "те"), results.map { it.first })
         assertTrue(results.none { it.second.completed })
     }
@@ -333,41 +315,33 @@ class TypistTest {
             assertTrue(it.completed)
             type("не")
         }
-        assertEquals(listOf(letters("да"), letters("не")), batches.toList())
+        assertEquals(listOf(letters("да"), letters("не")), out.batches.toList())
         assertEquals(listOf("не"), results.map { it.first })
-        batches.clear()
+        out.batches.clear()
         typist.undo()
-        assertEquals(listOf(backspaces(2)), batches.toList())
+        assertEquals(listOf(backspaces(2)), out.batches.toList())
     }
 
     @Test
     fun aCaretMoveWhileTypingStillTypesButCannotBeUndone() {
-        atOnce = false
+        out.atOnce = false
         type("да")
         typist.caretMoved()
-        finish()
+        out.finish()
         assertTrue(results.single().second.completed)
         assertFalse(typist.undo())
     }
 
     @Test
-    fun typingElsewhereDisablesUndoAndRetype() {
-        type("да")
-        typist.typedOutside()
-        assertFalse(typist.undo())
-        assertFalse(typist.retypeInOtherLanguage())
-    }
-
-    @Test
     fun aKeyWaitsItsTurnAndEndsTheCorrections() {
-        atOnce = false
+        out.atOnce = false
         type("да")
         var pressed = false
         typist.press(KeyStroke(Keys.ENTER)) { pressed = it }
-        assertEquals(1, batches.size)
-        finish()
-        assertEquals(listOf(tap(KeyStroke(Keys.ENTER))), batches.last())
-        finish()
+        assertEquals(1, out.batches.size)
+        out.finish()
+        assertEquals(listOf(tap(KeyStroke(Keys.ENTER))), out.batches.last())
+        out.finish()
         assertTrue(pressed)
         assertFalse(typist.undo())
     }
@@ -378,6 +352,6 @@ class TypistTest {
         typist.type("hi", OTHER) {}
         assertTrue(typist.retypeInOtherLanguage())
         val hi = listOf(tap(KeyStroke(Keys.H)), tap(KeyStroke(Keys.I)))
-        assertEquals(listOf(hi, backspaces(2) + tap(next) + KeyStep.Pause(120) + hi), batches)
+        assertEquals(listOf(hi, backspaces(2) + tap(next) + KeyStep.Pause(120) + hi), out.batches)
     }
 }

@@ -32,8 +32,10 @@ class LinkControllerTest {
     private val state get() = listener.states.lastOrNull()
     private val profile get() = radio.profile
 
-    private fun register(lastHost: HostId? = null) {
-        link.start(lastHost)
+    /** With [known] the picker has a computer to offer. */
+    private fun register(known: HostId? = null) {
+        if (known != null) picker.known = known
+        link.start()
         profile.events.onReady()
         profile.events.onRegistration(true)
     }
@@ -57,7 +59,7 @@ class LinkControllerTest {
     @Test
     fun `the computer is picked only once registered, so Bluetooth coming on finds it`() {
         radio.available = Availability.OFF
-        link.start(null)
+        link.start()
         assertEquals(emptyList(), picker.asked)
 
         picker.known = mac
@@ -88,7 +90,7 @@ class LinkControllerTest {
 
     @Test
     fun `an accepted register call alone is not success`() {
-        link.start(null)
+        link.start()
         profile.events.onReady()
 
         assertNull(state)
@@ -103,7 +105,7 @@ class LinkControllerTest {
         )
         for ((availability, blocked) in expected) {
             radio.available = availability
-            link.start(null)
+            link.start()
 
             assertEquals(blocked, state)
             assertEquals(0, radio.profiles.size)
@@ -113,7 +115,7 @@ class LinkControllerTest {
     @Test
     fun `starting again retries once the permission is granted`() {
         radio.available = Availability.NO_PERMISSION
-        link.start(mac)
+        link.start()
         radio.available = Availability.READY
 
         register(mac)
@@ -125,7 +127,7 @@ class LinkControllerTest {
     fun `starting again while running does nothing`() {
         register()
 
-        link.start(null)
+        link.start()
 
         assertEquals(1, radio.profiles.size)
     }
@@ -134,14 +136,14 @@ class LinkControllerTest {
     fun `a refused profile means unsupported`() {
         radio.refusesProfile = true
 
-        link.start(null)
+        link.start()
 
         assertEquals(LinkState.Unsupported, state)
     }
 
     @Test
     fun `no profile within three seconds means unsupported and a late one is ignored`() {
-        link.start(null)
+        link.start()
         scheduler.advance(2_999)
         assertNull(state)
 
@@ -164,7 +166,7 @@ class LinkControllerTest {
     @Test
     fun `register refused every time means busy`() {
         repeat(5) { radio.registerAnswers += false }
-        link.start(null)
+        link.start()
         profile.events.onReady()
 
         scheduler.advance(2_000)
@@ -176,7 +178,7 @@ class LinkControllerTest {
     @Test
     fun `register refused once while the old registration leaves is retried`() {
         radio.registerAnswers += false
-        link.start(null)
+        link.start()
         profile.events.onReady()
         assertNull(state)
 
@@ -394,9 +396,9 @@ class LinkControllerTest {
         lost(mac)
         val before = connects(mac)
 
-        link.start(null)
+        link.start()
         assertEquals(before + 1, connects(mac))
-        link.start(null)
+        link.start()
         assertEquals(before + 1, connects(mac))
     }
 
@@ -407,7 +409,7 @@ class LinkControllerTest {
         assertEquals(listOf("register"), profile.calls)
 
         picker.known = mac
-        link.start(null)
+        link.start()
 
         assertEquals(1, connects(mac))
     }
@@ -418,7 +420,7 @@ class LinkControllerTest {
         lost(mac)
 
         link.reconnectPause.pause(120_000)
-        link.start(null)
+        link.start()
         scheduler.advance(119_999)
         assertEquals(1, connects(mac))
 

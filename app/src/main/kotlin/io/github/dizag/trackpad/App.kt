@@ -14,6 +14,7 @@ import io.github.dizag.trackpad.bluetooth.FreshLinkRadio
 import io.github.dizag.trackpad.bluetooth.HostChoice
 import io.github.dizag.trackpad.bluetooth.HostReports
 import io.github.dizag.trackpad.bluetooth.LinkController
+import io.github.dizag.trackpad.bluetooth.PairedComputer
 import io.github.dizag.trackpad.bluetooth.Pairing
 import io.github.dizag.trackpad.bluetooth.PreferencesHostMemory
 import io.github.dizag.trackpad.bluetooth.QueuedReconnectPause
@@ -38,6 +39,7 @@ import io.github.dizag.trackpad.core.output.CaretButtons
 import io.github.dizag.trackpad.core.output.Output
 import io.github.dizag.trackpad.core.output.SharedButtons
 import io.github.dizag.trackpad.core.panel.PanelMod
+import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.CurrentComputer
 import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import io.github.dizag.trackpad.core.profile.FirstConnectQuestion
@@ -57,7 +59,6 @@ import io.github.dizag.trackpad.storage.JsonProfileStore
 import io.github.dizag.trackpad.storage.PreferencesLanguageStore
 import io.github.dizag.trackpad.storage.PreferencesSettingsStore
 import io.github.dizag.trackpad.ui.AnswersFromSettings
-import io.github.dizag.trackpad.ui.ComputerList
 import io.github.dizag.trackpad.ui.DictationHost
 import io.github.dizag.trackpad.ui.DictationStatus
 import io.github.dizag.trackpad.ui.FirstConnect
@@ -66,11 +67,12 @@ import io.github.dizag.trackpad.ui.FirstConnectHost
 import io.github.dizag.trackpad.ui.HiddenSignal
 import io.github.dizag.trackpad.ui.LanguageStore
 import io.github.dizag.trackpad.ui.LinkStatus
-import io.github.dizag.trackpad.ui.PairedList
+import io.github.dizag.trackpad.ui.Observed
+import io.github.dizag.trackpad.ui.Refreshed
 import io.github.dizag.trackpad.ui.ScreenComputers
 import io.github.dizag.trackpad.ui.ScreenHost
-import io.github.dizag.trackpad.ui.ScreenPairedComputers
 import io.github.dizag.trackpad.ui.ScreenValue
+import io.github.dizag.trackpad.ui.StoredValue
 import io.github.dizag.trackpad.ui.panel.PanelActions
 import io.github.dizag.trackpad.ui.panel.PanelsHost
 import io.github.dizag.trackpad.ui.settings.ProbeControl
@@ -100,7 +102,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     }
     private val capsLock = CapsLock()
     private val composer = TextComposer { settingsStore.current.spokenPunctuation }
-    private val firstConnectBridge by lazy { FirstConnectBridge(mainExecutor, core) { question } }
+    private val firstConnectBridge by lazy { FirstConnectBridge(ScreenValue(mainExecutor, null), core) { question } }
     private val question: FirstConnectQuestion by lazy {
         FirstConnectQuestion(computer, firstConnectBridge::publish)
     }
@@ -151,7 +153,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
             computer::profile,
             onCaretMoved = { caret.caretMoved() },
             onTyped = {
-                typist.typedOutside()
+                typist.caretMoved()
                 composer.typedOutside()
             },
             leave = { session.leavePanel() },
@@ -215,9 +217,9 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     override val languageStore: LanguageStore by lazy {
         PreferencesLanguageStore { getSharedPreferences("language", MODE_PRIVATE) }
     }
-    override val computers: ComputerList get() = knownComputers
-    override val pairedComputers: PairedList by lazy {
-        ScreenPairedComputers(core, mainExecutor, BondedComputers(access, bondedDevices))
+    override val computers: Observed<List<ComputerProfile>?> get() = knownComputers
+    override val pairedComputers: Refreshed<List<PairedComputer>> by lazy {
+        StoredValue(core, mainExecutor, emptyList(), BondedComputers(access, bondedDevices)::paired)
     }
     override val profileEditor: ProfileEditor get() = knownComputers
     override val linkControl: LinkControl get() = link
@@ -226,12 +228,12 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     }
     override val layoutProbe: ProbeControl by lazy { CoreProbe(core, probeState) { probeRun } }
     override val firstConnect: FirstConnect get() = firstConnectBridge
-    override val status by lazy { LinkStatus(mainExecutor) }
+    override val status by lazy { LinkStatus(ScreenValue(mainExecutor, null)) }
     override val pairing: Pairing get() = access
     override val touch by lazy { CoreTouchInput(core, probe) { session } }
     override val buttons: ButtonOut by lazy { CoreButtons(core) { barTarget } }
     override val dictation: DictationActions get() = dictationParts.input
-    override val dictationStatus by lazy { DictationStatus(mainExecutor) }
+    override val dictationStatus by lazy { DictationStatus(ScreenValue(mainExecutor, null)) }
     override val mic: MicPermission by lazy {
         MicAccess(this) { dictationStatus.show(DictationNote.MicRefused) }
     }
@@ -252,8 +254,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
         )
     }
 
-    // No computer is named here: the link picks one each time it registers.
-    override fun retryLink() = link.start(lastHost = null)
+    override fun retryLink() = link.start()
 
     private fun hide() {
         appHidden.hidden()

@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.core.typing
 
+import io.github.dizag.trackpad.core.profile.Language
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

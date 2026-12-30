@@ -9,13 +9,6 @@ interface SettingsScreen {
     fun show(rows: ViewGroup)
 }
 
-/** A screen that follows what changes while it is seen. */
-interface LiveScreen {
-    fun start()
-
-    fun stop()
-}
-
 /** Where a screen can take the user. */
 interface SettingsNavigation {
     /** The screen of one computer. */

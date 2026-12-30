@@ -14,7 +14,7 @@ class AndroidHidLink(
     sender: HidLink,
     private val control: LinkControl,
 ) : HidLink by sender, LinkControl {
-    override fun start(lastHost: HostId?) = core.post { control.start(lastHost) }
+    override fun start() = core.post { control.start() }
 
     override fun connect(host: HostId) = core.post { control.connect(host) }
 

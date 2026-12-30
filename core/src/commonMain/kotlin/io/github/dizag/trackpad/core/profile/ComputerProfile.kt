@@ -1,12 +1,9 @@
 package io.github.dizag.trackpad.core.profile
 
-import io.github.dizag.trackpad.core.command.SystemCommand
 import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Mods
-import io.github.dizag.trackpad.core.typing.Language
-import io.github.dizag.trackpad.core.typing.LanguageSwitch
-import io.github.dizag.trackpad.core.typing.LayoutId
+import io.github.dizag.trackpad.core.layout.LayoutId
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

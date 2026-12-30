@@ -38,10 +38,9 @@ class LinkController(
     /** For whoever needs the radio left alone. Core thread only, like the rest. */
     val reconnectPause: ReconnectPause get() = reconnect
 
-    override fun start(lastHost: HostId?) {
+    override fun start() {
         if (power == null) power = radio.watchPower(::onPower)
         if (attempt != null) return reconnect.now()
-        wanted = lastHost ?: wanted
         open()
     }
 

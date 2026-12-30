@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 
 class DictationStatusTest {
     private val screens = ManualQueue()
-    private val status = DictationStatus(Executor { screens.post(it::run) })
+    private val status = DictationStatus(ScreenValue(Executor { screens.post(it::run) }, null))
     private val one = DictationNote.Text("едно")
     private val two = DictationNote.Listening
     private val seen = mutableListOf<DictationNote?>()

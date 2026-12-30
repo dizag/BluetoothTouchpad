@@ -2,8 +2,6 @@ package io.github.dizag.trackpad.core.dictation
 
 import io.github.dizag.trackpad.core.Buzz
 import io.github.dizag.trackpad.core.Haptics
-import io.github.dizag.trackpad.core.output.KeyOut
-import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.typing.SpokenLanguage
 
 /** A microphone the test drives: [ready] and [fail] answer the latest start. */
@@ -68,22 +66,4 @@ class FakeHaptics : Haptics {
     override fun play(b: Buzz) {
         played += b
     }
-}
-
-/** With [atOnce] a batch is over before submit returns, otherwise when [finish] says. */
-class FakeKeyOut : KeyOut {
-    var atOnce = true
-    val batches = mutableListOf<List<KeyStep>>()
-    private val pending = ArrayDeque<(Boolean) -> Unit>()
-
-    override fun submit(
-        batch: List<KeyStep>,
-        onSent: (steps: Int) -> Unit,
-        onDone: (completed: Boolean) -> Unit,
-    ) {
-        batches += batch
-        if (atOnce) onDone(true) else pending += onDone
-    }
-
-    fun finish(completed: Boolean = true) = pending.removeFirst()(completed)
 }

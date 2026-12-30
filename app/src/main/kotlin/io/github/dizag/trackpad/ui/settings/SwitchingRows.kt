@@ -5,7 +5,7 @@ import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.command.StrokeNames
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.profile.ComputerProfile
-import io.github.dizag.trackpad.core.typing.LanguageSwitch
+import io.github.dizag.trackpad.core.profile.LanguageSwitch
 import io.github.dizag.trackpad.core.typing.SwitchChoice
 import io.github.dizag.trackpad.core.typing.SwitchShortcut
 import io.github.dizag.trackpad.ui.label

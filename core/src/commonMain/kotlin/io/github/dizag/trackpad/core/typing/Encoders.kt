@@ -7,6 +7,7 @@ import io.github.dizag.trackpad.core.layout.NoAccents
 import io.github.dizag.trackpad.core.layout.TextEncoder
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
+import io.github.dizag.trackpad.core.profile.Language
 
 private val macLatin = LatinLayout(MacAccents)
 private val plainLatin = LatinLayout(NoAccents)

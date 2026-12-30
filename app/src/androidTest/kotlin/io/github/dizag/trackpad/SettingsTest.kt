@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import android.view.View
+import android.view.ViewGroup
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -117,8 +118,9 @@ class SettingsTest {
             instrumentation.waitForIdleSync()
             scenario.onActivity { activity ->
                 val dp48 = activity.resources.getDimensionPixelSize(R.dimen.touch_target)
-                assertTrue(activity.height(R.id.button_left) >= dp48)
-                assertTrue(activity.height(R.id.button_right) >= dp48)
+                val buttons = activity.findViewById<ViewGroup>(R.id.buttons)
+                assertEquals(2, buttons.childCount)
+                assertTrue((0 until buttons.childCount).all { buttons.getChildAt(it).height >= dp48 })
                 assertEquals(
                     activity.height(R.id.trackpad),
                     activity.height(R.id.pad) + activity.height(R.id.buttons),

@@ -3,7 +3,6 @@ package io.github.dizag.trackpad.core.profile
 import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.LinkListener
 import io.github.dizag.trackpad.core.hid.LinkState
-import io.github.dizag.trackpad.core.typing.Language
 
 /**
  * The profile of the computer that is connected. Lives on the core thread.

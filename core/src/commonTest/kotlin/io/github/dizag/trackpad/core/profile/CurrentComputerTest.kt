@@ -2,8 +2,7 @@ package io.github.dizag.trackpad.core.profile
 
 import io.github.dizag.trackpad.core.hid.HostId
 import io.github.dizag.trackpad.core.hid.LinkState
-import io.github.dizag.trackpad.core.typing.Language
-import io.github.dizag.trackpad.core.typing.LayoutId
+import io.github.dizag.trackpad.core.layout.LayoutId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -23,5 +23,5 @@ fun keyRects(rows: List<KeyRow>, width: Float, height: Float, gap: Float): List<
     }
 }
 
-/** The key under a point; null between keys. */
+/** The key under a point; null where there is none. */
 fun List<KeyRect>.keyAt(x: Float, y: Float): Int? = firstOrNull { it.contains(x, y) }?.id

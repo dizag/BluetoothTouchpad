@@ -60,4 +60,17 @@ class KeyFingersTest {
         fingers.up(2)
         assertEquals(listOf("down 5", "down 6", "up 5", "up 6"), said)
     }
+
+    @Test
+    fun aClickIsAPressAndARelease() {
+        fingers.click(5)
+        assertEquals(listOf("down 5", "up 5"), said)
+    }
+
+    @Test
+    fun aClickWhileAFingerHoldsTheKeyDoesNotLetGoOfIt() {
+        fingers.down(0, 5)
+        fingers.click(5)
+        assertEquals(listOf("down 5"), said)
+    }
 }

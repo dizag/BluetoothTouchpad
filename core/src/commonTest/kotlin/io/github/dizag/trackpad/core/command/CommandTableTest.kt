@@ -1,17 +1,18 @@
 package io.github.dizag.trackpad.core.command
 
-import io.github.dizag.trackpad.core.command.SystemCommand.BACK
-import io.github.dizag.trackpad.core.command.SystemCommand.DESKTOP_LEFT
-import io.github.dizag.trackpad.core.command.SystemCommand.DESKTOP_RIGHT
-import io.github.dizag.trackpad.core.command.SystemCommand.FORWARD
-import io.github.dizag.trackpad.core.command.SystemCommand.OVERVIEW
-import io.github.dizag.trackpad.core.command.SystemCommand.SHOW_DESKTOP
-import io.github.dizag.trackpad.core.command.SystemCommand.ZOOM_IN
-import io.github.dizag.trackpad.core.command.SystemCommand.ZOOM_OUT
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.profile.HostOs
+import io.github.dizag.trackpad.core.profile.SystemCommand
+import io.github.dizag.trackpad.core.profile.SystemCommand.BACK
+import io.github.dizag.trackpad.core.profile.SystemCommand.DESKTOP_LEFT
+import io.github.dizag.trackpad.core.profile.SystemCommand.DESKTOP_RIGHT
+import io.github.dizag.trackpad.core.profile.SystemCommand.FORWARD
+import io.github.dizag.trackpad.core.profile.SystemCommand.OVERVIEW
+import io.github.dizag.trackpad.core.profile.SystemCommand.SHOW_DESKTOP
+import io.github.dizag.trackpad.core.profile.SystemCommand.ZOOM_IN
+import io.github.dizag.trackpad.core.profile.SystemCommand.ZOOM_OUT
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

@@ -1,5 +1,7 @@
 package io.github.dizag.trackpad.core.typing
 
+import io.github.dizag.trackpad.core.profile.LanguageSwitch
+
 /** A way of switching as it is offered to the user. */
 sealed interface SwitchChoice {
     data class Preset(val shortcut: SwitchShortcut) : SwitchChoice

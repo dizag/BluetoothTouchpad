@@ -2,6 +2,8 @@ package io.github.dizag.trackpad.core.typing
 
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.output.KeyStep
+import io.github.dizag.trackpad.core.profile.Language
+import io.github.dizag.trackpad.core.profile.LanguageSwitch
 
 /**
  * What goes around a text in one language: [before] it and [after] it. [leaves] is the language the

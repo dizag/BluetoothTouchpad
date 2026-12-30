@@ -3,6 +3,7 @@ package io.github.dizag.trackpad.core.typing
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
 import io.github.dizag.trackpad.core.hid.Mods
+import io.github.dizag.trackpad.core.profile.LanguageSwitch
 
 /** The common ways to switch, offered to the user. */
 enum class SwitchShortcut(val switch: LanguageSwitch) {

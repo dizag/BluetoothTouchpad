@@ -7,12 +7,11 @@ import android.view.ViewGroup
 import android.widget.TextView
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.hid.HostId
-import io.github.dizag.trackpad.ui.TranslatedActivity
+import io.github.dizag.trackpad.ui.PairingActivity
 import io.github.dizag.trackpad.ui.padForSystemBars
-import io.github.dizag.trackpad.ui.showPermissionRefused
 
 /** The list of the settings screens, or with [EXTRA_SCREEN] one of them. */
-class SettingsActivity : TranslatedActivity(), SettingsNavigation {
+class SettingsActivity : PairingActivity(), SettingsNavigation {
     private val host get() = application as SettingsHost
     private var live: LiveScreen? = null
 
@@ -43,30 +42,14 @@ class SettingsActivity : TranslatedActivity(), SettingsNavigation {
         live?.start()
     }
 
-    // The permission may have been given in the phone's settings in the meantime.
     override fun onResume() {
         super.onResume()
         opening = false
-        host.retryLink()
     }
 
     override fun onStop() {
         live?.stop()
         super.onStop()
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        host.pairing.onActivityResult(requestCode, resultCode)
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        host.retryLink()
-        val canPair = host.pairing.onPermissionResult(this, requestCode)
-        // No answers at all means the question was interrupted, not refused.
-        if (!canPair && grantResults.isNotEmpty()) showPermissionRefused(this)
     }
 
     override fun openComputer(id: HostId) = open(COMPUTER_SCREEN, id)

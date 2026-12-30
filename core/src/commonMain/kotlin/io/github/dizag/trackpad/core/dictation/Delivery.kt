@@ -2,8 +2,8 @@ package io.github.dizag.trackpad.core.dictation
 
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Keys
+import io.github.dizag.trackpad.core.profile.Language
 import io.github.dizag.trackpad.core.text.TextComposer
-import io.github.dizag.trackpad.core.typing.Language
 import io.github.dizag.trackpad.core.typing.SpokenLanguage
 import io.github.dizag.trackpad.core.typing.TypeResult
 import io.github.dizag.trackpad.core.typing.Typist

@@ -4,9 +4,9 @@ import android.view.ViewGroup
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.command.CommandTable
 import io.github.dizag.trackpad.core.command.StrokeNames
-import io.github.dizag.trackpad.core.command.SystemCommand
 import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.profile.ComputerProfile
+import io.github.dizag.trackpad.core.profile.SystemCommand
 
 private typealias Overrides = Map<SystemCommand, KeyStroke>
 

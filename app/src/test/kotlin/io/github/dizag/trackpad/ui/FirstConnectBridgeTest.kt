@@ -15,7 +15,7 @@ class FirstConnectBridgeTest {
     private val screenTasks = mutableListOf<Runnable>()
     private val answers = mutableListOf<Any>()
     private val bridge = FirstConnectBridge(
-        screens = Executor { screenTasks.add(it) },
+        pending = ScreenValue(Executor { screenTasks.add(it) }, null),
         core = object : TaskQueue {
             override fun post(block: () -> Unit) {
                 coreTasks.add(block)

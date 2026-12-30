@@ -1,8 +1,8 @@
 package io.github.dizag.trackpad.ui
 
 import io.github.dizag.trackpad.R
+import io.github.dizag.trackpad.core.layout.LayoutId
 import io.github.dizag.trackpad.core.profile.HostOs
-import io.github.dizag.trackpad.core.typing.LayoutId
 import io.github.dizag.trackpad.core.typing.LayoutProbe
 import io.github.dizag.trackpad.core.typing.SwitchShortcut
 

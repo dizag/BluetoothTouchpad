@@ -1,6 +1,7 @@
 package io.github.dizag.trackpad.core.typing
 
 import io.github.dizag.trackpad.core.CaretListener
+import io.github.dizag.trackpad.core.profile.Language
 
 /** A typed text in [language] that can still be deleted: [typed] characters before the caret. */
 internal data class Dictation(val text: String, val language: Language, val typed: Int)

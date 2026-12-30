@@ -6,6 +6,7 @@ import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.output.KeyOut
 import io.github.dizag.trackpad.core.output.KeyStep
 import io.github.dizag.trackpad.core.profile.ComputerProfile
+import io.github.dizag.trackpad.core.profile.Language
 
 /** How a text went; [skipped] are the characters the layout has no key for. */
 data class TypeResult(val completed: Boolean, val skipped: String)
@@ -74,9 +75,6 @@ class Typist(
     }
 
     override fun caretMoved() = last.caretMoved()
-
-    /** Something else was typed after the last dictation, so it can no longer be deleted. */
-    fun typedOutside() = last.caretMoved()
 
     private fun send(
         text: String,
