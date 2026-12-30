@@ -1,7 +1,7 @@
 package io.github.dizag.magnifier.core.ocr
 
 import io.github.dizag.magnifier.core.text.PageLine
-import io.github.dizag.magnifier.core.text.isCyrillic
+import io.github.dizag.magnifier.core.text.isHalfCyrillic
 
 /** Reads a printed page, part by part, with the model that fits its letters. [latin] is asked for only when needed. */
 class PageRecogniser(
@@ -20,7 +20,8 @@ class PageRecogniser(
     fun read(photos: List<Picture>, wanted: () -> Boolean, onPart: (lines: List<PageLine>, last: Boolean) -> Unit) {
         val best = surest(photos, wanted) ?: return
         if (!wanted()) return
-        if (isCyrillic(best.read.values)) {
+        // A page of digits alone needs no other model.
+        if (best.read.values.joinToString("") { it.text }.isHalfCyrillic()) {
             readParts(best.page, cyrillic, best.read, wanted, onPart)
         } else {
             readParts(best.page, latin(), emptyMap(), wanted, onPart)
@@ -35,12 +36,6 @@ class PageRecogniser(
             if (best == null || probed.confidence > best.confidence) best = probed
         }
         return best
-    }
-
-    /** At least half of the letters. A page of digits alone needs no other model. */
-    private fun isCyrillic(lines: Collection<ReadLine>): Boolean {
-        val letters = lines.flatMap { line -> line.text.filter { it.isLetter() }.toList() }
-        return letters.count { it.isCyrillic() } * 2 >= letters.size
     }
 
     private fun readParts(

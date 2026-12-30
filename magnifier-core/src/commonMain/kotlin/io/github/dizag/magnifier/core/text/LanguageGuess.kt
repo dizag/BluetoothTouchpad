@@ -3,10 +3,7 @@ package io.github.dizag.magnifier.core.text
 /** Picks the voice for a text: by its letters for Bulgarian, by accents and short words between the other two. */
 object LanguageGuess {
     fun of(text: String): ReadingLanguage {
-        val letters = text.filter { it.isLetter() }
-        if (letters.isNotEmpty() && letters.count { it.isCyrillic() } * 2 >= letters.length) {
-            return ReadingLanguage.BULGARIAN
-        }
+        if (text.any { it.isLetter() } && text.isHalfCyrillic()) return ReadingLanguage.BULGARIAN
         val small = text.lowercase()
         val words = small.split(NOT_LETTERS)
         val french = small.count { it in FRENCH_ACCENTS } + words.count { it in FRENCH_WORDS }
