@@ -13,6 +13,7 @@ flowchart LR
         ASR[Speech models]
         BT[Bluetooth HID]
         ST[Storage]
+        SK[Skin]
     end
     subgraph core["core (pure Kotlin)"]
         G[Gestures and motion]
@@ -26,6 +27,8 @@ flowchart LR
     ASR --> D
     O --> BT
     ST --> T
+    UI -.-> SK
+    MIC -.-> SK
 ```
 
 - `core` holds the main logic: what a touch on the pad means, what a text becomes, what is sent and when. It uses no
@@ -46,6 +49,29 @@ shortcut → `Output` → Bluetooth.
 `Typist` → `Output` → Bluetooth.
 
 Both end in one queue, `Output`, which alone decides the order and the pace.
+
+## The skin, a side branch
+
+The skin is the optional look of the trackpad: a grid with a wave under the finger, and the voice while you talk. It
+listens to both paths and is part of neither. `core`, the Bluetooth code and the key panels do not refer to it.
+
+| Part | What it does |
+|---|---|
+| `WatchedTouchInput` | Decorates `TouchInput`: passes the touch on first, then leaves the newest finger position in `LatestTouch` |
+| `WatchedPcmSource` | Decorates `PcmSource`: gives the recorder its sound unchanged and leaves a copy of the newest piece in `LatestSound`, in memory |
+| `SkinLooks` | Decides what to show from the settings, battery saver, system animations and earlier failures |
+| `SkinSurface`, `SkinThreads`, `FrameLoop` | A surface under `TrackpadView`, drawn by a low-priority thread of its own, at most 60 frames a second, asleep while nothing moves |
+| `SkinLayer` | One thing drawn: the plate, the grid or the voice |
+
+- **No shared lock.** The paths write a value and wake the drawing thread. A slow or hung frame delays only the skin.
+- **Off.** With the plain background and the voice off, which is the default, and also in battery saver or with system
+  animations off, there is no skin thread, no surface and no copy of the sound. The touch decorator stays and does a
+  few operations per touch.
+- **Errors.** The first error turns the skin off until the app's process starts again. Only its kind is logged, and the
+  trackpad and the dictation go on.
+- **The one wait.** When the surface goes away (leaving the app, turning the phone),
+  drawing on it must have stopped. The screen's thread waits for the frame in progress, and the app's own wait is at
+  most 250 ms.
 
 ## Decisions and what they cost
 
@@ -96,5 +122,7 @@ and the computer, and then fixed.
 - Tried on one phone (Pixel 10 Pro XL) with one Mac. Windows, Linux and older Android versions are untested.
 - The renewal in `FreshLinkRadio` is covered by tests but has not yet been seen to run on a phone.
 - The Android Bluetooth adapter, the wiring in `App.kt` and most of the views have no automatic tests without a phone.
+- The same holds for the skin's surface and drawing. The skin has not yet been run on a phone, so its delay, frame rate
+  and battery use are not known.
 - The small computer profiles are read and written on the core thread.
 - A fresh copy builds `core` only; `app` needs the files described in the [README](../README.md#building-from-source).

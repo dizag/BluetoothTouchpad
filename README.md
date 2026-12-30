@@ -12,6 +12,7 @@ is over Bluetooth. Nothing is installed on the computer: it sees the phone as an
 - **Arrow panel** with “Shift” and a **numbers-only panel**, which replace the touchpad with one tap.
 - **Portrait and landscape:** the buttons are at the top, and in landscape in a column on the left.
 - **English, Bulgarian and French interface.**
+- **A look for the trackpad**, if you want one: a grid that moves under the finger and your voice while you talk.
 - **Separate settings for each computer:** Mac, Windows or Linux, layout, language switching.
 
 You need a phone with Android 10 or newer and a 64-bit ARM processor (arm64). The phone manufacturer may
@@ -48,7 +49,8 @@ The app is in English until you choose another language: the gear at the top →
 Early version. It has been used on a Pixel 10 Pro XL with a Mac: pairing, cursor, scrolling, settings and dictation in
 Bulgarian work. The other gestures and the panels have not yet been checked one by one.
 
-**Not yet tried:** Moto G100, phones with Android 10 or 11, computers with Windows and Linux.
+**Not yet tried:** Moto G100, phones with Android 10 or 11, computers with Windows and Linux, and on any phone the
+trackpad backgrounds and the voice from “Look”.
 
 Details: [checks on the phone](docs/device-check.md) and [acceptance sheet](docs/acceptance.md).
 
@@ -183,6 +185,7 @@ keyboard” setting. The same switch is also in “Test text”. In the new phon
 | “Touch” | “Cursor speed” (all movement), “Cursor acceleration” (only faster movements), “Hold to drag”, “Tap, then drag”, “Visible left and right buttons”, “Three fingers sideways”, “Vibrate on key press” |
 | “Scrolling” | “Scrolling speed”, “Inertia”, “Reverse direction” |
 | “Dictation” | “Spoken punctuation in Bulgarian”; “New line” as “Shift+Enter” or “Enter” |
+| “Look” | “Trackpad background”: “Plain” (default), “Hexagons”, “Triangles”; “Show the voice while talking” (off by default). Neither is drawn in battery saver or when system animations are off |
 | “Language” | the language of the app: English, Български, Français |
 | “Computers” | list, “New computer”; for each: “Connect”, “System”, languages, “Bulgarian layout”, “European keyboard” (Mac only), language switching, the word button, “Keys for the gestures”, “Forget the computer” |
 | “Test text” | layout check on the connected computer |

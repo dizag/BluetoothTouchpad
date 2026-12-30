@@ -233,3 +233,22 @@ Open checks: none of them has been tried on a phone.
 | Phone in landscape, camera on the left and on the right | The buttons are whole and easy to hit. | Open |
 | Changing the language in the settings | All screens are in the new language at once and after reopening. | Open |
 | First opening on a phone set to Bulgarian | The app is in English. | Open |
+
+## The look of the trackpad
+
+Open checks: nothing of this has been run on a phone. The background and the voice are chosen in “Look”. Delay is in [latency.md](latency.md).
+
+| Check | Expected | Result |
+|---|---|---|
+| “Hexagons”, upright and sideways | One connected grid inside the plate; under the finger a wave that follows it and settles after lifting. | Open |
+| “Triangles”, upright and sideways | The same with triangles. | Open |
+| “Show the voice while talking”, with a grid and with “Plain” | While a talk button is held, the equaliser is in the middle and the grid dims; after release it goes. Quiet speech stays low, loud speech stands out. | Open |
+| Turning the phone with a finger on the trackpad | The background is drawn in the new direction; no wave is left over and nothing stays pressed. | Open |
+| Turning the phone while recording | The recording is cancelled and the equaliser is gone; the next press shows it again. | Open |
+| Screen locked and unlocked | The background comes back and moves under the finger. | Open |
+| To the arrows or the numbers and back | The panels look as before; back on the trackpad the background moves again. | Open |
+| Battery saver on, then off, while the trackpad is shown | The plain background at once, then the chosen one again. | Open |
+| Animations switched off in the system, then back to the app; then on again | The plain background; after switching animations on and returning, the chosen one. | Open |
+| Leaving the app while the background moves, and returning | No freeze or crash; the background works on return. | Open |
+| Both settings off (the default) | The trackpad looks as before. | Open |
+

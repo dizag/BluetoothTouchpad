@@ -25,6 +25,18 @@ The time is counted from the `MotionEvent.eventTime` of the oldest frame whose m
 | Pixel 10 Pro XL → Mac | | | | | |
 | Moto G100 → | | | | | |
 
+### With the skin
+
+**Not measured yet.** The measurement above is made twice on the same phone, 60 s each: with “Look” off (“Plain”, voice
+off), then with “Hexagons”.
+
+Release rule: p95 with the skin is under 10 ms and not measurably worse than with it off.
+
+| Phone and computer | Skin off: p50 / p95 / worst, ms | Hexagons: p50 / p95 / worst, ms | Date |
+|---|---|---|---|
+| Pixel 10 Pro XL → Mac | not measured | not measured | |
+| Moto G100 → | not measured | not measured | |
+
 ## End to end (slow motion)
 
 1. Film at 240 frames per second so that both the finger and the cursor are in the frame.
