@@ -1,235 +1,235 @@
-# Проверка на телефоните
+# Checks on the phones
 
-| Телефон | Android | `bluetooth.profile.hid.device.enabled` | `HidDeviceService` в `dumpsys` | Резултат |
+| Phone | Android | `bluetooth.profile.hid.device.enabled` | `HidDeviceService` in `dumpsys` | Result |
 |---|---|---|---|---|
-| Pixel 10 Pro XL (arm64-v8a) | 17 (API 37) | `true` | работи | Минава, 2026-12-29 |
-| Moto G100 | – | – | – | Още не е проверен |
+| Pixel 10 Pro XL (arm64-v8a) | 17 (API 37) | `true` | works | Pass, 2026-12-29 |
+| Moto G100 | – | – | – | Not yet checked |
 
-Това показва, че профилът е включен в телефона. Дали компютър го приема като мишка и клавиатура, се доказва в задача 3.
+This shows that the profile is turned on in the phone. Whether a computer accepts it as a mouse and keyboard is proven in task 3.
 
-## Регистрация като HID устройство (задача 3)
+## Registration as a HID device (task 3)
 
-| Телефон | `registersWithinFiveSeconds()` | Бележки |
+| Phone | `registersWithinFiveSeconds()` | Notes |
 |---|---|---|
-| Pixel 10 Pro XL, Android 17 | Минава, 2026-12-29 | `registerApp` се приема и връзката стига до „Waiting“. Пуснат при заключен екран. |
-| Moto G100 | – | Още не е проверен. „Unsupported“ също е валиден резултат. |
+| Pixel 10 Pro XL, Android 17 | Pass, 2026-12-29 | `registerApp` is accepted and the connection reaches “Waiting”. Run with the screen locked. |
+| Moto G100 | – | Not yet checked. “Unsupported” is also a valid result. |
 
-## С истински компютър (задача 3, стъпка 7)
+## With a real computer (task 3, step 7)
 
-| Телефон и компютър | Сдвояване | Курсор | Връзка след скриване и връщане |
+| Phone and computer | Pairing | Cursor | Connection after hiding and returning |
 |---|---|---|---|
-| Pixel 10 Pro XL → Mac | Минава, 2026-12-29 | Пробният бутон го мести | Още не е проверена |
+| Pixel 10 Pro XL → Mac | Pass, 2026-12-29 | The test button moves it | Not yet checked |
 
-macOS показва прозорец за разпознаване на клавиатурата, защото телефонът се представя и като клавиатура. Може да се пропусне.
+macOS shows a keyboard identification window, because the phone also presents itself as a keyboard. It can be skipped.
 
-## Автоматично свързване при студен старт (задача 4b)
+## Automatic connection on cold start (task 4b)
 
 2026-12-29, Pixel 10 Pro XL → Mac.
 
-| Проверка | Резултат |
+| Check | Result |
 |---|---|
-| Временна проба: `connect()` от телефона към сдвоения Mac | Минава: `CONNECTED` за около 60 ms след `connect()`; курсорът получава отчети. |
-| Крайната версия вика `connect()` към Mac при отваряне | Минава: около 0,15 s след отварянето. |
-| Крайната версия стига до `CONNECTED` след студен старт | **Още не е наблюдавано.** Няма измерено време от отварянето до `CONNECTED`. |
-| Запазеният компютър се използва при следващ старт | **Още не е наблюдавано на телефона** (покрито е от JVM тестовете). |
+| Temporary trial: `connect()` from the phone to the paired Mac | Pass: `CONNECTED` about 60 ms after `connect()`; the cursor receives reports. |
+| The final version calls `connect()` to the Mac on opening | Pass: about 0.15 s after opening. |
+| The final version reaches `CONNECTED` after a cold start | **Not yet observed.** There is no measured time from opening to `CONNECTED`. |
+| The saved computer is used on the next start | **Not yet observed on the phone** (covered by the JVM tests). |
 
-Защо не е наблюдавано: Mac отказва всяка входяща HID връзка от телефона (`Incoming connection refused: STATUS 530`). Вероятната причина, която не е потвърдена: приложението е било принудително спряно по време на ръкостискането (Mac прие control канала, PSM 17, а interrupt каналът, PSM 19, не дойде). Моментът на спирането не е записан.
+Why it has not been observed: the Mac refuses every incoming HID connection from the phone (`Incoming connection refused: STATUS 530`). The likely cause, which is not confirmed: the app was force-stopped during the handshake (the Mac accepted the control channel, PSM 17, and the interrupt channel, PSM 19, did not arrive). The moment of the stop was not recorded.
 
-Как да се довърши: на Mac в настройките за Bluetooth натиснете „Disconnect“ за телефона (не „Forget“) или изключете и включете Bluetooth; после затворете приложението напълно и го отворете отново. Очаквано: свързаното състояние без натискане на нищо. Отворете го още веднъж, за да се провери и запазеният компютър.
+How to finish it: on the Mac, in the Bluetooth settings, press “Disconnect” for the phone (not “Forget”) or turn Bluetooth off and on; then close the app completely and open it again. Expected: the connected state without pressing anything. Open it once more, to check the saved computer too.
 
-## Скрол с два пръста и инерция (задача 6)
+## Two-finger scrolling and inertia (task 6)
 
-Отворени проверки: още нищо от тях не е пробвано на телефон с компютър. Компютър без запазен профил се приема за Mac.
+Open checks: none of them has yet been tried on a phone with a computer. A computer without a saved profile is treated as a Mac.
 
-| Проверка | Очаквано | Резултат |
+| Check | Expected | Result |
 |---|---|---|
-| Вертикален скрол на Mac с включено „Natural scrolling“ | Съдържанието следва пръстите. | Отворено |
-| Хоризонтален скрол на Mac | Съдържанието следва пръстите. | Отворено |
-| Инерция | Бързото плъзгане продължава и затихва естествено; спрелите преди вдигане пръсти не дават инерция. | Отворено |
-| Докосване по време на инерция | Спира веднага, без клик (и при докосване с два пръста). | Отворено |
-| Скрол срещу щипване | Всеки жест се разпознава и не преминава в другия. Щипване с неподвижен палец, и под ъгъл, да не скролва: скролът иска и двата пръста да минат 8 dp в една посока. | Отворено |
-| Паразитно хоризонтално движение | Вертикалният скрол не мести съдържанието настрани (няма заключване по ос). | Отворено |
-| Фини стъпки на Mac (план, задача 6, стъпка 5) | Сравнение на дескриптора с `fineScroll` и без него, с ново сдвояване за всеки; дали Mac включва финия режим и кое е по-гладко се записва в `docs/latency.md`. Избраното от собственика става по подразбиране. Засега регистрираният дескриптор е с `fineScroll = true`. | Отворено |
+| Vertical scrolling on a Mac with “Natural scrolling” on | The content follows the fingers. | Open |
+| Horizontal scrolling on a Mac | The content follows the fingers. | Open |
+| Inertia | A fast swipe continues and fades out naturally; fingers that stopped before lifting give no inertia. | Open |
+| Tap during inertia | Stops at once, without a click (also with a two-finger tap). | Open |
+| Scrolling versus pinching | Each gesture is recognised and does not turn into the other. A pinch with a still thumb, and at an angle, should not scroll: scrolling needs both fingers to travel 8 dp in one direction. | Open |
+| Stray horizontal movement | Vertical scrolling does not move the content sideways (there is no axis lock). | Open |
+| Fine steps on a Mac (plan, task 6, step 5) | Comparison of the descriptor with `fineScroll` and without it, with a new pairing for each; whether the Mac turns on the fine mode and which is smoother is written in `docs/latency.md`. The owner's choice becomes the default. For now the registered descriptor has `fineScroll = true`. | Open |
 
-## Профили и системни команди (задача 7)
+## Profiles and system commands (task 7)
 
-Отворени проверки: още нищо от тях не е пробвано на телефон с компютър. Комбинация, която не работи, се сменя в `CommandTable`.
+Open checks: none of them has yet been tried on a phone with a computer. A combination that does not work is changed in `CommandTable`.
 
-| Проверка | Очаквано | Резултат |
+| Check | Expected | Result |
 |---|---|---|
-| Три пръста наляво и надясно на Mac, при латинска и при българска подредба | Наляво отива на десния работен плот, надясно на левия; по един на жест. | Отворено |
-| Три пръста нагоре на Mac, при латинска и при българска подредба | Mission Control. | Отворено |
-| Три пръста надолу на Mac, при латинска и при българска подредба | Показва се работният плот (F11). | Отворено |
-| Щипване на Mac, при латинска и при българска подредба | Разтварянето увеличава (Cmd+=), събирането намалява (Cmd+-); по една стъпка на праг. | Отворено |
-| Първо свързване с компютър без профил | Появява се прозорец с името на компютъра и с предварително избрани Mac, „Фонетична (традиционна)“ и „Ръчно“. Win+Space се вижда като Cmd+Space, докато е избран Mac. | Отворено |
-| „Запази“ | Прозорецът се затваря, изборът важи веднага и не се пита отново, и след рестарт. | Отворено |
-| Затваряне без запазване („Не сега“ или „назад“) | Мишката работи като за Mac; не се пита отново до следващото свързване. | Отворено |
-| Завъртане при отворен прозорец | Остава един прозорец с направения избор и се превърта в хоризонтално положение. | Отворено |
-| Прозорец по време на докосване | Няма залепнал бутон и курсорът не продължава сам. | Отворено |
-| Прекъсната връзка или отворени настройки при прозорец | Прозорецът изчезва; не се показва над настройките. | Отворено |
+| Three fingers left and right on a Mac, with a Latin and with a Bulgarian layout | Left goes to the desktop on the right, right to the one on the left; one per gesture. | Open |
+| Three fingers up on a Mac, with a Latin and with a Bulgarian layout | Mission Control. | Open |
+| Three fingers down on a Mac, with a Latin and with a Bulgarian layout | The desktop is shown (F11). | Open |
+| Pinch on a Mac, with a Latin and with a Bulgarian layout | Spreading zooms in (Cmd+=), pinching zooms out (Cmd+-); one step per threshold. | Open |
+| First connection to a computer without a profile | A dialog appears with the computer's name and with Mac, “Phonetic (traditional)” and “By hand” preselected. Win+Space is shown as Cmd+Space while Mac is selected. | Open |
+| “Save” | The dialog closes, the choice applies at once and is not asked again, also after a restart. | Open |
+| Closing without saving (“Not now” or “back”) | The mouse works as for a Mac; it is not asked again until the next connection. | Open |
+| Rotation while the dialog is open | One dialog remains with the choice made, and it scrolls in landscape. | Open |
+| Dialog appearing during a touch | No stuck button and the cursor does not keep moving on its own. | Open |
+| Connection lost or settings opened while the dialog is shown | The dialog disappears; it is not shown over the settings. | Open |
 
-## Диктовка: знаци, език и отмяна (задача 9)
+## Dictation: punctuation, language and undo (task 9)
 
-Отворени проверки: още нищо от тях не е пробвано на телефон с компютър. Проверяват се с диктовка или с „Пробен текст“.
+Open checks: none of them has yet been tried on a phone with a computer. They are checked with a dictation or with “Test text”.
 
-| Проверка | Очаквано | Резултат |
+| Check | Expected | Result |
 |---|---|---|
-| Пробният текст (`Layouts.PROBE`) в TextEdit на Mac с БДС | Излиза точно както е записан. | Отворено |
-| Пробният текст в TextEdit с „Фонетична (традиционна)“ | Излиза точно както е записан. | Отворено |
-| Пробният текст в TextEdit с новата фонетична | Излиза точно както е записан. | Отворено |
-| Изречение, когато Mac е на английски и е избрано превключване | Превключва на български, въвежда и се връща на английски. | Отворено |
-| Паузата след превключването (120 ms) | Първите букви не излизат на латиница. Ако излизат, паузата се увеличава и стойността се записва тук. | Отворено |
-| Буквата „ѝ“ | Излиза „ѝ“, а не друг знак. | Отворено |
-| „Нов ред“ в чат | `Shift+Enter` прави нов ред и не изпраща съобщението. | Отворено |
-| Отмяна на последната диктовка | Изтрива точно въведеното, нито знак повече. | Отворено |
-| Повторно въвеждане в другия език | Латинските букви се изтриват и същият текст излиза на български. | Отворено |
+| The test text (`Layouts.PROBE`) in TextEdit on a Mac with BDS | Comes out exactly as written. | Open |
+| The test text in TextEdit with “Phonetic (traditional)” | Comes out exactly as written. | Open |
+| The test text in TextEdit with the new phonetic layout | Comes out exactly as written. | Open |
+| A sentence when the Mac is in English and switching is chosen | Switches to Bulgarian, types and returns to English. | Open |
+| The pause after switching (120 ms) | The first letters do not come out in Latin script. If they do, the pause is increased and the value is written here. | Open |
+| The letter “ѝ” | “ѝ” comes out, not another character. | Open |
+| “New line” in a chat | `Shift+Enter` makes a new line and does not send the message. | Open |
+| Undo of the last dictation | Deletes exactly what was typed, not one character more. | Open |
+| Typing again in the other language | The Latin letters are deleted and the same text comes out in Bulgarian. | Open |
 
-## Микрофон и разпознаване (задача 10)
+## Microphone and recognition (task 10)
 
-Отворени проверки: нищо от тази задача не е пускано на телефон. Преди компилиране `tools/fetch-speech.sh ~/projects/glas-bg/web/dictation/models` слага библиотеката и модела, които не са в git.
+Open checks: nothing from this task has been run on a phone. Before the build, `tools/fetch-speech.sh <Bulgarian model folder> <shared model folder>` puts in place the library and the models, which are not in git.
 
-Записът за `recognisesKnownPhrase()` още го няма: собственикът записва „добър ден“ (WAV, 16 kHz, моно, 16 бита) и го слага като `app/src/androidTest/assets/dobar_den_16k.wav`. Докато го няма, тестът се пропуска.
+The recording for `recognisesKnownPhrase()` is still missing: the owner records “добър ден” (Bulgarian for “good day”; WAV, 16 kHz, mono, 16 bit) and puts it at `app/src/androidTest/assets/dobar_den_16k.wav`. While it is missing, the test is skipped.
 
-| Проверка | Очаквано | Резултат |
+| Check | Expected | Result |
 |---|---|---|
-| `./gradlew :app:connectedDebugAndroidTest` (`silenceGivesEmpty()`, `noInternetPermission()`) | Минават. | Отворено |
-| `recognisesKnownPhrase()` със записа на собственика | Минава с „добър ден“. | Отворено |
-| Праг за тишина (−46 dBFS, `QuietCheck`), след задача 11 | Тиха стая не въвежда нищо; тих говор близо до телефона не се губи. | Отворено |
-| Много кратко задържане с говор, след задача 11 | Приложението не спира. | Отворено |
-| Край на изречението при пускане на бутона, след задача 11 | Последната дума не е отрязана. | Отворено |
-| Време за разпознаване на 5 s реч, след задача 11 | Записано в `docs/latency.md`. | Отворено |
+| `./gradlew :app:connectedDebugAndroidTest` (`silenceGivesEmpty()`, `noInternetPermission()`) | They pass. | Open |
+| `recognisesKnownPhrase()` with the owner's recording | Passes with “добър ден”. | Open |
+| Silence threshold (−46 dBFS, `QuietCheck`), after task 11 | A quiet room types nothing; quiet speech close to the phone is not lost. | Open |
+| Very short hold with speech, after task 11 | The app does not crash. | Open |
+| End of the sentence when the button is released, after task 11 | The last word is not cut off. | Open |
+| Recognition time for 5 s of speech, after task 11 | Written in `docs/latency.md`. | Open |
 
-`silenceGivesEmpty()` сам не доказва, че моделът се зарежда: тихият запис не стига до него, а при незареден модел отговорът пак е празен. Зареждането го проверява `SherpaEngineTest`.
+`silenceGivesEmpty()` alone does not prove that the model loads: the silent recording does not reach it, and with a model that is not loaded the answer is again empty. Loading is checked by `SherpaEngineTest`.
 
-| Проверка | Очаквано | Резултат |
+| Check | Expected | Result |
 |---|---|---|
-| `transcribesSoundAndAVeryShortPiece()` | Моделът се зарежда и приема звук и много кратко парче без грешка. | Отворено |
+| `transcribesSoundAndAVeryShortPiece()` | The model loads and accepts a sound and a very short piece without an error. | Open |
 
-## Диктовка: лентата и бутонът (задача 11)
+## Dictation: the bar and the button (task 11)
 
-Отворени проверки: нищо от тази задача не е пускано на телефон (`./gradlew :app:installDebug`).
+Open checks: nothing from this task has been run on a phone (`./gradlew :app:installDebug`).
 
-| Проверка | Очаквано | Резултат |
+| Check | Expected | Result |
 |---|---|---|
-| Диктовка на Mac, докато другата ръка мести курсора (план, стъпка 6) | Текстът се въвежда след пускането; курсорът не спира и пръстите на двете места не си пречат. | Отворено |
-| Отмяна с плъзгане наляво по полето | Изтрива точно последната диктовка; в полето „изтрито“. | Отворено |
-| Поправка на езика с плъзгане надясно | Латинските букви се изтриват и същият текст излиза на български. | Отворено |
-| Диктовка в чат с „нов ред“ | Нов ред, без съобщението да се изпрати. | Отворено |
-| Задържане на полето (500 ms) | Отварят се настройките; „Enter“ не се праща. | Отворено |
-| Плъзгане по полето, започнато от десния край на екрана | Не излиза „назад“. | Отворено |
-| Плъзнат извън „БГ“ пръст | Записът продължава до вдигането. | Отворено |
-| Първо натискане на „БГ“ | Пита за микрофона и не записва нищо; след разрешаване следващото натискане записва. | Отворено |
-| Отказан микрофон | В полето „разреши микрофона в настройките на телефона“. | Отворено |
-| Вибрации | Една къса при готовност за слушане, две при „не чух нищо“, една дълга при липса на връзка. | Отворено |
-| Лентата изправена и хоризонтално | Не е под камерата; бутонът и полето са цели; дълъг текст завършва с многоточие. | Отворено |
-| Изгасяне на екрана, докато се говори | Микрофонът спира и изреченото не се въвежда след връщането. | Отворено |
-| Спуснати известия, докато текст се въвежда | Въвеждането стига до края, без повторени или залепнали букви. | Отворено |
-| Клик и движение веднага след диктовка от около 100 знака, докато текстът още се въвежда | Нищо от текста не се губи; кликът попада там, където е насочен, и курсорът стои до края на текста. Измерената пауза се записва тук (по сметка до около 1,6 s). | Отворено |
+| Dictation on a Mac while the other hand moves the cursor (plan, step 6) | The text is typed after release; the cursor does not stop and the fingers in the two places do not interfere. | Open |
+| Undo by swiping left on the field | Deletes exactly the last dictation; the field shows “deleted”. | Open |
+| Fixing the language by swiping right | The Latin letters are deleted and the same text comes out in Bulgarian. | Open |
+| Dictation in a chat with “нов ред” (new line) | A new line, without the message being sent. | Open |
+| Holding the field (500 ms) | The settings open; “Enter” is not sent. | Open |
+| Swipe on the field started from the right edge of the screen | Does not trigger “back”. | Open |
+| Finger slid off “БГ” | Recording continues until the finger is lifted. | Open |
+| First press of “БГ” | Asks for the microphone and records nothing; after allowing it, the next press records. | Open |
+| Microphone refused | The field shows “allow the microphone in the phone’s settings”. | Open |
+| Vibrations | One short when ready to listen, two for “heard nothing”, one long when there is no connection. | Open |
+| The bar in portrait and landscape | Not under the camera; the button and the field are whole; long text ends with an ellipsis. | Open |
+| Screen turning off while speaking | The microphone stops and what was said is not typed after returning. | Open |
+| Notifications pulled down while text is being typed | Typing runs to the end, without repeated or stuck letters. | Open |
+| Click and movement right after a dictation of about 100 characters, while the text is still being typed | Nothing of the text is lost; the click lands where it is aimed, and the cursor waits until the end of the text. The measured pause is written here (by calculation up to about 1.6 s). | Open |
 
-## Панели със стрелки и числа (задача 12)
+## Panels with arrows and numbers (task 12)
 
-Отворени проверки: двата панела и превключването между тях, на телефона, свързан с Mac и с Windows.
+Open checks: the two panels and switching between them, on the phone connected to a Mac and to Windows.
 
-| Проверка | Очаквано | Резултат |
+| Check | Expected | Result |
 |---|---|---|
-| Задържана стрелка | Курсорът на компютъра се движи непрекъснато, докато пръстът е върху клавиша | Отворено |
-| Shift и стрелка | Текстът се маркира | Отворено |
-| ⌥ и стрелка наляво или надясно на Mac | Курсорът прескача по една дума | Отворено |
-| Числа, запетая и точка в таблица при английска подредба на компютъра | Появяват се точно натиснатите знаци | Отворено |
-| Числа, запетая и точка в таблица при българска подредба на компютъра | Появяват се точно натиснатите знаци | Отворено |
-| Кратко докосване на Shift | Бутонът остава светнал и следващите стрелки маркират; второ докосване го гаси | Отворено |
-| Две ръце едновременно: задържан Shift и натискани стрелки | Действат и двата пръста; след вдигането нищо не остава натиснато | Отворено |
-| Превключване на панел, докато пръст още е върху тъчпада | Курсорът не се движи и няма щракване; ново докосване действа веднага | Отворено |
-| Превключване на панел, докато пръст още е върху клавиш | Клавишът се отпуска и не повтаря | Отворено |
-| Бутоните БГ, EN и FR при тъчпад, стрелки и числа | Диктовката работи еднакво с трите | Отворено |
-| Задържан БГ, после втори пръст или длан върху бутона | Записът спира, когато се вдигне първият пръст, и не спира по-рано | Отворено |
-| Вибрация при клавишите и модификаторите | Едно кратко потрепване при натискане, нищо при отпускане | Отворено |
-| Надписът на бутона за думи при свързан Mac и при свързан Windows | ⌥ за Mac, Ctrl за Windows | Отворено |
-| Двата панела при изправен телефон | Всички клавиши се виждат и се улучват лесно | Отворено |
-| Двата панела при легнал телефон | Всички клавиши се виждат; избраният панел остава след завъртането | Отворено |
-| Плъзгане навътре от страничните ръбове върху панелите | Телефонът не се връща назад; клавишът под пръста се натиска | Отворено |
+| Held arrow | The computer's cursor moves continuously while the finger is on the key | Open |
+| Shift and arrow | The text is selected | Open |
+| ⌥ and left or right arrow on a Mac | The cursor jumps one word at a time | Open |
+| Numbers, comma and point in a table with an English layout on the computer | Exactly the pressed characters appear | Open |
+| Numbers, comma and point in a table with a Bulgarian layout on the computer | Exactly the pressed characters appear | Open |
+| Short tap on Shift | The button stays lit and the following arrows select; a second tap turns it off | Open |
+| Two hands at once: Shift held and arrows pressed | Both fingers work; after lifting nothing stays pressed | Open |
+| Switching panels while a finger is still on the touchpad | The cursor does not move and there is no click; a new touch works at once | Open |
+| Switching panels while a finger is still on a key | The key is released and does not repeat | Open |
+| The БГ, EN and FR buttons with touchpad, arrows and numbers | Dictation works the same with all three | Open |
+| БГ held, then a second finger or palm on the button | Recording stops when the first finger is lifted, and does not stop earlier | Open |
+| Vibration on keys and modifiers | One short tick on press, nothing on release | Open |
+| The label of the word button with a Mac and with Windows connected | ⌥ for Mac, Ctrl for Windows | Open |
+| The two panels with the phone in portrait | All keys are visible and easy to hit | Open |
+| The two panels with the phone in landscape | All keys are visible; the chosen panel stays after rotation | Open |
+| Swiping inwards from the side edges over the panels | The phone does not go back; the key under the finger is pressed | Open |
 
-## Настройки: докосване, скрол, диктовка и видими бутони (задача 13а)
+## Settings: touch, scrolling, dictation and visible buttons (task 13a)
 
-Отворени проверки: нищо от тази задача не е пускано на телефон. Всяка настройка се проверява веднага след „назад“, без затваряне на приложението.
+Open checks: nothing from this task has been run on a phone. Every setting is checked right after “back”, without closing the app.
 
-| Проверка | Очаквано | Резултат |
+| Check | Expected | Result |
 |---|---|---|
-| `SettingsTest` (`settingsSurviveRestart()`, `openingSettingsKeepsTheLink()`, `hiddenButtonsTakeNoSpace()`) | Минават и настройките на телефона остават както преди. | Отворено |
-| Скорост на курсора и „Върни на 1,0×“ | Новата скорост важи от следващото докосване. | Отворено |
-| „Ускорение на курсора“ | По-голяма стойност ускорява бързите движения; бавното точно движение остава същото. | Отворено |
-| „Влачене със задържане“, изключено | Задържане и преместване не влачи; задържане и пускане пак е десен клик. | Отворено |
-| „Чукване и влачене“, включено и изключено | Включено: докосване, веднага второ докосване и движение влачи, а в текст избира цели думи. Кликът е веднага и в двата случая. | Отворено |
-| „Видими ляв и десен бутон“ | Появяват се долу на тъчпада; изключени не заемат място; при стрелки и числа ги няма. | Отворено |
-| „Три пръста настрани“, и двата избора | Смяна на десктопа или назад и напред, според избора. | Отворено |
-| „Вибрация при клавиш“ | Изключена: клавишите на панелите не трептят. | Отворено |
-| „Скорост на скрола“ | Новата скорост важи от следващия скрол. | Отворено |
-| „Инерция“ | Изключена: скролът спира с вдигането на пръстите. | Отворено |
-| „Обратна посока“ | Съдържанието се движи срещу пръстите. | Отворено |
-| „Изговорени знаци“ | Изключени: „запетая“ се въвежда като дума. | Отворено |
-| „Нов ред“: Shift+Enter и Enter | Изпраща се избраното. | Отворено |
-| Отваряне на всеки екран с настройки при свързан компютър | Връзката остава; компютърът не се сдвоява и не се свързва отново. | Отворено |
-| Затваряне на приложението напълно и ново отваряне | Всички настройки са запазени. | Отворено |
-| Натискане на левия и на десния бутон | Ляв и десен клик; задържаният бутон стои натиснат до вдигането. | Отворено |
-| Задържан ляв бутон и друг пръст върху тъчпада | Влачи се; докосване по тъчпада не пуска задържания бутон. | Отворено |
-| Задържан бутон, после изгасен екран, паднали известия или прекъсната връзка | Нищо не остава натиснато на компютъра; следващото натискане работи. | Отворено |
-| Бутоните и екраните с настройки с екранен четец | Всеки бутон се натиска; при настройка се чуват името, състоянието и бележката. | Отворено |
-| Настройките с голям шрифт на тесен екран (360 dp) | Всичко се чете и се превърта, нищо не е отрязано. | Отворено |
-| Настройките и бутоните при легнал телефон | Всичко се достига; бутоните не пречат на тъчпада. | Отворено |
+| `SettingsTest` (`settingsSurviveRestart()`, `openingSettingsKeepsTheLink()`, `hiddenButtonsTakeNoSpace()`) | They pass and the settings on the phone stay as before. | Open |
+| Cursor speed and “Reset to 1.0×” | The new speed applies from the next touch. | Open |
+| “Cursor acceleration” | A higher value speeds up fast movements; slow precise movement stays the same. | Open |
+| “Hold to drag”, off | Holding and moving does not drag; holding and releasing is still a right click. | Open |
+| “Tap, then drag”, on and off | On: a tap, a second touch at once and movement drags, and in text selects whole words. The click is immediate in both cases. | Open |
+| “Visible left and right buttons” | They appear at the bottom of the touchpad; when off they take no space; they are absent with arrows and numbers. | Open |
+| “Three fingers sideways”, both choices | Switching desktops or back and forward, according to the choice. | Open |
+| “Vibrate on key press” | Off: the panel keys do not vibrate. | Open |
+| “Scrolling speed” | The new speed applies from the next scroll. | Open |
+| “Inertia” | Off: scrolling stops when the fingers are lifted. | Open |
+| “Reverse direction” | The content moves against the fingers. | Open |
+| “Spoken punctuation in Bulgarian” | Off: “запетая” (comma) is typed as a word. | Open |
+| “New line”: Shift+Enter and Enter | The chosen one is sent. | Open |
+| Opening each settings screen with a computer connected | The connection stays; the computer is not paired or connected again. | Open |
+| Closing the app completely and opening it again | All settings are kept. | Open |
+| Pressing the left and the right button | Left and right click; a held button stays pressed until lifted. | Open |
+| Left button held and another finger on the touchpad | It drags; a tap on the touchpad does not release the held button. | Open |
+| Button held, then screen turned off, notifications pulled down or connection lost | Nothing stays pressed on the computer; the next press works. | Open |
+| The buttons and settings screens with a screen reader | Every button can be pressed; for a setting, the name, state and note are read out. | Open |
+| Settings with a large font on a narrow screen (360 dp) | Everything is readable and scrolls, nothing is cut off. | Open |
+| Settings and buttons with the phone in landscape | Everything is reachable; the buttons do not get in the way of the touchpad. | Open |
 
-## Настройки: компютри, компютър, пробен текст и долна лента (задача 13б)
+## Settings: computers, computer, test text and bottom bar (task 13b)
 
-| Проверка | Очаквано | Резултат |
+| Check | Expected | Result |
 |---|---|---|
-| Mac, всяка готова комбинация за смяна на езика (Cmd+Space, Option+Shift, Ctrl+Shift, Ctrl+Space, Caps Lock, ръчно) | Диктовката излиза на български и езикът се връща | Отворено |
-| Своя комбинация за смяна | Компютърът сменя езика с нея; празна комбинация не се записва | Отворено |
-| Пряко на български, с връщане и без връщане | Преди текста се праща комбинацията за български, след него тази за връщане | Отворено |
-| Пробен текст на свързан компютър | Излизат три номерирани реда с „ѝ“; изборът записва подредбата | Отворено |
-| Mac, записал телефона като европейска клавиатура, с „Европейска клавиатура“ (включено по подразбиране) | „ч“ и „Ч“ излизат вместо „§“ и „±“ | Отворено |
-| Пробен текст с включен Caps Lock на компютъра | Главните букви са където трябва | Отворено |
-| Пробен текст по време на диктовка и двоен натиск | Отказва с обяснение; второто натискане не прави нищо | Отворено |
-| Плъзгане по полето след пробен текст | Пробният текст не се изтрива като диктовка | Отворено |
-| Избор между два компютъра, включително недостъпен втори | Свързва се с избрания; при неуспех първият може да се избере пак | Отворено |
-| Забравяне на свързания и на друг компютър | Изчезва от списъка; връзката остава; въпросът идва при следващо свързване | Отворено |
-| Свои клавиши за жестовете и връщане по подразбиране | Жестът праща своите клавиши, после пак стандартните | Отворено |
-| Смяна на бутона за думи | Надписът при стрелките се сменя веднага | Отворено |
-| Задържане на полето, също с четец на екрана | Отварят се настройките; плъзганията работят | Отворено |
-| Долната лента при свързване и прекъсване | Изчезва при свързан компютър и не заема място; после се връща | Отворено |
-| Отказано разрешение за Bluetooth завинаги | „Нов компютър“ обяснява и отваря страницата на приложението | Отворено |
-| Едър шрифт | Всички редове се четат и натискат | Отворено |
-| Хоризонтален екран | Всичко се достига с превъртане; диалозите се побират | Отворено |
-| Нов компютър, сдвоен от „Компютри“ | Там екранът пита за системата му („Кажи какъв е компютърът“); след отговора компютърът е в списъка | Отворено |
-| Връщане на главния екран след този отговор | Въпросът не се показва пак | Отворено |
-| Свързан компютър без настройки (въпросът е отказан или компютърът е забравен), екран „Пробен текст“ | Вместо пробата се предлага въпросът; след отговора пробата е достъпна и изборът на подредба пази системата | Отворено |
+| Mac, every ready-made combination for switching language (Cmd+Space, Option+Shift, Ctrl+Shift, Ctrl+Space, Caps Lock, by hand) | The dictation comes out in Bulgarian and the language returns | Open |
+| Own switching combination | The computer switches language with it; an empty combination is not saved | Open |
+| Straight to Bulgarian, with going back and without | The combination for Bulgarian is sent before the text, the one for going back after it | Open |
+| Test text on a connected computer | Three numbered lines with “ѝ” appear; the choice saves the layout | Open |
+| A Mac that registered the phone as a European keyboard, with “European keyboard” (on by default) | “ч” and “Ч” come out instead of “§” and “±” | Open |
+| Test text with Caps Lock on at the computer | The capital letters are where they should be | Open |
+| Test text during a dictation and a double press | Refuses with an explanation; the second press does nothing | Open |
+| Swiping on the field after the test text | The test text is not deleted like a dictation | Open |
+| Choosing between two computers, including an unreachable second one | Connects to the chosen one; on failure the first can be chosen again | Open |
+| Forgetting the connected computer and another one | It disappears from the list; the connection stays; the question comes at the next connection | Open |
+| Own keys for the gestures and resetting to default | The gesture sends its own keys, then the standard ones again | Open |
+| Changing the word button | The label by the arrows changes at once | Open |
+| Holding the field, also with a screen reader | The settings open; the swipes work | Open |
+| The bottom bar on connecting and disconnecting | Disappears with a connected computer and takes no space; then comes back | Open |
+| Bluetooth permission refused permanently | “New computer” explains and opens the app's page | Open |
+| Large font | All rows can be read and pressed | Open |
+| Landscape screen | Everything is reachable by scrolling; the dialogs fit | Open |
+| New computer paired from “Computers” | The screen there asks about its system (“Say what the computer is”); after the answer the computer is in the list | Open |
+| Returning to the main screen after that answer | The question is not shown again | Open |
+| Connected computer without settings (the question was dismissed or the computer was forgotten), “Test text” screen | The question is offered instead of the test; after the answer the test is available and choosing a layout keeps the system | Open |
 
-## Връзка и главен екран след последния преглед
+## Connection and main screen after the last review
 
-Отворени проверки: нищо от тях не е пробвано на телефон.
+Open checks: none of them has been tried on a phone.
 
-| Проверка | Очаквано | Резултат |
+| Check | Expected | Result |
 |---|---|---|
-| Компютърът заспива или изключва Bluetooth, после се връща, а приложението е на екрана | Връзката се възстановява сама, до 30 s след като компютърът е готов; нищо не се натиска. | Отворено |
-| Mac веднага след възстановена връзка | Приема я (без „Incoming connection refused“) и курсорът се движи. | Отворено |
-| „Нов компютър“, докато последният компютър е недостъпен | Докато телефонът е видим, приложението не търси друг и сдвояването минава; при отказ опитите продължават. | Отворено |
-| Изключен и включен Bluetooth на телефона | Връзката се възстановява сама. | Отворено |
-| Сдвоен компютър без настройки в „Компютри“ | Има ред „Свържи“ с името му; слушалки и други устройства ги няма. Натискането свързва, после се появява въпросът за компютъра. | Отворено |
-| „Компютри“ при отказано разрешение „Устройства наблизо“ | Редове за сдвоени компютри без настройки няма; екранът работи. | Отворено |
-| Светнал Shift при стрелките, после настройките и връщане | Модификаторът е угаснал и на компютъра не е натиснат. | Отворено |
-| Светнал Shift при стрелките, спуснати и вдигнати известия | Светенето и натиснатото на компютъра съвпадат. | Отворено |
-| Стрелки или числа, после началния екран на телефона и връщане | Показва се тъчпадът. | Отворено |
-| Стрелки или числа, после настройките и назад, и завъртане | Панелът остава същият. | Отворено |
+| The computer sleeps or turns Bluetooth off, then comes back, with the app on the screen | The connection is restored by itself, within 30 s after the computer is ready; nothing is pressed. | Open |
+| Mac right after a restored connection | Accepts it (without “Incoming connection refused”) and the cursor moves. | Open |
+| “New computer” while the last computer is unreachable | While the phone is visible, the app does not look for another and pairing succeeds; if declined, the attempts continue. | Open |
+| Bluetooth on the phone turned off and on | The connection is restored by itself. | Open |
+| A paired computer without settings in “Computers” | There is a “Connect” row with its name; headphones and other devices are not there. Pressing it connects, then the question about the computer appears. | Open |
+| “Computers” with the “Nearby devices” permission refused | There are no rows for paired computers without settings; the screen works. | Open |
+| Shift lit on the arrows, then settings and back | The modifier is off and not pressed on the computer. | Open |
+| Shift lit on the arrows, notifications pulled down and up | The light and what is pressed on the computer match. | Open |
+| Arrows or numbers, then the phone's home screen and back | The touchpad is shown. | Open |
+| Arrows or numbers, then settings and back, and rotation | The panel stays the same. | Open |
 
-## Версия 0.2: три езика, легнал телефон, плавност
+## Version 0.2: three languages, landscape, smoothness
 
-| Проверка | Очаквано | Резултат |
+| Check | Expected | Result |
 |---|---|---|
-| Продължително движение на курсора, няколко минути | Курсорът не започва да изостава от пръста. | Отворено |
-| „БГ“, „EN“ и „FR“ при настроена смяна на езика на Mac | Текстът е на езика на бутона, после компютърът е на предишния език. | Отворено |
-| „FR“ с ударения на Mac | „é“, „è“, „ç“ излизат верни, също при включен Caps Lock (там са без ударение). | Отворено |
-| Докосване на полето | Един „Enter“ на компютъра. | Отворено |
-| Чукване, веднага пак докосване и плъзгане в текст | Избират се цели думи. | Отворено |
-| Задържане до вибрацията и плъзгане в текст | Избира се до буквата. | Отворено |
-| Завъртане на телефона при връзка | Ивицата минава отляво, връзката и панелът остават, нищо не остава натиснато. | Отворено |
-| Легнал телефон, камерата отляво и отдясно | Бутоните са цели и се улучват лесно. | Отворено |
-| Смяна на езика в настройките | Всички екрани са на новия език веднага и след повторно отваряне. | Отворено |
-| Първо отваряне на телефон на български | Приложението е на английски. | Отворено |
+| Continuous cursor movement, several minutes | The cursor does not start lagging behind the finger. | Open |
+| “БГ”, “EN” and “FR” with language switching set up on a Mac | The text is in the language of the button, then the computer is in the previous language. | Open |
+| “FR” with accents on a Mac | “é”, “è”, “ç” come out right, also with Caps Lock on (there they are without the accent). | Open |
+| Tapping the field | One “Enter” on the computer. | Open |
+| Tap, touch again at once and slide in text | Whole words are selected. | Open |
+| Hold until the vibration and slide in text | Selects to the letter. | Open |
+| Rotating the phone while connected | The bar moves to the left, the connection and the panel stay, nothing stays pressed. | Open |
+| Phone in landscape, camera on the left and on the right | The buttons are whole and easy to hit. | Open |
+| Changing the language in the settings | All screens are in the new language at once and after reopening. | Open |
+| First opening on a phone set to Bulgarian | The app is in English. | Open |

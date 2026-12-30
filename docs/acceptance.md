@@ -1,23 +1,23 @@
-# Приемателен лист
+# Acceptance sheet
 
-Попълва се при проверката с телефон и компютър. Всичко е **не е проверено**, докато някой не го провери. В „Резултат“
-пишете „минава“ или какво точно се е случило. Отделните проверки по части на приложението са в
+Filled in during the check with a phone and a computer. Everything is **not checked** until someone checks it. In “Result”
+write “pass” or exactly what happened. The separate checks for the parts of the app are in
 [device-check.md](device-check.md).
 
-## 1. Диктовка
+## 1. Dictation
 
-30 изречения свободна реч, казани от собственика (не четени от приложението). Брой грешни думи: сгрешена,
-пропусната или излишна дума се брои за една (предложение; ако ползвате друго правило, запишете го). Времето
-е от пускането на „БГ“ до първата буква на компютъра, например измерено от видео.
+30 sentences of free speech, spoken by the owner (not read from the app). Number of wrong words: a wrong,
+missing or extra word counts as one (a proposal; if you use another rule, write it down). The time
+is from releasing “БГ” (the Bulgarian talk button) to the first letter on the computer, for example measured from video.
 
-**Дял грешни думи = всички грешни думи в таблицата ÷ всички изговорени думи × 100.** Не се усредняват
-процентите по изречения.
+**Wrong word rate = all wrong words in the table ÷ all spoken words × 100.** The percentages per sentence
+are not averaged.
 
 ### Pixel 10 Pro XL
 
-Компютър: ______ Дата: ______ Състояние: не е проверено
+Computer: ______ Date: ______ Status: not checked
 
-| № | Брой думи | Грешни думи | Време до първа буква, s |
+| No. | Word count | Wrong words | Time to first letter, s |
 |---|---|---|---|
 | 1 | | | |
 | 2 | | | |
@@ -49,15 +49,15 @@
 | 28 | | | |
 | 29 | | | |
 | 30 | | | |
-| **Общо** | | | средно: |
+| **Total** | | | average: |
 
-Дял грешни думи: ______ %
+Wrong word rate: ______ %
 
 ### Moto G100
 
-Компютър: ______ Дата: ______ Състояние: не е проверено
+Computer: ______ Date: ______ Status: not checked
 
-| № | Брой думи | Грешни думи | Време до първа буква, s |
+| No. | Word count | Wrong words | Time to first letter, s |
 |---|---|---|---|
 | 1 | | | |
 | 2 | | | |
@@ -89,122 +89,122 @@
 | 28 | | | |
 | 29 | | | |
 | 30 | | | |
-| **Общо** | | | средно: |
+| **Total** | | | average: |
 
-Дял грешни думи: ______ %
+Wrong word rate: ______ %
 
-## 2. Бързина
+## 2. Speed
 
-Начинът на мерене и таблиците за числата са в [latency.md](latency.md). Тук се записва само изводът.
+The way of measuring and the tables for the numbers are in [latency.md](latency.md). Only the conclusion is written here.
 
-| Проверка | Очаквано | Телефон | Компютър | Дата | Резултат |
+| Check | Expected | Phone | Computer | Date | Result |
 |---|---|---|---|---|---|
-| Местете пръста 60 s, без диктовка | p95 под 10 ms | | | | не е проверено |
-| Местете пръста 60 s, а с другата ръка диктувайте няколко дълги изречения, така че текст да се въвежда по време на меренето | p95 под 10 ms | | | | не е проверено |
+| Move your finger for 60 s, without dictation | p95 under 10 ms | | | | not checked |
+| Move your finger for 60 s, and with the other hand dictate several long sentences, so that text is being typed during the measurement | p95 under 10 ms | | | | not checked |
 
-## 3. Прекъсвания на Mac
+## 3. Interruptions on a Mac
 
-Всяко по три пъти. След всеки опит проверете на Mac: мишката не влачи и не маркира сама, писането от
-клавиатурата на Mac не излиза с главни букви или като комбинации, нищо не се повтаря.
+Each one three times. After each attempt check on the Mac: the mouse does not drag or select by itself, typing from
+the Mac's keyboard does not come out in capitals or as shortcuts, nothing repeats.
 
-| Проверка | Очаквано | 1 | 2 | 3 | Телефон | Дата |
+| Check | Expected | 1 | 2 | 3 | Phone | Date |
 |---|---|---|---|---|---|---|
-| Изключете Bluetooth, докато влачите (запишете на кое устройство) | Никъде не остава натиснат бутон или клавиш | не е проверено | не е проверено | не е проверено | | |
-| Скрийте приложението, докато влачите | Никъде не остава натиснат бутон или клавиш | не е проверено | не е проверено | не е проверено | | |
-| С включен „Shift“ (свети) и задържана стрелка скрийте приложението | Никъде не остава натиснат бутон или клавиш | не е проверено | не е проверено | не е проверено | | |
-| Изключете Bluetooth по време на диктовка | Никъде не остава натиснат бутон или клавиш; след новото свързване старият текст не се въвежда | не е проверено | не е проверено | не е проверено | | |
-| Входящо обаждане (по време на влачене, задържана стрелка или диктовка) | Никъде не остава натиснат бутон или клавиш | не е проверено | не е проверено | не е проверено | | |
+| Turn Bluetooth off while dragging (write down on which device) | No button or key stays pressed anywhere | not checked | not checked | not checked | | |
+| Hide the app while dragging | No button or key stays pressed anywhere | not checked | not checked | not checked | | |
+| With “Shift” on (lit) and an arrow held, hide the app | No button or key stays pressed anywhere | not checked | not checked | not checked | | |
+| Turn Bluetooth off during a dictation | No button or key stays pressed anywhere; after reconnecting the old text is not typed | not checked | not checked | not checked | | |
+| Incoming call (during a drag, a held arrow or a dictation) | No button or key stays pressed anywhere | not checked | not checked | not checked | | |
 
-Компютър за всички опити: Mac ______
+Computer for all attempts: Mac ______
 
-## 4. Телефони
+## 4. Phones
 
-На всеки телефон: сдвояване, жестовете от [README](../README.md#жестове), диктовка, двата панела, настройките.
+On each phone: pairing, the gestures from the [README](../README.md#gestures), dictation, the two panels, the settings.
 
 ### Pixel 10 Pro XL
 
-| Проверка | Очаквано | Телефон | Компютър | Дата | Резултат |
+| Check | Expected | Phone | Computer | Date | Result |
 |---|---|---|---|---|---|
-| Сдвояване и свързване | Компютърът приема телефона; след ново отваряне се свързва сам | | | | не е проверено |
-| Жестове | Всеки ред от таблиците в README се изпълнява | | | | не е проверено |
-| Диктовка | Текстът излиза на български; отмяната с плъзгане изтрива точно него | | | | не е проверено |
-| Панели | Натиснатите клавиши излизат на компютъра | | | | не е проверено |
-| Настройки | Всяка настройка действа и се пази след затваряне | | | | не е проверено |
+| Pairing and connecting | The computer accepts the phone; after reopening it connects by itself | | | | not checked |
+| Gestures | Every row of the tables in the README works | | | | not checked |
+| Dictation | The text comes out in Bulgarian; undo by swiping deletes exactly that text | | | | not checked |
+| Panels | The pressed keys come out on the computer | | | | not checked |
+| Settings | Every setting takes effect and is kept after closing | | | | not checked |
 
 ### Moto G100
 
-| Проверка | Очаквано | Телефон | Компютър | Дата | Резултат |
+| Check | Expected | Phone | Computer | Date | Result |
 |---|---|---|---|---|---|
-| Сдвояване и свързване | Компютърът приема телефона; след ново отваряне се свързва сам | | | | не е проверено |
-| Жестове | Всеки ред от таблиците в README се изпълнява | | | | не е проверено |
-| Диктовка | Текстът излиза на български; отмяната с плъзгане изтрива точно него | | | | не е проверено |
-| Панели | Натиснатите клавиши излизат на компютъра | | | | не е проверено |
-| Настройки | Всяка настройка действа и се пази след затваряне | | | | не е проверено |
+| Pairing and connecting | The computer accepts the phone; after reopening it connects by itself | | | | not checked |
+| Gestures | Every row of the tables in the README works | | | | not checked |
+| Dictation | The text comes out in Bulgarian; undo by swiping deletes exactly that text | | | | not checked |
+| Panels | The pressed keys come out on the computer | | | | not checked |
+| Settings | Every setting takes effect and is kept after closing | | | | not checked |
 
-### Телефон с Android 10 или 11: ______
+### Phone with Android 10 or 11: ______
 
-| Проверка | Очаквано | Телефон | Компютър | Дата | Резултат |
+| Check | Expected | Phone | Computer | Date | Result |
 |---|---|---|---|---|---|
-| Сдвояване и свързване | Компютърът приема телефона; след ново отваряне се свързва сам | | | | не е проверено |
-| Жестове | Всеки ред от таблиците в README се изпълнява | | | | не е проверено |
-| Диктовка | Текстът излиза на български; отмяната с плъзгане изтрива точно него | | | | не е проверено |
-| Панели | Натиснатите клавиши излизат на компютъра | | | | не е проверено |
-| Настройки | Всяка настройка действа и се пази след затваряне | | | | не е проверено |
+| Pairing and connecting | The computer accepts the phone; after reopening it connects by itself | | | | not checked |
+| Gestures | Every row of the tables in the README works | | | | not checked |
+| Dictation | The text comes out in Bulgarian; undo by swiping deletes exactly that text | | | | not checked |
+| Panels | The pressed keys come out on the computer | | | | not checked |
+| Settings | Every setting takes effect and is kept after closing | | | | not checked |
 
-### Емулатор с Android 10 или 11 (само ако няма такъв телефон)
+### Emulator with Android 10 or 11 (only if there is no such phone)
 
-Проверяват се **само разрешенията и екраните**. Bluetooth връзката, жестовете към компютър и диктовката не се
-броят за проверени. Нужен е arm64 образ.
+**Only the permissions and the screens** are checked. The Bluetooth connection, the gestures to a computer and dictation do not
+count as checked. An arm64 image is needed.
 
-| Проверка | Очаквано | Телефон | Компютър | Дата | Резултат |
+| Check | Expected | Phone | Computer | Date | Result |
 |---|---|---|---|---|---|
-| Разрешения: „Нов компютър“ и първо натискане на „БГ“ (**емулатор**) | Излизат въпросите на системата; приложението не спира | | | | не е проверено |
-| Екрани: главният, двата панела, всички настройки, изправен и легнал (**емулатор**) | Всичко се вижда и се достига | | | | не е проверено |
+| Permissions: “New computer” and the first press of “БГ” (**emulator**) | The system prompts appear; the app does not crash | | | | not checked |
+| Screens: the main one, the two panels, all settings, portrait and landscape (**emulator**) | Everything is visible and reachable | | | | not checked |
 
-## 5. Windows и Linux
+## 5. Windows and Linux
 
-Само ако има достъп. Каквото не е проверено, остава „не е проверено“.
+Only if there is access. Whatever has not been checked stays “not checked”.
 
 ### Windows
 
-| Проверка | Очаквано | Телефон | Компютър | Дата | Резултат |
+| Check | Expected | Phone | Computer | Date | Result |
 |---|---|---|---|---|---|
-| Сдвояване | Компютърът приема телефона като мишка и клавиатура | | | | не е проверено |
-| Скрол с два пръста | Вертикален и хоризонтален; съдържанието следва пръстите | | | | не е проверено |
-| Три пръста в четирите посоки | Съседен десктоп наляво и надясно, всички прозорци, показване на десктопа | | | | не е проверено |
-| „Пробен текст“ | Един от трите реда излиза точно; изборът се записва | | | | не е проверено |
+| Pairing | The computer accepts the phone as a mouse and keyboard | | | | not checked |
+| Two-finger scrolling | Vertical and horizontal; the content follows the fingers | | | | not checked |
+| Three fingers in the four directions | Neighbouring desktop left and right, all windows, showing the desktop | | | | not checked |
+| “Test text” | One of the three lines comes out exactly; the choice is saved | | | | not checked |
 
 ### Linux (GNOME)
 
-| Проверка | Очаквано | Телефон | Компютър | Дата | Резултат |
+| Check | Expected | Phone | Computer | Date | Result |
 |---|---|---|---|---|---|
-| Сдвояване | Компютърът приема телефона като мишка и клавиатура | | | | не е проверено |
-| Скрол с два пръста | Вертикален и хоризонтален; съдържанието следва пръстите | | | | не е проверено |
-| Три пръста в четирите посоки | Съседен десктоп наляво и надясно, всички прозорци, показване на десктопа | | | | не е проверено |
-| „Пробен текст“ | Един от трите реда излиза точно; изборът се записва | | | | не е проверено |
+| Pairing | The computer accepts the phone as a mouse and keyboard | | | | not checked |
+| Two-finger scrolling | Vertical and horizontal; the content follows the fingers | | | | not checked |
+| Three fingers in the four directions | Neighbouring desktop left and right, all windows, showing the desktop | | | | not checked |
+| “Test text” | One of the three lines comes out exactly; the choice is saved | | | | not checked |
 
 ### Linux (KDE)
 
-| Проверка | Очаквано | Телефон | Компютър | Дата | Резултат |
+| Check | Expected | Phone | Computer | Date | Result |
 |---|---|---|---|---|---|
-| Сдвояване | Компютърът приема телефона като мишка и клавиатура | | | | не е проверено |
-| Скрол с два пръста | Вертикален и хоризонтален; съдържанието следва пръстите | | | | не е проверено |
-| Три пръста в четирите посоки | Съседен десктоп наляво и надясно, всички прозорци, показване на десктопа | | | | не е проверено |
-| „Пробен текст“ | Един от трите реда излиза точно; изборът се записва | | | | не е проверено |
+| Pairing | The computer accepts the phone as a mouse and keyboard | | | | not checked |
+| Two-finger scrolling | Vertical and horizontal; the content follows the fingers | | | | not checked |
+| Three fingers in the four directions | Neighbouring desktop left and right, all windows, showing the desktop | | | | not checked |
+| “Test text” | One of the three lines comes out exactly; the choice is saved | | | | not checked |
 
-## 6. Пълно компилиране и тестове
+## 6. Full build and tests
 
-> **Внимание:** `connectedDebugAndroidTest` **деинсталира приложението** от телефона след тестовете.
-> Разрешенията и настройките му се губят. Пуска се само след съгласието на собственика.
+> **Warning:** `connectedDebugAndroidTest` **uninstalls the app** from the phone after the tests.
+> Its permissions and settings are lost. Run it only after the owner agrees.
 
-Нужен е телефон, свързан с кабел, и подготовката от [README](../README.md#компилиране-от-изходния-код).
+You need a phone connected by cable, and the preparation from the [README](../README.md#building-from-source).
 
 ```sh
 ./gradlew :core:jvmTest :core:compileKotlinIosSimulatorArm64 :app:connectedDebugAndroidTest :app:assembleRelease
 ```
 
-Очаква се `BUILD SUCCESSFUL`. Release APK-то не е подписано и не може да се инсталира такова, каквото е.
+`BUILD SUCCESSFUL` is expected. The release APK is not signed and cannot be installed as it is.
 
-| Телефон | Дата | Съгласие на собственика | Резултат |
+| Phone | Date | Owner's consent | Result |
 |---|---|---|---|
-| | | | не е проверено |
+| | | | not checked |

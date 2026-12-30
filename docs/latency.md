@@ -1,54 +1,54 @@
-# Отзивчивост
+# Responsiveness
 
-Цел: p95 под 10 ms от докосването до предаването на отчета към Bluetooth. Мерят се две неща: времето вътре в телефона и времето от край до край.
+Goal: p95 under 10 ms from the touch to handing the report to Bluetooth. Two things are measured: the time inside the phone and the end-to-end time.
 
-## В телефона (`LatencyLog`, само в debug версията)
+## Inside the phone (`LatencyLog`, debug version only)
 
-1. Инсталирайте debug версията: `./gradlew :app:installDebug`.
-2. Свържете телефона с компютъра по Bluetooth и отворете „Touchpad“.
-3. На компютъра с кабела пуснете: `$ANDROID_HOME/platform-tools/adb logcat -s TrackpadLatency`
-4. Местете пръста по тъчпада без прекъсване 60 секунди. Пауза над 1 s започва броенето отначало.
-5. След минутата излиза един ред в този вид:
+1. Install the debug version: `./gradlew :app:installDebug`.
+2. Connect the phone to the computer over Bluetooth and open “Touchpad”.
+3. On the computer with the cable, run: `$ANDROID_HOME/platform-tools/adb logcat -s TrackpadLatency`
+4. Move your finger on the touchpad without a break for 60 seconds. A pause over 1 s starts the count over.
+5. After the minute, one line of this form appears:
    `60 s of movement: p50 … ms, p95 … ms, worst … ms, … samples`
 
-Какво значат числата:
+What the numbers mean:
 
-- `p50`: половината движения са отнели най-много толкова.
-- `p95`: 95 от 100 движения са отнели най-много толкова. Това се сравнява с целта.
-- `worst`: най-бавното движение.
-- `samples`: колко отчета с движение на курсора са измерени.
+- `p50`: half of the movements took at most this long.
+- `p95`: 95 out of 100 movements took at most this long. This is what is compared with the goal.
+- `worst`: the slowest movement.
+- `samples`: how many reports with cursor movement were measured.
 
-Времето се брои от `MotionEvent.eventTime` на най-стария кадър, чието движение е в отчета, до връщането на `sendReport`. Точността е 1 ms. Стойности от 200 ms нагоре се броят в p50 и p95 като 200; `worst` показва истинската. Изчакването, докато пръстът излезе от 3 dp при тръгване, не е включено: първият отчет се брои от кадъра, в който пръстът е излязъл от тези 3 dp.
+The time is counted from the `MotionEvent.eventTime` of the oldest frame whose movement is in the report, until `sendReport` returns. The precision is 1 ms. Values of 200 ms and up are counted as 200 in p50 and p95; `worst` shows the real one. The wait until the finger leaves the 3 dp when it starts moving is not included: the first report is counted from the frame in which the finger left those 3 dp.
 
-| Телефон и компютър | p50, ms | p95, ms | Най-лошо, ms | Брой | Дата |
+| Phone and computer | p50, ms | p95, ms | Worst, ms | Count | Date |
 |---|---|---|---|---|---|
 | Pixel 10 Pro XL → Mac | | | | | |
 | Moto G100 → | | | | | |
 
-## От край до край (забавен кадър)
+## End to end (slow motion)
 
-1. Снимайте с 240 кадъра в секунда така, че в кадъра да са пръстът и курсорът.
-2. Направете 10 тръгвания от покой. За всяко пребройте кадрите от първото мръдване на пръста до първото мръдване на курсора. Един кадър е 4,17 ms.
-3. Запишете средното и най-лошото.
-4. Повторете същото с тъчпада на Mac.
+1. Film at 240 frames per second so that both the finger and the cursor are in the frame.
+2. Make 10 starts from rest. For each, count the frames from the first movement of the finger to the first movement of the cursor. One frame is 4.17 ms.
+3. Write down the average and the worst.
+4. Repeat the same with the Mac's trackpad.
 
-| Устройство | Средно, ms | Най-лошо, ms | Дата |
+| Device | Average, ms | Worst, ms | Date |
 |---|---|---|---|
 | Pixel 10 Pro XL → Mac | | | |
 | Moto G100 → | | | |
-| Тъчпадът на Mac | | | |
+| The Mac's trackpad | | | |
 
-## Решение на собственика
+## The owner's decision
 
-| Дата | Отзивчивостта достатъчна ли е? | Бележки |
+| Date | Is the responsiveness good enough? | Notes |
 |---|---|---|
 | | | |
 
-## Разпознаване на реч
+## Speech recognition
 
-Времето от пускането на бутона до разпознатия текст при 5 s реч, когато моделът вече е зареден. Мери се с диктовка в приложението.
+The time from releasing the button to the recognised text for 5 s of speech, when the model is already loaded. Measured with a dictation in the app.
 
-| Телефон | 5 s реч, ms | Дата |
+| Phone | 5 s of speech, ms | Date |
 |---|---|---|
 | Pixel 10 Pro XL | | |
 | Moto G100 | | |

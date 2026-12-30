@@ -1,222 +1,224 @@
 # Touchpad
 
-„Touchpad“ е приложение за Android, което превръща телефона в безжичен тъчпад и клавиатура за компютър. Връзката
-е по Bluetooth. На компютъра не се инсталира нищо: той вижда телефона като обикновена мишка с клавиатура.
+“Touchpad” is an Android app that turns the phone into a wireless touchpad and keyboard for a computer. The connection
+is over Bluetooth. Nothing is installed on the computer: it sees the phone as an ordinary mouse with a keyboard.
 
-## Какво може
+## What it can do
 
-- **Тъчпад с жестове:** курсор, ляв, десен и среден клик, влачене, скрол с два пръста, увеличаване, смяна на
-  десктопа с три пръста.
-- **Диктовка на български, английски и френски:** задържате бутона на езика, говорите, и текстът се
-  въвежда на компютъра, все едно е написан на клавиатура. Разпознаването става в телефона, без интернет.
-- **Панел със стрелки** и „Shift“ и **панел само с числа**, които сменят тъчпада с едно докосване.
-- **Изправен и легнал телефон:** бутоните са горе, а при легнал телефон в колона отляво.
-- **Английски, български и френски изглед.**
-- **Отделни настройки за всеки компютър:** Mac, Windows или Linux, подредба, смяна на езика.
+- **Touchpad with gestures:** cursor, left, right and middle click, dragging, two-finger scrolling, zoom, switching
+  desktops with three fingers.
+- **Dictation in Bulgarian, English and French:** you hold the button for the language, speak, and the text is
+  typed on the computer as if it were typed on a keyboard. Recognition happens on the phone, without the internet.
+- **Arrow panel** with “Shift” and a **numbers-only panel**, which replace the touchpad with one tap.
+- **Portrait and landscape:** the buttons are at the top, and in landscape in a column on the left.
+- **English, Bulgarian and French interface.**
+- **Separate settings for each computer:** Mac, Windows or Linux, layout, language switching.
 
-Нужен е телефон с Android 10 или по-нов и 64-битов ARM процесор (arm64). Производителят на телефона може
-да е изключил Bluetooth ролята, от която приложението има нужда. Тогава то го казва на екрана.
+You need a phone with Android 10 or newer and a 64-bit ARM processor (arm64). The phone manufacturer may
+have turned off the Bluetooth role the app needs. In that case the app says so on the screen.
 
-## Инсталиране на телефона
+## Installing on the phone
 
-1. Отворете от телефона [изданията](https://github.com/dizag/BluetoothTouchpad/releases) и изтеглете файла
-   `.apk` от най-новото.
-2. Отворете изтегления файл. Ако Android попита, разрешете на браузъра да инсталира приложения.
-3. Натиснете „Инсталиране“ и отворете „Touchpad“. Файлът е над 200 MB, защото разпознаването на говор е вътре.
+1. On the phone, open the [releases](https://github.com/dizag/BluetoothTouchpad/releases) and download the
+   `.apk` file from the newest one.
+2. Open the downloaded file. If Android asks, allow the browser to install apps.
+3. Press “Install” and open “Touchpad”. The file is over 200 MB, because speech recognition is inside.
 
-По-нова версия се инсталира върху старата по същия начин, настройките остават. Ако Android откаже заради
-различен подпис, инсталираната версия е компилирана на друг компютър: трябва първо да се премахне, а с нея и
-настройките.
+A newer version is installed over the old one in the same way, and the settings are kept. If Android refuses because of
+a different signature, the installed version was built on another computer: it has to be removed first, and the
+settings go with it.
 
-## Език на приложението
+## Language of the app
 
-Приложението е на английски, докато не изберете друго: зъбчатото колело горе → „Language“ → „Български“.
-Имената по-надолу са от българския изглед.
+The app is in English until you choose another language: the gear at the top → “Language” → “English”, “Български”
+(Bulgarian) or “Français”. The names below are from the English interface.
 
-## Как се ползва накратко
+## How to use it, in short
 
-1. Свържете телефона с компютъра ([Първо свързване](#първо-свързване)). Прави се веднъж.
-2. Дръжте приложението отворено и местете пръст по екрана. Кратко докосване е клик, два пръста са скрол
-   ([Жестове](#жестове)).
-3. За текст: задръжте „БГ“, „EN“ или „FR“, изчакайте вибрацията, кажете го и пуснете. Докато не настроите
-   смяната на езика, първо превключете езика на самия компютър ([Диктовка](#диктовка)).
-4. За стрелки или числа: бутоните „←→“ и „123“ до полето с текста ([Стрелки и числа](#стрелки-и-числа)).
-5. Настройките се отварят от зъбчатото колело ([Настройки](#настройки)).
+1. Connect the phone to the computer ([First connection](#first-connection)). This is done once.
+2. Keep the app open and move your finger on the screen. A short tap is a click, two fingers scroll
+   ([Gestures](#gestures)).
+3. For text: hold “БГ” (Bulgarian), “EN” or “FR”, wait for the vibration, say it and release. Until you set up
+   language switching, first switch the language on the computer itself ([Dictation](#dictation)).
+4. For arrows or numbers: the “←→” and “123” buttons next to the text field ([Arrows and numbers](#arrows-and-numbers)).
+5. Settings open from the gear ([Settings](#settings)).
 
-## Докъде е проектът
+## Where the project stands
 
-Ранна версия. Ползвана е на Pixel 10 Pro XL с Mac: сдвояване, курсор, скрол, настройки и диктовка на
-български работят. Останалите жестове и панелите още не са проверени един по един.
+Early version. It has been used on a Pixel 10 Pro XL with a Mac: pairing, cursor, scrolling, settings and dictation in
+Bulgarian work. The other gestures and the panels have not yet been checked one by one.
 
-**Още не е изпробвано:** Moto G100, телефони с Android 10 или 11, компютри с Windows и Linux.
+**Not yet tried:** Moto G100, phones with Android 10 or 11, computers with Windows and Linux.
 
-Подробности: [проверки на телефона](docs/device-check.md) и [приемателен лист](docs/acceptance.md).
+Details: [checks on the phone](docs/device-check.md) and [acceptance sheet](docs/acceptance.md).
 
-## Първо свързване
+## First connection
 
-1. Добавете на компютъра българска клавиатурна подредба.
-2. Включете Bluetooth на телефона и на компютъра и отворете „Touchpad“.
-3. Натиснете „Нов компютър“ (долу). На Android 12 и нагоре разрешете „Устройства наблизо“. После
-   позволете телефонът да е видим (2 минути).
-4. От Bluetooth настройките на компютъра изберете телефона и потвърдете сдвояването. Mac може да покаже
-   прозорец за разпознаване на клавиатура; той може да се пропусне.
-5. Приложението пита за компютъра („Нов компютър: …“):
-   - „Система“: Mac, Windows, Linux (GNOME) или Linux (KDE);
-   - „Подредба“: коя българска подредба ползва компютърът;
-   - „Как компютърът сменя езика“: „Ръчно“ значи, че сами превключвате на езика преди диктовка.
+1. Add a Bulgarian keyboard layout on the computer.
+2. Turn on Bluetooth on the phone and on the computer and open “Touchpad”.
+3. Press “New computer” (at the bottom). On Android 12 and up, allow “Nearby devices”. Then
+   allow the phone to be visible (2 minutes).
+4. In the computer's Bluetooth settings, choose the phone and confirm the pairing. A Mac may show
+   a keyboard identification window; it can be skipped.
+5. The app asks about the computer (“New computer: …”):
+   - “System”: Mac, Windows, Linux (GNOME) or Linux (KDE);
+   - “Bulgarian layout”: which Bulgarian layout the computer uses;
+   - “How the computer switches language”: “By hand” means that you switch the language yourself before dictating.
 
-   Натиснете „Запази“. При „Не сега“ компютърът се приема за Mac и въпросът идва пак при следващо свързване.
-6. Ако компютърът обикновено пише на български или в момента е на български, посочете го: зъбчатото
-   колело → „Компютри“ → компютърът → „Обичаен език“ и „Сега компютърът е на“.
-7. Проверете подредбата с „Пробен текст“ (виж „Диктовка“).
+   Press “Save”. With “Not now” the computer is treated as a Mac and the question comes again at the next connection.
+6. If the computer usually types in Bulgarian or is in Bulgarian right now, say so: the gear
+   → “Computers” → the computer → “Usual language” and “The computer is now in”.
+7. Check the layout with “Test text” (see “Dictation”).
 
-Докато има свързан компютър, долната лента с бутона „Нов компютър“ не се показва.
-Друг компютър се добавя от „Компютри“.
+While a computer is connected, the bottom bar with the “New computer” button is not shown.
+Another computer is added from “Computers”.
 
-Приложението държи връзката само докато е отворено на екрана. Ако връзката се загуби или компютърът не
-отговори, приложението опитва само: след 1, 2, 5, 10 и 20 секунди, после на всеки 30. При връщане на
-екрана опитва веднага. Опитва с последния свързан или избран компютър, а ако няма такъв, с единствения
-сдвоен. Докато телефонът е видим за нов компютър, не търси друг.
+The app keeps the connection only while it is open on the screen. If the connection is lost or the computer does not
+answer, the app retries on its own: after 1, 2, 5, 10 and 20 seconds, then every 30. When you return to the
+screen it retries at once. It tries the last connected or chosen computer, and if there is none, the only
+paired one. While the phone is visible to a new computer, it does not look for another.
 
-За да изберете компютър сами, отворете „Компютри“. За записан компютър натиснете името му и после
-„Свържи“. Сдвоените компютри, за които още няма настройки, са под записаните, всеки със „Свържи“ и името
-му; след свързването приложението пита за системата и подредбата.
+To choose a computer yourself, open “Computers”. For a saved computer, press its name and then
+“Connect”. Paired computers that have no settings yet are below the saved ones, each with “Connect” and its
+name; after connecting, the app asks about the system and the layout.
 
-## Жестове
+## Gestures
 
-### Тъчпад
+### Touchpad
 
-| Жест | Резултат |
+| Gesture | Result |
 |---|---|
-| Движение с един пръст | мести курсора (бързото движение стига по-далеч) |
-| Кратко докосване | ляв клик |
-| Две бързи докосвания | двоен клик |
-| Задържане (около 0,3 s, до вибрацията) и вдигане | десен клик |
-| Задържане и преместване | влачене с левия бутон; може да вдигнете пръста за миг и да продължите („Влачене със задържане“, включено по подразбиране) |
-| Докосване, веднага второ докосване и движение | влачене; в текст избира цели думи („Чукване и влачене“, включено по подразбиране) |
-| Кратко докосване с два пръста | десен клик |
-| Кратко докосване с три пръста | среден клик |
-| Два пръста в една посока | скрол; съдържанието следва пръстите |
-| Докосване, докато скролът продължава по инерция | спира го, без клик |
-| Два пръста, които се раздалечават или събират | увеличаване или намаляване, на стъпки |
-| Три пръста наляво | десктопът отдясно (при „Назад и напред“: напред) |
-| Три пръста надясно | десктопът отляво (при „Назад и напред“: назад) |
-| Три пръста нагоре | всички прозорци |
-| Три пръста надолу | показва десктопа |
+| Moving one finger | moves the cursor (fast movement goes further) |
+| Short tap | left click |
+| Two quick taps | double click |
+| Hold (about 0.3 s, until the vibration) and lift | right click |
+| Hold and move | drag with the left button; you can lift the finger for a moment and continue (“Hold to drag”, on by default) |
+| Tap, a second touch at once and move | drag; in text selects whole words (“Tap, then drag”, on by default) |
+| Short tap with two fingers | right click |
+| Short tap with three fingers | middle click |
+| Two fingers in one direction | scroll; the content follows the fingers |
+| Tap while scrolling continues by inertia | stops it, without a click |
+| Two fingers moving apart or together | zoom in or out, in steps |
+| Three fingers to the left | the desktop on the right (with “Back and forward”: forward) |
+| Three fingers to the right | the desktop on the left (with “Back and forward”: back) |
+| Three fingers up | all windows |
+| Three fingers down | shows the desktop |
 
-Три пръста и увеличаването пращат клавишни комбинации според системата на компютъра. Всяка може да се
-смени в „Клавиши за жестовете“.
+Three fingers and zoom send key combinations according to the computer's system. Each one can be
+changed in “Keys for the gestures”.
 
-### Как се избира текст
+### How to select text
 
-- **Цели думи:** чукнете върху думата, веднага допрете пак същото място и без да вдигате, плъзнете.
-- **До буквата:** сложете курсора в началото, задръжте неподвижно до вибрацията и плъзнете.
-- **С видимите бутони:** задръжте левия бутон с един пръст и движете с друг („Видими ляв и десен бутон“).
+- **Whole words:** tap the word, touch the same place again at once and, without lifting, slide.
+- **To the letter:** put the cursor at the start, hold still until the vibration and slide.
+- **With the visible buttons:** hold the left button with one finger and move with another (“Visible left and right buttons”).
 
-### Полето с текста
+### The text field
 
-| Жест | Резултат |
+| Gesture | Result |
 |---|---|
-| Кратко докосване | „Enter“ на компютъра |
-| Плъзгане наляво | изтрива последната диктовка |
-| Плъзгане надясно | изтрива я и я въвежда пак, като приема, че компютърът е бил на другия език. При „Ръчно“ приложението не сменя езика: първо го превключете на български от самия компютър (не с тъчпада на телефона), после плъзнете |
-| Задържане (половин секунда) | отваря настройките |
+| Short tap | “Enter” on the computer |
+| Swipe left | deletes the last dictation |
+| Swipe right | deletes it and types it again, assuming the computer was in the other language. With “By hand” the app does not change the language: first switch it to Bulgarian on the computer itself (not with the phone's touchpad), then swipe |
+| Hold (half a second) | opens the settings |
 
-Двете плъзгания не действат, ако след диктовката мястото на курсора може да се е сменило (например клик,
-стрелка или число от телефона).
+The two swipes do nothing if the cursor position may have changed after the dictation (for example a click,
+an arrow or a number from the phone).
 
-Приложението не вижда мишката и клавиатурата на самия компютър. Ако след диктовката сте щракнали или писали
-с тях, не плъзгайте по полето: ще се изтрие друг текст.
+The app does not see the computer's own mouse and keyboard. If you clicked or typed with them after the
+dictation, do not swipe on the field: other text will be deleted.
 
-## Стрелки и числа
+## Arrows and numbers
 
-До полето с текста бутонът „←→“ показва стрелките, а „123“ числата. Второ натискане на светещия бутон връща
-тъчпада; от единия панел се минава направо в другия. Бутоните за говорене работят и при трите.
+Next to the text field, the “←→” button shows the arrows and “123” shows the numbers. Pressing the lit button again brings
+back the touchpad; you can go from one panel straight to the other. The talk buttons work with all three.
 
-- **Стрелки:** четирите стрелки, „Shift“ и бутон за придвижване по думи („⌥“ за Mac, „Ctrl“ за останалите;
-  сменя се от „Бутонът за думи при стрелките изпраща“). „Shift“ и този бутон се държат с пръст или с
-  кратко докосване остават включени до следващо докосване.
-- **Числа:** цифри, „⌫“, „/“, „*“, „−“, „+“, запетая, точка и „Enter“.
+- **Arrows:** the four arrows, “Shift” and a button for moving by words (“⌥” for Mac, “Ctrl” for the others;
+  changed from “The word button beside the arrows sends”). “Shift” and this button are held with a finger, or with
+  a short tap they stay on until the next tap.
+- **Numbers:** digits, “⌫”, “/”, “*”, “−”, “+”, comma, point and “Enter”.
 
-Клавишът стои натиснат, докато пръстът е върху него.
+A key stays pressed while the finger is on it.
 
-## Диктовка
+## Dictation
 
-1. Задръжте бутона на езика, на който ще говорите: „БГ“, „EN“ или „FR“. Изчакайте вибрацията и „слушам“, после говорете.
-2. Пуснете. Текстът се въвежда веднага на компютъра, без преглед. Един запис е най-много 60 секунди.
+1. Hold the button for the language you will speak: “БГ” (Bulgarian), “EN” or “FR”. Wait for the vibration and “listening”, then speak.
+2. Release. The text is typed on the computer at once, without a preview. One recording is at most 60 seconds.
 
-- **Езикът на компютъра.** Ако в „Компютри“ е избрано как компютърът сменя езика, приложението го превключва
-  преди текста и го връща след това, в двете посоки. При „Ръчно“ го превключвате вие. При „Пряко на
-  български“ за „EN“ и „FR“ е нужна и „Комбинация за връщане“; без нея езикът не се сменя.
-- За „EN“ и „FR“ другата подредба на компютъра трябва да е американска („U.S.“ или „ABC“ на Mac).
-- Френските букви с ударения („é“, „ç“) излизат на Mac. На Windows и Linux излизат без ударение.
-- Първото натискане само пита за разрешение за микрофона.
-- При „БГ“: „точка“, „запетая“, „въпросителен знак“, „удивителен знак“ и „нов ред“ стават знаци (настройка
-  „Изговорени знаци“). При „EN“ и „FR“ препинателните знаци се слагат сами.
-- Разпознаването става в телефона. Приложението няма разрешение за интернет, а звукът не се записва във
-  файл.
-- Скрито приложение или прекъсната връзка: недовършеното не се въвежда след връщането.
+- **The computer's language.** If “Computers” has a choice of how the computer switches language, the app switches it
+  before the text and switches it back afterwards, in both directions. With “By hand” you switch it. With “Straight to
+  Bulgarian (recommended)”, “EN” and “FR” also need a “Combination for going back”; without it the language is not changed.
+- For “EN” and “FR” the computer's other layout has to be the American one (“U.S.” or “ABC” on a Mac).
+- French letters with accents (“é”, “ç”) come out on a Mac. On Windows and Linux they come out without the accent.
+- The first press only asks for the microphone permission.
+- With “БГ”: the spoken words “точка” (full stop), “запетая” (comma), “въпросителен знак” (question mark),
+  “удивителен знак” (exclamation mark) and “нов ред” (new line) become characters (the setting
+  “Spoken punctuation in Bulgarian”). With “EN” and “FR” punctuation is added automatically.
+- Recognition happens on the phone. The app has no internet permission, and the sound is not recorded to a
+  file.
+- App hidden or connection dropped: whatever was not finished is not typed after you return.
 
-### Пробен текст: коя подредба е вярна
+### Test text: which layout is right
 
-Включете български на компютъра, отворете празен документ и в настройките изберете „Пробен текст“ →
-„Напиши трите варианта“. Излизат три номерирани реда. Верен е редът, който след номера изглежда точно така:
+Turn on Bulgarian on the computer, open an empty document and in the settings choose “Test text” →
+“Type the three variants”. Three numbered lines appear. The right line is the one that looks exactly like this
+after the number:
 
 ```
 чшщъьѝюяжв йцф ЧШЩ .,?!
 ```
 
-Натиснете неговия номер в приложението и подредбата се записва за този компютър.
+Press its number in the app and the layout is saved for this computer.
 
-### Mac пише „§“ вместо „ч“
+### A Mac types “§” instead of “ч”
 
-Mac обикновено записва телефона като европейска клавиатура и разменя два клавиша. Приложението го очаква и ги връща
-на място. Ако при вас все пак излиза „§“, отворете „Компютри“ → компютърът и сменете положението на „Европейска
-клавиатура“. Същият ключ е и в „Пробен текст“. В новата фонетична подредба това се случва с „ю“.
+A Mac usually registers the phone as a European keyboard and swaps two keys. The app expects this and puts them back
+in place. If you still get “§”, open “Computers” → the computer and flip the “European
+keyboard” setting. The same switch is also in “Test text”. In the new phonetic layout this happens with “ю”.
 
-## Настройки
+## Settings
 
-| Екран | Какво се настройва |
+| Screen | What is configured |
 |---|---|
-| „Докосване“ | „Скорост на курсора“ (всяко движение), „Ускорение на курсора“ (само по-бързите движения), „Влачене със задържане“, „Чукване и влачене“, „Видими ляв и десен бутон“, „Три пръста настрани“, „Вибрация при клавиш“ |
-| „Скрол“ | „Скорост на скрола“, „Инерция“, „Обратна посока“ |
-| „Диктовка“ | „Изговорени знаци“; „Нов ред“ като „Shift+Enter“ или „Enter“ |
-| „Език / Language“ | езикът на приложението: English, Български, Français |
-| „Компютри“ | списък, „Нов компютър“; за всеки: „Свържи“, „Система“, езици, „Подредба“, „Европейска клавиатура“ (само за Mac), смяна на езика, бутона за думи, „Клавиши за жестовете“, „Забрави компютъра“ |
-| „Пробен текст“ | проверка на подредбата на свързания компютър |
+| “Touch” | “Cursor speed” (all movement), “Cursor acceleration” (only faster movements), “Hold to drag”, “Tap, then drag”, “Visible left and right buttons”, “Three fingers sideways”, “Vibrate on key press” |
+| “Scrolling” | “Scrolling speed”, “Inertia”, “Reverse direction” |
+| “Dictation” | “Spoken punctuation in Bulgarian”; “New line” as “Shift+Enter” or “Enter” |
+| “Language” | the language of the app: English, Български, Français |
+| “Computers” | list, “New computer”; for each: “Connect”, “System”, languages, “Bulgarian layout”, “European keyboard” (Mac only), language switching, the word button, “Keys for the gestures”, “Forget the computer” |
+| “Test text” | layout check on the connected computer |
 
-## Компилиране от изходния код
+## Building from source
 
-Нужни са JDK 21 и Android SDK (платформа 37.2, build tools 37.0.0). Пътят до SDK се задава с променливата
-`ANDROID_HOME` или с `sdk.dir` в `local.properties`.
+You need JDK 21 and the Android SDK (platform 37.2, build tools 37.0.0). The path to the SDK is set with the variable
+`ANDROID_HOME` or with `sdk.dir` in `local.properties`.
 
-**Ново копие на хранилището не се компилира без тази стъпка.** Библиотеката за разпознаване и двата модела не са в
+**A fresh copy of the repository does not build without this step.** The recognition library and the two models are not in
 git:
 
 ```sh
-tools/fetch-speech.sh <папка с българския модел> <папка с общия модел за английски и френски>
+tools/fetch-speech.sh <folder with the Bulgarian model> <folder with the shared model for English and French>
 ```
 
-Скриптът сваля библиотеката от GitHub и **копира** моделите от посочените папки. Самите модели не сваля;
-откъде са пише в [NOTICE.md](NOTICE.md). Нужните четири файла за всеки са изброени в
-[скрипта](tools/fetch-speech.sh).
+The script downloads the library from GitHub and **copies** the models from the given folders. It does not download the models
+themselves; where they come from is written in [NOTICE.md](NOTICE.md). The four files needed for each are listed in
+[the script](tools/fetch-speech.sh).
 
 ```sh
-./gradlew :core:jvmTest :app:testDebugUnitTest   # тестове без телефон
+./gradlew :core:jvmTest :app:testDebugUnitTest   # tests without a phone
 ./gradlew :app:assembleDebug                     # debug APK
-./gradlew :app:installDebug                      # инсталира на свързан с кабел телефон
+./gradlew :app:installDebug                      # installs on a phone connected by cable
 ```
 
-## Как е разделен кодът
+## How the code is divided
 
-| Модул | Какво има в него |
+| Module | What is in it |
 |---|---|
-| `core` | логиката без Android: жестове, движение, команди по система, подредби, въвеждане, ход на диктовката, панели, профили и настройки |
-| `app` | всичко за Android: Bluetooth, микрофон, модел за разпознаване, екрани, запис на настройките |
+| `core` | the logic without Android: gestures, movement, commands per system, layouts, typing, the course of a dictation, panels, profiles and settings |
+| `app` | everything for Android: Bluetooth, microphone, recognition model, screens, saving the settings |
 
-Решенията и причините за тях: [дизайн](docs/superpowers/specs/2026-12-29-bluetooth-trackpad-design.md).
-Измерване на бързината: [docs/latency.md](docs/latency.md).
+The decisions and the reasons for them: [design](docs/superpowers/specs/2026-12-29-bluetooth-trackpad-design.md).
+Measuring speed: [docs/latency.md](docs/latency.md).
 
-## Лицензи на вградените части
+## Licences of the embedded parts
 
-Изброени са в [NOTICE.md](NOTICE.md), заедно с това, което още не е проверено за тях.
+They are listed in [NOTICE.md](NOTICE.md), together with what has not yet been verified about them.

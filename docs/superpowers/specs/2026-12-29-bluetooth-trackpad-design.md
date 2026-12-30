@@ -1,139 +1,139 @@
-# Телефонът като Bluetooth тъчпад и гласова клавиатура — дизайн
+# The phone as a Bluetooth trackpad and voice keyboard: design
 
-Дата: 2026-12-29. Състояние: одобрен и реализиран; проверките на телефон са в `docs/device-check.md`.
+Date: 2026-12-29. Status: approved and implemented; the checks on a phone are in `docs/device-check.md`.
 
-Означения: **[С]** решено от собственика, **[П]** предложение, което той може да смени.
+Marks: **[O]** decided by the owner, **[P]** a proposal the owner may change.
 
-## Защо
+## Why
 
-Собственикът е ползвал телефона си (Moto G100, Ready For) като тъчпад и му е харесало, че е напълно
-отзивчив и има жестове с два пръста. Иска същото за всеки компютър с Bluetooth, без програма на компютъра,
-плюс въвеждане на текст с говор на български.
+The owner has used their phone (Moto G100, Ready For) as a trackpad and liked that it is fully
+responsive and has two-finger gestures. They want the same for any computer with Bluetooth, with no program on the computer,
+plus text entry by speaking in Bulgarian.
 
-## Цели
+## Goals
 
-1. Курсорът да се усеща непосредствен. Това е най-важното качество. [С]
-2. Тъчпад с жестове като на Apple. [С]
-3. Диктовка с ръчно включване; текстът се въвежда като от клавиатура. [С]
-   Тъчпадът лесно се сменя с клавиатура само със стрелки, Ctrl и Shift или само с числа. [С]
-4. Работа с Mac, Windows и Linux без инсталиране на нещо там. [С]
-5. Да работи на Android телефони от среден клас. [С]
-6. Ядрото да може да се ползва и за по-късна версия за iPhone. [С: версията; П: начинът]
+1. The cursor must feel immediate. This is the most important quality. [O]
+2. A trackpad with gestures like Apple's. [O]
+3. Dictation that is switched on by hand; the text is entered as if from a keyboard. [O]
+   The trackpad can easily be swapped for a keyboard with only arrows, Ctrl and Shift, or with only numbers. [O]
+4. Works with Mac, Windows and Linux without installing anything there. [O]
+5. Works on mid-range Android phones. [O]
+6. The core should also be usable for a later iPhone version. [O: the version; P: the way]
 
-## Какво не влиза в първата версия
+## What is not in the first version
 
-- iPhone (отделен проект, виж по-долу).
-- Помощна програма на компютъра.
-- Режим Windows Precision Touchpad.
-- Пълна екранна клавиатура с букви. Влизат само стрелките и числата.
-- Управление на монитор, свързан към самия телефон (DeX / Ready For).
+- iPhone (a separate project, see below).
+- A helper program on the computer.
+- Windows Precision Touchpad mode.
+- A full on-screen keyboard with letters. Only the arrows and the numbers are included.
+- Controlling a monitor connected to the phone itself (DeX / Ready For).
 
-## Какво би било провал
+## What would count as failure
 
-- Курсорът изостава или прескача, дори всичко друго да работи.
-- За нормална работа трябва да се гледа телефонът.
-- Микрофонът се включва случайно, или звук напуска телефона.
+- The cursor lags or jumps, even if everything else works.
+- You have to look at the phone for normal work.
+- The microphone turns on by accident, or audio leaves the phone.
 
-## Ограничения
+## Constraints
 
-- Публичният клас `BluetoothHidDevice` съществува от Android 9 (API 28).
-- **Минимална версия: Android 10 (API 29); основна цел и тестове: Android 12 и нагоре.** [П] По данни от
-  април 2026 API 29 покрива около 91% от устройствата. От Android 12 разрешенията за Bluetooth са други
-  (`BLUETOOTH_CONNECT`), затова се тестват и двата случая.
-- Версията **не гарантира** поддръжка: производителят може да е изключил профила. Има съобщения за такива
-  модели на Motorola, OnePlus и Xiaomi. Приложението не може да го включи. То проверява при първото
-  пускане и казва ясно, ако телефонът не става.
-- Регистрацията изисква приложението да е на преден план. То работи само докато е отворено на екрана и
-  възстановява връзката при връщане.
-- Bluetooth клавиатурата праща номера на клавиши, не букви. Буквата зависи от подредбата на компютъра.
-  Телефонът не може да прочете коя подредба е активна.
+- The public class `BluetoothHidDevice` exists since Android 9 (API 28).
+- **Minimum version: Android 10 (API 29); main target and tests: Android 12 and up.** [P] According to data from
+  April 2026, API 29 covers about 91% of devices. From Android 12 the Bluetooth permissions are different
+  (`BLUETOOTH_CONNECT`), so both cases are tested.
+- The version **does not guarantee** support: the manufacturer may have turned the profile off. There are reports of such
+  Motorola, OnePlus and Xiaomi models. The application cannot turn it on. It checks on first
+  launch and says clearly if the phone will not do.
+- Registration requires the application to be in the foreground. It works only while it is open on the screen and
+  restores the connection on return.
+- A Bluetooth keyboard sends key numbers, not letters. The letter depends on the computer's layout.
+  The phone cannot read which layout is active.
 
-## Подходи
+## Approaches
 
-| Подход | За | Против |
+| Approach | For | Against |
 |---|---|---|
-| **А. Kotlin с общо ядро (Kotlin Multiplatform), отделен екран за всяка система** | пряк достъп до докосвания и Bluetooth; логиката се пише веднъж | екранът за iPhone се прави отделно |
-| Б. Flutter за двете системи | един общ екран | допълнителен слой между пръста и Bluetooth; HID и моделът пак са отделен код за всяка система |
-| В. Две напълно отделни приложения | най-просто начало | жестовете, подредбите и езиковата логика се пишат два пъти |
+| **A. Kotlin with a shared core (Kotlin Multiplatform), a separate screen for each system** | direct access to touches and Bluetooth; the logic is written once | the iPhone screen is built separately |
+| B. Flutter for both systems | one shared screen | an extra layer between the finger and Bluetooth; HID and the model are still separate code for each system |
+| C. Two entirely separate applications | simplest start | gestures, layouts and language logic are written twice |
 
-**Избор: А** [П, собственикът остави техническия избор на изпълнителя]. Отзивчивостта е цел номер едно, а
-общото между двете системи е логиката, не екранът.
+**Choice: A** [P, the owner left the technical choice to the implementer]. Responsiveness is goal number one, and
+what the two systems share is the logic, not the screen.
 
-## Екран
+## Screen
 
 ```
-изправен                              легнал
+portrait                              landscape
 ┌─────────────────────────────┐      ┌─────────┬─────────────────────┐
-│ mic │ БГ │ EN │ FR │ колело │      │ mic  к. │ ╭─────────────────╮ │
-│ последният текст… │ ←→ │123 │      │   БГ    │ │                 │ │
-├─────────────────────────────┤      │   EN    │ │     тъчпад      │ │
+│ mic │ БГ │ EN │ FR │ gear   │      │ mic gear│ ╭─────────────────╮ │
+│ last text…        │ ←→ │123 │      │   БГ    │ │                 │ │
+├─────────────────────────────┤      │   EN    │ │    trackpad     │ │
 │ ╭─────────────────────────╮ │      │   FR    │ │                 │ │
-│ │         тъчпад          │ │      │ ←→ │123 │ │                 │ │
-│ ╰─────────────────────────╯ │      │ текст…  │ ╰─────────────────╯ │
+│ │        trackpad         │ │      │ ←→ │123 │ │                 │ │
+│ ╰─────────────────────────╯ │      │ text…   │ ╰─────────────────╯ │
 └─────────────────────────────┘      └─────────┴─────────────────────┘
 ```
 
-- Изправен телефон: ивицата е горе, на два реда. Легнал: колона отляво, а панелът заема останалото. [С]
-- Иконка на микрофон, после три бутона за говорене: БГ, EN, FR. Те са най-големите в ивицата. [С]
-- Малко зъбчато колело отваря настройките. [С]
-- До полето има два бутона: стрелки и числа. Виж „Стрелки и числа“. [П]
-- Тъчпадът е тъмна плоча със заоблени ъгли и ръб, за да личи къде се движи пръстът. Фонът е само негов. [С]
-- Кратко докосване на полето праща `Enter`. [С]
-- Завъртането прави екрана наново; избраният панел и връзката остават. [П]
-- Полето е най-много два реда: последният разпознат текст или кратко съобщение („не чух нищо“, „няма връзка“). Служи
-  за проверка; нормалната работа не зависи от него. [С]
-- Под ивицата има само един панел: тъчпад, стрелки или числа. Тъмен фон, екранът не заспива, работи изправен и легнал. [П]
-- Задържане върху полето също отваря настройките. [П]
-- Системните жестове по краищата се потискат, доколкото Android позволява. [П]
-- Докосване принадлежи на зоната, в която е започнало, до вдигането на пръста. [П]
+- Phone upright: the strip is at the top, in two rows. Sideways: a column on the left, and the panel takes the rest. [O]
+- A microphone icon, then three talk buttons: БГ (Bulgarian), EN, FR. They are the largest in the strip. [O]
+- A small gear opens the settings. [O]
+- Next to the field there are two buttons: arrows and numbers. See “Arrows and numbers”. [P]
+- The trackpad is a dark plate with rounded corners and a rim, so that you can see where the finger moves. The background is its own only. [O]
+- A short tap on the field sends `Enter`. [O]
+- Rotation redraws the screen; the chosen panel and the connection stay. [P]
+- The field is at most two lines: the last recognised text or a short message (“heard nothing”, “no connection”). It serves
+  for checking; normal work does not depend on it. [O]
+- Under the strip there is only one panel: trackpad, arrows or numbers. Dark background, the screen does not sleep, works upright and sideways. [P]
+- Holding the field also opens the settings. [P]
+- System edge gestures are suppressed as far as Android allows. [P]
+- A touch belongs to the zone where it started, until the finger is lifted. [P]
 
-## Жестове
+## Gestures
 
-| Жест | Резултат |
+| Gesture | Result |
 |---|---|
-| Движение с един пръст | курсор с ускорение |
-| Кратко докосване | ляв клик |
-| Две бързи докосвания | двоен клик |
-| Кратко докосване с два пръста | десен клик |
-| Задържане (~0,3 s, вибрация) и пускане | десен клик |
-| Задържане и движение | влачене с ляв бутон |
-| Докосване, веднага второ докосване и движение | влачене; в текст избира цели думи (настройка, включена по подразбиране) |
-| Кратко докосване с три пръста | среден клик |
-| Два пръста заедно | вертикален и хоризонтален скрол с инерция |
-| Докосване по време на инерция | спира я, без клик |
-| Щипване | мащабиране |
-| Три пръста наляво/надясно | съседен десктоп (настройка: назад/напред) |
-| Три пръста нагоре / надолу | преглед на прозорците / показване на десктопа |
+| Moving with one finger | cursor with acceleration |
+| Short tap | left click |
+| Two quick taps | double click |
+| Short tap with two fingers | right click |
+| Hold (~0.3 s, vibration) and release | right click |
+| Hold and move | drag with the left button |
+| Tap, a second touch at once and movement | drag; in text selects whole words (a setting, on by default) |
+| Short tap with three fingers | middle click |
+| Two fingers together | vertical and horizontal scroll with inertia |
+| Touch during inertia | stops it, without a click |
+| Pinch | zoom |
+| Three fingers left/right | adjacent desktop (setting: back/forward) |
+| Three fingers up / down | window overview / show the desktop |
 
-- Разпознат жест не се сменя до вдигане на пръстите.
-- Кликът се праща веднага, без да се чака второ докосване. При „докосване, второ докосване и движение“ първият
-  клик вече е пратен, а второто натискане го превръща в двоен клик с влачене: така се избират цели думи. [П]
-- Движението и скролът се събират и се пращат най-много веднъж на 12 ms, първото веднага. Връзката приема около
-  89 съобщения в секунда, а екранът дава до 240; без събиране те се трупат и курсорът изостава. Клавишите
-  спазват същия ритъм и се редуват с движението. При въвеждане на текст натискането и пускането на клавиша
-  тръгват заедно, а паузата идва след тях: ако връзката спре между двете, компютърът повтаря буквата. Само
-  кликовете не чакат. [П]
-- Клик, направен докато се въвежда текст, чака края на текста, а движението след него чака заедно с него:
-  така не се губи текст и кликът попада там, където е насочен.
-- Задържането се брои само ако пръстът не е мръднал от самото докосване. След започнало движение спирането на
-  място не включва влачене. Влаченето със задържане може да се изключи; тогава задържането е само десен клик. [П]
-- При влачене вдигането на пръста за кратко не пуска бутона, за да може да се продължи от другия край.
-- При прекъсната връзка, скриване на приложението или отменено докосване всички бутони и клавиши се пускат.
-- Щипването и трите пръста минават през клавишни комбинации според профила на компютъра и са на стъпки, а
-  не плавни. Профили: Mac, Windows, Linux GNOME, Linux KDE. Всяка комбинация може да се смени. [П]
-- Видими ляв и десен бутон в долния край: настройка, изключена по подразбиране. [П]
-- Настройки за скрола: скорост, инерция, посока. По подразбиране съдържанието следва пръстите.
-- Фини стъпки на скрола се заявяват чрез HID Resolution Multiplier. Windows и Linux го поддържат. За macOS
-  има сведения, че не работи добре, затова там се сравнява с чести цели стъпки. macOS сам ускорява колелото: за по-редки от около 8 стъпки в секунда
-  почти не мести страницата, а над тях мести поравно за всяка. Затова на Mac движещите се пръсти дават тези
-  първи стъпки веднага, а скоростта им само добавя към тях.
+- A recognised gesture does not change until the fingers are lifted.
+- The click is sent at once, without waiting for a second tap. In “tap, a second touch and movement” the first
+  click has already been sent, and the second press turns it into a double click with a drag: that is how whole words are selected. [P]
+- Movement and scroll are accumulated and sent at most once every 12 ms, the first one at once. The link accepts about
+  89 messages per second, while the screen produces up to 240; without accumulating, they pile up and the cursor lags. Keys
+  keep the same rhythm and alternate with the movement. When text is being entered, the press and release of a key
+  go out together, and the pause comes after them: if the link stalls between the two, the computer repeats the letter. Only
+  clicks do not wait. [P]
+- A click made while text is being entered waits for the end of the text, and the movement after it waits with it:
+  that way no text is lost and the click lands where it is aimed.
+- A hold counts only if the finger has not moved since the touch itself. After movement has started, stopping in
+  place does not switch on dragging. Hold-to-drag can be turned off; then a hold is only a right click. [P]
+- While dragging, lifting the finger briefly does not release the button, so that you can continue from the other end.
+- On a lost connection, when the application is hidden or a touch is cancelled, all buttons and keys are released.
+- Pinch and three fingers go through key combinations according to the computer's profile and work in steps, not
+  smoothly. Profiles: Mac, Windows, Linux GNOME, Linux KDE. Every combination can be changed. [P]
+- Visible left and right buttons at the bottom edge: a setting, off by default. [P]
+- Scroll settings: speed, inertia, direction. By default the content follows the fingers.
+- Fine scroll steps are requested through the HID Resolution Multiplier. Windows and Linux support it. For macOS
+  there are reports that it does not work well, so there it is compared with frequent whole steps. macOS accelerates the wheel on its own: for steps rarer than about 8 per second
+  it barely moves the page, and above that it moves equally for each one. So on a Mac the moving fingers give those
+  first steps at once, and their speed only adds to them.
 
-## Стрелки и числа
+## Arrows and numbers
 
-Двата панела са поискани от собственика [С]; подробностите са [П].
+The two panels were requested by the owner [O]; the details are [P].
 
 ```
-Стрелки                          Числа
+Arrows                           Numbers
 ┌────────┬─────────────────┐     ┌────┬────┬────┬────┐
 │ Shift  │       ↑         │     │ ⌫  │ /  │ *  │ −  │
 ├────────┤                 │     │ 7  │ 8  │ 9  │ +  │
@@ -143,142 +143,142 @@
                                  └─────────┴─────────┘
 ```
 
-- **Смяна:** едно докосване на бутона в ивицата отваря панела, второ връща тъчпада. От стрелки към числа се
-  минава направо. Приложението винаги се отваря с тъчпада. Бутоните за говорене работят и при трите панела.
-- При смяна се пускат всички натиснати бутони и клавиши и спира инерцията на скрола.
-- **Задържане на клавиш** го повтаря, както на истинска клавиатура. Повторението го прави компютърът.
-- **Ctrl и Shift** работят по два начина: държиш ги с един пръст и натискаш стрелка с друг, или ги докосваш
-  кратко и остават включени (бутонът свети) до следващо докосване. Така може и с една ръка.
-- **Ctrl на Mac:** там `Ctrl+←/→` сменя десктопа, а придвижването по думи е с `Option`. Затова при Mac бутонът по
-  подразбиране праща `Option` и пише „⌥“. За всеки компютър може да се избере `Ctrl`, `Option` или `Cmd`.
-- **Цифрите** се пращат като горния ред на клавиатурата, а не като цифров блок. Иначе при изключен Num Lock в
-  Windows и Linux вместо числа биха излезли стрелки. Има и запетая, и точка, защото десетичният знак е различен.
-- Кратка вибрация при всяко натискане, за да се усеща без гледане. Настройка, включена по подразбиране.
-- След клавиш от тези панели плъзганията за отмяна на диктовка са изключени. След число следващата диктовка
-  започва с интервал и малка буква; след стрелка или `Enter` започва като след клик.
+- **Switching:** one tap on the button in the strip opens the panel, a second brings the trackpad back. You can go from arrows to numbers
+  directly. The application always opens with the trackpad. The talk buttons work with all three panels.
+- On switching, all pressed buttons and keys are released and scroll inertia stops.
+- **Holding a key** repeats it, as on a real keyboard. The computer does the repeating.
+- **Ctrl and Shift** work in two ways: you hold them with one finger and press an arrow with another, or you tap them
+  briefly and they stay on (the button is lit) until the next tap. So it can also be done with one hand.
+- **Ctrl on a Mac:** there `Ctrl+←/→` switches the desktop, and moving by words is with `Option`. So on a Mac the button by
+  default sends `Option` and shows “⌥”. For each computer you can choose `Ctrl`, `Option` or `Cmd`.
+- **The digits** are sent as the top row of the keyboard, not as the numeric keypad. Otherwise, with Num Lock off in
+  Windows and Linux, arrows would come out instead of numbers. There is both a comma and a point, because the decimal mark differs.
+- A short vibration on every press, so it can be felt without looking. A setting, on by default.
+- After a key from these panels, the swipes for undoing dictation are disabled. After a number the next dictation
+  starts with a space and a lowercase letter; after an arrow or `Enter` it starts as after a click.
 
-## Диктовка
+## Dictation
 
-- Държиш бутона, вибрация при готов микрофон, говориш, пускаш. Текстът се въвежда веднага, без преглед. [С]
-- Микрофонът тръгва след ~0,2 s задържане; при тишина нищо не се въвежда. [П]
-- Три бутона, по един за език. Бутонът определя модела и езика, на който се превключва компютърът. [С]
-- Английски и френски ползват общ модел (NeMo FastConformer en/de/es/fr, int8, около 138 MB). Той слага сам
-  препинателните знаци и иска половин секунда тишина около речта. [С]
-- Български модел: `preslaff/bulgarian-asr-zipformer`, int8, около 74 MB, Apache-2.0, през sherpa-onnx. Същият, който
-  се ползва в `~/projects/glas-bg/web/dictation`. [С]
-- Моделът се разпознава на цяла фраза, след пускане на бутона, не дума по дума.
-- Моделите са в самото приложение. То не иска разрешение за интернет, а звукът не се записва. [П]
-- Речникът на модела няма главни букви и препинателни знаци. Затова изговорени „точка“, „запетая“,
-  „въпросителен знак“, „удивителен знак“ и „нов ред“ стават знаци, а изречението започва с главна буква.
-  Настройка, включена по подразбиране. [П]
-- „Нов ред“ праща `Shift+Enter`, защото `Enter` в много чатове изпраща съобщението, а това не може да се отмени.
-  Настройка: `Enter`. [П]
-- Интервал се слага пред следващата диктовка, а не след предишната, и не се слага пред препинателен знак.
-  Главна буква има след край на изречение, след нов ред и при първата диктовка след клик. [П]
-- Вибрации: една кратка = слушам; две = не чух нищо; една дълга = няма връзка. Полето повтаря същото с думи,
-  но не е единственият сигнал. [П]
-- При „БГ“ чуждите думи излизат на кирилица. Приема се за първата версия.
-- Плъзгане по полето наляво: изтрива последната диктовка. Надясно: изтрива, превключва езика и въвежда
-  отново. Двете са изключени след клик или друго въвеждане от телефона, защото мястото на курсора вече не е
-  сигурно. [П]
-- Известно ограничение: ако програмата на компютъра сама поправя текст или курсорът е преместен с друга
-  мишка, изтриването може да засегне грешни знаци.
+- You hold the button, a vibration when the microphone is ready, you speak, you let go. The text is entered at once, without preview. [O]
+- The microphone starts after ~0.2 s of holding; on silence nothing is entered. [P]
+- Three buttons, one per language. The button determines the model and the language the computer is switched to. [O]
+- English and French share a model (NeMo FastConformer en/de/es/fr, int8, about 138 MB). It adds the
+  punctuation marks itself and wants half a second of silence around the speech. [O]
+- Bulgarian model: `preslaff/bulgarian-asr-zipformer`, int8, about 74 MB, Apache-2.0, through sherpa-onnx. The same one that
+  is used in `~/projects/glas-bg/web/dictation`. [O]
+- The model recognises a whole phrase, after the button is released, not word by word.
+- The models are inside the application itself. It does not ask for internet permission, and the audio is not recorded. [P]
+- The model's vocabulary has no capital letters or punctuation marks. So the spoken “точка” (full stop), “запетая” (comma),
+  “въпросителен знак” (question mark), “удивителен знак” (exclamation mark) and “нов ред” (new line) become marks, and a sentence starts with a capital letter.
+  A setting, on by default. [P]
+- “нов ред” (new line) sends `Shift+Enter`, because `Enter` sends the message in many chats, and that cannot be undone.
+  Setting: `Enter`. [P]
+- A space is put before the next dictation, not after the previous one, and none is put before a punctuation mark.
+  A capital letter follows the end of a sentence, a new line and the first dictation after a click. [P]
+- Vibrations: one short = listening; two = heard nothing; one long = no connection. The field repeats the same in words,
+  but it is not the only signal. [P]
+- With “БГ” foreign words come out in Cyrillic. Accepted for the first version.
+- Swipe on the field to the left: deletes the last dictation. To the right: deletes it, switches the language and enters
+  it again. Both are disabled after a click or other input from the phone, because the cursor position is no longer
+  certain. [P]
+- Known limitation: if the program on the computer corrects the text itself or the cursor was moved with another
+  mouse, the deletion may hit the wrong characters.
 
-## Език и подредба
+## Language and layout
 
-Настройките са отделни за всеки компютър. [П]
+The settings are separate for each computer. [P]
 
-1. **Превключване** [С: да е настройка]: `Win+Space`, `Alt+Shift`, `Ctrl+Shift`, `Ctrl+Space`, `Caps Lock`,
-   собствена комбинация, отделна комбинация направо за български, или ръчно.
-   Повечето комбинации само прескачат към следващия език, а телефонът не вижда кой е активен. Затова за всеки
-   компютър се пази обичайният език (по подразбиране английски) и предположение за текущия. Поправката с
-   плъзгане надясно обръща предположението. Отделната комбинация направо за български е най-сигурна и
-   настройките я препоръчват. [П]
-2. **Подредба**: БДС или фонетична. Фонетичните са повече от една, затова приложението въвежда пробен текст
-   в няколко варианта и потребителят посочва правилния. [П]
-   Mac може да е записал телефона като европейска клавиатура. Тогава разменя два клавиша и вместо „ч“ (или
-   „ю“ в новата фонетична) излиза „§“. Телефонът не вижда това, затова за всеки Mac има настройка
-   „Европейска клавиатура“, включена по подразбиране, която ги разменя обратно на изхода към компютъра.
-3. **Ред при диктовка**: превключване на езика на бутона, ако компютърът е на другия, въвеждане, връщане. При „ръчно“ не се превключва. [П]
+1. **Switching** [O: it should be a setting]: `Win+Space`, `Alt+Shift`, `Ctrl+Shift`, `Ctrl+Space`, `Caps Lock`,
+   an own combination, a separate combination straight to Bulgarian, or by hand.
+   Most combinations only jump to the next language, and the phone does not see which one is active. So for each
+   computer the usual language (English by default) and a guess of the current one are kept. The fix with a
+   swipe to the right flips the guess. A separate combination straight to Bulgarian is the most reliable and
+   the settings recommend it. [P]
+2. **Layout**: BDS (Bulgarian standard) or phonetic. There is more than one phonetic layout, so the application types a test text
+   in several variants and the user points to the right one. [P]
+   A Mac may have recorded the phone as a European keyboard. Then it swaps two keys and instead of “ч” (or
+   “ю” in the new phonetic) “§” comes out. The phone does not see this, so each Mac has a setting
+   “European keyboard”, on by default, which swaps them back on the way out to the computer.
+3. **Order during dictation**: switch to the button's language if the computer is on the other one, type, switch back. With “by hand” there is no switching. [P]
 
-4. **Латиница**: очаква се американска подредба. На Mac ударенията се пишат с мъртви клавиши (`Option`), другаде
-   буквите излизат без ударение. [П]
-5. **Език на приложението**: английски, български или френски, от настройките; английски по подразбиране,
-   независимо от езика на телефона. Името „Touchpad“ не се превежда. [С, името: П]
+4. **Latin script**: a US layout is expected. On a Mac accents are typed with dead keys (`Option`), elsewhere
+   the letters come out without the accent. [P]
+5. **Application language**: English, Bulgarian or French, from the settings; English by default,
+   regardless of the phone's language. The name “Touchpad” is not translated. [O, the name: P]
 
-Собственикът ползва фонетична. [С]
+The owner uses phonetic. [O]
 
-## Компютри и свързване
+## Computers and connecting
 
-[П] за целия раздел.
+[P] for the whole section.
 
-- Сдвояването става от Bluetooth настройките на компютъра, докато приложението е отворено и телефонът е видим.
-- При първо свързване потребителят избира системата, подредбата и превключването. Те се помнят за този компютър.
-- Активен е един компютър. При отваряне приложението се свързва с последния; друг се избира от настройките.
-- Радиовръзка, която компютърът е отворил преди регистрацията на приложението, не се ползва: телефонът я приспива до
-  0,75 s и буквите се повтарят. Приложението я прекъсва и свързва наново; дотогава показва „свързване“. Ако до 2 s
-  връзката не падне (друга услуга я държи), се ползва каквато е, най-много един опит за нея.
+- Pairing is done from the computer's Bluetooth settings while the application is open and the phone is visible.
+- On first connection the user chooses the system, layout and switching. They are remembered for this computer.
+- One computer is active. On opening, the application connects to the last one; another is chosen from the settings.
+- A radio link that the computer opened before the application registered is not used: the phone puts it to sleep for up to
+  0.75 s and letters repeat. The application drops it and connects again; until then it shows “connecting”. If within 2 s
+  the link does not drop (another service holds it), it is used as it is, at most one attempt for it.
 
-## Части
+## Parts
 
-Всяка част има една отговорност и вижда останалите само през малък интерфейс (SOLID).
+Each part has one responsibility and sees the others only through a small interface (SOLID).
 
-| Част | Отговорност | Не знае за |
+| Part | Responsibility | Does not know about |
 |---|---|---|
-| Жестове (ядро) | докосвания → намерения („клик“, „скрол“) | Bluetooth, екран |
-| Движение (ядро) | ускорение и инерция | жестове, Bluetooth |
-| Команди по система (ядро) | намерение → комбинация за Mac/Windows/Linux | докосвания |
-| Подредби (ядро) | текст → клавиши | говор, Bluetooth |
-| Въвеждане (ядро) | превключване, писане, отмяна, поправка | откъде идва текстът |
-| Знаци (ядро) | изговорени знаци и главни букви | модела |
-| Изход (ядро) | една опашка към компютъра; помни натиснатите бутони и клавиши, пуска ги при прекъсване; не позволява комбинация от жест да се вмъкне в диктуван текст | жестове, говор, Bluetooth |
-| Сесия (ядро) | свързва частите и следи жизнения цикъл; без собствена логика | подробностите на частите |
-| HID връзка (Android) | регистрация, свързване, пращане | жестове, говор |
-| Микрофон (Android) | запис, докато е поискан | модела |
-| Разпознаване (Android) | звук → текст | клавиатура, екран |
-| Профили (модел и интерфейс в ядрото, запис в Android) | настройки за всеки компютър | как се ползват |
-| Клавишни панели (ядро) | натиснат клавиш от панел → клавиш към изхода; задържани Ctrl и Shift | екран, Bluetooth |
-| Ивица, тъчпад, стрелки, числа, настройки (Android) | отделни изгледи; нов панел се добавя, без да се пипат другите | един за друг |
+| Gestures (core) | touches → intents (“click”, “scroll”) | Bluetooth, screen |
+| Motion (core) | acceleration and inertia | gestures, Bluetooth |
+| Commands by system (core) | intent → combination for Mac/Windows/Linux | touches |
+| Layouts (core) | text → keys | speech, Bluetooth |
+| Typing (core) | switching, writing, undo, fix | where the text comes from |
+| Marks (core) | spoken marks and capital letters | the model |
+| Output (core) | one queue to the computer; remembers pressed buttons and keys, releases them on disconnect; does not let a gesture's combination slip into dictated text | gestures, speech, Bluetooth |
+| Session (core) | connects the parts and follows the lifecycle; no logic of its own | the parts' details |
+| HID link (Android) | registration, connecting, sending | gestures, speech |
+| Microphone (Android) | recording while requested | the model |
+| Recognition (Android) | audio → text | keyboard, screen |
+| Profiles (model and interface in the core, storage in Android) | settings for each computer | how they are used |
+| Key panels (core) | pressed panel key → key to the output; held Ctrl and Shift | screen, Bluetooth |
+| Strip, trackpad, arrows, numbers, settings (Android) | separate views; a new panel is added without touching the others | each other |
 
-Две връзки минават през малки интерфейси: „Жестове“ питат само дали тече инерция, а „Въвеждане“ получава
-неутрално събитие „мястото на курсора може да е сменено“, без да знае за кликове.
+Two connections go through small interfaces: “Gestures” only ask whether inertia is running, and “Typing” receives a
+neutral event “the cursor position may have changed”, without knowing about clicks.
 
-Ядрото е чист Kotlin без Android зависимости и се тества без телефон.
+The core is pure Kotlin without Android dependencies and is tested without a phone.
 
-## Проверка
+## Verification
 
-- Ядрото: автоматични тестове със записани докосвания, подредби и сценарии за отмяна.
-- Отзивчивост в телефона: от часа на докосването, отчетен от Android, до подаването към Bluetooth, с изключено
-  групиране на събитията по кадри. Ориентир: под 10 ms в 95% от случаите. [П]
-- Отзивчивост от край до край: забавен кадър, който хваща пръста и курсора заедно. Записва се като число, но
-  решава собственикът след няколко минути истинска работа. [П]
-- Диктовка: 30 изречения свободна реч; измерват се грешките и времето от пускане до първа буква.
-- Реални устройства: поне един Android телефон от среден клас с Mac; Windows и Linux, когато има достъп.
+- The core: automated tests with recorded touches, layouts and undo scenarios.
+- Responsiveness inside the phone: from the touch time reported by Android to the hand-off to Bluetooth, with
+  per-frame event batching turned off. Guideline: under 10 ms in 95% of cases. [P]
+- End-to-end responsiveness: slow-motion video that captures the finger and the cursor together. It is recorded as a number, but
+  the owner decides after a few minutes of real work. [P]
+- Dictation: 30 sentences of free speech; errors and the time from release to the first letter are measured.
+- Real devices: at least one mid-range Android phone with a Mac; Windows and Linux when available.
 
-## Ред на работа
+## Order of work
 
-0. **Проверка на телефона**: има ли HID профил. При „не“ се избира друг телефон.
-   Основен е Pixel 10 Pro, втори Moto G100. [С]
-1. **Курсор и клик** на истински компютър. Мери се отзивчивостта. Ако не е добра, се търси причината и се
-   сравнява с втори телефон, преди да се решава дали да се продължи.
-2. Останалите жестове и профилите по система.
-3. Клавиатура: подредби, превключване, пробен текст.
-4. Диктовка.
-5. Стрелки и числа.
-6. Настройки и довършване.
+0. **Phone check**: whether it has the HID profile. If “no”, another phone is chosen.
+   The main one is the Pixel 10 Pro, the second the Moto G100. [O]
+1. **Cursor and click** on a real computer. Responsiveness is measured. If it is not good, the cause is sought and it is
+   compared with a second phone before deciding whether to continue.
+2. The remaining gestures and the per-system profiles.
+3. Keyboard: layouts, switching, test text.
+4. Dictation.
+5. Arrows and numbers.
+6. Settings and finishing.
 
-## iPhone по-късно
+## iPhone later
 
-iOS официално не позволява приложение да се представи като Bluetooth мишка. Има неофициални проекти, които
-заобикалят проверката, но Apple не го поддържа и може да спре по всяко време. Реалните пътища са помощна
-програма на компютъра или малко външно Bluetooth устройство. Ядрото се ползва и в двата случая; сменя се само
-връзката. Решава се в отделен дизайн.
+iOS officially does not allow an application to present itself as a Bluetooth mouse. There are unofficial projects that
+get around the check, but Apple does not support this and it may stop working at any time. The realistic routes are a helper
+program on the computer or a small external Bluetooth device. The core is used in both cases; only the link
+changes. This is decided in a separate design.
 
-## Оставено на изпълнителя
+## Left to the implementer
 
-Точните прагове за жестовете, кривата на ускорение, HID дескрипторът, видът на настройките и името.
+The exact gesture thresholds, the acceleration curve, the HID descriptor, the look of the settings and the name.
 
-## Източници
+## Sources
 
 - https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice
 - https://mobilityarena.com/android-p-bluetooth-hid-device-profile/
