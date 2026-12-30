@@ -8,36 +8,29 @@ package io.github.dizag.magnifier.core.text
 class PageCleaner(private val fixer: WordFixer) {
     fun clean(lines: List<PageLine>): PageText = PageText(paragraphs(lines).map { fixWords(it) })
 
-    /**
-     * An unsure line gives no text but still fills its place on the page, so gaps are measured from it too.
-     * A new column starts above the line before it, so it is no gap.
-     */
+    /** An unsure line gives no text. */
     private fun paragraphs(lines: List<PageLine>): List<String> {
         val paragraphs = mutableListOf<String>()
-        var previous: PageLine? = null
-        var gapSeen = false
+        var below: SpaceBelow? = null
         var lineDropped = false
         for (line in lines) {
-            if (previous != null && isGap(previous, line)) gapSeen = true
-            previous = line
             val text = line.text.trim()
             if (line.confidence < MIN_CONFIDENCE || text.isEmpty()) {
+                below?.passDropped(line)
                 lineDropped = true
                 continue
             }
-            if (gapSeen || paragraphs.isEmpty()) {
+            below?.reach(line)
+            if (below == null || below.isParagraphBreak) {
                 paragraphs.add(text)
             } else {
                 paragraphs[paragraphs.lastIndex] = joined(paragraphs.last(), text, lineDropped)
             }
-            gapSeen = false
+            below = SpaceBelow(line)
             lineDropped = false
         }
         return paragraphs
     }
-
-    private fun isGap(above: PageLine, below: PageLine): Boolean =
-        below.top - above.bottom > PARAGRAPH_GAP * (above.bottom - above.top)
 
     /** After a dropped line the other half of a split word is missing, so nothing is glued to the first. */
     private fun joined(text: String, next: String, lineDropped: Boolean): String =
@@ -59,9 +52,6 @@ class PageCleaner(private val fixer: WordFixer) {
 
     private companion object {
         const val MIN_CONFIDENCE = 0.5f
-
-        /** In heights of a line. */
-        const val PARAGRAPH_GAP = 0.8f
 
         val CHUNK = Regex("""\S+""")
     }

@@ -17,6 +17,14 @@ class PageCleanerTest {
         return lineAt(nextTop, text, confidence).also { nextTop += 25f }
     }
 
+    /** A box recognised too poorly to give text, of any size. */
+    private fun unsure(top: Float, bottom: Float) =
+        PageLine("шум", confidence = 0.2f, left = 0f, top = top, right = 400f, bottom = bottom)
+
+    /** The paragraphs of two lines of ordinary height with unsure boxes between them. */
+    private fun around(secondTop: Float, vararg dropped: PageLine) =
+        clean(lineAt(top = 0f, "Първи"), *dropped, lineAt(secondTop, "втори")).paragraphs
+
     private fun clean(vararg lines: PageLine) = cleaner.clean(lines.toList())
 
     @Test
@@ -60,6 +68,27 @@ class PageCleanerTest {
         val after = clean(line("Първи"), line("шум", confidence = 0.2f), line("втори", spaceAbove = 30f))
         assertEquals(listOf("Първи", "втори"), before.paragraphs)
         assertEquals(listOf("Първи", "втори"), after.paragraphs)
+    }
+
+    @Test
+    fun aSpeckInsideTheLineAboveSplitsNothing() {
+        assertEquals(listOf("Първи втори"), around(secondTop = 25f, unsure(5f, 10f)))
+        assertEquals(listOf("Първи втори"), around(secondTop = 25f, unsure(0f, 5f)))
+    }
+
+    @Test
+    fun aSpeckInARealGapDoesNotHideIt() {
+        assertEquals(listOf("Първи", "втори"), around(secondTop = 60f, unsure(38f, 43f)))
+    }
+
+    @Test
+    fun aTallDroppedBoxDoesNotHideARealGap() {
+        assertEquals(listOf("Първи", "втори"), around(secondTop = 60f, unsure(20f, 100f)))
+    }
+
+    @Test
+    fun twoDroppedLinesInARowSplitNothing() {
+        assertEquals(listOf("Първи втори"), around(secondTop = 75f, unsure(25f, 45f), unsure(50f, 70f)))
     }
 
     @Test
