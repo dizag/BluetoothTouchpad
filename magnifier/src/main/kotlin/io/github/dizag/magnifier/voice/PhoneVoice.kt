@@ -19,26 +19,29 @@ class PhoneVoice(
     private var engine: TtsEngine? = null
     private var isOpening = false
     private var isClosed = false
-    private var speech: PhoneSpeech? = null
+    private val speeches = OneSpeech<PhoneSpeech>(main)
 
-    /** The engine was already reopened for this [speech]. */
+    /** The engine was already reopened for the speech of now. */
     private var isReopened = false
 
     /** Never used twice, so late news of an old piece is not taken for a new one. */
     private var pieces = 0
 
     override fun begin(language: ReadingLanguage, onEnd: (SpeechEnd) -> Unit): Speech {
-        speech?.stop()
-        return PhoneSpeech(language, { "${pieces++}" }) { over(it, onEnd) }.also {
-            speech = it
-            isReopened = false
-            start(it)
+        val speech = speeches.begin(onEnd) { onOver ->
+            PhoneSpeech(language, { "${pieces++}" }) {
+                if (it == SpeechEnd.NO_VOICE || it == SpeechEnd.FAILED) closeEngine()
+                onOver(it)
+            }
         }
+        isReopened = false
+        start(speech)
+        return speech
     }
 
     override fun close() {
         isClosed = true
-        speech?.stop()
+        speeches.stop()
         closeEngine()
     }
 
@@ -63,7 +66,7 @@ class PhoneVoice(
         isOpening = true
         open(
             { ready -> main.post { opened(ready) } },
-            { id, ok -> main.post { speech?.pieceDone(id, ok) } },
+            { id, ok -> main.post { speeches.current?.pieceDone(id, ok) } },
         )
     }
 
@@ -72,20 +75,13 @@ class PhoneVoice(
         engine = ready
         when {
             isClosed -> closeEngine()
-            ready == null -> speech?.finish(if (isReopened) SpeechEnd.FAILED else SpeechEnd.NO_ENGINE)
-            else -> speech?.let { startOn(ready, it) }
+            ready == null -> speeches.current?.finish(if (isReopened) SpeechEnd.FAILED else SpeechEnd.NO_ENGINE)
+            else -> speeches.current?.let { startOn(ready, it) }
         }
     }
 
     private fun closeEngine() {
         engine?.close()
         engine = null
-    }
-
-    /** The news comes later, as [Speaker] promises. */
-    private fun over(end: SpeechEnd, onEnd: (SpeechEnd) -> Unit) {
-        speech = null
-        if (end == SpeechEnd.NO_VOICE || end == SpeechEnd.FAILED) closeEngine()
-        main.post { onEnd(end) }
     }
 }

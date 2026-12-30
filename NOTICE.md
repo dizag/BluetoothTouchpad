@@ -33,9 +33,9 @@ The magnifier is an app of its own and contains other third-party components. Th
 | Jakarta Inject 2.0.1 and javax.inject 1, brought by CameraX | their authors | Apache-2.0 | https://github.com/jakartaee/inject, https://github.com/javax-inject/javax-inject |
 | JSpecify 1.0.0, brought by CameraX | The JSpecify Authors | Apache-2.0 | https://github.com/jspecify/jspecify |
 | Kotlin standard library, kotlinx-coroutines 1.9.0, atomicfu 0.28.0, JetBrains annotations | JetBrains | Apache-2.0 | https://github.com/JetBrains/kotlin, https://github.com/Kotlin |
-| bgmtts2, the rules and tables that turn a Bulgarian text into sounds (rewritten in Kotlin in `core/voice`) and the test data in `jvmTest/resources/voice` | © 2026 Mony Dochev | MIT | https://huggingface.co/monydochev/bgmtts2 |
+| bgmtts2, the Bulgarian voice: the networks (`stress.onnx`, `text.onnx`, `decoder.onnx`) and dictionaries (`stress-pieces.txt`, `symbols.txt`, `acronyms.tsv`, `number-stress.tsv`, `latin-words.tsv`); the rules and tables that turn a text into sounds and finish the wave (rewritten in Kotlin in `core/voice`); the test data in `jvmTest/resources/voice` | © 2026 Mony Dochev | MIT | https://huggingface.co/monydochev/bgmtts2, through https://github.com/dizag/ChromeAddonTalkBG |
 
-The networks are renamed and not changed. The two `.txt` files are the lists of characters taken from the `inference.yml` beside each network.
+The networks are renamed and not changed. `eslav.txt` and `latin.txt` are the lists of characters taken from the `inference.yml` beside each network. `symbols.txt` and the `.tsv` files have the content of the dictionaries of bgmtts2 in another format.
 
 ## Not verified
 
@@ -49,7 +49,7 @@ For the trackpad, the information about authors and licences comes from the `NOT
 For the magnifier, still to be verified:
 
 - the licence of the three models, which is written here as that of PaddleOCR;
-- the word lists of bgmtts2, of which the test data has a few entries: part of them comes from statistics of HPLT 3.0, whose terms apply too;
+- the word lists of bgmtts2, which go into the APK and of which the test data has a few entries: part of them comes from statistics of HPLT 3.0, whose terms apply too;
 - the other libraries embedded in ONNX Runtime, and their licences;
 - the native code inside `camera-core` (the POM names BSD-3-Clause beside Apache-2.0), and whose it is;
 - the licences of the libraries that CameraX brings, which are taken from their POM files or the parents of those, not from the licence texts;
