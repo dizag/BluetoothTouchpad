@@ -101,7 +101,7 @@ class WatchedTouchInputTest {
 
     @Test
     fun aWakeThatThrowsIsAnErrorOfTheSkin() {
-        val input = WatchedTouchInput(next, LatestTouch { error("no thread") }, fault)
+        val input = WatchedTouchInput(next, LatestTouch({ true }) { error("no thread") }, fault)
 
         input.onFrame(TouchFrame(1, emptyList()))
 
@@ -121,7 +121,7 @@ class WatchedTouchInputTest {
 
     @Test
     fun aSkinThatHangsDelaysNothing() {
-        val touch = LatestTouch {}
+        val touch = LatestTouch({ true }) {}
         val input = WatchedTouchInput(next, touch, fault)
 
         whileTheSkinHangs(read = { touch.read(FloatArray(2)) }) {

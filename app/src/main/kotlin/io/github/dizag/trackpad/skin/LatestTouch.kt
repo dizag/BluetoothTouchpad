@@ -11,9 +11,12 @@ interface TouchWatcher {
 
 /**
  * The newest finger position, for the skin's thread to read when it comes to it.
- * [wake] tells the skin's thread that something is new; it must not wait.
+ * [wanted] is asked at every touch: one that nobody wants wakes nobody, is not kept, and takes
+ * the place of the one kept before. After a change of what is wanted, the next touch of a finger
+ * that is still down decides. [wake] tells the skin's thread that something is new. Neither
+ * may wait.
  */
-class LatestTouch(private val wake: () -> Unit) : TouchWatcher {
+class LatestTouch(private val wanted: () -> Boolean, private val wake: () -> Unit) : TouchWatcher {
     /** Both floats in one number, so that a reader never gets half of a position. */
     private val latest = AtomicLong(NONE)
 
@@ -34,8 +37,9 @@ class LatestTouch(private val wake: () -> Unit) : TouchWatcher {
     fun clear() = latest.set(NONE)
 
     private fun set(packed: Long) {
-        latest.set(packed)
-        wake()
+        val wanted = wanted()
+        latest.set(if (wanted) packed else NONE)
+        if (wanted) wake()
     }
 
     private companion object {

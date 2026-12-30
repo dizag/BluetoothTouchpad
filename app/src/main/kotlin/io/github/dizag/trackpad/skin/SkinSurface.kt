@@ -1,16 +1,9 @@
 package io.github.dizag.trackpad.skin
 
 import android.content.Context
-import android.os.Process
 import android.util.AttributeSet
 import android.view.SurfaceHolder
 import android.view.SurfaceView
-
-/** A little below the threads of the screen and of the touches. */
-private const val PRIORITY = 5 * Process.THREAD_PRIORITY_LESS_FAVORABLE
-
-/** The frame in progress must end before the surface goes; one that hangs is not waited for. */
-private const val LONGEST_WAIT_MS = 250L
 
 /**
  * Where the skin is drawn, by a thread that is there only while there is a scene, a surface,
@@ -42,7 +35,8 @@ class SkinSurface(context: Context, attrs: AttributeSet?) : SurfaceView(context,
                 override fun surfaceDestroyed(holder: SurfaceHolder) {
                     size = null
                     restart()
-                    drawing?.awaitEnd(LONGEST_WAIT_MS)
+                    // The frame in progress must end before the surface goes.
+                    drawing?.awaitEndBriefly()
                 }
             },
         )
@@ -69,10 +63,7 @@ class SkinSurface(context: Context, attrs: AttributeSet?) : SurfaceView(context,
         val size = size ?: return
         if (!seen) return
         drawing = scene.threads.start(
-            prepare = {
-                Process.setThreadPriority(PRIORITY)
-                scene.resize(size.width, size.height)
-            },
+            prepare = { scene.resize(size.width, size.height) },
             frame = { seconds -> draw(scene, seconds) },
         )
     }

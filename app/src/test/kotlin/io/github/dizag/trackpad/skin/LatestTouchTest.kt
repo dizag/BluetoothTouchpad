@@ -8,7 +8,8 @@ import kotlin.test.assertTrue
 
 class LatestTouchTest {
     private var wakes = 0
-    private val touch = LatestTouch { wakes++ }
+    private var wanted = true
+    private val touch = LatestTouch({ wanted }) { wakes++ }
     private val into = FloatArray(2)
 
     @Test
@@ -49,5 +50,37 @@ class LatestTouchTest {
 
         touch.lifted()
         assertEquals(2, wakes)
+    }
+
+    @Test
+    fun aTouchNobodyWantsIsNotKeptAndWakesNobody() {
+        wanted = false
+
+        touch.at(1f, 2f)
+        assertFalse(touch.read(into))
+
+        touch.lifted()
+        assertEquals(0, wakes)
+    }
+
+    @Test
+    fun aKeptTouchGoesWithTheNextOneNobodyWants() {
+        touch.at(1f, 2f)
+        wanted = false
+        touch.at(3f, 4f)
+        wanted = true
+
+        assertFalse(touch.read(into))
+    }
+
+    @Test
+    fun aFingerStillDownIsSeenOnceItIsWantedAgain() {
+        wanted = false
+        touch.at(1f, 2f)
+        wanted = true
+        touch.at(3f, 4f)
+
+        assertTrue(touch.read(into))
+        assertEquals(1, wakes)
     }
 }

@@ -49,6 +49,14 @@ class SkinLooksTest {
     }
 
     @Test
+    fun onlyAPlainBackgroundHasNoGrid() {
+        assertEquals(
+            listOf(Background.PLAIN),
+            Background.entries.filterNot { SkinLook(it, showVoice = true).showGrid },
+        )
+    }
+
+    @Test
     fun noMotionOrAFailureNeedsNoSkin() {
         assertNull(lookFor(hexagons, motionAllowed = false, failed = false))
         assertNull(lookFor(hexagons, motionAllowed = true, failed = true))

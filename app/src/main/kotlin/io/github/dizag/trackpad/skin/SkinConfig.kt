@@ -1,5 +1,6 @@
 package io.github.dizag.trackpad.skin
 
+import android.os.Process
 import io.github.dizag.trackpad.core.dictation.SAMPLE_RATE
 
 /** A thin circle inside the bars, broken into [arcs] of which [share] is drawn. */
@@ -15,8 +16,21 @@ data class Ring(
     val thickness: Float,
 )
 
+/** How fast frames follow each other. */
+data class Pace(
+    /** At most this many. */
+    val framesPerSecond: Int = 60,
+    /** The longest time a frame moves things by, in seconds, however late it is. */
+    val longestStep: Float = 0.05f,
+)
+
 /** Every number of the skin, so that its look is tuned in one place. Lengths are in dp, rates per second. */
 data class SkinConfig(
+    val pace: Pace = Pace(),
+    /** Of the skin's thread: a little below the threads of the screen and of the touches. */
+    val threadPriority: Int = 5 * Process.THREAD_PRIORITY_LESS_FAVORABLE,
+    /** The screen waits this long at most for the frame in progress when the surface goes. */
+    val longestWaitMs: Long = 250,
     val strength: Float = 0.35f,
     /** Distance from the finger to the ring that the wave lights up. */
     val radius: Float = 80f,
@@ -98,20 +112,9 @@ data class SkinConfig(
     /** Loudness whose colour the rings have in silence, and how much the loudness of all sound adds to it. */
     val ringShade: Float = 0.4f,
     val ringShadeSwell: Float = 0.35f,
-    /** Kept free between the equaliser and the edge of the pad, and the corner of the pad: as in `dimens.xml`. */
-    val padInset: Float = 6f,
-    val padCorner: Float = 16f,
     /** Colours, as opaque ARGB. */
     val quietColor: Int = 0xFF1E4260.toInt(),
     val middleColor: Int = 0xFF7DD3FC.toInt(),
     val loudColor: Int = 0xFFF0FAFF.toInt(),
     val gridColor: Int = 0xFF243648.toInt(),
-) {
-    /** The pace of drawing: the same for every look. */
-    companion object {
-        const val FRAMES_PER_SECOND = 60
-
-        /** The longest time a frame moves things by, in seconds, however late it is. */
-        const val LONGEST_STEP = 0.05f
-    }
-}
+)

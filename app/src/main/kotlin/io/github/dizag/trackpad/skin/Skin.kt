@@ -1,6 +1,7 @@
 package io.github.dizag.trackpad.skin
 
 import android.content.Context
+import android.os.Process
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.audio.PcmSource
 import io.github.dizag.trackpad.ui.Observed
@@ -25,11 +26,18 @@ class Skin(
     private val waker = Waker()
     private val fault = SkinFault(report, ::letGo)
     private val looks = SkinLooks(settings, MotionAllowed(context), { fault.failed }, context.mainExecutor)
-    private val touch = LatestTouch(waker::wake)
+    private val touch = LatestTouch({ looks.look?.showGrid == true }, waker::wake)
     private val sound = LatestSound({ looks.look?.showVoice == true }, waker::wake)
 
     /** A finger from before a surface started is not on it. */
-    private val threads = SkinThreads(waker, fault, beforeStart = touch::clear)
+    private val threads = SkinThreads(
+        waker,
+        fault,
+        config.pace,
+        config.longestWaitMs,
+        onThread = { Process.setThreadPriority(config.threadPriority) },
+        beforeStart = touch::clear,
+    )
 
     override val skinLook: Observed<SkinLook?> get() = looks
 
@@ -45,10 +53,11 @@ class Skin(
     private fun layers(look: SkinLook): List<SkinLayer> {
         val shades = Shades(config)
         val grid = grid(look.background)
+        val padInset = dp(R.dimen.pad_inset)
         return listOfNotNull(
             plate(if (grid == null) R.drawable.pad_background else R.drawable.pad_skin_background),
-            grid?.let { GridLayer(it, touch, shades, config) },
-            if (look.showVoice) VoiceLayer(sound, shades, config) else null,
+            grid?.let { GridLayer(it, touch, shades, config, padInset, dp(R.dimen.pad_corner)) },
+            if (look.showVoice) VoiceLayer(sound, shades, config, padInset) else null,
         )
     }
 
@@ -61,8 +70,12 @@ class Skin(
     private fun plate(drawable: Int) = PlateLayer(
         requireNotNull(context.getDrawable(drawable)),
         context.getColor(R.color.screen),
-        context.resources.displayMetrics.density,
+        pxPerDp(),
     )
+
+    private fun dp(size: Int) = context.resources.getDimension(size) / pxPerDp()
+
+    private fun pxPerDp() = context.resources.displayMetrics.density
 
     /** After a failure, on any thread: nothing of the touches or the sound is kept. */
     private fun letGo() {

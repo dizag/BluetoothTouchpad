@@ -17,7 +17,15 @@ class SkinThreadsTest {
     private val reports = CopyOnWriteArrayList<String>()
     private val fault = SkinFault(reports::add) {}
     private var cleared = 0
-    private val threads = SkinThreads(waker, fault) { cleared++ }
+    private val names = CopyOnWriteArrayList<String>()
+    private val threads = SkinThreads(
+        waker,
+        fault,
+        SkinConfig().pace,
+        LIMIT_MS,
+        onThread = { names += Thread.currentThread().name },
+        beforeStart = { cleared++ },
+    )
     private val started = mutableListOf<Drawing>()
 
     private fun start(prepare: () -> Unit = {}, frame: (Float) -> Boolean) =
@@ -26,8 +34,9 @@ class SkinThreadsTest {
     private fun CountDownLatch.reached() = await(LIMIT_MS, TimeUnit.MILLISECONDS)
 
     private fun Drawing.end() {
-        awaitEnd(LIMIT_MS)
-        assertFalse(isAlive)
+        val start = System.nanoTime()
+        awaitEndBriefly()
+        assertTrue(System.nanoTime() - start < LIMIT_MS * 1_000_000, "the thread did not end")
     }
 
     @AfterTest
@@ -35,7 +44,6 @@ class SkinThreadsTest {
 
     @Test
     fun itPreparesAndDrawsOnOneThreadOfItsOwn() {
-        val names = CopyOnWriteArrayList<String>()
         val drawn = CountDownLatch(1)
 
         val drawing = start({ names += Thread.currentThread().name }) {
@@ -47,7 +55,7 @@ class SkinThreadsTest {
         assertTrue(drawn.reached())
         drawing.stop()
         drawing.end()
-        assertEquals(listOf("skin", "skin"), names)
+        assertEquals(listOf("skin", "skin", "skin"), names)
         assertEquals(1, cleared)
     }
 
@@ -129,6 +137,24 @@ class SkinThreadsTest {
         start({ error("broken") }) { true }.end()
 
         assertTrue(fault.failed)
+    }
+
+    @Test
+    fun aFrameThatHangsIsNotWaitedForLong() {
+        val brief = SkinThreads(waker, fault, SkinConfig().pace, longestWaitMs = 20, onThread = {}, beforeStart = {})
+        val inFrame = CountDownLatch(1)
+        val goOn = CountDownLatch(1)
+        val drawing = brief.start({}) {
+            inFrame.countDown()
+            goOn.reached()
+        }!!
+        assertTrue(inFrame.reached())
+        drawing.stop()
+
+        drawing.awaitEndBriefly()
+
+        assertEquals(1, goOn.count)
+        goOn.countDown()
     }
 
     @Test

@@ -30,7 +30,7 @@ class SkinSceneTest {
     private val second = FakeLayer()
     private var made = 0
     private var voiced = false
-    private val threads = SkinThreads(Waker(), SkinFault({}, {})) {}
+    private val threads = SkinThreads(Waker(), SkinFault({}, {}), config.pace, config.longestWaitMs, onThread = {}, beforeStart = {})
     private val scene = SkinScene(threads, config, { voiced }) {
         made++
         listOf(first, second)

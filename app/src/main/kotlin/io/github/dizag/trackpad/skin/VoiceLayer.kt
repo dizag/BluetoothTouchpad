@@ -13,6 +13,7 @@ class VoiceLayer(
     private val sound: LatestSound,
     private val shades: Shades,
     private val config: SkinConfig,
+    private val padInset: Float,
 ) : SkinLayer {
     private val bands = VoiceBands(config)
 
@@ -32,7 +33,7 @@ class VoiceLayer(
     private fun angle(bar: Int) = (2 * PI * (bar + 0.5) / bands.heights.size).toFloat()
 
     override fun resize(width: Float, height: Float) {
-        shape = VoiceShape(width, height, config)
+        shape = VoiceShape(width, height, config, padInset)
         middleX = width / 2
         middleY = height / 2
     }

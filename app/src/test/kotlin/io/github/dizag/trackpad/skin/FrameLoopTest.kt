@@ -17,6 +17,9 @@ class FrameLoopTest {
         var now = 5_000_000_000L
         var longSleeps = 0
 
+        /** How long nobody wakes the loop. */
+        var quiet = 7_000_000_000L
+
         override fun nanos() = now
 
         override fun sleep(nanos: Long) {
@@ -25,10 +28,11 @@ class FrameLoopTest {
 
         override fun sleepUntilWoken() {
             longSleeps++
-            now += 7_000_000_000L
+            now += quiet
         }
     }
 
+    private val pace = SkinConfig().pace
     private val pause = FakePause()
     private val starts = mutableListOf<Long>()
     private val steps = mutableListOf<Float>()
@@ -36,7 +40,7 @@ class FrameLoopTest {
     /** Runs as many frames as [moving] has, each of [frameMs]; each says whether something still moves. */
     private fun run(frameMs: Long, vararg moving: Boolean) {
         lateinit var loop: FrameLoop
-        loop = FrameLoop(pause) { seconds ->
+        loop = FrameLoop(pause, pace) { seconds ->
             starts += pause.now
             steps += seconds
             pause.now += frameMs * 1_000_000
@@ -73,6 +77,26 @@ class FrameLoopTest {
     }
 
     @Test
+    fun wakesDoNotMakeFramesComeFaster() {
+        pause.quiet = 0
+
+        run(frameMs = 2, false, false, true, false, false)
+
+        gapsMs().forEach { assertTrue(it >= 16.66, "$it ms between frames") }
+        assertEquals(listOf(1 / 60f, 1 / 60f, 1 / 60f), steps.take(3))
+        assertEquals(1 / 60f, steps.last())
+    }
+
+    @Test
+    fun aWakeSoonAfterAFrameWaitsForTheNextTurn() {
+        pause.quiet = 5_000_000
+
+        run(frameMs = 2, false, false)
+
+        assertEquals(16.67, gapsMs().single(), 0.1)
+    }
+
+    @Test
     fun theFirstFrameAfterASleepIsAShortStep() {
         run(frameMs = 200, true, true, false, true)
 
@@ -81,7 +105,7 @@ class FrameLoopTest {
 
     @Test
     fun aStoppedLoopDrawsNothing() {
-        val loop = FrameLoop(pause) { error("not to be drawn") }
+        val loop = FrameLoop(pause, pace) { error("not to be drawn") }
 
         loop.stop()
         loop.run()
@@ -93,7 +117,7 @@ class FrameLoopTest {
     fun aWakeWhileDrawingIsNotLost() {
         val waker = Waker()
         val frames = CountDownLatch(2)
-        val loop = FrameLoop(ThreadPause) {
+        val loop = FrameLoop(ThreadPause, pace) {
             if (frames.count == 2L) waker.wake()
             frames.countDown()
             false
@@ -113,7 +137,7 @@ class FrameLoopTest {
     @Test
     fun stopEndsASleepingLoop() {
         val drawn = CountDownLatch(1)
-        val loop = FrameLoop(ThreadPause) {
+        val loop = FrameLoop(ThreadPause, pace) {
             drawn.countDown()
             false
         }

@@ -4,14 +4,15 @@ import kotlin.math.min
 
 /**
  * The sizes of the equaliser. It is drawn as large as fits in [width] by [height]: all its
- * lengths, those given here too, are to be multiplied by [scale], which is at most 1.
+ * lengths, those given here too, are to be multiplied by [scale], which is at most 1. [padInset]
+ * is kept free at the edges.
  */
-class VoiceShape(width: Float, height: Float, private val config: SkinConfig) {
+class VoiceShape(width: Float, height: Float, private val config: SkinConfig, padInset: Float) {
     val scale: Float
 
     init {
         val reach = config.ringRadius + config.ringSwell + config.barLongest + config.glowRoom
-        scale = ((min(width, height) / 2 - config.padInset) / reach).coerceIn(0f, 1f)
+        scale = ((min(width, height) / 2 - padInset) / reach).coerceIn(0f, 1f)
     }
 
     /** Length of a bar of the given height, 0..1. */

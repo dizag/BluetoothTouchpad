@@ -4,11 +4,14 @@ import io.github.dizag.trackpad.ui.Observed
 import java.util.concurrent.Executor
 
 /** What to show. Null in its place means no skin at all. */
-data class SkinLook(val background: Background, val showVoice: Boolean)
+data class SkinLook(val background: Background, val showVoice: Boolean) {
+    val showGrid: Boolean get() = background != Background.PLAIN
+}
 
 fun lookFor(settings: SkinSettings, motionAllowed: Boolean, failed: Boolean): SkinLook? {
-    val plain = settings.background == Background.PLAIN && !settings.showVoice
-    return if (plain || failed || !motionAllowed) null else SkinLook(settings.background, settings.showVoice)
+    val look = SkinLook(settings.background, settings.showVoice)
+    val plain = !look.showGrid && !look.showVoice
+    return if (plain || failed || !motionAllowed) null else look
 }
 
 /**

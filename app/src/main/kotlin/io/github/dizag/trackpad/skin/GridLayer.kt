@@ -10,6 +10,8 @@ class GridLayer(
     private val touch: LatestTouch,
     private val shades: Shades,
     private val config: SkinConfig,
+    private val padInset: Float,
+    private val padCorner: Float,
 ) : SkinLayer {
     private lateinit var wave: Wave
     private lateinit var lines: LineGroups
@@ -22,11 +24,10 @@ class GridLayer(
         val mesh = grid.mesh(width, height)
         wave = Wave(mesh, config)
         lines = LineGroups(mesh, config.glowGroups)
-        val inset = config.padInset
         plate.rewind()
         plate.addRoundRect(
-            inset, inset, width - inset, height - inset,
-            config.padCorner, config.padCorner, Path.Direction.CW,
+            padInset, padInset, width - padInset, height - padInset,
+            padCorner, padCorner, Path.Direction.CW,
         )
     }
 
