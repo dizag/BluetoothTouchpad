@@ -3,7 +3,6 @@ package io.github.dizag.trackpad.skin
 import kotlin.math.IEEErem
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -29,13 +28,6 @@ class VoiceTurnTest {
 
     /** The shortest way between two angles, as the eye sees it. */
     private fun way(from: Float, to: Float) = (to - from).IEEErem(TURN)
-
-    /** The steps at which the speed began to go towards the other direction. */
-    private fun changes(): List<Int> {
-        val left = wayLeft(config.turnRate, FRAME)
-        val forwards = speeds.zipWithNext { before, after -> after > before * left }
-        return forwards.indices.drop(1).filter { forwards[it] != forwards[it - 1] }
-    }
 
     private fun pause() = run(seconds = 1f) { 0f }
 
@@ -73,51 +65,6 @@ class VoiceTurnTest {
     }
 
     @Test
-    fun aHeldLevelChangesItOnce() {
-        pause()
-        run(seconds = 10f) { 0.8f }
-
-        assertEquals(1, changes().size)
-    }
-
-    /** Holds only while the values of [SkinConfig] agree with each other. */
-    @Test
-    fun theGreatestJumpChangesItOnce() {
-        pause()
-        run(seconds = 10f) { 1f }
-
-        assertEquals(1, changes().size)
-    }
-
-    @Test
-    fun steadySpeechChangesItOnce() {
-        pause()
-        run(seconds = 10f) { 0.8f + 0.05f * sin(5 * TURN * it) }
-
-        assertEquals(1, changes().size)
-    }
-
-    @Test
-    fun aSuddenLouderSoundChangesItWithoutAPause() {
-        pause()
-        run(seconds = 1f) { 0.35f }
-        assertEquals(1, changes().size)
-
-        run(seconds = 1f) { 0.9f }
-
-        assertEquals(2, changes().size)
-    }
-
-    @Test
-    fun quickPulsesChangeItAtMostTwiceASecond() {
-        run(seconds = 3f) { if ((it / 0.1f).toInt() % 2 == 0) 0f else 0.8f }
-
-        val gaps = changes().zipWithNext { a, b -> (b - a) * FRAME }
-        assertTrue(gaps.isNotEmpty())
-        gaps.forEach { assertTrue(it >= 0.5f, "$it s between changes") }
-    }
-
-    @Test
     fun afterTheRecordingItComesToAStop() {
         run(seconds = 2f) { 0f }
         assertTrue(speeds.last() > 0.3f)
@@ -135,6 +82,17 @@ class VoiceTurnTest {
         run(seconds = 2f) { 0.8f }
 
         assertEquals(config.turnSpeed, speeds.last(), 0.0035f)
+    }
+
+    @Test
+    fun theNextRecordingGoesOnTheWayTheLastOneEnded() {
+        pause()
+        run(seconds = 1f) { 0.8f }
+        run(seconds = 2f, turning = false) { 0f }
+
+        run(seconds = 2f) { 0f }
+
+        assertEquals(-config.turnSpeed, speeds.last(), 0.0035f)
     }
 
     @Test

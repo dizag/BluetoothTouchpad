@@ -52,8 +52,8 @@ Both start again with each recording and count its real time, not frames.
 **The turning.** Both rings turn slowly while recording, in opposite directions: 0.35 radians a
 second, the trace at 0.8 of that. When a new word starts after a pause, or the sound suddenly gets
 louder, both change direction: they slow down and turn back, without a jump, at most twice a
-second. A word is recognised by loudness only. Nothing marks where the rings start. The 72 lines
-do not turn.
+second. A word is recognised by loudness only, and one steady rise is never two words. Nothing marks
+where the rings start. The 72 lines do not turn.
 
 ## Settings
 
@@ -108,7 +108,8 @@ the trace already has one line for each second.
 | `VoiceBands` | Turns sound into 72 band heights. Pure arithmetic. |
 | `GridLight` | How bright the grid is, from touched or not. Pure arithmetic. |
 | `VoiceTrace` | The loudest moment of each second. Pure arithmetic. |
-| `VoiceTurn` | How far the rings have turned, and when they change direction. Pure arithmetic. |
+| `NewWord` | When a new word starts, by the loudness. Pure arithmetic. |
+| `VoiceTurn` | How far the rings have turned, and which way they go. Pure arithmetic. |
 | `SkinLayer` (grid, voice) | Draws itself on a canvas. Layers do not know each other. |
 | `SkinSurface` | The surface and its thread: starts, stops, limits to 60 frames a second. |
 | `SkinSettings` | The two choices, stored apart from the pointer settings. |

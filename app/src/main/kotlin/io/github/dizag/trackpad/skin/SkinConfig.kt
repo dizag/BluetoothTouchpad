@@ -129,9 +129,9 @@ data class SkinConfig(
     val traceTurn: Float = -0.8f,
     /**
      * A new word is a loudness more than [wordJump] above the usual one, which follows the loudness by
-     * [usualRate]. It changes the direction of the rings, at most once in [turnPause] seconds. For one
-     * jump to change it only once, what is left of the greatest one after the pause must be less than
-     * [wordJump]: exp(-usualRate * turnPause), now 0.14.
+     * [usualRate]. It changes the direction of the rings, at most once in [turnPause] seconds. The next
+     * word counts only once the loudness has been no more than [wordJump] above the usual again, so one
+     * steady rise is never two words, whatever these values are.
      */
     val usualRate: Float = 4f,
     val wordJump: Float = 0.2f,
