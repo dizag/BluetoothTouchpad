@@ -170,8 +170,7 @@ Arrows                           Numbers
 - Three buttons, one per language. The button determines the model and the language the computer is switched to. [O]
 - English and French share a model (NeMo FastConformer en/de/es/fr, int8, about 138 MB). It adds the
   punctuation marks itself and wants half a second of silence around the speech. [O]
-- Bulgarian model: `preslaff/bulgarian-asr-zipformer`, int8, about 74 MB, Apache-2.0, through sherpa-onnx. The same one that
-  is used in `~/projects/glas-bg/web/dictation`. [O]
+- Bulgarian model: `preslaff/bulgarian-asr-zipformer`, int8, about 74 MB, Apache-2.0, through sherpa-onnx. [O]
 - The model recognises a whole phrase, after the button is released, not word by word.
 - The models are inside the application itself. It does not ask for internet permission, and the audio is not recorded. [P]
 - The model's vocabulary has no capital letters or punctuation marks. So the spoken “точка” (full stop), “запетая” (comma),
