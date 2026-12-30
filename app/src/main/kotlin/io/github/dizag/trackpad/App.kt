@@ -7,8 +7,10 @@ import io.github.dizag.trackpad.audio.MicPermission
 import io.github.dizag.trackpad.bluetooth.AndroidBondedDevices
 import io.github.dizag.trackpad.bluetooth.AndroidHidLink
 import io.github.dizag.trackpad.bluetooth.AndroidHidRadio
+import io.github.dizag.trackpad.bluetooth.AndroidRadioLinks
 import io.github.dizag.trackpad.bluetooth.BluetoothAccess
 import io.github.dizag.trackpad.bluetooth.BondedComputers
+import io.github.dizag.trackpad.bluetooth.FreshLinkRadio
 import io.github.dizag.trackpad.bluetooth.HostChoice
 import io.github.dizag.trackpad.bluetooth.HostReports
 import io.github.dizag.trackpad.bluetooth.LinkController
@@ -109,7 +111,8 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     }
     private val linkController: LinkController by lazy {
         val reports = HostReports(listeners)
-        val radio = AndroidHidRadio(this, core, access, reports)
+        val log: (String) -> Unit = { Log.i("Link", it) }
+        val radio = FreshLinkRadio(AndroidHidRadio(this, core, access, reports), AndroidRadioLinks(this, core), core, log)
         val picker = HostChoice(access, bondedDevices, hostMemory)
         LinkController(
             radio,
@@ -118,7 +121,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
             reports,
             picker,
             remember = hostMemory::remember,
-            log = { Log.i("Link", it) },
+            log = log,
         )
     }
     private val link by lazy { AndroidHidLink(core, sender = linkController, control = linkController) }

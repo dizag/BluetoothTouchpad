@@ -1,0 +1,141 @@
+package io.github.dizag.trackpad.bluetooth
+
+import io.github.dizag.trackpad.core.Cancellable
+import io.github.dizag.trackpad.core.Scheduler
+import io.github.dizag.trackpad.core.hid.HostId
+
+/**
+ * A [HidRadio] that does not work over a radio link from before the app was registered.
+ *
+ * When the computer opens the link while no app is registered, the phone takes it for a keyboard
+ * of its own and lets the link sleep up to 0.75 s at a time. That stays for as long as the link
+ * lives, so the pointer stalls and the computer repeats the key that was down. A link made while
+ * the app is registered sleeps 0.23 s at most. No public call changes this on a living link, so an
+ * inherited one is dropped and made anew; until then the computer counts as still connecting.
+ */
+class FreshLinkRadio(
+    private val radio: HidRadio,
+    private val links: RadioLinks,
+    private val scheduler: Scheduler,
+    private val log: (String) -> Unit,
+) : HidRadio by radio {
+    override fun open(events: HidEvents): HidProfile? {
+        val fresh = FreshLinks(events)
+        return radio.open(fresh)?.let { fresh.Profile(it) }
+    }
+
+    private inner class FreshLinks(private val events: HidEvents) : HidEvents by events {
+        private lateinit var profile: HidProfile
+        private var watch: Cancellable? = null
+
+        /** The computers whose link is taken as it is: made since the registration, or tried once already. */
+        private val accepted = mutableSetOf<HostId>()
+        private var renewal: Renewal? = null
+
+        inner class Profile(private val inner: HidProfile) : HidProfile by inner {
+            init {
+                profile = inner
+            }
+
+            override fun connect(host: HostId): Boolean {
+                if (renewal?.host == host) return true
+                endRenewal()
+                return inner.connect(host)
+            }
+
+            override fun disconnect(host: HostId): Boolean {
+                val current = renewal?.takeIf { it.host == host } ?: return inner.disconnect(host)
+                endRenewal()
+                return !current.profileDown
+            }
+
+            override fun close() {
+                forget()
+                inner.close()
+            }
+        }
+
+        override fun onLost() {
+            forget()
+            events.onLost()
+        }
+
+        override fun onRegistration(registered: Boolean) {
+            forget()
+            if (registered) watch = links.watch(::linkChanged)
+            events.onRegistration(registered)
+        }
+
+        override fun onConnection(host: HostId, name: String, phase: ConnectionPhase) {
+            val current = renewal?.takeIf { it.host == host }
+            when {
+                current != null -> renewing(current, name, phase)
+                phase == ConnectionPhase.CONNECTED && host !in accepted && profile.disconnect(host) -> {
+                    log("link from before: made anew")
+                    renewal = Renewal(host, name)
+                }
+                else -> events.onConnection(host, name, phase)
+            }
+        }
+
+        private fun renewing(current: Renewal, name: String, phase: ConnectionPhase) {
+            if (phase == ConnectionPhase.DISCONNECTED) {
+                if (current.profileDown) return
+                current.profileDown = true
+                if (current.linkDown) return connectAgain(current)
+                current.timer = scheduler.at(scheduler.nowMs() + LINK_DOWN_MS) {
+                    log("link from before: stays up")
+                    connectAgain(current)
+                }
+            } else if (current.profileDown) {
+                // The computer was faster and calls by itself.
+                endRenewal()
+                accepted += current.host
+                events.onConnection(current.host, name, phase)
+            }
+        }
+
+        private fun linkChanged(host: HostId, up: Boolean) {
+            if (up) {
+                accepted += host
+                return
+            }
+            accepted -= host
+            val current = renewal?.takeIf { it.host == host } ?: return
+            current.linkDown = true
+            if (current.profileDown) connectAgain(current)
+        }
+
+        private fun connectAgain(current: Renewal) {
+            endRenewal()
+            // Once is enough: a link that something else keeps up would be dropped for ever.
+            accepted += current.host
+            if (!profile.connect(current.host)) {
+                events.onConnection(current.host, current.name, ConnectionPhase.DISCONNECTED)
+            }
+        }
+
+        private fun endRenewal() {
+            renewal?.timer?.cancel()
+            renewal = null
+        }
+
+        private fun forget() {
+            endRenewal()
+            accepted.clear()
+            watch?.cancel()
+            watch = null
+        }
+    }
+
+    /** One inherited link on its way out: the profile and the link go down in either order. */
+    private class Renewal(val host: HostId, val name: String) {
+        var profileDown = false
+        var linkDown = false
+        var timer: Cancellable? = null
+    }
+
+    private companion object {
+        const val LINK_DOWN_MS = 2_000L
+    }
+}
