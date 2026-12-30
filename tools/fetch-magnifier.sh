@@ -8,19 +8,23 @@ set -euo pipefail
 source "$(dirname "$0")/model-files.sh"
 
 SOURCE=https://huggingface.co/PaddlePaddle
+# <repository>/resolve/<commit>: what is published there later is another file.
+DETECTION=PP-OCRv5_mobile_det_onnx/resolve/e6f4fa85f00e168c862bc462aebca69eef9b3d3d
+ESLAV=eslav_PP-OCRv5_mobile_rec_onnx/resolve/9a32171fc5718746875e1a261818884517975013
+LATIN=latin_PP-OCRv5_mobile_rec_onnx/resolve/89d3a50e2c27e2e7cceeab0e944c25c807d5db4f
 EXTENSION=https://github.com/dizag/ChromeAddonTalkBG
 
-# fetch_network <name> <repository> <SHA-256>
+# fetch_network <name> <repository at a commit> <SHA-256>
 fetch_network() {
-    fetch_file "$models/$1.onnx" "$SOURCE/$2/resolve/main/inference.onnx" "$3"
+    fetch_file "$models/$1.onnx" "$SOURCE/$2/inference.onnx" "$3"
 }
 
-# fetch_characters <name> <repository> <SHA-256 of inference.yml> <SHA-256 of the characters>
+# fetch_characters <name> <repository at a commit> <SHA-256 of inference.yml> <SHA-256 of the characters>
 # The list is the last thing in inference.yml. A sign that means something in YAML is in quotes there.
 fetch_characters() {
     local target=$models/$1.txt settings=$work/$1.yml list=$work/$1.txt
     if is_in_place "$target" "$4"; then return; fi
-    fetch_file "$settings" "$SOURCE/$2/resolve/main/inference.yml" "$3"
+    fetch_file "$settings" "$SOURCE/$2/inference.yml" "$3"
     sed -n '/^  character_dict:$/,$ s/^  - //p' "$settings" | sed "s/^'\(.*\)'\$/\1/; s/^''\$/'/" > "$list"
     matches_checksum "$list" "$4" || fail "wrong SHA-256 of the characters in $settings"
     mv "$list" "$target"
@@ -56,16 +60,16 @@ voice=$magnifier/src/main/assets/voice
 work=$magnifier/build/models
 mkdir -p "$voice" "$work"
 
-fetch_network detection PP-OCRv5_mobile_det_onnx \
+fetch_network detection "$DETECTION" \
     a431985659dc921974177a95adcfbb90fd9e51989a5e04d70d0b75f597b6e61d
-fetch_network eslav eslav_PP-OCRv5_mobile_rec_onnx \
+fetch_network eslav "$ESLAV" \
     b3018ef2b09a0250b6e0c8e871c927098363e5fd4df890cc68e8358eb0aaf1bd
-fetch_characters eslav eslav_PP-OCRv5_mobile_rec_onnx \
+fetch_characters eslav "$ESLAV" \
     025039bac23eb4a308efcefa4d58eab3af440767815c6ba6938468bf6353ee5a \
     3e95f1581557162870cacdba5af91a4c6be2890710d395b0c3c7578e7ee5e6eb
-fetch_network latin latin_PP-OCRv5_mobile_rec_onnx \
+fetch_network latin "$LATIN" \
     7888113072263cb471b93f66dd5e2ad70548dc526fa1ace760d0d973dd121498
-fetch_characters latin latin_PP-OCRv5_mobile_rec_onnx \
+fetch_characters latin "$LATIN" \
     0bbe984570f597af3638e50bdf2e8276f3ab26a61966096538b3b0d1849f5c84 \
     ccbcc45730b3fbbd9050c5bc74db6a99067141ef1035e3d14889a84a6b9b1aff
 
