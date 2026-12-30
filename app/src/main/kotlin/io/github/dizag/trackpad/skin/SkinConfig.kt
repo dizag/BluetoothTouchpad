@@ -26,4 +26,37 @@ data class SkinConfig(
     val restDistance: Float = 0.05f,
     /** A press this close to full or to none no longer changes. A faded one then leaves no corner 0.1 away. */
     val restPress: Float = 0.004f,
+    /** Samples of the sound in a second. */
+    val soundRate: Int = 16_000,
+    /** Bands of the sound; each is shown by two bars, one on each side. */
+    val bands: Int = 36,
+    /** Frequencies of the first and the last band, in Hz. */
+    val lowestFrequency: Float = 100f,
+    val highestFrequency: Float = 6000f,
+    /** Loudness that gives no height and full height, in dB of full scale. To be set on the phone. */
+    val floorDb: Float = -65f,
+    val ceilingDb: Float = -20f,
+    /** Above 1, so that quiet speech stays low and loud speech stands out. */
+    val loudnessPower: Float = 1.5f,
+    /** How fast a bar grows and how fast it shrinks. */
+    val riseRate: Float = 30f,
+    val fallRate: Float = 11f,
+    /** A height this close to its target no longer moves. */
+    val restHeight: Float = 0.001f,
+    /** Radius of the circle the bars start from, and how much the loudness of all sound adds to it. */
+    val ringRadius: Float = 70f,
+    val ringSwell: Float = 5f,
+    val barShortest: Float = 2f,
+    val barLongest: Float = 80f,
+    val barThinnest: Float = 1.3f,
+    val barThickest: Float = 2.8f,
+    /** Room for the glow beyond the longest bar. */
+    val glowRoom: Float = 5f,
+    /** Kept free between the equaliser and the edge of the pad. */
+    val padInset: Float = 6f,
+    /** Colours, as opaque ARGB. */
+    val quietColor: Int = 0xFF1E4260.toInt(),
+    val middleColor: Int = 0xFF7DD3FC.toInt(),
+    val loudColor: Int = 0xFFF0FAFF.toInt(),
+    val gridColor: Int = 0xFF243648.toInt(),
 )
