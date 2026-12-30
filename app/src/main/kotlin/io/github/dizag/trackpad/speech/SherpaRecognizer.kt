@@ -3,6 +3,7 @@ package io.github.dizag.trackpad.speech
 import android.content.res.AssetManager
 import android.util.Log
 import io.github.dizag.shared.TaskQueue
+import io.github.dizag.shared.ThreadQueue
 import io.github.dizag.trackpad.core.dictation.SpeechRecognizer
 import io.github.dizag.trackpad.core.typing.SpokenLanguage
 

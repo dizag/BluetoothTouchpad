@@ -26,23 +26,24 @@ import io.github.dizag.magnifier.voice.TrackSink
 import io.github.dizag.magnifier.voice.VoiceByLanguage
 import io.github.dizag.magnifier.voice.VoiceFiles
 import io.github.dizag.shared.LoadedOnce
+import io.github.dizag.shared.ThreadQueue
 
 /** Puts the magnifier together. It lives as long as the process, and so do the threads and the models. */
 class MagnifierParts(private val context: Context) {
     private val main = MainThread()
 
     /** Apart from the recognition, which can take seconds while the camera has frames to measure. */
-    private val photos = WorkerThread("photos")
+    private val photos = ThreadQueue("photos")
     private val models = LoadedOnce(
         load = { PaddleModels(context.assets, WorkerPool()).open() },
-        worker = WorkerThread("recognition"),
+        worker = ThreadQueue("recognition"),
         main = main,
         name = "Recognition",
         report = ::report,
     )
     private val sentences = LoadedOnce<SentenceVoice>(
         load = { VoiceFiles(context.assets, KitchenAmounts::inWords).open() },
-        worker = WorkerThread("voice"),
+        worker = ThreadQueue("voice"),
         main = main,
         name = "Voice",
         report = ::report,
@@ -52,7 +53,7 @@ class MagnifierParts(private val context: Context) {
     private val player = FocusedPlayer(
         focus = PhoneAudioFocus(context.getSystemService(AudioManager::class.java)),
         sink = TrackSink(),
-        worker = WorkerThread("player"),
+        worker = ThreadQueue("player"),
         main = main,
         report = ::report,
     )

@@ -29,6 +29,7 @@ class QueuedRecognizer(
     private fun recognitionOf(answer: Answer<String>): Recognition = when (answer) {
         is Answer.Ready -> Recognition.Text(answer.value)
         Answer.NotLoaded -> Recognition.NoModel
+        // Required of a `when`, though not expected: [textOf] catches its own failures.
         Answer.Failed -> Recognition.Text("")
     }
 

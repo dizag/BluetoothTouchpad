@@ -1,10 +1,9 @@
-package io.github.dizag.magnifier
+package io.github.dizag.shared
 
-import io.github.dizag.shared.TaskQueue
 import java.util.concurrent.Executors
 
 /** A thread of its own that lives as long as the process. */
-class WorkerThread(name: String) : TaskQueue {
+class ThreadQueue(name: String) : TaskQueue {
     private val executor = Executors.newSingleThreadExecutor { Thread(it, name) }
 
     override fun post(block: () -> Unit) {
