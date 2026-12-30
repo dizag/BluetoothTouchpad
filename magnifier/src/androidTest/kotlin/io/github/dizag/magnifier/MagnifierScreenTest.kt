@@ -64,7 +64,7 @@ class MagnifierScreenTest {
     }
 
     /** The layout without an activity, so that no camera and no question about it come in between. */
-    private class Drawn(private val width: Int, private val height: Int, settings: Configuration = Configuration()) {
+    private class Drawn(private val width: Int, private val height: Int, settings: Configuration) {
         private val context = ContextThemeWrapper(app.createConfigurationContext(settings), R.style.MagnifierTheme)
         val root: View = LayoutInflater.from(context).inflate(R.layout.activity_magnifier, null)
         val view = MagnifierView(root, NoWishes)
@@ -80,8 +80,10 @@ class MagnifierScreenTest {
         private fun exactly(size: Int) = View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY)
     }
 
-    /** As the phone is held and set now. */
-    private fun drawn() = app.resources.displayMetrics.let { Drawn(it.widthPixels, it.heightPixels) }
+    /** As the phone is held and set now, with its own size of letters: zero leaves it as it is. */
+    private fun drawn() = app.resources.displayMetrics.let {
+        Drawn(it.widthPixels, it.heightPixels, Configuration().apply { fontScale = 0f })
+    }
 
     /** A small phone with the largest letters. */
     private fun smallWithLargeLetters(orientation: Int, language: String): Drawn {
@@ -148,6 +150,32 @@ class MagnifierScreenTest {
         val before = camera.width to camera.height
         drawn.show(page.copy(showsPage = false, notice = Notice(listOf(Line(R.string.camera_refused)), Offer.OPEN_SETTINGS)))
         assertEquals(before, camera.width to camera.height)
+    }
+
+    @Test
+    fun aNewPhotoIsNeverWhereCaptureWas() = onMain {
+        for (torch in listOf(Key.ENABLED, Key.EMPTY)) {
+            val drawn = drawn()
+            drawn.show(page.copy(showsPage = false, torch = torch, capture = Key.ENABLED, newPhoto = Key.HIDDEN))
+            val capture = drawn.find<View>(R.id.capture).place()
+            drawn.show(page)
+            val newPhoto = drawn.find<View>(R.id.new_photo).place()
+            assertFalse("$torch: $newPhoto is over $capture", Rect.intersects(capture, newPhoto))
+        }
+    }
+
+    private fun View.place() = Rect(left, top, right, bottom)
+
+    @Test
+    fun theWordOnCaptureIsWholeWithTheLargestLetters() = onMain {
+        for (orientation in listOf(Configuration.ORIENTATION_PORTRAIT, Configuration.ORIENTATION_LANDSCAPE)) {
+            for (language in listOf("en", "bg", "fr")) {
+                val drawn = smallWithLargeLetters(orientation, language)
+                drawn.show(page.copy(showsPage = false, torch = Key.ENABLED, capture = Key.ENABLED, newPhoto = Key.HIDDEN))
+                val capture = drawn.find<Button>(R.id.capture)
+                assertEquals("$language $orientation", capture.text.length, capture.layout.getLineEnd(0))
+            }
+        }
     }
 
     @Test

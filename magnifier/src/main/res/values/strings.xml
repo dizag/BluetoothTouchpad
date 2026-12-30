@@ -28,10 +28,10 @@
 
     <!-- What went wrong with a page. -->
     <string name="no_text">No text found. Move closer and hold still.</string>
-    <string name="no_photo">The photo did not succeed. Press Capture.</string>
+    <string name="no_photo">The photo did not work. Press Capture.</string>
     <string name="page_failed">The page could not be read. Press Capture.</string>
     <string name="rest_failed">The rest of the page could not be read. The text is not complete.</string>
-    <string name="no_model">A part of the app that reads is missing. Install the app again.</string>
+    <string name="no_model">The part of the app that reads text is missing. Install the app again.</string>
 
     <!-- Why there is no sound. %s is the name of a language. -->
     <string name="no_voice">There is no offline %s voice on this phone.</string>

@@ -108,7 +108,8 @@
         </LinearLayout>
     </FrameLayout>
 
-    <!-- New photo takes the place of the torch, so that a second press on Capture does not throw the page away. -->
+    <!-- New photo takes the place of the torch, so that a second press on Capture does not throw the page away.
+         Without a torch its place stays empty. -->
     <LinearLayout style="@style/ButtonBar">
 
         <Button
@@ -131,6 +132,7 @@
             style="@style/LargeButton"
             android:layout_weight="2"
             android:drawableTop="@drawable/ic_capture"
+            android:maxLines="1"
             android:text="@string/capture" />
 
         <Button

@@ -3,7 +3,7 @@
     <string name="app_name">Loupe</string>
 
     <string name="torch">Lampe</string>
-    <string name="capture">Capturer</string>
+    <string name="capture">Photographier</string>
     <string name="read_again">Relire</string>
     <string name="stop">Arrêter</string>
     <string name="new_photo">Nouvelle photo</string>
@@ -21,10 +21,10 @@
     <string name="camera_picture">Image de l’appareil photo</string>
 
     <string name="no_text">Aucun texte trouvé. Rapprochez-vous et ne bougez plus.</string>
-    <string name="no_photo">La photo n’a pas réussi. Appuyez sur « Capturer ».</string>
-    <string name="page_failed">La page n’a pas pu être lue. Appuyez sur « Capturer ».</string>
+    <string name="no_photo">La photo a échoué. Appuyez sur « Photographier ».</string>
+    <string name="page_failed">La page n’a pas pu être lue. Appuyez sur « Photographier ».</string>
     <string name="rest_failed">Le reste de la page n’a pas pu être lu. Le texte n’est pas complet.</string>
-    <string name="no_model">Il manque la partie de l’application qui lit le texte. Installez de nouveau l’application.</string>
+    <string name="no_model">Il manque la partie de l’application qui lit le texte. Réinstallez l’application.</string>
 
     <string name="no_voice">Il n’y a pas de voix hors ligne en %s sur ce téléphone.</string>
     <string name="get_voice">Obtenir la voix</string>
@@ -35,7 +35,7 @@
     <string name="camera_needed">La loupe a besoin de l’appareil photo pour voir le texte.</string>
     <string name="camera_refused">La loupe n’a pas accès à l’appareil photo et ne peut pas voir le texte. Autorisez-le dans les paramètres.</string>
     <string name="no_camera">Ce téléphone n’a pas d’appareil photo que la loupe puisse utiliser.</string>
-    <string name="camera_in_use">Une autre application utilise l’appareil photo. L’image reviendra quand elle sera fermée.</string>
+    <string name="camera_in_use">Une autre application utilise l’appareil photo. L’image reviendra quand cette application sera fermée.</string>
     <string name="camera_failed">L’appareil photo ne s’est pas ouvert.</string>
     <string name="allow_camera">Autoriser l’appareil photo</string>
     <string name="open_settings">Ouvrir les paramètres</string>

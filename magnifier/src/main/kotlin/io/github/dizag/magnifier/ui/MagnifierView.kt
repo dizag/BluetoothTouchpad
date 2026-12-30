@@ -71,7 +71,11 @@ class MagnifierView(private val root: View, private val wishes: ScreenWishes) {
     }
 
     private fun Button.show(key: Key) {
-        visibility = if (key == Key.HIDDEN) View.GONE else View.VISIBLE
+        visibility = when (key) {
+            Key.HIDDEN -> View.GONE
+            Key.EMPTY -> View.INVISIBLE
+            Key.DISABLED, Key.ENABLED, Key.LIT -> View.VISIBLE
+        }
         isEnabled = key == Key.ENABLED || key == Key.LIT
         isSelected = key == Key.LIT
     }

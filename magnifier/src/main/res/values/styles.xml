@@ -37,10 +37,10 @@
         <item name="android:textSize">20sp</item>
     </style>
 
-    <!-- A long label gets smaller letters, for the button cannot grow. -->
+    <!-- A long label gets smaller letters, for the button cannot grow, however large the letters of the phone are. -->
     <style name="FixedButton" parent="AnyButton">
         <item name="android:autoSizeMaxTextSize">22sp</item>
-        <item name="android:autoSizeMinTextSize">12sp</item>
+        <item name="android:autoSizeMinTextSize">12dp</item>
         <item name="android:autoSizeStepGranularity">1sp</item>
         <item name="android:autoSizeTextType">uniform</item>
         <item name="android:drawableTint">@color/button_label</item>

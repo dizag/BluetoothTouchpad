@@ -23,12 +23,21 @@ data class ScreenContent(
     val readStops: Boolean,
     /** The language the person chose, or null for the one the page is in. */
     val chosen: ReadingLanguage?,
-    /** The screen does not go dark by itself. */
+    /** The screen does not go dark by itself: a cook with flour on the hands also reads with the eyes. */
     val staysAwake: Boolean,
 )
 
 /** One of the large buttons. */
-enum class Key { HIDDEN, DISABLED, ENABLED, LIT }
+enum class Key {
+    /** The others share its place. */
+    HIDDEN,
+
+    /** Not seen, but nothing else comes in its place. */
+    EMPTY,
+    DISABLED,
+    ENABLED,
+    LIT,
+}
 
 /** [canGetVoice] is asked only when a voice is missing. */
 fun contentOf(moment: Moment<*>, canGetVoice: () -> Boolean): ScreenContent =
@@ -47,7 +56,7 @@ private fun cameraContent(moment: Moment<*>): ScreenContent {
             is CameraCondition.Ready -> noticeOf(aimingText(moment.reading.stage))
         },
         torch = when {
-            ready?.hasTorch == false -> Key.HIDDEN
+            ready?.hasTorch == false -> Key.EMPTY
             canAct && moment.isTorchOn -> Key.LIT
             else -> enabledIf(canAct)
         },
@@ -72,7 +81,7 @@ private fun pageContent(reading: ReadingState, canGetVoice: () -> Boolean): Scre
         read = enabledIf(isSpeaking || reading.text.isNotEmpty()),
         readStops = isSpeaking,
         chosen = reading.chosen,
-        staysAwake = isSpeaking || reading.stage == Stage.RECOGNISING,
+        staysAwake = true,
     )
 }
 

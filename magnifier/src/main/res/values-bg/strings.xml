@@ -3,8 +3,9 @@
     <string name="app_name">Лупа</string>
 
     <string name="torch">Фенерче</string>
-    <string name="capture">Снимай</string>
-    <string name="read_again">Прочети пак</string>
+    <string name="capture">Снимайте</string>
+    <!-- On two lines, so that the first word is not cut in two. -->
+    <string name="read_again">Прочетете\nпак</string>
     <string name="stop">Стоп</string>
     <string name="new_photo">Нова снимка</string>
 
@@ -18,26 +19,26 @@
     <string name="taking_photo">Не мърдайте…</string>
     <string name="reading_page">Страницата се разчита…</string>
     <string name="page_photo">Снимка на страницата</string>
-    <string name="camera_picture">Картина от камерата</string>
+    <string name="camera_picture">Образ от камерата</string>
 
     <string name="no_text">Не е намерен текст. Приближете телефона и го задръжте неподвижно.</string>
-    <string name="no_photo">Снимката не се получи. Натиснете „Снимай“.</string>
-    <string name="page_failed">Страницата не можа да бъде разчетена. Натиснете „Снимай“.</string>
+    <string name="no_photo">Снимката не се получи. Натиснете „Снимайте“.</string>
+    <string name="page_failed">Страницата не можа да бъде разчетена. Натиснете „Снимайте“.</string>
     <string name="rest_failed">Останалата част от страницата не можа да бъде разчетена. Текстът не е пълен.</string>
     <string name="no_model">Липсва частта от приложението, която разчита текста. Инсталирайте приложението отново.</string>
 
     <string name="no_voice">На този телефон няма офлайн глас на %s.</string>
-    <string name="get_voice">Изтегли гласа</string>
-    <string name="no_speech_engine">На този телефон няма програма за говор.</string>
+    <string name="get_voice">Изтеглете гласа</string>
+    <string name="no_speech_engine">На този телефон няма програма за четене на глас.</string>
     <string name="voice_failed">Част от текста не можа да бъде прочетена на глас.</string>
 
     <string name="camera_opening">Камерата се отваря…</string>
     <string name="camera_needed">Лупата има нужда от камерата, за да вижда текста.</string>
     <string name="camera_refused">Лупата няма достъп до камерата и не може да види текста. Разрешете камерата в настройките.</string>
     <string name="no_camera">На този телефон няма камера, която лупата да използва.</string>
-    <string name="camera_in_use">Друго приложение използва камерата. Картината ще се върне, когато то бъде затворено.</string>
+    <string name="camera_in_use">Друго приложение използва камерата. Образът ще се върне, когато то бъде затворено.</string>
     <string name="camera_failed">Камерата не се отвори.</string>
-    <string name="allow_camera">Разреши камерата</string>
-    <string name="open_settings">Отвори настройките</string>
-    <string name="try_again">Опитай пак</string>
+    <string name="allow_camera">Разрешете камерата</string>
+    <string name="open_settings">Отворете настройките</string>
+    <string name="try_again">Опитайте пак</string>
 </resources>

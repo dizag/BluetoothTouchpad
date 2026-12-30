@@ -53,9 +53,21 @@ class ScreenContentTest {
     }
 
     @Test
-    fun theTorchButtonShowsTheLightAndIsHiddenWithoutATorch() {
+    fun theTorchButtonShowsTheLight() {
         assertEquals(Key.LIT, live(isTorchOn = true).torch)
-        assertEquals(Key.HIDDEN, live(camera = CameraCondition.Ready(hasTorch = false)).torch)
+    }
+
+    /** Otherwise Capture would stand where New photo comes, and a second press would throw the page away. */
+    @Test
+    fun withoutATorchItsPlaceStaysEmpty() {
+        for (stage in listOf(Stage.AIMING, Stage.RECOGNISING)) {
+            val content = live(stage, camera = CameraCondition.Ready(hasTorch = false))
+            assertEquals(Key.EMPTY, content.torch)
+            assertEquals(Key.HIDDEN, content.newPhoto)
+        }
+        val page = page(Stage.RECOGNISING, camera = CameraCondition.Ready(hasTorch = false))
+        assertEquals(Key.HIDDEN, page.torch)
+        assertEquals(Key.ENABLED, page.newPhoto)
     }
 
     @Test
@@ -178,13 +190,15 @@ class ScreenContentTest {
     }
 
     @Test
-    fun theScreenStaysAwakeWhileSomethingGoesOn() {
+    fun theScreenStaysAwakeWhileThereIsAPictureOrAPage() {
         assertTrue(live().staysAwake)
         assertTrue(live(Stage.RECOGNISING).staysAwake)
         assertTrue(live(Stage.NOTHING_FOUND).staysAwake)
         assertTrue(page(Stage.RECOGNISING).staysAwake)
         assertTrue(page(Stage.SPEAKING).staysAwake)
-        assertFalse(page(Stage.READY).staysAwake)
+        assertTrue(page(Stage.READY).staysAwake)
+        assertTrue(page(Stage.READY, voice = VoiceNote.MISSING).staysAwake)
+        assertTrue(page(Stage.FAILED, voice = VoiceNote.FAILED).staysAwake)
         assertFalse(live(camera = noPermission).staysAwake)
     }
 
