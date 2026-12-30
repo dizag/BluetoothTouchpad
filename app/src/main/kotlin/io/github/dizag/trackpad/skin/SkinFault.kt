@@ -4,7 +4,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * The first error of the skin turns it off for good. Any thread may tell of one. Only the
- * kind of the error is reported, so no sound or touch gets into a log.
+ * kind of the error is reported, so no sound or touch gets into a log. [report] and [onFailed]
+ * may run on any thread and must not wait. What they throw is dropped: it has no way out that
+ * would not break the touches or the recording.
  */
 class SkinFault(private val report: (String) -> Unit, private val onFailed: () -> Unit) {
     private val hit = AtomicBoolean()
@@ -13,8 +15,17 @@ class SkinFault(private val report: (String) -> Unit, private val onFailed: () -
 
     fun hit(e: Throwable) {
         if (!hit.compareAndSet(false, true)) return
-        report(e.javaClass.simpleName)
-        onFailed()
+        contained { report(e.javaClass.simpleName) }
+        contained(onFailed)
+    }
+
+    /** Each callback on its own, so that the second runs even if the first fails. */
+    private inline fun contained(callback: () -> Unit) {
+        try {
+            callback()
+        } catch (_: Throwable) {
+            // Nowhere to tell of it.
+        }
     }
 }
 

@@ -75,6 +75,31 @@ class WatchedTouchInputTest {
     }
 
     @Test
+    fun aThrowingReportStillTurnsTheSkinOff() {
+        var turnedOff = 0
+        watcherFails = true
+        val input = WatchedTouchInput(next, watcher, SkinFault({ error("no log") }) { turnedOff++ })
+
+        input.onFrame(TouchFrame(1, emptyList()))
+        input.onCancel()
+
+        assertEquals(listOf("next frame 1", "lifted", "next cancel"), log)
+        assertEquals(1, turnedOff)
+    }
+
+    @Test
+    fun aThrowingOnFailedStopsNothing() {
+        watcherFails = true
+        val input = WatchedTouchInput(next, watcher, SkinFault(reports::add) { error("no screen") })
+
+        input.onFrame(TouchFrame(1, emptyList()))
+        input.onCancel()
+
+        assertEquals(listOf("next frame 1", "lifted", "next cancel"), log)
+        assertEquals(listOf("NoClassDefFoundError"), reports)
+    }
+
+    @Test
     fun aWakeThatThrowsIsAnErrorOfTheSkin() {
         val input = WatchedTouchInput(next, LatestTouch { error("no thread") }, fault)
 

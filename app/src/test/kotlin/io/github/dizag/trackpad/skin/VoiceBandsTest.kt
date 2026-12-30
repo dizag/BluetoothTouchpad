@@ -56,6 +56,25 @@ class VoiceBandsTest {
         }
     }
 
+    /**
+     * A fixed number on purpose, so that probes set too far apart fail here. Half way between
+     * two probes the window has lost 1.4 dB at 50 Hz apart, a dip of 0.04, and 6 dB at 100 Hz
+     * apart, a dip of 0.17.
+     */
+    @Test
+    fun aGlidingToneDoesNotPulse() {
+        val tops = ArrayList<Float>()
+        var frequency = config.lowestFrequency
+        while (frequency <= config.highestFrequency) {
+            bands.silence()
+            settle()
+            settle(tone(frequency, amplitude(share = 0.75f)))
+            tops.add(bands.heights.max())
+            frequency += 7f
+        }
+        assertTrue(tops.max() - tops.min() <= 0.08f, "from ${tops.min()} to ${tops.max()}")
+    }
+
     @Test
     fun louderIsHigher() {
         val peaks = listOf(0.25f, 0.5f, 0.75f).map { peak(amplitude(share = it)) }

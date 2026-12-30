@@ -6,8 +6,9 @@ import kotlin.concurrent.thread
 import kotlin.test.assertTrue
 
 /**
- * Runs [work] while the skin's thread is stuck right after [read]. Fails if the work waits
- * for that thread.
+ * Runs [work] while another thread has done [read] and stands still. Fails if the work waits
+ * for anything that reading left held; a reader stopped in the middle of a read is not tried.
+ * What [work] throws is thrown here.
  */
 fun whileTheSkinHangs(read: () -> Unit, work: () -> Unit) {
     val stuck = CountDownLatch(1)
@@ -20,11 +21,18 @@ fun whileTheSkinHangs(read: () -> Unit, work: () -> Unit) {
     }
     try {
         assertTrue(stuck.await(5, TimeUnit.SECONDS), "the reader did not start")
+        var failure: Throwable? = null
         thread(isDaemon = true) {
-            work()
-            done.countDown()
+            try {
+                work()
+            } catch (e: Throwable) {
+                failure = e
+            } finally {
+                done.countDown()
+            }
         }
         assertTrue(done.await(5, TimeUnit.SECONDS), "the work waited for the skin")
+        failure?.let { throw it }
     } finally {
         release.countDown()
     }

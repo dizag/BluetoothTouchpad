@@ -8,7 +8,10 @@ fun watched(source: PcmSource, watcher: SoundWatcher, fault: SkinFault): PcmSour
     return WatchedPcmSource(source, feed, fault)
 }
 
-/** Gives the recorder what [source] gives, and only then lets [feed] hear it. */
+/**
+ * Passes on what [source] gives. [feed] hears the samples in the recorder's own array before
+ * [read] returns, so it must not wait.
+ */
 private class WatchedPcmSource(
     private val source: PcmSource,
     private val feed: SoundFeed,

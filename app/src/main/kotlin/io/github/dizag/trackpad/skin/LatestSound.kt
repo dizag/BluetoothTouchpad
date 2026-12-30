@@ -10,7 +10,10 @@ fun interface SoundWatcher {
 
 /** The sound of one recording, told on its thread, so it must not wait. */
 interface SoundFeed {
-    /** The first [count] of [samples]; the array is the caller's and changes afterwards. */
+    /**
+     * The first [count] of [samples]. The array is the caller's: it must not be changed here,
+     * and it changes afterwards.
+     */
     fun heard(samples: ShortArray, count: Int)
 
     fun closed()
