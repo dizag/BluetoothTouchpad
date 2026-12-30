@@ -41,9 +41,19 @@ kotlin {
     jvmToolchain(21)
 }
 
+// Compiled against the same versions of the libraries that go into the APK.
+androidComponents {
+    onVariants { variant ->
+        variant.components.forEach { it.compileConfiguration.shouldResolveConsistentlyWith(variant.runtimeConfiguration) }
+    }
+}
+
 dependencies {
     implementation(project(":magnifier-core"))
     implementation(libs.onnxruntime.android)
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
 
     testImplementation(libs.kotlin.test.junit)
 
