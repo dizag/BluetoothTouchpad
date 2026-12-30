@@ -5,6 +5,8 @@
 LoudTouch turns an Android phone into a wireless touchpad, keyboard and microphone for a computer. It works over
 Bluetooth and needs nothing installed on the computer, which sees the phone as an ordinary mouse with a keyboard.
 
+<img src="marketing/loudtouch-post-en.png" width="540" alt="A picture made for the announcement: a cursor on a wave of hexagons, keys, the circle shown while you speak, and a recipe turned into text and read aloud">
+
 ## What it can do
 
 - **Touchpad:** cursor, clicks, dragging, scrolling, zoom and three-finger gestures.
