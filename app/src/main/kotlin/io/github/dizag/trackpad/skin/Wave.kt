@@ -7,8 +7,9 @@ import kotlin.math.sqrt
 
 /**
  * The wave around the finger: the cells under it keep their size, the ring around it grows
- * and lights up. What the ring has passed fades slowly, so a moving finger leaves a trail. Only
- * the shared corners move, so nothing tears. [step] allocates nothing, as it runs for every frame.
+ * and lights up. The light goes with the finger, but the cells take their size back slowly, so a
+ * moving finger leaves a trail of shape alone. Only the shared corners move, so nothing tears.
+ * [step] allocates nothing, as it runs for every frame.
  */
 class Wave(private val mesh: Mesh, private val config: SkinConfig) {
     val x: FloatArray = mesh.x.copyOf()
@@ -56,7 +57,7 @@ class Wave(private val mesh: Mesh, private val config: SkinConfig) {
             val left = if (shrinks) trailLeft else followLeft
             x[i] = ease(x[i], targetX, left)
             y[i] = ease(y[i], targetY, left)
-            glow[i] = ease(glow[i], targetGlow, if (targetGlow < glow[i]) trailLeft else followLeft)
+            glow[i] = ease(glow[i], targetGlow, followLeft)
             if (squared(targetX - x[i], targetY - y[i]) > config.restDistance * config.restDistance) moving = true
             if (abs(targetGlow - glow[i]) > config.restGlow) moving = true
         }

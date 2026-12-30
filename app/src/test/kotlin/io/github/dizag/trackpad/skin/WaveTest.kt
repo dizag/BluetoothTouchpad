@@ -71,14 +71,13 @@ class WaveTest {
     }
 
     @Test
-    fun aMovingFingerLeavesATrailThatFades() {
+    fun aMovingFingerLeavesATrailOfShapeAloneThatFades() {
         swipe(speed = 600f)
         val behind = mesh.x.indices.filter { mesh.x[it] < 60f && abs(mesh.y[it] - FINGER_Y) < 60f }
         val lit = behind.maxOf { wave.glow[it] }
         val grown = behind.maxOf { moved(it) }
-        assertTrue(lit > 0.2f && grown > 4f, "lit $lit, grown $grown")
+        assertTrue(lit < 0.02f && grown > 4f, "lit $lit, grown $grown")
         repeat(180) { wave.step(FRAME) }
-        assertTrue(behind.maxOf { wave.glow[it] } < lit / 10)
         assertTrue(behind.maxOf { moved(it) } < grown / 10)
     }
 
@@ -86,10 +85,11 @@ class WaveTest {
     fun theRingRisesFasterThanTheTrailFades() {
         wave.press(FINGER_X, FINGER_Y)
         repeat(20) { wave.step(FRAME) }
-        val risen = wave.glow.max()
+        val risen = mesh.x.indices.maxOf { moved(it) }
         wave.lift()
         repeat(20) { wave.step(FRAME) }
-        assertTrue(wave.glow.max() > risen / 2, "risen $risen, left ${wave.glow.max()}")
+        val left = mesh.x.indices.maxOf { moved(it) }
+        assertTrue(left > risen / 2, "risen $risen, left $left")
     }
 
     @Test
