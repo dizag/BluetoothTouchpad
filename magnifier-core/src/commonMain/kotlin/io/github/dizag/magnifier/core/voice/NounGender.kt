@@ -3,6 +3,9 @@ package io.github.dizag.magnifier.core.voice
 private const val WORD = """[а-яА-Я]+(?:-[а-яА-Я]+)*"""
 private val nextWords = pattern("""^(?:\s+$WORD){1,6}""")
 private const val AND = "и"
+
+/** "2 сварени, обелени картофа": both words are about the same noun. */
+private val commaInside = pattern("""(?<=[а-я]и),(?=\s+[а-я]+и(?!\w))""")
 private val otherEnd = pattern("""^\s+(?:(или|до)|и)\s+(?:$NUMBER|${anyOf(numbersInWords)})(?=\s)""")
 private val between = pattern("""(?<!\w)между\s+$""", anyCase = true)
 
@@ -14,6 +17,10 @@ private val adjective = pattern(
     """^(?:по-|най-)?(?:\w+(?:[^о]н|[аео]в|ск|[аеи]шк|ат|ят|ит)|гол[ея]м|мал[ъ]?к|ц[ея]л|зр[ея]л|кисел|лют|""" +
         """слад[ъ]?к|млад|дебел|тън[ъ]?к|дъл[ъ]?г|ед[ъ]?р|б[ея]л|ост[ъ]?р|топ[ъ]?л)[аяи]?$""",
 )
+
+/** The first word that is not an adjective, unless it is among the [known]. */
+internal fun List<String>.noun(known: Set<String> = emptySet()): String? =
+    firstOrNull { it in known || it != AND && !adjective.containsMatchIn(it) }
 
 /** An ending that only words of one gender have, among those that come after a number. */
 private class SureEnding(val gender: Gender, ending: String) {
@@ -74,7 +81,8 @@ internal fun genderOfCounted(found: Found): Gender? {
 }
 
 /** The words up to the first that is small or a name. */
-private fun wordsIn(text: String): List<String> = nextWords.find(text)?.value.orEmpty().singleSpaced().split(" ")
+internal fun wordsIn(text: String): List<String> = nextWords.find(text.replace(commaInside, ""))?.value.orEmpty()
+    .singleSpaced().split(" ")
     .takeWhile { it == it.lowercase() || it.length > 1 && it == it.uppercase() }
     .map { it.lowercase() }
     .withoutSmallWords()
@@ -86,7 +94,7 @@ private fun List<String>.withoutSmallWords(): List<String> =
 
 /** @param isLikely whether the endings may decide when the noun is not known */
 private fun genderOf(words: List<String>, form: NounForm, isLikely: Boolean): Gender? {
-    val noun = words.firstOrNull { it in form.known || it != AND && !adjective.containsMatchIn(it) }
+    val noun = words.noun(form.known.keys)
     form.known[noun]?.let { return it }
     if (!isLikely) return null
     val sure = form.nounEndings.firstOrNull { noun != null && it.isOf(noun) }

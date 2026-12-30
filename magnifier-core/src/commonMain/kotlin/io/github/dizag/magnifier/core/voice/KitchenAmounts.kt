@@ -2,8 +2,8 @@ package io.github.dizag.magnifier.core.voice
 
 /** Says the amounts of recipes in words, before the text goes to the rules for any text, which misread them. */
 object KitchenAmounts {
-    private val rules: List<TextRule> = kitchenUnits.map(::numbered) + knownUnits + oneAndTwo + fractionsWithNoUnit +
-        kitchenUnits.filter { it.isReadAlone }.map(::alone)
+    private val rules: List<TextRule> = kitchenUnits.map(::numbered) + knownUnits + numbersOfPeople +
+        numbersEndingAsPeople + oneAndTwo + fractionsWithNoUnit + kitchenUnits.filter { it.isReadAlone }.map(::alone)
 
     /** What is not an amount comes back as it was. */
     fun inWords(text: String): String = rules.fold(text) { read, rule -> rule.apply(read) }

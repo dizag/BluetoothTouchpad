@@ -1,7 +1,7 @@
 package io.github.dizag.magnifier.core.voice
 
 /** A line that ends in a number does not go on in the next: that is another amount. */
-private const val SAME_LINE = """[ \u00A0]*"""
+internal const val SAME_LINE = """[ \u00A0]*"""
 private val andFraction = """$SAME_LINE(?:и$SAME_LINE)?$fractionPattern"""
 private val partPattern = """(?:$NUMBER)$andFraction|$fractionPattern|(?:$NUMBER)(?:[.,]\d+)?"""
 
