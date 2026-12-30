@@ -7,32 +7,21 @@ import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.FirstConnectAnswers
 import java.util.concurrent.Executor
 
-/** Carries the question from the core thread to [screens] and the answers back to [core]. */
+/** Carries the question from the core thread to [screens] and the answers back to the core. */
 class FirstConnectBridge(
-    private val screens: Executor,
+    screens: Executor,
     private val core: TaskQueue,
     /** Asked for only on the core queue, where it lives. */
     private val answers: () -> FirstConnectAnswers,
 ) : FirstConnect {
-    @Volatile
-    private var pending: LinkState.Connected? = null
-
-    private val observers = mutableSetOf<(LinkState.Connected?) -> Unit>()
+    private val pending = ScreenValue<LinkState.Connected?>(screens, null)
 
     /** Called on the core thread. */
-    fun publish(computer: LinkState.Connected?) {
-        pending = computer
-        screens.execute { observers.forEach { it(computer) } }
-    }
+    fun publish(computer: LinkState.Connected?) = pending.set(computer)
 
-    override fun observe(observer: (LinkState.Connected?) -> Unit) {
-        observers += observer
-        observer(pending)
-    }
+    override fun observe(observer: (LinkState.Connected?) -> Unit) = pending.observe(observer)
 
-    override fun stopObserving(observer: (LinkState.Connected?) -> Unit) {
-        observers -= observer
-    }
+    override fun stopObserving(observer: (LinkState.Connected?) -> Unit) = pending.stopObserving(observer)
 
     override fun save(profile: ComputerProfile) = core.post { answers().save(profile) }
 

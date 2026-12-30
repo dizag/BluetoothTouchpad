@@ -27,14 +27,18 @@ sealed interface LinkState {
     data class Connected(val host: HostId, val name: String) : LinkState
 }
 
-/** What the link reports. Never called from inside [HidLink.send]. */
+/**
+ * What the link reports. Never called from inside [HidLink.send]. A listener
+ * takes only what it needs: what it does not override, it ignores.
+ */
 interface LinkListener {
     fun onState(s: LinkState)
 
     /** The computer switched fine scrolling (the Resolution Multiplier) on or off. */
-    fun onFineScroll(enabled: Boolean)
+    fun onFineScroll(enabled: Boolean) = Unit
 
-    fun onCapsLock(on: Boolean)
+    /** The computer switched its Caps Lock light on or off. */
+    fun onCapsLock(on: Boolean) = Unit
 }
 
 interface LinkControl {

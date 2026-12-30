@@ -5,6 +5,7 @@ import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
+import io.github.dizag.trackpad.core.dictation.SAMPLE_RATE
 
 /** A model from the assets, run by sherpa-onnx. Creating it loads the model. */
 class SherpaEngine(assets: AssetManager, private val model: SpeechModel) : SpeechEngine {

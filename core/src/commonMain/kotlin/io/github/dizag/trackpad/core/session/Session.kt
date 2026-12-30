@@ -60,8 +60,6 @@ class Session(
         scrolling.fine = enabled
     }
 
-    override fun onCapsLock(on: Boolean) = Unit
-
     /** The touches and the scrolling mean nothing any more. */
     private fun abandon() {
         gestures.cancel()

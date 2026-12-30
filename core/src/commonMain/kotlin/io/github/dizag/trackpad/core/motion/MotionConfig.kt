@@ -22,9 +22,9 @@ data class MotionConfig(
 
 /**
  * The curve of the scrolling. A wheel step takes [coarseStepDp] of finger movement; with the fine
- * steps a whole notch takes [fineNotchDp]; a Mac without them follows [mac]. A finger that lets go at [startDpPerMs] or faster
- * leaves inertia: it is stepped every [stepMs], its speed falls by e every [decayMs] and it ends
- * under [stopDpPerMs]. The user's speed is kept from [minSpeed] to [maxSpeed].
+ * steps a whole notch takes [fineNotchDp]; a Mac without them follows [mac]. A finger that
+ * lets go at [startDpPerMs] or faster leaves inertia: it is stepped every [stepMs], its speed falls
+ * by e every [decayMs] and it ends under [stopDpPerMs]. The user's speed is kept from [minSpeed] to [maxSpeed].
  */
 data class ScrollConfig(
     val coarseStepDp: Float = 24f,

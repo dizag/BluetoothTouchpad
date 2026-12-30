@@ -14,7 +14,12 @@ class ArrowsPanel(
     init {
         grid.show(
             listOf(
-                KeyRow(listOf(modifier(SHIFT, R.string.key_shift, null), arrow(PanelKey.UP, R.string.key_up, R.string.key_up_description, 3f))),
+                KeyRow(
+                    listOf(
+                        modifier(SHIFT, R.string.key_shift, null),
+                        arrow(PanelKey.UP, R.string.key_up, R.string.key_up_description, 3f),
+                    ),
+                ),
                 KeyRow(
                     listOf(
                         modifier(WORD, wordLabel(Mods.ALT), R.string.key_word_description),

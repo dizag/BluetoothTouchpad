@@ -1,5 +1,7 @@
 package io.github.dizag.trackpad.speech
 
+import io.github.dizag.trackpad.core.dictation.SAMPLE_RATE
+
 /** A model in the assets: its [folder], how sherpa-onnx runs it and the [silence] it needs. */
 enum class SpeechModel(
     val folder: String,
@@ -17,5 +19,4 @@ enum class SpeechModel(
     ),
 }
 
-const val SAMPLE_RATE = 16_000
 private const val HALF_SECOND = SAMPLE_RATE / 2

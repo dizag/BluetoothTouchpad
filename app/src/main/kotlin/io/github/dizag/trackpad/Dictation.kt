@@ -1,6 +1,7 @@
 package io.github.dizag.trackpad
 
 import android.content.Context
+import android.util.Log
 import io.github.dizag.trackpad.audio.AndroidPcmSource
 import io.github.dizag.trackpad.audio.MicRecorder
 import io.github.dizag.trackpad.core.Haptics
@@ -26,7 +27,7 @@ class Dictation(
 ) {
     private val watch: LinkWatch = LinkWatch { flow.linkLost() }
     private val flow: DictationFlow = DictationFlow(
-        MicRecorder({ AndroidPcmSource.open(context) }, queue),
+        MicRecorder({ AndroidPcmSource.open(context) }, queue, { Log.w("Microphone", it) }),
         sherpaRecognizer(context.assets, queue),
         composer,
         typist,

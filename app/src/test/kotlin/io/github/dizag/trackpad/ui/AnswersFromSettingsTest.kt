@@ -28,7 +28,7 @@ class AnswersFromSettingsTest {
     }
     private val atOnce = Executor { it.run() }
 
-    private val store by lazy { JsonProfileStore(folder.root) }
+    private val store by lazy { JsonProfileStore(folder.root) { error(it) } }
     private val computer by lazy { CurrentComputer(store) }
     private val bridge: FirstConnectBridge = FirstConnectBridge(atOnce, queue) { question }
     private val question: FirstConnectQuestion by lazy { FirstConnectQuestion(computer, bridge::publish) }

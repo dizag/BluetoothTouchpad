@@ -3,10 +3,11 @@ package io.github.dizag.trackpad.ui
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.typing.LayoutId
+import io.github.dizag.trackpad.core.typing.LayoutProbe
 import io.github.dizag.trackpad.core.typing.SwitchShortcut
 
-/** The layouts in the order they are offered. */
-internal val offeredLayouts = listOf(LayoutId.PHONETIC_TRADITIONAL, LayoutId.PHONETIC_NEW, LayoutId.BDS)
+/** The layouts in the order they are offered: the one the test numbers them in. */
+internal val offeredLayouts = LayoutProbe.VARIANTS
 
 internal fun label(os: HostOs) = when (os) {
     HostOs.MAC -> R.string.os_mac

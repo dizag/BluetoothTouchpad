@@ -6,11 +6,14 @@ import kotlin.concurrent.thread
 
 /**
  * Reads the microphone on a thread of its own and keeps the sound in memory only. [open] gives
- * null when there is no microphone to use. [start] and [stop] are for the core thread.
+ * null when there is no microphone to use. [report] gets the unexpected errors, never
+ * the sound.
+ * [start] and [stop] are for the core thread.
  */
 class MicRecorder(
     private val open: () -> PcmSource?,
     private val core: TaskQueue,
+    private val report: (String) -> Unit,
     private val spawn: (() -> Unit) -> Unit = { thread(name = "microphone", block = it) },
 ) : Recorder {
     /** One recording. Its thread frees the microphone once it is stopped. */
@@ -45,8 +48,9 @@ class MicRecorder(
                     source.close()
                 }
             } ?: false
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
             // Errors too, or the request would stay open with no answer.
+            report("Recording failed: ${e.javaClass.simpleName}")
             false
         }
         // Told only now, when the microphone is free again. The sound of a failed take is let go.

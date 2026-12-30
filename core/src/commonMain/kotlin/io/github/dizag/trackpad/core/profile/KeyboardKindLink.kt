@@ -14,7 +14,11 @@ class KeyboardKindLink(
     private val profile: () -> ComputerProfile,
 ) : HidLink {
     override fun send(report: HidReport): Boolean = link.send(
-        if (report is HidReport.Keyboard && exchanges()) report.copy(usages = report.usages.map(::exchanged)) else report,
+        if (report is HidReport.Keyboard && exchanges()) {
+            report.copy(usages = report.usages.map(::exchanged))
+        } else {
+            report
+        },
     )
 
     private fun exchanges(): Boolean = profile().let { it.asksKeyboardKind && it.europeanKeyboard }

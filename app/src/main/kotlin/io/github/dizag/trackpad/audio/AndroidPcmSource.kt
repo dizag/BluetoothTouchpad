@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import io.github.dizag.trackpad.core.dictation.SAMPLE_RATE
 
 /** The microphone of the phone: 16 kHz, mono. */
 class AndroidPcmSource private constructor(private val record: AudioRecord) : PcmSource {
@@ -14,9 +15,7 @@ class AndroidPcmSource private constructor(private val record: AudioRecord) : Pc
     override fun close() = record.release()
 
     companion object {
-        private const val SAMPLE_RATE = 16_000
-
-        /** Half a second of room, so a busy phone does not drop sound. */
+        /** Half a second of room at two bytes a sample, so a busy phone does not drop sound. */
         private const val BUFFER_BYTES = SAMPLE_RATE
 
         /** Null without the permission or when the microphone does not start. */

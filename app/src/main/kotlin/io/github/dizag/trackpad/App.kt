@@ -86,7 +86,7 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     private val probe by lazy { latencyProbe(core::nowMs) }
     private val bondedDevices by lazy { AndroidBondedDevices(this) }
     private val hostMemory by lazy { PreferencesHostMemory(this) }
-    private val profiles by lazy { JsonProfileStore(File(filesDir, "computers")) }
+    private val profiles by lazy { JsonProfileStore(File(filesDir, "computers")) { Log.w("Storage", it) } }
     private val computer: CurrentComputer by lazy {
         CurrentComputer(profiles) {
             // Heard on the core thread. The old modifier is let go before the label changes.
@@ -112,7 +112,12 @@ class App : Application(), ScreenHost, DictationHost, SettingsHost, FirstConnect
     private val linkController: LinkController by lazy {
         val reports = HostReports(listeners)
         val log: (String) -> Unit = { Log.i("Link", it) }
-        val radio = FreshLinkRadio(AndroidHidRadio(this, core, access, reports), AndroidRadioLinks(this, core), core, log)
+        val radio = FreshLinkRadio(
+            AndroidHidRadio(this, core, access, reports),
+            AndroidRadioLinks(this, core),
+            core,
+            log,
+        )
         val picker = HostChoice(access, bondedDevices, hostMemory)
         LinkController(
             radio,

@@ -69,10 +69,6 @@ class CurrentComputer(
         }
     }
 
-    override fun onFineScroll(enabled: Boolean) = Unit
-
-    override fun onCapsLock(on: Boolean) = Unit
-
     private fun stored(id: HostId): ComputerProfile? =
         if (id == connection?.host) saved else store.load(id)
 

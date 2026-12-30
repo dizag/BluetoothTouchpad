@@ -7,8 +7,14 @@ import io.github.dizag.trackpad.core.profile.ProfileStore
 import java.io.File
 import java.io.IOException
 
-/** One file per computer in [directory], so that a broken one loses only itself. */
-class JsonProfileStore(private val directory: File) : ProfileStore {
+/**
+ * One file per computer in [directory], so that a broken one loses only itself. [report] gets
+ * the writes that failed, never the name or the address of a computer.
+ */
+class JsonProfileStore(
+    private val directory: File,
+    private val report: (String) -> Unit,
+) : ProfileStore {
     override fun load(id: HostId): ComputerProfile? = read(file(id))?.takeIf { it.id == id }
 
     /** A write that fails leaves what was stored before. */
@@ -19,9 +25,10 @@ class JsonProfileStore(private val directory: File) : ProfileStore {
             directory.mkdirs()
             temporary.writeText(ProfileJson.encode(p))
             // Replaces the old file in one step: there is never half a profile under its name.
-            temporary.renameTo(target)
-        } catch (_: IOException) {
-            // Nothing to do: the computer is asked about again next time.
+            if (!temporary.renameTo(target)) report("$NOT_SAVED: the old file was not replaced")
+        } catch (e: IOException) {
+            // Nothing more to do: the computer is asked about again next time.
+            report("$NOT_SAVED: ${e.javaClass.simpleName}")
         } finally {
             temporary.delete()
         }
@@ -44,6 +51,7 @@ class JsonProfileStore(private val directory: File) : ProfileStore {
     }
 
     private companion object {
+        const val NOT_SAVED = "Computer not saved"
         const val SUFFIX = ".json"
         const val TEMPORARY = ".tmp"
         val UNSAFE = Regex("[^A-Za-z0-9]")

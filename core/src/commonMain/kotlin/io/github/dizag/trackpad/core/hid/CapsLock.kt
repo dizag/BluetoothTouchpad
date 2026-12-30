@@ -9,8 +9,6 @@ class CapsLock : LinkListener {
         if (s !is LinkState.Connected) isOn = false
     }
 
-    override fun onFineScroll(enabled: Boolean) = Unit
-
     override fun onCapsLock(on: Boolean) {
         isOn = on
     }

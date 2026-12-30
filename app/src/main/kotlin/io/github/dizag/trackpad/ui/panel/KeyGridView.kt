@@ -76,7 +76,12 @@ class KeyGridView(context: Context, attrs: AttributeSet?) : ViewGroup(context, a
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         rects.forEach {
-            keys[it.id]?.layout(it.left.roundToInt(), it.top.roundToInt(), it.right.roundToInt(), it.bottom.roundToInt())
+            keys[it.id]?.layout(
+                it.left.roundToInt(),
+                it.top.roundToInt(),
+                it.right.roundToInt(),
+                it.bottom.roundToInt(),
+            )
         }
         // A finger that lands at a side edge is on a key, not going back.
         keepSideSwipes()

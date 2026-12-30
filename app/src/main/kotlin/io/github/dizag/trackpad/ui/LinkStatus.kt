@@ -4,33 +4,15 @@ import io.github.dizag.trackpad.core.hid.LinkListener
 import io.github.dizag.trackpad.core.hid.LinkState
 import java.util.concurrent.Executor
 
-/**
- * The last state of the link, for the screens. Fed on the core thread;
- * observers are added, removed and called on the thread of [screens].
- */
-class LinkStatus(private val screens: Executor) : LinkListener {
-    /** Null until the link has said anything. */
-    @Volatile
-    var state: LinkState? = null
-        private set
+/** The last state of the link, for the screens. Null until the link has said anything. */
+class LinkStatus(screens: Executor) : LinkListener {
+    private val shown = ScreenValue<LinkState?>(screens, null)
 
-    private val observers = mutableSetOf<(LinkState?) -> Unit>()
+    val state: LinkState? get() = shown.value
 
-    fun observe(observer: (LinkState?) -> Unit) {
-        observers += observer
-        observer(state)
-    }
+    fun observe(observer: (LinkState?) -> Unit) = shown.observe(observer)
 
-    fun stopObserving(observer: (LinkState?) -> Unit) {
-        observers -= observer
-    }
+    fun stopObserving(observer: (LinkState?) -> Unit) = shown.stopObserving(observer)
 
-    override fun onState(s: LinkState) {
-        state = s
-        screens.execute { observers.forEach { it(state) } }
-    }
-
-    override fun onFineScroll(enabled: Boolean) = Unit
-
-    override fun onCapsLock(on: Boolean) = Unit
+    override fun onState(s: LinkState) = shown.set(s)
 }

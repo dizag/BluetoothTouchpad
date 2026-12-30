@@ -2,6 +2,9 @@ package io.github.dizag.trackpad.core.dictation
 
 import io.github.dizag.trackpad.core.typing.SpokenLanguage
 
+/** Samples a second in every recording: what the microphone gives and the models take. */
+const val SAMPLE_RATE = 16_000
+
 /** The microphone. */
 interface Recorder {
     /**
@@ -10,7 +13,7 @@ interface Recorder {
      */
     fun start(onReady: () -> Unit, onError: () -> Unit)
 
-    /** What was recorded: 16 kHz, mono, -1..1. */
+    /** What was recorded: [SAMPLE_RATE], mono, -1..1. */
     fun stop(): FloatArray
 }
 

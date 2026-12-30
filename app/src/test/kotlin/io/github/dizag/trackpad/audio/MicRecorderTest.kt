@@ -31,7 +31,8 @@ class MicRecorderTest {
     private var source: FakeSource? = FakeSource()
     private var ready = 0
     private var errors = 0
-    private val recorder = MicRecorder({ source }, core) { reading = it }
+    private val reports = mutableListOf<String>()
+    private val recorder = MicRecorder({ source }, core, reports::add) { reading = it }
 
     private fun start() = recorder.start(onReady = { ready++ }, onError = { errors++ })
 
@@ -131,6 +132,7 @@ class MicRecorderTest {
 
         assertEquals(1, errors)
         assertEquals(1, source.closed)
+        assertEquals(listOf("Recording failed: IllegalStateException"), reports)
     }
 
     @Test

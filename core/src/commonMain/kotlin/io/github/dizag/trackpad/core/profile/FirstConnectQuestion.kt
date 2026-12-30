@@ -36,10 +36,6 @@ class FirstConnectQuestion(
         update()
     }
 
-    override fun onFineScroll(enabled: Boolean) = Unit
-
-    override fun onCapsLock(on: Boolean) = Unit
-
     private fun update() {
         val next = connection?.takeIf { !dismissed && !computers.isKnown(it.host) }
         if (next == asked) return

@@ -16,8 +16,4 @@ class LinkWatch(private val onLost: () -> Unit) : LinkListener {
         isConnected = s is LinkState.Connected
         if (lost) onLost()
     }
-
-    override fun onFineScroll(enabled: Boolean) = Unit
-
-    override fun onCapsLock(on: Boolean) = Unit
 }

@@ -8,7 +8,8 @@ import java.util.concurrent.Executor
  */
 class ScreenValue<T>(private val screens: Executor, initial: T) {
     @Volatile
-    private var value = initial
+    var value = initial
+        private set
 
     private val observers = mutableSetOf<(T) -> Unit>()
 

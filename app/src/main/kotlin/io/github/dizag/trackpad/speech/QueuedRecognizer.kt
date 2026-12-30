@@ -5,8 +5,8 @@ import io.github.dizag.trackpad.core.dictation.Recognition
 
 /**
  * Loads the engine once on [worker], when it is first needed or [prepare]d, and gives it the
- * recordings there one by one. Each gets one answer on [core], "" when there is nothing or the recognition failed. [report] gets the failures,
- * never the words or the sound.
+ * recordings there one by one. Each gets one answer on [core], "" when there is nothing or the
+ * recognition failed. [report] gets the failures, never the words or the sound.
  */
 class QueuedRecognizer(
     private val load: () -> SpeechEngine,
