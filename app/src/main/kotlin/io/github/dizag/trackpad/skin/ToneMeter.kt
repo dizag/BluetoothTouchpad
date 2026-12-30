@@ -6,7 +6,8 @@ import kotlin.math.sqrt
 
 /**
  * How strong each of a few frequencies is in a piece of sound, by the Goertzel algorithm over
- * a Hann window. Cheaper than a Fourier transform for so few, and at any frequency.
+ * a Hann window. Cheaper than a Fourier transform for so few, and at any frequency. A piece
+ * needs at least 2 samples, as the window of a shorter one is nothing.
  */
 internal class ToneMeter(frequencies: FloatArray, soundRate: Int) {
     private val coefficients = DoubleArray(frequencies.size) { 2 * cos(2 * PI * frequencies[it] / soundRate) }

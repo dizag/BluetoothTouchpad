@@ -19,13 +19,7 @@ class VoiceBands(private val config: SkinConfig) {
     var level = 0f
         private set
 
-    private val meter = ToneMeter(
-        FloatArray(config.bands) { band ->
-            val share = band / (config.bands - 1f)
-            config.lowestFrequency * (config.highestFrequency / config.lowestFrequency).pow(share)
-        },
-        config.soundRate,
-    )
+    private val meter = BandMeter(config)
     private val targets = FloatArray(config.bands)
     private var levelTarget = 0f
 

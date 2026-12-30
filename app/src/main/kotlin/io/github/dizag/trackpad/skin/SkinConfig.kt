@@ -1,5 +1,7 @@
 package io.github.dizag.trackpad.skin
 
+import io.github.dizag.trackpad.core.dictation.SAMPLE_RATE
+
 /** Every number of the skin, so that its look is tuned in one place. Lengths are in dp, rates per second. */
 data class SkinConfig(
     val strength: Float = 0.35f,
@@ -27,12 +29,14 @@ data class SkinConfig(
     /** A press this close to full or to none no longer changes. A faded one then leaves no corner 0.1 away. */
     val restPress: Float = 0.004f,
     /** Samples of the sound in a second. */
-    val soundRate: Int = 16_000,
+    val soundRate: Int = SAMPLE_RATE,
     /** Bands of the sound; each is shown by two bars, one on each side. */
     val bands: Int = 36,
     /** Frequencies of the first and the last band, in Hz. */
     val lowestFrequency: Float = 100f,
     val highestFrequency: Float = 6000f,
+    /** A band listens for tones at most this far apart, in Hz. The window hears one this far from a tone half as strong. */
+    val toneSpacing: Float = 100f,
     /** Loudness that gives no height and full height, in dB of full scale. To be set on the phone. */
     val floorDb: Float = -65f,
     val ceilingDb: Float = -20f,

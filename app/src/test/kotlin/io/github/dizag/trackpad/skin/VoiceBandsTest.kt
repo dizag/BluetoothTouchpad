@@ -2,6 +2,9 @@ package io.github.dizag.trackpad.skin
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -27,34 +30,49 @@ class VoiceBandsTest {
 
     @Test
     fun aToneRaisesItsBandMost() {
-        settle(tone(frequency = 1000f, amplitude = 8000f))
         val nearest = (0 until config.bands).minBy { abs(frequency(it) - 1000f) }
-        assertEquals(72, bands.heights.size)
+        settle(tone(frequency(nearest), amplitude(share = 0.5f)))
+        assertEquals(2 * config.bands, bands.heights.size)
         val highest = bands.heights.max()
-        assertEquals(listOf(nearest, 71 - nearest), bands.heights.indices.filter { bands.heights[it] == highest })
-        for (i in bands.heights.indices) assertEquals(bands.heights[i], bands.heights[71 - i])
+        assertTrue(highest < 1f, "clipped")
+        val mirrored = bands.heights.lastIndex - nearest
+        assertEquals(listOf(nearest, mirrored), bands.heights.indices.filter { bands.heights[it] == highest })
+        for (i in bands.heights.indices) assertEquals(bands.heights[i], bands.heights[bands.heights.lastIndex - i])
+    }
+
+    @Test
+    fun aToneBetweenTwoBandsIsHeardAsWellAsOnOne() {
+        for (band in 0 until config.bands - 1) {
+            assertHeard((frequency(band) + frequency(band + 1)) / 2)
+        }
+    }
+
+    @Test
+    fun everyToneFromTheLowestToTheHighestMovesABar() {
+        var frequency = config.lowestFrequency
+        while (frequency <= config.highestFrequency) {
+            assertHeard(frequency)
+            frequency += 7f
+        }
     }
 
     @Test
     fun louderIsHigher() {
-        val peaks = listOf(80f, 800f, 8000f).map { peak(amplitude = it) }
+        val peaks = listOf(0.25f, 0.5f, 0.75f).map { peak(amplitude(share = it)) }
         assertTrue(peaks[0] < peaks[1] && peaks[1] < peaks[2], "$peaks")
     }
 
     @Test
     fun quietStaysLow() {
-        // -42.5 dB of full scale is half way from the floor at -65 to the ceiling at -20.
-        val amplitude = 32768f * 10f.pow(-42.5f / 20)
-        settle(tone(frequency(20), amplitude))
-        assertEquals(0.354f, bands.heights[20], 0.01f)
+        settle(tone(frequency(20), amplitude(share = 0.5f)))
+        assertEquals(0.5f.pow(config.loudnessPower), bands.heights[20], 0.01f)
     }
 
     @Test
     fun theLevelFollowsTheWholeSound() {
         // The mean square root of a sine is its amplitude over the root of two.
-        val amplitude = 32768f * 10f.pow(-42.5f / 20) * sqrt(2f)
-        settle(tone(frequency = 1000f, amplitude))
-        assertEquals(0.354f, bands.level, 0.01f)
+        settle(tone(frequency = 1000f, amplitude(share = 0.5f) * sqrt(2f)))
+        assertEquals(0.5f.pow(config.loudnessPower), bands.level, 0.01f)
     }
 
     @Test
@@ -66,8 +84,8 @@ class VoiceBandsTest {
 
     @Test
     fun itRisesFasterThanItFalls() {
-        val sound = tone(frequency = 1000f, amplitude = 800f)
-        val full = peak(amplitude = 800f)
+        val sound = tone(frequency = 1000f, amplitude(share = 0.5f))
+        val full = peak(amplitude(share = 0.5f))
         bands.silence()
         settle()
         bands.hear(sound)
@@ -101,6 +119,40 @@ class VoiceBandsTest {
         }
     }
 
+    /**
+     * A tone is at most half a spacing from a probed one, where the Hann window has lost
+     * [worstLoss] of its amplitude. The bar may be lower by no more than that.
+     */
+    private fun assertHeard(frequency: Float) {
+        val share = 0.75f
+        bands.silence()
+        settle()
+        settle(tone(frequency, amplitude(share)))
+        val range = config.ceilingDb - config.floorDb
+        val least = (share + 20 * log10(1 - worstLoss) / range).pow(config.loudnessPower)
+        val highest = bands.heights.max()
+        assertTrue(highest >= least - 0.01f, "$frequency Hz gives $highest, at least $least expected")
+    }
+
+    /** The part of its amplitude that a tone half a spacing away from the probed one loses. */
+    private val worstLoss: Float = run {
+        val bins = config.toneSpacing / 2 * PIECE / config.soundRate
+        var real = 0.0
+        var imaginary = 0.0
+        var sum = 0.0
+        for (i in 0 until PIECE) {
+            val window = 0.5 - 0.5 * cos(2 * PI * i / PIECE)
+            real += window * cos(2 * PI * bins * i / PIECE)
+            imaginary += window * sin(2 * PI * bins * i / PIECE)
+            sum += window
+        }
+        (1 - hypot(real, imaginary) / sum).toFloat()
+    }
+
+    /** Of a sine whose loudness is [share] of the way from the floor to the ceiling. */
+    private fun amplitude(share: Float) =
+        32768f * 10f.pow((config.floorDb + share * (config.ceilingDb - config.floorDb)) / 20)
+
     private fun peak(amplitude: Float): Float {
         settle(tone(frequency = 1000f, amplitude))
         return bands.heights.max()
@@ -113,9 +165,10 @@ class VoiceBandsTest {
 
     private fun settle() = repeat(10) { bands.step(1f) }
 
-    private fun frequency(band: Int) = 100f * 60f.pow(band / 35f)
+    private fun frequency(band: Int) =
+        config.lowestFrequency * (config.highestFrequency / config.lowestFrequency).pow(band / (config.bands - 1f))
 
     private fun tone(frequency: Float, amplitude: Float) = ShortArray(PIECE) {
-        (amplitude * sin(2 * PI * frequency * it / 16000)).roundToInt().toShort()
+        (amplitude * sin(2 * PI * frequency * it / config.soundRate)).roundToInt().toShort()
     }
 }

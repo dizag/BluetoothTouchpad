@@ -62,9 +62,11 @@ class WaveTest {
     @Test
     fun theWaveFadesWhereTheFingerWas() {
         hold(wave)
+        val held = mesh.x.indices.maxOf { moved(it) }
         wave.lift()
         wave.step(FRAME)
-        assertTrue(mesh.x.indices.any { moved(it) > 0.1f })
+        val fading = mesh.x.indices.maxOf { moved(it) }
+        assertTrue(fading > 0.1f && fading < held, "held $held, fading $fading")
         assertMovedStraightAwayFromTheFinger()
     }
 
