@@ -37,7 +37,7 @@
     <string name="no_voice">There is no offline %s voice on this phone.</string>
     <string name="get_voice">Get the voice</string>
     <string name="no_speech_engine">This phone has no speech engine.</string>
-    <string name="voice_failed">Some of the text could not be read aloud.</string>
+    <string name="voice_failed">The text, or part of it, could not be read aloud.</string>
 
     <!-- Why there is no picture. -->
     <string name="camera_opening">The camera is opening…</string>

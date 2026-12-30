@@ -117,6 +117,7 @@
             style="@style/LargeButton"
             android:layout_weight="2"
             android:drawableTop="@drawable/ic_torch"
+            android:maxLines="1"
             android:text="@string/torch" />
 
         <Button

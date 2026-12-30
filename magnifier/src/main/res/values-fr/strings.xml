@@ -29,7 +29,7 @@
     <string name="no_voice">Il n’y a pas de voix hors ligne en %s sur ce téléphone.</string>
     <string name="get_voice">Obtenir la voix</string>
     <string name="no_speech_engine">Ce téléphone n’a pas de synthèse vocale.</string>
-    <string name="voice_failed">Une partie du texte n’a pas pu être lue à voix haute.</string>
+    <string name="voice_failed">Le texte, ou une partie du texte, n’a pas pu être lu à voix haute.</string>
 
     <string name="camera_opening">L’appareil photo s’ouvre…</string>
     <string name="camera_needed">La loupe a besoin de l’appareil photo pour voir le texte.</string>

@@ -30,7 +30,7 @@
     <string name="no_voice">На този телефон няма офлайн глас на %s.</string>
     <string name="get_voice">Изтеглете гласа</string>
     <string name="no_speech_engine">На този телефон няма програма за четене на глас.</string>
-    <string name="voice_failed">Част от текста не можа да бъде прочетена на глас.</string>
+    <string name="voice_failed">Текстът или част от него не можа да бъде прочетен на глас.</string>
 
     <string name="camera_opening">Камерата се отваря…</string>
     <string name="camera_needed">Лупата има нужда от камерата, за да вижда текста.</string>

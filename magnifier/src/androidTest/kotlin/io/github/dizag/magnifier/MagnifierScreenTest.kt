@@ -167,13 +167,16 @@ class MagnifierScreenTest {
     private fun View.place() = Rect(left, top, right, bottom)
 
     @Test
-    fun theWordOnCaptureIsWholeWithTheLargestLetters() = onMain {
+    fun theWordsOnTorchAndCaptureAreWholeWithTheLargestLetters() = onMain {
         for (orientation in listOf(Configuration.ORIENTATION_PORTRAIT, Configuration.ORIENTATION_LANDSCAPE)) {
             for (language in listOf("en", "bg", "fr")) {
                 val drawn = smallWithLargeLetters(orientation, language)
                 drawn.show(page.copy(showsPage = false, torch = Key.ENABLED, capture = Key.ENABLED, newPhoto = Key.HIDDEN))
-                val capture = drawn.find<Button>(R.id.capture)
-                assertEquals("$language $orientation", capture.text.length, capture.layout.getLineEnd(0))
+                for (id in listOf(R.id.torch, R.id.capture)) {
+                    val button = drawn.find<Button>(id)
+                    val message = "$language $orientation ${button.text}"
+                    assertEquals(message, button.text.length, button.layout.getLineEnd(0))
+                }
             }
         }
     }
