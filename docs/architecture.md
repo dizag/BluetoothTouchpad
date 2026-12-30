@@ -161,8 +161,8 @@ The speech models run on the phone. The app has no internet permission, and the 
 ## Tests
 
 The tests check behaviour through hand-written fakes and virtual time, without a mocking library. The tests of `shared`,
-`core` and `magnifier-core` run on every push to `main`. The app tests need the libraries and models that are not in git,
-so they run only on a machine that has them.
+`core` and `magnifier-core` run on every push to `main`. The tests of `magnifier` and `app` need files that are not in
+git (libraries, models), so they run only on a machine that has them.
 
 ## How it was built
 
@@ -180,6 +180,9 @@ and the computer, and then fixed.
 - The same holds for the skin's surface and drawing. The skin has not yet been run on a phone, so its delay, frame rate
   and battery use are not known.
 - The small computer profiles are read and written on the core thread.
+- LoudLens was a separate app first: its automated tests with made pages passed on the Pixel, and the app opened.
+  Reading a real printed page, sound from the speaker, the torch, memory while reading and enlarging the photo are not
+  confirmed.
 - LoudLens inside this app has not yet been run on a phone. Whether dictation and reading fit in memory together, and
   whether the two native libraries live in one process, is not known. Sending a page has not been tried on a computer.
-- A fresh copy builds `shared`, `core` and `magnifier-core` only; `app` needs the files described in the [README](../README.md#building-from-source).
+- A fresh copy builds `shared`, `core` and `magnifier-core` only; `magnifier` and `app` need the files described in the [README](../README.md#building-from-source).

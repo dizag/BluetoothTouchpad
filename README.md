@@ -16,7 +16,7 @@ is over Bluetooth. Nothing is installed on the computer: it sees the phone as an
   while you talk, with the seconds of the recording. Both can be turned off in the settings.
 - **Separate settings for each computer:** Mac, Windows or Linux, layout, language switching.
 - **LoudLens**: take a photo of a cooking recipe, hear it read aloud and send its text to the computer
-  ([LoudLens](#loudlens)). **It is not in the published version 0.4 yet.**
+  ([LoudLens](#loudlens)).
 
 You need a phone with Android 10 or newer and a 64-bit ARM processor (arm64). The phone manufacturer may
 have turned off the Bluetooth role the app needs. In that case the app says so on the screen.
@@ -50,7 +50,7 @@ The app is in English until you choose another language: the gear → “Languag
 4. For arrows, numbers or a whole keyboard: the “←→”, “123” and “ABC” buttons at the bottom
    ([Arrows, numbers and letters](#arrows-numbers-and-letters)).
 5. Settings open from the gear ([Settings](#settings)).
-6. To hear a recipe: the “LoudLens” button ([LoudLens](#loudlens), not in version 0.4).
+6. To hear a recipe: the “LoudLens” button ([LoudLens](#loudlens)).
 
 ## Where the project stands
 
@@ -60,10 +60,11 @@ Bulgarian work. The other gestures and the panels have not yet been checked one 
 **Not yet tried:** Moto G100, phones with Android 10 or 11, computers with Windows and Linux. The trackpad
 backgrounds and the voice from “Look” have not been tried on any phone.
 
-LoudLens was tried on the Pixel as a separate app, with made test pages. Inside this app it has not been tried on a
-phone yet, and sending the text has not been tried with a computer.
-
 Details: [checks on the phone](docs/device-check.md) and [acceptance sheet](docs/acceptance.md).
+
+LoudLens was a separate app first. There its automated tests with made pages passed on the Pixel, and the app opened.
+Not confirmed yet: reading a real printed page, sound from the speaker, the torch, memory while reading and enlarging
+the photo. Inside this app it has not been tried on a phone, and sending the text has not been tried with a computer.
 
 ## First connection
 
@@ -257,8 +258,9 @@ button is disabled and says so.
 
 - While it types, the button is “Stop”. Stopping takes up to about three seconds (by calculation, not measured).
 - The computer's language is handled as for [dictation](#dictation): with “By hand” you switch it yourself.
-- Fractions and typographic marks are typed as plain ones (“½” as “1/2”). Any other character that has no key is
-  skipped, and the skipped ones are shown when the typing ends.
+- Fractions and typographic marks are typed as plain ones (“½” as “1/2”). French letters with accents come out as for
+  [dictation](#dictation): without the accent on Windows and Linux (“é” as “e”), and on a Mac too while Caps Lock is on.
+  A character with no key and no plain form is skipped, and the skipped ones are shown when the typing ends.
 - Closing LoudLens or leaving the app stops the typing. Turning the phone does not, and neither does “New photo”: then
   “Stop” is shown again with the next page.
 

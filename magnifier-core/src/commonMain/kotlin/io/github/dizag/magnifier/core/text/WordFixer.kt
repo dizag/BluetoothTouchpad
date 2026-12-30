@@ -2,7 +2,7 @@ package io.github.dizag.magnifier.core.text
 
 /**
  * Undoes the typical mistakes of recognition in a Bulgarian word. It is careful on purpose: a word with a capital,
- * a digit or a Latin letter may be a dose or the name of a medicine and is never changed.
+ * a digit or a Latin letter may be an amount, a name or a brand and is never changed.
  */
 class WordFixer(private val words: WordList) {
     fun fix(word: String): String {
