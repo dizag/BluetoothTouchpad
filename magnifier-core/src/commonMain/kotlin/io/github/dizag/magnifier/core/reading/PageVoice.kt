@@ -3,7 +3,10 @@ package io.github.dizag.magnifier.core.reading
 import io.github.dizag.magnifier.core.text.ReadingLanguage
 import io.github.dizag.magnifier.core.text.SpokenPart
 
-/** Says a growing text aloud, each sentence once, until it is silenced. [onOver] is told when a speech is over. */
+/**
+ * Says a growing text aloud, each sentence once, until it is silenced. [onOver] is told when a speech is over, but not
+ * after [silence]: a missing voice noticed only after leaving is not reported until the page is read again.
+ */
 internal class PageVoice(private val speaker: Speaker, private val onOver: () -> Unit) {
     private var sentences = SpokenPart()
     private var speech: Speech? = null

@@ -52,8 +52,6 @@ class ReadingFlow(
 
     override fun capture() {
         if (isRecognising) return
-        // A choice made while aiming is meant for this photo; a later one was for the page before it.
-        if (progress != Stage.AIMING) chosen = null
         startPage(Stage.RECOGNISING)
         val mine = ++photo
         reader.read { result -> if (mine == photo && isRecognising) receive(result) }
@@ -73,7 +71,6 @@ class ReadingFlow(
 
     override fun newPhoto() {
         if (isRecognising) reader.cancel()
-        chosen = null
         startPage(Stage.AIMING)
     }
 
@@ -84,7 +81,9 @@ class ReadingFlow(
     /** A page already on the screen is recognised to its end, so that it is whole when the person comes back. */
     override fun leave() = if (isRecognising && page.text.isEmpty()) newPhoto() else stop()
 
+    /** A choice is for one page. As long as no text came to be read in it, it waits for the next photo. */
     private fun startPage(stage: Stage) {
+        if (page.text.isNotEmpty()) chosen = null
         page = PageSoFar(cleaner)
         voice.restart()
         progress = stage

@@ -5,7 +5,10 @@ import io.github.dizag.magnifier.core.text.ReadingLanguage
 
 /** Takes a photo of the page and recognises it. */
 interface PageReader {
-    /** [onResult] is called later, on the thread of the caller: for each part, or once for what went wrong. */
+    /**
+     * [onResult] is called later, on the thread of the caller, for each part. Every read ends with exactly one last
+     * part or one failure, which may come after parts, unless it is cancelled. It may directly follow [cancel].
+     */
     fun read(onResult: (PageResult) -> Unit)
 
     /** Gives up the page being read. A result already on its way may still come. */

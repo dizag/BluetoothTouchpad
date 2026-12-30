@@ -181,6 +181,18 @@ class ReadingFlowTest {
     }
 
     @Test
+    fun voicesChangedWhileRecognisingSpeaksFromTheStart() {
+        capture(part("One is here. Two"))
+        speech.over(SpeechEnd.NO_VOICE)
+        flow.voicesChanged()
+        assertEquals(Stage.SPEAKING, state.stage)
+        assertNull(state.voice)
+        reader.answer(part("is here.", last = true))
+        assertEquals(listOf("One is here.", "Two is here."), speech.said)
+        assertTrue(speech.ended)
+    }
+
+    @Test
     fun theHintSurvivesLeavingForTheVoice() {
         capture(part("Take one. Then"))
         speech.over(SpeechEnd.NO_VOICE)
@@ -226,6 +238,29 @@ class ReadingFlowTest {
         assertEquals(ReadingState(Stage.AIMING, "", BULGARIAN, BULGARIAN, null), state)
         captureWhole("Take one")
         assertEquals(BULGARIAN, speech.language)
+    }
+
+    @Test
+    fun aChoiceOutlivesAnAttemptWithoutText() {
+        val attempts = listOf(PageResult.NoPhoto, PageResult.NoModel, PageResult.Failed, part(last = true))
+        for (attempt in attempts) {
+            flow.newPhoto()
+            capture(attempt)
+            flow.choose(FRENCH)
+            captureWhole("Take one")
+            assertEquals(FRENCH, state.chosen, "after $attempt")
+            assertEquals(FRENCH, speech.language)
+        }
+    }
+
+    @Test
+    fun aChoiceOutlivesLeavingBeforeTheFirstText() {
+        flow.choose(FRENCH)
+        flow.capture()
+        flow.leave()
+        assertEquals(ReadingState(Stage.AIMING, "", FRENCH, FRENCH, null), state)
+        captureWhole("Take one")
+        assertEquals(FRENCH, speech.language)
     }
 
     @Test
@@ -280,6 +315,35 @@ class ReadingFlowTest {
         reader.answer(part("rest.", last = true))
         assertEquals(1, speaker.speeches.size)
         assertEquals(ReadingState(Stage.READY, "Take one. Then rest.", ENGLISH, null, null), state)
+    }
+
+    @Test
+    fun readAgainAfterStopSpeaksWhileStillRecognising() {
+        capture(part("One is here. Two"))
+        flow.stop()
+        flow.readAgain()
+        reader.answer(part("is here.", last = true))
+        assertEquals(listOf(listOf("One is here."), listOf("One is here.", "Two is here.")), said)
+        assertTrue(speech.ended)
+    }
+
+    @Test
+    fun choosingAfterStopSpeaksWhileStillRecognising() {
+        capture(part("One is here. Two"))
+        flow.stop()
+        flow.choose(FRENCH)
+        reader.answer(part("is here.", last = true))
+        assertEquals(listOf(listOf("One is here."), listOf("One is here.", "Two is here.")), said)
+        assertEquals(FRENCH, speech.language)
+    }
+
+    @Test
+    fun aFailureAfterStopIsShownInSilence() {
+        capture(part("Take one. Then"))
+        flow.stop()
+        reader.answer(PageResult.Failed)
+        assertEquals(1, speaker.speeches.size)
+        assertEquals(ReadingState(Stage.FAILED, "Take one. Then", ENGLISH, null, null), state)
     }
 
     @Test
