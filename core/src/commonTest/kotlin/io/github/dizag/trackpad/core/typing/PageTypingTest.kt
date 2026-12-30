@@ -144,6 +144,25 @@ class PageTypingTest {
         out.finish(completed = false)
         assertEquals(2, out.batches.size)
         assertEquals(listOf(Ready(), Typing, Ready("☕")), states)
+        // The pieces before it are on the computer.
+        assertEquals(1, typedTexts)
+    }
+
+    @Test
+    fun aStoppedPieceThatDidNotArriveStillCountsAsTyped() {
+        page.send(recipe)
+        page.stop()
+        out.finish(completed = false)
+        assertEquals(listOf(Ready(), Typing, Ready()), states)
+        assertEquals(1, typedTexts)
+    }
+
+    @Test
+    fun aTextThatEndsWithTheLinkGoneIsALostOne() {
+        page.send("мед")
+        connected = false
+        out.finish()
+        assertEquals(listOf(Ready(), Typing, NoComputer), states)
         assertEquals(0, typedTexts)
     }
 

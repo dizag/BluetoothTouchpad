@@ -17,7 +17,8 @@ sealed interface PageTypingState {
  * Types the text of a page, one text at a time, while a computer is connected. A text that lost its
  * link is not gone on with. Lives on the core thread; the first state is reported at once.
  *
- * [onTyped] says that a text was typed, whole or up to a stop.
+ * [onTyped] says that a text is over and that all or a part of it may be on the computer. It is not
+ * called for a text that lost its link.
  */
 class PageTyping(
     private val typing: TextTyping,
@@ -62,10 +63,10 @@ class PageTyping(
         }
     }
 
-    private fun ended(result: TypeResult) {
+    private fun ended(skipped: String) {
         run = null
-        if (result.completed) onTyped()
-        state = notTyping(result.skipped)
+        if (connected()) onTyped()
+        state = notTyping(skipped)
     }
 
     private fun notTyping(skipped: String = ""): PageTypingState =
