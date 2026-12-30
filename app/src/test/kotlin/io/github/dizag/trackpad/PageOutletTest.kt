@@ -25,7 +25,7 @@ class PageOutletTest {
     private var made = 0
     private val typing by lazy {
         made++
-        PageTyping(keys, connected = { true }, onTyped = {}, onState = { shown.set(it.forOutlet()) })
+        PageTyping(keys, { _, _ -> true }, connected = { true }, onTyped = {}, onState = { shown.set(it.forOutlet()) })
     }
     private val outlet = PageOutlet(queue, shown) { typing }
 

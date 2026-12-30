@@ -25,6 +25,7 @@ sealed interface PageTypingState {
  */
 class PageTyping(
     private val typing: TextTyping,
+    private val keys: ComputerKeys,
     private val connected: () -> Boolean,
     private val onTyped: () -> Unit,
     private val onState: (PageTypingState) -> Unit,
@@ -43,7 +44,7 @@ class PageTyping(
 
     fun send(text: String) {
         if (state !is PageTypingState.Ready || !connected()) return
-        val pieces = piecesOf(text.withPlainMarks())
+        val pieces = piecesOf(text.withPlainMarks().withKeyedMarks(keys))
         if (pieces.isEmpty()) return
         val begun = PieceRun(typing, pieces, ::ended)
         run = begun

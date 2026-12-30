@@ -17,7 +17,8 @@ class ReadingFlowTest {
     private val reader = FakePageReader()
     private val speaker = FakeSpeaker()
     private val shown = mutableListOf<ReadingState>()
-    private val flow = ReadingFlow(reader, PageCleaner(WordFixer { false }, BreaksBetweenAmounts), speaker) { shown += it }
+    private val cleaner = PageCleaner(WordFixer { false }, BreaksBetweenAmounts)
+    private val flow = ReadingFlow(reader, cleaner, speaker) { shown += it }
     private var nextTop = 0f
 
     private val state get() = shown.last()

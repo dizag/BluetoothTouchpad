@@ -62,6 +62,7 @@ import io.github.dizag.trackpad.core.session.Session
 import io.github.dizag.trackpad.core.settings.SettingsStore
 import io.github.dizag.trackpad.core.text.TextComposer
 import io.github.dizag.trackpad.core.typing.LayoutProbe
+import io.github.dizag.trackpad.core.typing.KeysOfProfile
 import io.github.dizag.trackpad.core.typing.PageTyping
 import io.github.dizag.trackpad.core.typing.ProbeRun
 import io.github.dizag.trackpad.core.typing.ProbeState
@@ -180,6 +181,7 @@ class App :
     private val pageTyping by lazy {
         PageTyping(
             typist,
+            KeysOfProfile(computer::profile),
             connected = ::isConnected,
             onTyped = { textOutside.changed(TextChange.TYPED) },
             onState = { outletState.set(it.forOutlet()) },

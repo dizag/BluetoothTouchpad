@@ -24,7 +24,13 @@ class PageAndDictationTest {
     private val typist = Typist(out, { profile }, { _, _ -> }, { false }, { KeyStroke(Keys.ENTER, Mods.SHIFT) })
     private val composer = TextComposer { true }
     private val outside = TextOutside(typist, composer)
-    private val page = PageTyping(typist, { true }, onTyped = { outside.changed(TextChange.TYPED) }, onState = {})
+    private val page = PageTyping(
+        typist,
+        KeysOfProfile { profile },
+        connected = { true },
+        onTyped = { outside.changed(TextChange.TYPED) },
+        onState = {},
+    )
 
     private fun dictate(words: String): String =
         composer.compose(words, SpokenLanguage.BULGARIAN).also { typist.type(it, Language.BULGARIAN) {} }

@@ -4,7 +4,13 @@ import io.github.dizag.magnifier.core.text.PageCleaner
 import io.github.dizag.magnifier.core.text.PageLine
 import io.github.dizag.magnifier.core.text.WordFixer
 import io.github.dizag.magnifier.core.voice.BreaksBetweenAmounts
+import io.github.dizag.trackpad.core.hid.HostId
+import io.github.dizag.trackpad.core.layout.LayoutId
+import io.github.dizag.trackpad.core.profile.ComputerProfile
+import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.profile.Language
+import io.github.dizag.trackpad.core.profile.LanguageSwitch
+import io.github.dizag.trackpad.core.typing.KeysOfProfile
 import io.github.dizag.trackpad.core.typing.PageTyping
 import io.github.dizag.trackpad.core.typing.TextTyping
 import io.github.dizag.trackpad.core.typing.TypeResult
@@ -21,12 +27,17 @@ class RecipeOnComputerTest {
         }
     }
 
-    private fun typedOf(vararg lines: String): String {
+    private val profile =
+        ComputerProfile(HostId("01"), "PC", HostOs.WINDOWS, layout = LayoutId.BDS, switch = LanguageSwitch.Manual)
+
+    /** The text on a computer with the BDS layout. A line that is null could not be read. */
+    private fun typedOf(vararg lines: String?): String {
         val page = lines.mapIndexed { index, text ->
-            PageLine(text, confidence = 0.95f, left = 0f, top = index * 25f, right = 400f, bottom = index * 25f + 20f)
+            val top = index * 25f
+            PageLine(text.orEmpty(), confidence = 0.95f, left = 0f, top, right = 400f, bottom = top + 20f)
         }
         typed.clear()
-        PageTyping(keys, connected = { true }, onTyped = {}, onState = {})
+        PageTyping(keys, KeysOfProfile { profile }, connected = { true }, onTyped = {}, onState = {})
             .send(PageCleaner(WordFixer { false }, BreaksBetweenAmounts).clean(page).text)
         return typed.toString()
     }
@@ -37,6 +48,14 @@ class RecipeOnComputerTest {
         assertEquals("Яйца 2\n1/2 ч.л. сол", typedOf("Яйца 2", "½ ч.л. сол"))
         assertEquals("Eggs 2\n1/2 tsp salt", typedOf("Eggs 2", "½ tsp salt"))
     }
+
+    @Test
+    fun aLineThatCouldNotBeReadIsTypedAsDots() =
+        assertEquals("Яйца 2 ... 250 г масло", typedOf("Яйца 2", null, "250 г масло"))
+
+    @Test
+    fun anAmountInBracketsStaysApart() =
+        assertEquals("1, 200 г, масло", typedOf("1 (200 г) масло"))
 
     @Test
     fun anAmountAndItsUnitAreTypedOnOneLine() =

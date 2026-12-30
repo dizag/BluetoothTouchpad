@@ -55,7 +55,8 @@ class BulgarianRecipeTest {
             override fun read(onResult: (PageResult) -> Unit) = onResult(PageResult.Part(listOf(lineOf(text)), last = true))
             override fun cancel() = Unit
         }
-        ReadingFlow(page, PageCleaner(WordFixer(WordList { false }), BreaksBetweenAmounts), voices) { states += it }.capture()
+        val cleaner = PageCleaner(WordFixer(WordList { false }), BreaksBetweenAmounts)
+        ReadingFlow(page, cleaner, voices) { states += it }.capture()
         if (start.count > 0) start.answer(FakeEngine().apply { offers = emptyList() })
         repeat(20) {
             worker.runAll()

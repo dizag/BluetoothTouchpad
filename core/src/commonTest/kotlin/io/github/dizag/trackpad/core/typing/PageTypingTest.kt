@@ -31,7 +31,7 @@ class PageTypingTest {
     private val states = mutableListOf<PageTypingState>()
 
     private fun pageTyping(typing: TextTyping = typist) =
-        PageTyping(typing, { connected }, onTyped = { typedTexts++ }, onState = { states += it })
+        PageTyping(typing, KeysOfProfile { profile }, { connected }, { typedTexts++ }, { states += it })
 
     private val page = pageTyping()
 

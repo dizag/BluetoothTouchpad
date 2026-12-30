@@ -35,6 +35,7 @@ import io.github.dizag.trackpad.core.panel.StickyMods
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.HostOs
 import io.github.dizag.trackpad.core.profile.LanguageSwitch
+import io.github.dizag.trackpad.core.typing.KeysOfProfile
 import io.github.dizag.trackpad.core.typing.PageTyping
 import io.github.dizag.trackpad.core.typing.PageTypingState
 import io.github.dizag.trackpad.core.typing.Typist
@@ -117,7 +118,7 @@ class SessionTest {
         val typist = Typist(output, { profile }, { _, _ -> }, { false }, { KeyStroke(Keys.ENTER) })
         var typed = 0
         val states = mutableListOf<PageTypingState>()
-        val page = PageTyping(typist, { true }, onTyped = { typed++ }, onState = { states += it })
+        val page = PageTyping(typist, KeysOfProfile { profile }, { true }, { typed++ }, { states += it })
         val recipe = "Two eggs, 200 g flour"
         fun taps() = link.sent.count { it is Keyboard && it.usages.isNotEmpty() }
 

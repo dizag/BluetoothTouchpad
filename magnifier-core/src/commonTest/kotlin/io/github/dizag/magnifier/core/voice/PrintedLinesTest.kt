@@ -41,7 +41,8 @@ class PrintedLinesTest {
         listOf("Яйца 2,", "5 домата"), listOf("Стъпка 2.", "500 г брашно"), listOf("Яйца 2 x", "250 г масло"),
         listOf("Яйца 2", "× 250 г масло"), listOf("Яйца 2 х", "250 г масло"), listOf("Яйца 2 *", "250 г масло"),
         listOf("Яйца 1/", "2 домата"), listOf("Яйца 1", "/2 домата"), listOf("Яйца 2 и", "½ ч.л. сол"),
-        listOf("Яйца 2", "• 250 г масло"), listOf("Eggs 2", "½ tsp salt"), listOf("Œufs : 4", "250 g de beurre"), listOf("от 5-", "10 минути"),
+        listOf("Яйца 2", "• 250 г масло"), listOf("Eggs 2", "½ tsp salt"), listOf("Œufs : 4", "250 g de beurre"),
+        listOf("от 5-", "10 минути"),
     )
 
     @Test
