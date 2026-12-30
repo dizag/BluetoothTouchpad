@@ -1,18 +1,14 @@
 package io.github.dizag.magnifier.voice
 
-import io.github.dizag.magnifier.core.reading.Speech
 import io.github.dizag.magnifier.core.reading.SpeechEnd
 import io.github.dizag.magnifier.core.text.ReadingLanguage
 
-/**
- * One speech of [PhoneVoice]. What is said before [start] waits for it. [onOver] is called once, at once, even from
- * inside a function of this class.
- */
+/** One speech of [PhoneVoice]. What is said before [start] waits for it. */
 internal class PhoneSpeech(
     private val language: ReadingLanguage,
     private val newId: () -> String,
-    private val onOver: (SpeechEnd) -> Unit,
-) : Speech {
+    onOver: (SpeechEnd) -> Unit,
+) : EndingSpeech(onOver) {
     private class Reader(val engine: TtsEngine, val voice: OfferedVoice)
 
     private var reader: Reader? = null
@@ -20,8 +16,8 @@ internal class PhoneSpeech(
 
     /** The pieces given to the engine and not yet said. */
     private val unsaid = mutableSetOf<String>()
-    private var isWhole = false
-    private var isOver = false
+
+    override val isAllSaid: Boolean get() = reader != null && unsaid.isEmpty()
 
     /**
      * The engine is ready. Its voices are asked for each time: the person may have just installed one. False when the
@@ -40,26 +36,15 @@ internal class PhoneSpeech(
         if (ok) finishIfAllIsSaid() else finish(SpeechEnd.FAILED)
     }
 
-    fun finish(end: SpeechEnd) {
-        if (isOver) return
-        isOver = true
-        onOver(end)
-    }
-
     override fun say(text: String) {
         val ready = reader
         if (ready == null) early += text else speak(text, ready)
     }
 
-    override fun end() {
-        isWhole = true
-        finishIfAllIsSaid()
-    }
-
     override fun stop() {
         if (isOver) return
         reader?.engine?.stop()
-        finish(SpeechEnd.STOPPED)
+        super.stop()
     }
 
     private fun startWith(ready: Reader) {
@@ -74,9 +59,5 @@ internal class PhoneSpeech(
             val id = newId()
             if (with.engine.speak(piece, with.voice, id)) unsaid += id else finish(SpeechEnd.FAILED)
         }
-    }
-
-    private fun finishIfAllIsSaid() {
-        if (isWhole && reader != null && unsaid.isEmpty()) finish(SpeechEnd.FINISHED)
     }
 }

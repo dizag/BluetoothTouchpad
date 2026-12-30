@@ -3,8 +3,13 @@ plugins {
 }
 
 // Not in git: tools/fetch-magnifier.sh puts them in place.
-val modelFiles = listOf("detection.onnx", "eslav.onnx", "eslav.txt", "latin.onnx", "latin.txt")
-    .map { "src/main/assets/ocr/$it" }
+val modelFiles = mapOf(
+    "ocr" to listOf("detection.onnx", "eslav.onnx", "eslav.txt", "latin.onnx", "latin.txt"),
+    "voice" to listOf(
+        "stress.onnx", "text.onnx", "decoder.onnx",
+        "stress-pieces.txt", "symbols.txt", "acronyms.tsv", "number-stress.tsv", "latin-words.tsv",
+    ),
+).flatMap { (folder, files) -> files.map { "src/main/assets/$folder/$it" } }
 
 android {
     namespace = "io.github.dizag.magnifier"
@@ -57,7 +62,10 @@ val checkModelFiles = tasks.register("checkModelFiles") {
     doLast {
         val missing = files.filterNot { it.isFile }
         if (missing.isNotEmpty()) {
-            throw GradleException("Missing model files:\n${missing.joinToString("\n")}\nRun tools/fetch-magnifier.sh.")
+            throw GradleException(
+                "Missing model files:\n${missing.joinToString("\n")}\n" +
+                    "Run tools/fetch-magnifier.sh <folder of the browser extension>.",
+            )
         }
     }
 }

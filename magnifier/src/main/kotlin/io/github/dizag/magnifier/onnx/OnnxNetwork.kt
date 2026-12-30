@@ -22,12 +22,9 @@ class OnnxNetwork(private val session: OrtSession) : Network, AutoCloseable {
     private fun tensorOf(input: Tensor): OnnxTensor = OnnxTensor.createTensor(
         OrtEnvironment.getEnvironment(),
         FloatBuffer.wrap(input.values),
-        LongArray(input.shape.size) { input.shape[it].toLong() },
+        longs(input.shape.toIntArray()),
     )
 
-    /** A copy: the memory of [answer] is given back when it is closed. */
-    private fun valuesOf(answer: OnnxTensor): Tensor {
-        val numbers = answer.floatBuffer
-        return Tensor(answer.info.shape.map { it.toInt() }, FloatArray(numbers.remaining()).also { numbers.get(it) })
-    }
+    private fun valuesOf(answer: OnnxTensor): Tensor =
+        Tensor(answer.info.shape.map { it.toInt() }, answer.copiedValues())
 }

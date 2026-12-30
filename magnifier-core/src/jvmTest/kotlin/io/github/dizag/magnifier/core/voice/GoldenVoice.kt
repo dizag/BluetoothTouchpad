@@ -25,20 +25,18 @@ class GoldenSentence(lines: List<Pair<String, String>>) {
 class GoldenPiece(val piece: SpeechPiece, val ids: List<Long>)
 
 object GoldenVoice {
-    val data = VoiceData(
-        acronyms = table("acronyms.tsv").toMap(),
-        numberStress = table("number-stress.tsv").associate { (word, vowel) -> word to vowel.toInt() },
-        latinWords = table("latin-words.tsv").toMap(),
-        stressPieces = numbered("stress-pieces.tsv"),
-        symbols = numbered("symbols.tsv"),
-    )
-    val sentences = resource("golden.tsv").trimEnd('\n').split("\n\n").map { GoldenSentence(pairs(it)) }
+    /** The lists are kept as tables, for only the entries that the sentences need are in them. */
+    val data = voiceData { name ->
+        if (name.endsWith(".txt")) numbered(name.replace(".txt", ".tsv")) else lines(name)
+    }
+    val sentences = resource("golden.tsv").trimEnd('\n').split("\n\n")
+        .map { GoldenSentence(it.split("\n").map(::pairOf)) }
 
-    private fun table(name: String) = pairs(resource(name).trimEnd('\n'))
+    fun table(name: String) = lines(name).map(::pairOf)
 
-    private fun pairs(lines: String) = lines.split("\n").map { it.substringBefore('\t') to it.substringAfter('\t') }
+    private fun lines(name: String) = resource(name).trimEnd('\n').split("\n")
 
-    /** Only the entries that the sentences need are kept, each with its own number. */
+    /** Each entry has its own number. */
     private fun numbered(name: String): List<String> {
         val entries = table(name).associate { (number, entry) -> number.toInt() to entry }
         return List(entries.keys.max() + 1) { entries[it].orEmpty() }
