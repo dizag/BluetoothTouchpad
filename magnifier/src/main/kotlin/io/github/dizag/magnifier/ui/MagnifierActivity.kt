@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
 import android.view.View
+import android.view.WindowManager
 import io.github.dizag.magnifier.Magnifier
 import io.github.dizag.magnifier.MagnifierHost
 import io.github.dizag.magnifier.MagnifierScreen
@@ -53,8 +54,7 @@ class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
         super.onCreate(savedInstanceState)
         // The phone took the name of the screen in its own language.
         setTitle(R.string.magnifier_app_name)
-        // The phone would keep a picture of the page in a file.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
+        keepOutOfRecents()
         val kept = lastNonConfigurationInstance as Kept?
         magnifier = kept?.magnifier ?: parts.magnifier()
         sending = kept?.sending ?: PageSending(outlet)
@@ -68,6 +68,15 @@ class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
         AimingTouch(this, camera).listenOn(picture)
         place = PlaceWatch(picture, ::reopenCamera)
         view.reading.returnTo(kept?.place ?: 0)
+    }
+
+    /** The phone would keep a picture of the page in a file. Before Android 13 only a secure window prevents it. */
+    private fun keepOutOfRecents() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(false)
+        } else {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
     }
 
     override fun onStart() {
