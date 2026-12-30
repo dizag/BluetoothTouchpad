@@ -184,7 +184,7 @@ keyboard” setting. The same switch is also in “Test text”. In the new phon
 | Screen | What is configured |
 |---|---|
 | “Touch” | “Cursor speed” (all movement), “Cursor acceleration” (only faster movements), “Hold to drag”, “Tap, then drag”, “Visible left and right buttons”, “Three fingers sideways”, “Vibrate on key press” |
-| “Scrolling” | “Scrolling speed”, “Inertia”, “Reverse direction” |
+| “Scrolling” | “Scrolling speed”, “Inertia”, “Reverse direction”; “Smooth scrolling” while a Mac is connected |
 | “Dictation” | “Spoken punctuation in Bulgarian”; “New line” as “Shift+Enter” or “Enter” |
 | “Look” | “Trackpad background”: “Plain”, “Hexagons” (default), “Triangles”; “Show the voice while talking” (on by default). Neither is drawn in battery saver or when system animations are off |
 | “Language” | the language of the app: English, Български, Français |

@@ -13,7 +13,7 @@
     <string name="european_keyboard">Европейска клавиатура</string>
     <string name="european_keyboard_note">смени положението, ако Mac пише „§“ вместо „ч“ или „ю“</string>
     <string name="finer_wheel">Плавен скрол</string>
-    <string name="finer_wheel_note">за Mac, сдвоен наново с тази версия; изключи го, ако страницата лети, включи го, ако едва мърда</string>
+    <string name="finer_wheel_note">остави го включен; ако страницата лети, сдвои Mac-а наново или го изключи</string>
     <string name="computer_switch">Как компютърът сменя езика</string>
     <string name="switch_manual">Ръчно</string>
 

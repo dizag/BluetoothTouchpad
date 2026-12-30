@@ -84,4 +84,13 @@ class ScreenComputersTest {
         assertNull(withoutProfile(toNew, null))
         assertNull(withoutProfile(LinkState.Waiting, listOf(pc)))
     }
+
+    @Test
+    fun theProfileInUseIsTheOneOfTheConnectedComputer() {
+        val toPc = LinkState.Connected(pc.id, "PC")
+        assertEquals(pc, connectedProfile(toPc, listOf(mac, pc)))
+        assertNull(connectedProfile(toPc, listOf(mac)))
+        assertNull(connectedProfile(toPc, null))
+        assertNull(connectedProfile(LinkState.Waiting, listOf(pc)))
+    }
 }

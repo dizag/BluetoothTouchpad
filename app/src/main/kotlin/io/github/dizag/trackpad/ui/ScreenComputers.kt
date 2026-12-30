@@ -32,6 +32,12 @@ class ScreenComputers(
 fun ordered(computers: List<ComputerProfile>, connected: HostId?): List<ComputerProfile> =
     computers.sortedWith(compareBy<ComputerProfile> { it.id != connected }.thenBy { it.name.lowercase() })
 
+/** The profile of the connected computer, if there is one. */
+fun connectedProfile(state: LinkState?, computers: List<ComputerProfile>?): ComputerProfile? {
+    val connected = state as? LinkState.Connected ?: return null
+    return computers?.find { it.id == connected.host }
+}
+
 /**
  * The connected computer, if it is known to have no profile: there is nothing to edit until the
  * first-connect question about it is answered.

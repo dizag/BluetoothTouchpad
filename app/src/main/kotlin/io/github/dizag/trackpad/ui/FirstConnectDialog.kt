@@ -47,7 +47,6 @@ fun firstConnectDialog(
                     systems.chosen,
                     layouts.chosen,
                     switches.chosen.switch,
-                    finerWheel = true,
                 ),
             )
         }

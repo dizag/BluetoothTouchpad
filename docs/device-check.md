@@ -50,7 +50,7 @@ Open checks: none of them has yet been tried on a phone with a computer. A compu
 | Scrolling versus pinching | Each gesture is recognised and does not turn into the other. A pinch with a still thumb, and at an angle, should not scroll: scrolling needs both fingers to travel 8 dp in one direction. | Open |
 | Stray horizontal movement | Vertical scrolling does not move the content sideways (there is no axis lock). | Open |
 | Fine steps on a Mac (plan, task 6, step 5) | Comparison of the descriptor with `fineScroll` and without it, with a new pairing for each; whether the Mac turns on the fine mode and which is smoother is written in `docs/latency.md`. The owner's choice becomes the default. For now the registered descriptor has `fineScroll = true`. | Open |
-| Slow scrolling on a Mac paired again, “Smooth scrolling” on | The page follows slow fingers without jumps and does not race with fast ones; `HIDScrollResolution` on the Mac is 83230720 (1270). Reconnecting without a new pairing leaves it at 589824 (9), checked on 2026-12-30. | Open |
+| Slow scrolling on a Mac paired again, “Smooth scrolling” on | The page follows slow fingers without jumps and does not race with fast ones; `HIDScrollResolution` on the Mac is 83230720 (1270). Reconnecting without a new pairing leaves it at 589824 (9), checked on 2026-12-30. | Works (2026-12-30, Pixel 10 Pro XL with a Mac) |
 | Scrolling on Windows and Linux with the declared resolution | As before: the wheel’s physical range changes nothing there. | Open |
 
 ## Profiles and system commands (task 7)
@@ -167,6 +167,7 @@ Open checks: nothing from this task has been run on a phone. Every setting is ch
 | “Vibrate on key press” | Off: the panel keys do not vibrate. | Open |
 | “Scrolling speed” | The new speed applies from the next scroll. | Open |
 | “Inertia” | Off: scrolling stops when the fingers are lifted. | Open |
+| “Smooth scrolling” on the “Scrolling” screen | Seen only while a Mac is connected; the same setting as on the screen of that computer. Nothing jumps while the speed is dragged. | Open |
 | “Reverse direction” | The content moves against the fingers. | Open |
 | “Spoken punctuation in Bulgarian” | Off: “запетая” (comma) is typed as a word. | Open |
 | “New line”: Shift+Enter and Enter | The chosen one is sent. | Open |

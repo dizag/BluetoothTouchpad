@@ -131,7 +131,8 @@ portrait                              landscape
   are slow. So the wheel declares a resolution of 1270 units per inch, and macOS then scrolls a small part of a step
   for each unit. A Mac keeps the description it got when it was paired: reconnecting to
   the new version did not change it. The phone cannot ask which one it has, so each computer
-  has the setting “Smooth scrolling”: on for computers added from now on, off for those saved before.
+  has the setting “Smooth scrolling”, on by default. A Mac paired with an older version races until it is paired
+  again or the setting is turned off.
 
 ## Arrows and numbers
 

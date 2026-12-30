@@ -31,10 +31,10 @@ data class ComputerProfile(
     @SerialName("macSeesEuropeanKeyboard")
     val europeanKeyboard: Boolean = true,
     /**
-     * Whether a Mac has read the wheel's resolution. The phone cannot ask it. One saved before the
-     * app declared a resolution is taken not to have, until it is paired again.
+     * Whether a Mac has read the wheel's resolution. The phone cannot ask it, so it is taken to have.
+     * One paired before the app declared a resolution has not, until it is paired again.
      */
-    val finerWheel: Boolean = false,
+    val finerWheel: Boolean = true,
 )
 
 val ComputerProfile.hostWheel: HostWheel

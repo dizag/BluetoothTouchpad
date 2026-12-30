@@ -33,7 +33,7 @@ class CurrentComputerTest {
     @Test
     fun anUnknownComputerIsTakenForAMac() {
         computer.onState(toOther)
-        val taken = ComputerProfile(toOther.host, "Other", HostOs.MAC, europeanKeyboard = false, finerWheel = true)
+        val taken = ComputerProfile(toOther.host, "Other", HostOs.MAC, europeanKeyboard = false)
         assertEquals(taken, computer.profile())
         assertFalse(computer.isKnown(toOther.host))
     }

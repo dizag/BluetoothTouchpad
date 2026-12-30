@@ -45,7 +45,9 @@ const val COMPUTER_SCREEN = "computer"
 /** The screens in the order of the list. */
 val settingsEntries = listOf(
     SettingsEntry("touch", R.string.settings_touch) { host, _ -> TouchScreen(host.settingsStore) },
-    SettingsEntry("scroll", R.string.settings_scroll) { host, _ -> ScrollScreen(host.settingsStore) },
+    SettingsEntry("scroll", R.string.settings_scroll) { host, _ ->
+        ScrollScreen(host.settingsStore, host.status, host.computers, host.profileEditor)
+    },
     SettingsEntry("dictation", R.string.settings_dictation) { host, _ -> DictationScreen(host.settingsStore) },
     SettingsEntry("look", R.string.settings_look) { host, _ -> LookScreen(host.skinSettingsStore) },
     SettingsEntry("computers", R.string.settings_computers) { host, request ->
