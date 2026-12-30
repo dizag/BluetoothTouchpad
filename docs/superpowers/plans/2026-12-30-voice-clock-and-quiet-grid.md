@@ -91,7 +91,7 @@
 - Modify: `skin/VoiceState.kt`, `skin/SecondRing.kt`, `skin/TraceRing.kt`, `skin/SkinConfig.kt`, `docs/device-check.md`, `docs/architecture.md`
 
 **Interfaces:**
-- `class VoiceTurn(config) { val turned: Float; fun step(level: Float, turning: Boolean, seconds: Float) }`, `turned` in radians.
+- `class VoiceTurn(config) { val turned: Float; val traceTurned: Float; fun step(level: Float, turning: Boolean, seconds: Float) }`, `turned` in radians.
 - `VoiceState.turn: VoiceTurn`, stepped with `bands.level` and whether something records.
 - `SkinConfig`: `turnSpeed 0.35`, `turnRate 5`, `traceTurn -0.8` (the turn of the trace, in turns of the other ring), `usualRate 4`, `wordJump 0.2`, `turnPause 0.5` (seconds).
 
@@ -106,7 +106,7 @@
   - `turning` false: comes to a stop;
   - after hours of turning `turned` stays within one turn of 0 for the ring and the trace is still drawn without a jump.
 - [ ] **Step 2:** Run the tests; expect them to fail.
-- [ ] **Step 3: Implement.** `usual` eases towards the level by `usualRate`. A change needs: level above `usual` by more than `wordJump`; the level has been below `usual` since the last change; `turnPause` has passed since then. The first word may change it at once. The speed eases towards the direction times `turnSpeed` by `turnRate`, towards 0 when not turning. Since the trace turns by `traceTurn` times `turned`, wrapping one angle would make the other jump: keep `turned` for the ring and `traceTurned` for the trace, each wrapped by itself.
+- [ ] **Step 3: Implement.** `usual` eases towards the level by `usualRate`. A change needs: level above `usual` by more than `wordJump`; `turnPause` has passed since the last change. By then `usual` has made up all but 0.135 of any jump, less than `wordJump`, so one jump is one change. The first word may change it at once. The speed eases towards the direction times `turnSpeed` by `turnRate`, towards 0 when not turning. Since the trace turns by `traceTurn` times `turned`, wrapping one angle would make the other jump: keep `turned` for the ring and `traceTurned` for the trace, each wrapped by itself.
 - [ ] **Step 4:** Run everything as in Task 2 and `:app:assembleRelease :app:compileDebugAndroidTestKotlin :core:compileKotlinIosSimulatorArm64`; expect success. Add open rows for the rings to `docs/device-check.md`.
 - [ ] **Step 5:** Commit `feat: the rings turn with the speech`.
 
