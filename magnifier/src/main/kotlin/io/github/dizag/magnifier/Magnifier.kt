@@ -77,9 +77,12 @@ class Magnifier<P : Any>(
         screen?.askForCamera()
     }
 
-    /** Null when the question was interrupted, so that there is no answer. */
+    /** Null when the question was interrupted, so that there is no answer. After a yes the screen opens the camera. */
     fun cameraAnswered(isAllowed: Boolean?) = change(
-        moment.copy(permission = if (isAllowed == false) CameraPermission.REFUSED else CameraPermission.NOT_ASKED),
+        moment.copy(
+            camera = if (isAllowed == true && moment.camera == NOT_ALLOWED) CameraCondition.Opening else moment.camera,
+            permission = if (isAllowed == false) CameraPermission.REFUSED else CameraPermission.NOT_ASKED,
+        ),
     )
 
     override fun onReady(hasTorch: Boolean) = change(
@@ -120,6 +123,8 @@ class Magnifier<P : Any>(
         screen?.show(next)
     }
 }
+
+private val NOT_ALLOWED = CameraCondition.Broken(CameraTrouble.NO_PERMISSION)
 
 /** What the magnifier looks for. */
 private enum class Attention {

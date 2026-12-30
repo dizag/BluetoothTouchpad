@@ -4,13 +4,16 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.View
 import android.widget.Button
-import android.widget.ScrollView
+import android.widget.LinearLayout
 import android.widget.TextView
 import io.github.dizag.magnifier.R
 import io.github.dizag.magnifier.core.text.ReadingLanguage
 
-/** Shows a [Notice]. With very large letters it scrolls, so as to leave half of the place to what it is about. */
-class NoticeView(context: Context, attributes: AttributeSet?) : ScrollView(context, attributes) {
+/**
+ * Shows a [Notice] and leaves at least half of the place to what it is about. With very large letters the text scrolls;
+ * the button is always in sight.
+ */
+class NoticeView(context: Context, attributes: AttributeSet?) : LinearLayout(context, attributes) {
     private val text: TextView by lazy { findViewById(R.id.notice_text) }
     private val button: Button by lazy { findViewById(R.id.notice_offer) }
 

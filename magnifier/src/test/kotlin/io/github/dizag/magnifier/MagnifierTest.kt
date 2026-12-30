@@ -250,6 +250,24 @@ class MagnifierTest {
     }
 
     @Test
+    fun afterAYesTheCameraIsOpening() {
+        val (screen, _) = open()
+        magnifier.onTrouble(CameraTrouble.NO_PERMISSION)
+        magnifier.cameraAnswered(true)
+        assertEquals(CameraCondition.Opening, screen.now.camera)
+        assertEquals(CameraPermission.NOT_ASKED, screen.now.permission)
+    }
+
+    @Test
+    fun aYesThatComesLateLeavesAnOpenCameraAsItIs() {
+        val (screen, _) = open()
+        magnifier.onTrouble(CameraTrouble.NO_PERMISSION)
+        magnifier.onReady(hasTorch = true)
+        magnifier.cameraAnswered(true)
+        assertEquals(CameraCondition.Ready(hasTorch = true), screen.now.camera)
+    }
+
+    @Test
     fun aRefusalIsNotAskedAboutAgain() {
         val (screen, _) = open()
         magnifier.onTrouble(CameraTrouble.NO_PERMISSION)
