@@ -12,10 +12,6 @@ class ViewScheduler(private val view: View) : Scheduler {
     override fun at(timeMs: Long, block: () -> Unit): Cancellable {
         val task = Runnable(block)
         view.postDelayed(task, timeMs - nowMs())
-        return object : Cancellable {
-            override fun cancel() {
-                view.removeCallbacks(task)
-            }
-        }
+        return Cancellable { view.removeCallbacks(task) }
     }
 }

@@ -339,11 +339,7 @@ private class FakeRadioLinks : RadioLinks {
 
     override fun watch(onChange: (host: HostId, up: Boolean) -> Unit): Cancellable {
         this.onChange = onChange
-        return object : Cancellable {
-            override fun cancel() {
-                this@FakeRadioLinks.onChange = null
-            }
-        }
+        return Cancellable { this@FakeRadioLinks.onChange = null }
     }
 
     fun change(host: HostId, up: Boolean) {

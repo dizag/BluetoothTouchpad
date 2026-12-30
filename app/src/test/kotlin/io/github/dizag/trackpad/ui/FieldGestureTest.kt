@@ -16,11 +16,7 @@ class FieldGestureTest {
         override fun at(timeMs: Long, block: () -> Unit): Cancellable {
             val task = timeMs to block
             waiting.add(task)
-            return object : Cancellable {
-                override fun cancel() {
-                    waiting.remove(task)
-                }
-            }
+            return Cancellable { waiting.remove(task) }
         }
 
         fun advanceBy(ms: Long) {

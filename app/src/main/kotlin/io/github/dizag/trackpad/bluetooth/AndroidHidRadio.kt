@@ -52,9 +52,7 @@ class AndroidHidRadio(
             }
         }
         context.registerReceiver(receiver, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED))
-        return object : Cancellable {
-            override fun cancel() = context.unregisterReceiver(receiver)
-        }
+        return Cancellable { context.unregisterReceiver(receiver) }
     }
 
     override fun open(events: HidEvents): HidProfile? {

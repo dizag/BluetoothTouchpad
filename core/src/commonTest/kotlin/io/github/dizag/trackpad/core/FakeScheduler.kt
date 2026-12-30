@@ -12,11 +12,7 @@ class FakeScheduler : Scheduler {
     override fun at(timeMs: Long, block: () -> Unit): Cancellable {
         val task = Task(timeMs, block)
         tasks.add(task)
-        return object : Cancellable {
-            override fun cancel() {
-                tasks.remove(task)
-            }
-        }
+        return Cancellable { tasks.remove(task) }
     }
 
     /** Runs everything that falls due within [ms], earliest first. */

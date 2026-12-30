@@ -13,11 +13,7 @@ class MotionAllowedTest {
 
         override fun watch(onSignal: () -> Unit): Cancellable {
             watchers += onSignal
-            return object : Cancellable {
-                override fun cancel() {
-                    watchers -= onSignal
-                }
-            }
+            return Cancellable { watchers -= onSignal }
         }
 
         fun give() = watchers.toList().forEach { it() }

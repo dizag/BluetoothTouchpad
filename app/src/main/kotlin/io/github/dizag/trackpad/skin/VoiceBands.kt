@@ -39,17 +39,13 @@ class VoiceBands(private val config: SkinConfig) {
         loudness = 0f
     }
 
-    /** False once at rest. */
-    fun step(seconds: Float): Boolean {
+    fun step(seconds: Float) {
         level = follow(level, loudness, seconds)
-        var moving = level != loudness
         for (band in targets.indices) {
             val height = follow(heights[band], targets[band], seconds)
             heights[band] = height
             heights[heights.lastIndex - band] = height
-            if (height != targets[band]) moving = true
         }
-        return moving
     }
 
     private fun follow(value: Float, target: Float, seconds: Float): Float =

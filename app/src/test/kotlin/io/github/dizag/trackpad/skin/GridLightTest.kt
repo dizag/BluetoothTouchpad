@@ -6,18 +6,19 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class GridLightTest {
-    private val light = GridLight(SkinConfig())
+    private val config = SkinConfig()
+    private val light = GridLight(config)
 
     @Test
     fun untouchedTheGridIsQuietAndAtRest() {
-        assertEquals(0.3f, light.opacity)
+        assertEquals(config.gridAtRest, light.opacity)
         assertFalse(light.step(touched = false, FRAME))
     }
 
     @Test
     fun aTouchStartsToBrightenTheGrid() {
         assertTrue(light.step(touched = true, FRAME))
-        assertEquals(between(0.3f, 1f, ease(0f, 1f, 6f, FRAME)), light.opacity)
+        assertEquals(between(config.gridAtRest, 1f, ease(0f, 1f, config.litRate, FRAME)), light.opacity)
     }
 
     @Test
@@ -36,10 +37,10 @@ class GridLightTest {
         assertTrue(light.opacity > 0.95f)
 
         hold(touched = false)
-        assertEquals(0.3f, light.opacity)
+        assertEquals(config.gridAtRest, light.opacity)
         assertFalse(light.step(touched = false, FRAME))
     }
 
     /** Five seconds of frames. */
-    private fun hold(touched: Boolean) = repeat(300) { light.step(touched, FRAME) }
+    private fun hold(touched: Boolean) = repeat((5 / FRAME).toInt()) { light.step(touched, FRAME) }
 }

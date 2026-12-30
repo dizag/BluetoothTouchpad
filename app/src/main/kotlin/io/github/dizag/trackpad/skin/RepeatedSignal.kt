@@ -12,11 +12,9 @@ class RepeatedSignal(private val signal: Signal, private val scheduler: Schedule
             again = scheduler.at(scheduler.nowMs() + delayMs, onSignal)
             onSignal()
         }
-        return object : Cancellable {
-            override fun cancel() {
-                first.cancel()
-                again?.cancel()
-            }
+        return Cancellable {
+            first.cancel()
+            again?.cancel()
         }
     }
 }

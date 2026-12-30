@@ -11,7 +11,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class VoiceBandsTest {
@@ -131,14 +131,27 @@ class VoiceBandsTest {
     @Test
     fun itRestsOnceItHasArrived() {
         bands.hear(tone(frequency = 1000f, amplitude = 8000f))
-        assertTrue(bands.step(FRAME))
-        settle()
-        assertFalse(bands.step(FRAME))
+        assertRestsAfterMoving()
+        assertEquals(bands.loudness, bands.level)
+
         bands.silence()
-        assertTrue(bands.step(FRAME))
-        settle()
-        assertFalse(bands.step(FRAME))
+        assertRestsAfterMoving()
+        assertTrue(shown().all { it == 0f })
     }
+
+    private fun assertRestsAfterMoving() {
+        val before = shown()
+        bands.step(FRAME)
+        assertNotEquals(before, shown())
+
+        settle()
+        val settled = shown()
+        bands.step(FRAME)
+        assertEquals(settled, shown())
+    }
+
+    /** Everything that is seen of the bands now. */
+    private fun shown() = bands.heights.toList() + bands.level
 
     @Test
     fun aShortPieceIsAccepted() {

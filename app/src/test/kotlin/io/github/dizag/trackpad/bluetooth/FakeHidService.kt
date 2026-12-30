@@ -19,9 +19,7 @@ class FakeHidService(private val scheduler: Scheduler) : HidRadio {
 
     override fun availability() = Availability.READY
 
-    override fun watchPower(onPower: (Boolean) -> Unit): Cancellable = object : Cancellable {
-        override fun cancel() = Unit
-    }
+    override fun watchPower(onPower: (Boolean) -> Unit): Cancellable = Cancellable {}
 
     override fun open(events: HidEvents): HidProfile {
         profiles += events

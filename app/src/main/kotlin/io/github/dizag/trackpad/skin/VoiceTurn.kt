@@ -1,9 +1,5 @@
 package io.github.dizag.trackpad.skin
 
-import kotlin.math.PI
-
-private const val FULL_TURN = (2 * PI).toFloat()
-
 /**
  * How far the two rings have turned, in radians clockwise, always less than a full turn from 0.
  * Each [NewWord] sends both back the other way.
@@ -29,7 +25,7 @@ class VoiceTurn(private val config: SkinConfig) {
         val target = if (turning) direction * config.turnSpeed else 0f
         speed = ease(speed, target, config.turnRate, seconds)
         val way = speed * seconds
-        turned = (turned + way) % FULL_TURN
-        traceTurned = (traceTurned + way * config.traceTurn) % FULL_TURN
+        turned = (turned + way) % FULL_TURN_RADIANS
+        traceTurned = (traceTurned + way * config.traceTurn) % FULL_TURN_RADIANS
     }
 }

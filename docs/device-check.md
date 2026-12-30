@@ -248,7 +248,7 @@ Open checks: nothing of this has been run on a phone. The background and the voi
 | The inner ring: loud speech, a pause of a few seconds, then loud speech again | One line for each second, clockwise, while the ring turns slowly: long and bright for speech, short for the pause, short and quiet for the seconds to come. | Open |
 | Both rings in a recording of 60 seconds, then in one begun right after another | The inner ring is full when the recording stops by itself. The new recording starts with both rings empty. | Open |
 | Both rings while recording: silence, a word, a pause, another word, then a suddenly louder sound without a pause | They turn slowly in opposite directions. The first word, the one after the pause and the louder sound each make both slow down and turn back, without a jump. The bars around them do not turn. | Open |
-| Both rings when the talk button is let go | They come to a stop while they fade; no jump. | Open |
+| Both rings when the talk button is let go | They slow down while they fade, without a jump. | Open |
 | Both rings in ordinary speech | The direction does not change so often that it disturbs. If it does, the values to tune are `wordJump` and `turnPause` in `SkinConfig`. | Open |
 | Turning the phone with a finger on the trackpad | The background is drawn in the new direction; no wave is left over and nothing stays pressed. | Open |
 | Turning the phone while recording | The recording is cancelled and the equaliser is gone; the next press shows it again. | Open |

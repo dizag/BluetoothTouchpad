@@ -27,9 +27,7 @@ class AndroidRadioLinks(
         val filter = IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED)
         filter.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
         context.registerReceiver(receiver, filter)
-        return object : Cancellable {
-            override fun cancel() = context.unregisterReceiver(receiver)
-        }
+        return Cancellable { context.unregisterReceiver(receiver) }
     }
 
     /** Before Android 13 the system does not say which kind of link it was. */

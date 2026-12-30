@@ -1,6 +1,5 @@
 package io.github.dizag.trackpad.skin
 
-import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,7 +33,7 @@ class NewWordTest {
 
     @Test
     fun steadySpeechIsOneWord() {
-        assertEquals(1, words(seconds = 10f) { 0.8f + 0.05f * sin(2 * PI.toFloat() * 5 * it) }.size)
+        assertEquals(1, words(seconds = 10f) { 0.8f + 0.05f * sin(FULL_TURN_RADIANS * 5 * it) }.size)
     }
 
     @Test

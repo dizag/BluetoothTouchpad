@@ -32,6 +32,7 @@ class FrameLoopTest {
 
     private val pace = SkinConfig().pace
     private val frameSeconds = 1f / pace.framesPerSecond
+    private val paceMs = 1000.0 / pace.framesPerSecond
     private val pause = FakePause()
     private val starts = mutableListOf<Long>()
     private val steps = mutableListOf<Float>()
@@ -52,11 +53,11 @@ class FrameLoopTest {
     private fun gapsMs() = starts.zipWithNext { a, b -> (b - a) / 1e6 }
 
     @Test
-    fun itDrawsAtMostSixtyFramesASecond() {
+    fun itDrawsNoFasterThanThePace() {
         run(frameMs = 2, true, true, true)
 
         assertEquals(2, gapsMs().size)
-        gapsMs().forEach { assertEquals(16.67, it, 0.1) }
+        gapsMs().forEach { assertEquals(paceMs, it, 0.1) }
     }
 
     @Test
@@ -81,7 +82,7 @@ class FrameLoopTest {
 
         run(frameMs = 2, false, false, true, false, false)
 
-        gapsMs().forEach { assertTrue(it >= 16.66, "$it ms between frames") }
+        gapsMs().forEach { assertTrue(it >= paceMs - 0.01, "$it ms between frames") }
         assertEquals(List(3) { frameSeconds }, steps.take(3))
         assertEquals(frameSeconds, steps.last())
     }
@@ -92,7 +93,7 @@ class FrameLoopTest {
 
         run(frameMs = 2, false, false)
 
-        assertEquals(16.67, gapsMs().single(), 0.1)
+        assertEquals(paceMs, gapsMs().single(), 0.1)
     }
 
     @Test

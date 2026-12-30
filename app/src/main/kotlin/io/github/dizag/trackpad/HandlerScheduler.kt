@@ -13,8 +13,6 @@ class HandlerScheduler(private val handler: Handler) : Scheduler {
     override fun at(timeMs: Long, block: () -> Unit): Cancellable {
         val task = Runnable(block)
         handler.postAtTime(task, timeMs)
-        return object : Cancellable {
-            override fun cancel() = handler.removeCallbacks(task)
-        }
+        return Cancellable { handler.removeCallbacks(task) }
     }
 }

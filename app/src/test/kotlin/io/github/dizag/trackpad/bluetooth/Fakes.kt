@@ -35,11 +35,7 @@ class ManualScheduler : Scheduler {
     override fun at(timeMs: Long, block: () -> Unit): Cancellable {
         val task = Task(timeMs, block)
         tasks += task
-        return object : Cancellable {
-            override fun cancel() {
-                tasks -= task
-            }
-        }
+        return Cancellable { tasks -= task }
     }
 
     fun advance(ms: Long) {
@@ -69,11 +65,7 @@ class FakeRadio : HidRadio {
 
     override fun watchPower(onPower: (Boolean) -> Unit): Cancellable {
         this.onPower = onPower
-        return object : Cancellable {
-            override fun cancel() {
-                this@FakeRadio.onPower = null
-            }
-        }
+        return Cancellable { this@FakeRadio.onPower = null }
     }
 
     override fun open(events: HidEvents): HidProfile? =

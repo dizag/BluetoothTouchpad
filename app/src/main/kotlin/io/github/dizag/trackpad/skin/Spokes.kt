@@ -2,7 +2,6 @@ package io.github.dizag.trackpad.skin
 
 import android.graphics.Canvas
 import android.graphics.Paint
-import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -20,5 +19,5 @@ class Spokes(count: Int, start: Float) {
         canvas.drawLine(x[index] * from, y[index] * from, x[index] * to, y[index] * to, paint)
     }
 
-    private fun angle(index: Int, count: Int, start: Float) = (2 * PI * (start + (index + 0.5) / count)).toFloat()
+    private fun angle(index: Int, count: Int, start: Float) = FULL_TURN_RADIANS * (start + (index + 0.5f) / count)
 }

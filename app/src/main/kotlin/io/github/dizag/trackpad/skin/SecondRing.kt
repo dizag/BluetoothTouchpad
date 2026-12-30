@@ -3,8 +3,6 @@ package io.github.dizag.trackpad.skin
 import android.graphics.Canvas
 import android.graphics.Paint
 
-private const val FULL_TURN = 360f
-
 /** Where the canvas has the top of a circle, in degrees. */
 private const val TOP = -90f
 
@@ -21,7 +19,7 @@ class SecondRing(private val state: VoiceState, private val config: SkinConfig) 
         paint.setLine(config.middleColor, config.secondOpacity * voice, config.secondThickness)
         canvas.drawArc(
             -radius, -radius, radius, radius,
-            TOP + FULL_TURN * arc.from, FULL_TURN * arc.share, false, paint,
+            TOP + FULL_TURN_DEGREES * arc.from, FULL_TURN_DEGREES * arc.share, false, paint,
         )
     }
 }

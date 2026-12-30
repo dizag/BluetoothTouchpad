@@ -17,11 +17,9 @@ class ScaleSignal(private val screens: Handler) : Signal {
         val listener = ValueAnimator.DurationScaleChangeListener { screens.post(tell) }
         ValueAnimator.registerDurationScaleChangeListener(listener)
         // The system keeps the listener only weakly: what is returned here keeps it alive.
-        return object : Cancellable {
-            override fun cancel() {
-                ValueAnimator.unregisterDurationScaleChangeListener(listener)
-                screens.removeCallbacks(tell)
-            }
+        return Cancellable {
+            ValueAnimator.unregisterDurationScaleChangeListener(listener)
+            screens.removeCallbacks(tell)
         }
     }
 }

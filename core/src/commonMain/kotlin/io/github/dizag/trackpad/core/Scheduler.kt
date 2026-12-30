@@ -1,7 +1,7 @@
 package io.github.dizag.trackpad.core
 
 /** A scheduled action that can still be withdrawn. */
-interface Cancellable {
+fun interface Cancellable {
     fun cancel()
 }
 
