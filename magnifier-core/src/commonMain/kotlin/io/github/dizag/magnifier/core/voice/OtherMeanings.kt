@@ -19,12 +19,13 @@ private val atAge = after("на", "над", "под", "за", "след", "пр�
 private val atHour = after("в", "във", "към")
 private val atTime = after("в", "във", "през", "след")
 private val inCity = pattern("""^[ \u00A0]+(?:в|във)[ \u00A0]+[А-Я]""")
-private val fromYear = after("от")
+
+/** Meat is "от 2000 г." too, and that is how much it weighs. */
+private val fromYear = pattern("""(?:^|\n|(?<!\w)(?:вино|рецепта)[ \u00A0])от[ \u00A0]$UP_TO_HERE""", anyCase = true)
 private val month = pattern("""(?:^|[\s(])(?:${months.joinToString("|")})[ \u00A0]$UP_TO_HERE""", anyCase = true)
-private val yearInLine = pattern(
-    """(?<!\w)(?:роден|основа|създад|постро|открит|издад|издан|реколт|годин)""",
-    anyCase = true,
-)
+private const val FOUNDED = """(?<!\w)(?:роден|основан|създад|постро|открит|издад|издан)"""
+private val foundedBefore = pattern("""$FOUNDED\w*[ \u00A0]$UP_TO_HERE""", anyCase = true)
+private val yearInLine = pattern("""$FOUNDED|(?<!\w)(?:реколт|годин)""", anyCase = true)
 private const val WHO_OR_WHAT = """(?:^|[\s(])(?:дете|деца|беб|момч|момич|мъж|жена|жени|човек|хора|възраст|срок|""" +
     """гаранц|стаж)\w*"""
 private val lasting = pattern("""$WHO_OR_WHAT[ \u00A0]$UP_TO_HERE""", anyCase = true)
@@ -40,12 +41,14 @@ private val hourAndMinutes = pattern("""\d{1,2}[.,]\d{2}""")
 private val nextWord = pattern("""^$SAME_LINE([а-я]+)""")
 private val asked = pattern("""(?:ете|йте)\s+$""", anyCase = true)
 
-/** Words that often come after a year or an age. Any other may be a product. */
-private val notProducts = smallWords + setOf(
-    "а", "без", "бе", "беше", "била", "били", "било", "бил", "време", "да", "е", "живее", "замина", "затвор", "има",
-    "когато", "може", "назад", "насам", "не", "но", "опит", "пак", "пие", "по", "почина", "преди", "работи", "са", "се",
-    "си", "след", "стаж", "стана", "тръгва", "умря", "ходи", "че", "ще", "яде",
+private val afterYear = setOf(
+    "а", "бе", "беше", "била", "били", "било", "бил", "време", "да", "е", "живее", "замина", "затвор", "има", "когато",
+    "може", "назад", "насам", "не", "но", "опит", "пак", "пие", "почина", "преди", "работи", "са", "се", "си", "след",
+    "стаж", "стана", "тръгва", "умря", "ходи", "че", "ще", "яде",
 )
+
+/** Words that often come after a year, an age or a weight. Any other may be a product. */
+private val notProducts = smallWords + afterYear + setOf("без", "по")
 
 private fun Found.nextWord(): String? = nextWord.find(after)?.groupValues?.get(1)
 
@@ -55,7 +58,7 @@ private fun isBeforeProduct(found: Found): Boolean = found.nextWord().let { it !
 private fun isYearInLine(found: Found): Boolean {
     val line = found.before.substringAfterLast('\n') + found.whole + found.after.substringBefore('\n')
     return yearInLine.containsMatchIn(line) || fromYear.containsMatchIn(found.before) ||
-        inCity.containsMatchIn(found.after) || found.nextWord() in notProducts - smallWords
+        inCity.containsMatchIn(found.after) || found.nextWord() in afterYear
 }
 
 /** "2024 г." and "дете на 4 г." are years. "4 г. сол" is grams, and so is "2000 г. домати". */
@@ -80,9 +83,10 @@ private fun isYear(found: Found): Boolean {
         !found[3].endsWith(".") -> isIn && !isRound && !isBeforeProduct(found)
         isIn -> isLate || !isRound || !isBeforeProduct(found)
         isBeforeProduct(found) -> isLate && !isRound
-        isRound && asked.containsMatchIn(found.before) -> false
-        numbers.all { it % LARGE_WEIGHT_STEP == 0L } -> isYearInLine(found)
-        else -> isLate || !isRound || isYearInLine(found)
+        !isRound -> true
+        asked.containsMatchIn(found.before) -> false
+        isLate -> numbers.any { it % LARGE_WEIGHT_STEP != 0L } || isYearInLine(found)
+        else -> foundedBefore.containsMatchIn(found.before) || inCity.containsMatchIn(found.after)
     }
 }
 
