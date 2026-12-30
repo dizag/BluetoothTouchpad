@@ -11,6 +11,9 @@ sealed interface OutletState {
     data class Open(val skipped: String = "") : OutletState
 
     data object Sending : OutletState
+
+    /** Told to stop; the last words are still on their way. */
+    data object Stopping : OutletState
 }
 
 /** Where the text of a page can be sent. What is at the other end is up to the application. */

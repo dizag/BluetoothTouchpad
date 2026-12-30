@@ -47,6 +47,7 @@ class PageOutletTest {
         queue.runAll()
         outlet.stop()
         queue.runAll()
+        assertEquals(OutletState.Stopping, shown.value)
         endPiece?.invoke(TypeResult(completed = true, skipped = "☕"))
         assertEquals(listOf("200 г "), given)
         assertEquals(OutletState.Open("☕"), shown.value)
@@ -57,5 +58,6 @@ class PageOutletTest {
         assertEquals(OutletState.Closed, PageTypingState.NoComputer.forOutlet())
         assertEquals(OutletState.Open("☕"), PageTypingState.Ready("☕").forOutlet())
         assertEquals(OutletState.Sending, PageTypingState.Typing.forOutlet())
+        assertEquals(OutletState.Stopping, PageTypingState.Stopping.forOutlet())
     }
 }

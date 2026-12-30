@@ -11,6 +11,9 @@ sealed interface PageTypingState {
     data class Ready(val skipped: String = "") : PageTypingState
 
     data object Typing : PageTypingState
+
+    /** No more is typed after the piece that is on its way. */
+    data object Stopping : PageTypingState
 }
 
 /**
@@ -50,7 +53,9 @@ class PageTyping(
 
     /** The piece being typed still ends: no more are given. */
     fun stop() {
-        run?.stop()
+        val stopped = run ?: return
+        stopped.stop()
+        state = PageTypingState.Stopping
     }
 
     override fun onState(s: LinkState) {

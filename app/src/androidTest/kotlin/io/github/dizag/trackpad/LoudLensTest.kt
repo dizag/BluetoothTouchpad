@@ -51,10 +51,10 @@ class LoudLensTest {
         }
     }
 
-    /** On a small phone with the largest letters. */
+    /** On a small phone with the largest letters, before the status bar is hidden. */
     @Test
     fun theButtonsOfTheStripAreLargeEnoughAndTheNameIsWhole() = instrumentation.runOnMainSync {
-        for ((width, height) in listOf(SHORT to LONG, LONG to SHORT)) {
+        for ((width, height) in listOf(SHORT to LONG - STATUS_BAR, LONG to SHORT - STATUS_BAR)) {
             val root = mainLayout(width, height)
             val least = root.resources.getDimensionPixelSize(R.dimen.touch_target)
             for (id in BUTTONS) {
@@ -90,6 +90,7 @@ class LoudLensTest {
         /** In dp. */
         const val SHORT = 360
         const val LONG = 640
+        const val STATUS_BAR = 24
         val BUTTONS = listOf(
             R.id.talk_bulgarian, R.id.talk_english, R.id.talk_french,
             R.id.arrows_button, R.id.numbers_button, R.id.letters_button,

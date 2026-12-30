@@ -17,6 +17,7 @@
     <string name="send_no_computer">Send\nNo computer connected</string>
     <string name="send_stop">Stop</string>
     <string name="send_stop_description">Stop sending the text</string>
+    <string name="send_stopping">Stopping…</string>
     <!-- %s is the characters, one after another. -->
     <string name="send_skipped">These characters could not be typed: %s</string>
 

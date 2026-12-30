@@ -15,6 +15,7 @@ import io.github.dizag.trackpad.core.profile.Language.OTHER
 import io.github.dizag.trackpad.core.profile.LanguageSwitch
 import io.github.dizag.trackpad.core.typing.PageTypingState.NoComputer
 import io.github.dizag.trackpad.core.typing.PageTypingState.Ready
+import io.github.dizag.trackpad.core.typing.PageTypingState.Stopping
 import io.github.dizag.trackpad.core.typing.PageTypingState.Typing
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -110,10 +111,10 @@ class PageTypingTest {
     fun aStopLetsTheCurrentPieceEndAndGivesNoOther() {
         page.send(recipe)
         page.stop()
-        assertEquals(listOf(Ready(), Typing), states)
+        assertEquals(listOf(Ready(), Typing, Stopping), states)
         out.finish()
         assertEquals(1, out.batches.size)
-        assertEquals(listOf(Ready(), Typing, Ready()), states)
+        assertEquals(listOf(Ready(), Typing, Stopping, Ready()), states)
         assertEquals(1, typedTexts)
     }
 
@@ -131,6 +132,7 @@ class PageTypingTest {
         page.send(recipe)
         page.stop()
         page.send("сол")
+        assertEquals(Stopping, states.last())
         finishAll()
         assertEquals(1, out.batches.size)
         page.send("сол")
@@ -153,8 +155,31 @@ class PageTypingTest {
         page.send(recipe)
         page.stop()
         out.finish(completed = false)
-        assertEquals(listOf(Ready(), Typing, Ready()), states)
+        assertEquals(listOf(Ready(), Typing, Stopping, Ready()), states)
         assertEquals(1, typedTexts)
+    }
+
+    @Test
+    fun aSecondStopChangesNothing() {
+        page.send(recipe)
+        page.stop()
+        page.stop()
+        assertEquals(listOf(Ready(), Typing, Stopping), states)
+        out.finish()
+        page.stop()
+        assertEquals(listOf(Ready(), Typing, Stopping, Ready()), states)
+        assertEquals(1, typedTexts)
+    }
+
+    @Test
+    fun aLinkLostWhileStoppingLeavesNoComputer() {
+        page.send(recipe)
+        page.stop()
+        link(false)
+        out.finish(completed = false)
+        assertEquals(listOf(Ready(), Typing, Stopping, NoComputer), states)
+        assertEquals(1, out.batches.size)
+        assertEquals(0, typedTexts)
     }
 
     @Test

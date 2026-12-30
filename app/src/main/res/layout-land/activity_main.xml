@@ -7,7 +7,8 @@
     android:baselineAligned="false"
     android:orientation="horizontal">
 
-    <!-- A column under the left hand. The talk buttons and the field share the height that is left. -->
+    <!-- A column under the left hand. The talk buttons and the field share the height that is left:
+         three quarters keep each talk button at 48dp also while a status bar takes 24dp of a screen 360dp high. -->
     <io.github.dizag.trackpad.ui.StripView
         android:id="@+id/strip"
         android:layout_width="wrap_content"
@@ -135,7 +136,7 @@
             android:layout_width="@dimen/strip_side_width"
             android:layout_height="0dp"
             android:layout_marginTop="6dp"
-            android:layout_weight="1.3" />
+            android:layout_weight="1" />
     </io.github.dizag.trackpad.ui.StripView>
 
     <include

@@ -77,6 +77,7 @@ class MagnifierView(private val root: View, private val wishes: ScreenWishes) {
     }
 
     private fun showSending(key: SendKey, text: String) {
+        sendPress.shows(key)
         send.show(key.key)
         send.setText(key.label)
         send.contentDescription = key.description?.let(root.context::getString)

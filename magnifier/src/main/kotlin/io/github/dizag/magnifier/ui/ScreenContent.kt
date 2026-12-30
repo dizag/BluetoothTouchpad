@@ -48,6 +48,7 @@ enum class SendKey(val key: Key, val label: Int, val description: Int? = null) {
     NO_TEXT(Key.DISABLED, R.string.send),
     SEND(Key.ENABLED, R.string.send, R.string.send_description),
     STOP(Key.ENABLED, R.string.send_stop, R.string.send_stop_description),
+    STOPPING(Key.DISABLED, R.string.send_stopping),
 }
 
 /** [canGetVoice] is asked only when a voice is missing. */
@@ -102,6 +103,7 @@ private fun sendKey(outlet: OutletState, text: String): SendKey = when (outlet) 
     OutletState.Closed -> SendKey.NO_COMPUTER
     is OutletState.Open -> if (text.isEmpty()) SendKey.NO_TEXT else SendKey.SEND
     OutletState.Sending -> SendKey.STOP
+    OutletState.Stopping -> SendKey.STOPPING
 }
 
 private fun enabledIf(can: Boolean) = if (can) Key.ENABLED else Key.DISABLED

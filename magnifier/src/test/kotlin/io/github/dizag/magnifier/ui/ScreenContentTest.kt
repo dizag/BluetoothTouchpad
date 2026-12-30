@@ -12,6 +12,7 @@ import io.github.dizag.magnifier.core.text.OutletState
 import io.github.dizag.magnifier.core.text.OutletState.Closed
 import io.github.dizag.magnifier.core.text.OutletState.Open
 import io.github.dizag.magnifier.core.text.OutletState.Sending
+import io.github.dizag.magnifier.core.text.OutletState.Stopping
 import io.github.dizag.magnifier.core.text.ReadingLanguage
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -211,7 +212,7 @@ class ScreenContentTest {
 
     @Test
     fun thereIsNothingToSendWhileAiming() {
-        for (outlet in listOf(Closed, Open("☕"), Sending)) {
+        for (outlet in listOf(Closed, Open("☕"), Sending, Stopping)) {
             val content = live(outlet = outlet)
             assertEquals(SendKey.HIDDEN, content.send)
             assertEquals(Key.HIDDEN, content.send.key)
@@ -252,6 +253,13 @@ class ScreenContentTest {
             assertEquals(Key.ENABLED, send.key)
             assertEquals(R.string.send_stop, send.label)
         }
+    }
+
+    @Test
+    fun whileTheLastWordsAreTypedTheButtonIsOffAndSaysWhy() {
+        val send = page(Stage.READY, outlet = Stopping).send
+        assertEquals(Key.DISABLED, send.key)
+        assertEquals(R.string.send_stopping, send.label)
     }
 
     private val skipped = Line(R.string.send_skipped, characters = "☕♥")

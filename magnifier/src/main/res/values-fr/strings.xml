@@ -14,6 +14,7 @@
     <string name="send_no_computer">Envoyer\nAucun ordinateur connecté</string>
     <string name="send_stop">Arrêter</string>
     <string name="send_stop_description">Arrêter l’envoi du texte</string>
+    <string name="send_stopping">Arrêt en cours…</string>
     <string name="send_skipped">Ces caractères n’ont pas pu être tapés : %s</string>
 
     <string name="language_auto">Auto</string>

@@ -15,6 +15,7 @@
     <string name="send_no_computer">Изпрати\nНяма свързан компютър</string>
     <string name="send_stop">Спри</string>
     <string name="send_stop_description">Спри изпращането на текста</string>
+    <string name="send_stopping">Спира…</string>
     <string name="send_skipped">Тези знаци не можаха да бъдат написани: %s</string>
 
     <string name="language_auto">Авто</string>

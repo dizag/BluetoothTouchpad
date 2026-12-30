@@ -21,6 +21,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -418,6 +419,21 @@ class MagnifierScreenTest {
             assertEquals(1, outlet.stops)
             assertEquals(0, outlet.observers)
         }
+    }
+
+    /** Paused, as under a question of the phone: it is not paused again when it is closed. */
+    @Test
+    fun closingAPausedScreenStopsTheSendingToo() {
+        allowCamera()
+        val outlet = (app as TestHost).outlet
+        ActivityScenario.launch(MagnifierActivity::class.java).use { scenario ->
+            scenario.moveToState(Lifecycle.State.STARTED)
+            scenario.onActivity {
+                outlet.stops = 0
+                it.finish()
+            }
+        }
+        onMain { assertEquals(1, outlet.stops) }
     }
 
     /** Without it the question about the camera would lie over the screen. */

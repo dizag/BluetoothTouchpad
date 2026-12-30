@@ -36,10 +36,9 @@ class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
     private val voices = VoiceDownload(this)
 
     private val outlet by lazy { hostOf(this).outlet }
-    private var outletState: OutletState = OutletState.Closed
     private var moment: Moment<Bitmap>? = null
     private val onOutlet: (OutletState) -> Unit = {
-        outletState = it
+        sending.changed(it)
         draw()
     }
 
@@ -87,9 +86,8 @@ class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
         magnifier.reading.voicesChanged()
     }
 
-    /** Closed for good, and not only turned: nobody is left to see what is typed. */
     override fun onPause() {
-        if (isFinishing) sending.stop()
+        stopSendingIfClosed()
         super.onPause()
     }
 
@@ -103,8 +101,14 @@ class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
     }
 
     override fun onDestroy() {
+        stopSendingIfClosed()
         if (!isChangingConfigurations) magnifier.close()
         super.onDestroy()
+    }
+
+    /** Not when the phone is only turned. A screen that is closed while it is paused is not paused again. */
+    private fun stopSendingIfClosed() {
+        if (isFinishing) sending.close()
     }
 
     override fun onRetainNonConfigurationInstance(): Any = Kept(magnifier, sending, view.reading.place)
@@ -116,7 +120,7 @@ class MagnifierActivity : Activity(), MagnifierScreen<Bitmap> {
 
     private fun draw() {
         val moment = moment ?: return
-        val content = contentOf(moment, sending.forThisPage(outletState), canGetVoice = { voices.intent() != null })
+        val content = contentOf(moment, sending.state, canGetVoice = { voices.intent() != null })
         view.show(content, moment.photo)
     }
 

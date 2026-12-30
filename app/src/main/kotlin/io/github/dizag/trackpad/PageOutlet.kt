@@ -23,4 +23,5 @@ fun PageTypingState.forOutlet(): OutletState = when (this) {
     PageTypingState.NoComputer -> OutletState.Closed
     is PageTypingState.Ready -> OutletState.Open(skipped)
     PageTypingState.Typing -> OutletState.Sending
+    PageTypingState.Stopping -> OutletState.Stopping
 }
