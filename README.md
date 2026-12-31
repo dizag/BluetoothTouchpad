@@ -2,8 +2,8 @@
 
 <img src="docs/logo.svg" width="96" alt="The logo: a cursor with a wave of hexagons around its tip">
 
-LoudTouch turns an Android phone into a wireless touchpad and voice keyboard for a computer, a TV or any similar device.
-It works over Bluetooth and needs nothing installed on the other side, which sees the phone as an ordinary mouse with a
+LoudTouch turns your Android phone into a wireless touchpad and voice keyboard for your computer, TV and more.
+It works over Bluetooth, with nothing to install on the other device: to it, the phone is just an ordinary mouse and
 keyboard.
 
 **[Download LoudTouch 0.6 for Android](https://github.com/dizag/BluetoothTouchpad/releases/download/v0.6/loudtouch-0.6.apk)** (APK, 335 MB)
