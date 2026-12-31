@@ -1,7 +1,6 @@
 package io.github.dizag.trackpad.bluetooth
 
 import android.annotation.SuppressLint
-import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothManager
 import android.content.Context
 import io.github.dizag.trackpad.core.hid.HostId
@@ -15,7 +14,7 @@ class AndroidBondedDevices(context: Context) : BondedDevices {
         BondedDevice(
             host = HostId(it.address),
             name = it.name ?: it.address,
-            isComputer = it.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.COMPUTER,
+            kind = deviceKind(it.bluetoothClass?.deviceClass),
         )
     }
 }

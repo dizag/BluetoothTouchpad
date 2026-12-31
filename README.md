@@ -58,7 +58,8 @@ The app is in English until you choose another language: the gear → “Languag
 Early version. It has been used on a Pixel 10 Pro XL with a Mac: pairing, cursor, scrolling, settings and dictation in
 Bulgarian work. The other gestures and the panels have not yet been checked one by one.
 
-**Not yet tried:** Moto G100, phones with Android 10 or 11, computers with Windows and Linux.
+**Not yet tried:** Moto G100, phones with Android 10 or 11, computers with Windows and Linux,
+televisions.
 
 Details: [checks on the phone](docs/device-check.md) and [acceptance sheet](docs/acceptance.md).
 
@@ -95,6 +96,9 @@ paired one. While the phone is visible to a new computer, it does not look for a
 To choose a computer yourself, open “Computers”. For a saved computer, press its name and then
 “Connect”. Paired computers that have no settings yet are below the saved ones, each with “Connect” and its
 name; after connecting, the app asks about the system and the layout.
+
+A television paired with the phone is listed there too, and works as a computer would if it takes a Bluetooth mouse and
+keyboard. The app does not connect to it by itself until you have connected it once.
 
 ## Gestures
 

@@ -9,6 +9,7 @@ class HostChoiceTest {
     private val mac = HostId("AA")
     private val pc = HostId("BB")
     private val headphones = HostId("CC")
+    private val tv = HostId("DD")
 
     private var permitted = true
     private var bonded = listOf<BondedDevice>()
@@ -22,9 +23,9 @@ class HostChoiceTest {
         memory = memory,
     )
 
-    private fun computer(host: HostId) = BondedDevice(host, "computer", isComputer = true)
+    private fun computer(host: HostId) = BondedDevice(host, "computer", DeviceKind.COMPUTER)
 
-    private fun other(host: HostId) = BondedDevice(host, "other", isComputer = false)
+    private fun other(host: HostId) = BondedDevice(host, "other", DeviceKind.OTHER)
 
     @Test
     fun `the remembered computer wins while it is bonded`() {
@@ -54,6 +55,20 @@ class HostChoiceTest {
         bonded = listOf(other(headphones))
 
         assertNull(choice.pick(preferred = null))
+    }
+
+    @Test
+    fun `a television is not chosen by itself`() {
+        bonded = listOf(BondedDevice(tv, "TV", DeviceKind.TELEVISION))
+
+        assertNull(choice.pick(preferred = null))
+    }
+
+    @Test
+    fun `a television does not stand in the way of the only computer`() {
+        bonded = listOf(BondedDevice(tv, "TV", DeviceKind.TELEVISION), computer(mac))
+
+        assertEquals(mac, choice.pick(preferred = null))
     }
 
     @Test

@@ -11,15 +11,19 @@ class BondedComputersTest {
         devices = {
             check(permitted) { "the list may not be read without the permission" }
             listOf(
-                BondedDevice(HostId("AA"), "Mac", isComputer = true),
-                BondedDevice(HostId("CC"), "Headphones", isComputer = false),
+                BondedDevice(HostId("AA"), "Mac", DeviceKind.COMPUTER),
+                BondedDevice(HostId("CC"), "Headphones", DeviceKind.OTHER),
+                BondedDevice(HostId("DD"), "TV", DeviceKind.TELEVISION),
             )
         },
     )
 
     @Test
-    fun `only computers are listed`() {
-        assertEquals(listOf(PairedComputer(HostId("AA"), "Mac")), computers.paired())
+    fun `computers and televisions are listed and nothing else`() {
+        assertEquals(
+            listOf(PairedComputer(HostId("AA"), "Mac"), PairedComputer(HostId("DD"), "TV")),
+            computers.paired(),
+        )
     }
 
     @Test

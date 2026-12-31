@@ -3,7 +3,7 @@ package io.github.dizag.trackpad.bluetooth
 import io.github.dizag.trackpad.core.hid.HostId
 
 /** A device paired with the phone. */
-data class BondedDevice(val host: HostId, val name: String, val isComputer: Boolean)
+data class BondedDevice(val host: HostId, val name: String, val kind: DeviceKind)
 
 /** The devices paired with the phone. Needs the connect permission. */
 fun interface BondedDevices {
@@ -25,7 +25,7 @@ fun interface HostPicker {
 
 /**
  * The preferred computer, else the remembered one, else the only paired computer.
- * One that is no longer bonded is passed over.
+ * One that is no longer bonded is passed over. A television is never chosen before it has been connected once.
  */
 class HostChoice(
     private val permission: ConnectPermission,
@@ -36,6 +36,6 @@ class HostChoice(
         if (!permission.canConnect()) return null
         val bonded = devices.bonded()
         return listOfNotNull(preferred, memory.recall()).firstOrNull { wanted -> bonded.any { it.host == wanted } }
-            ?: bonded.singleOrNull { it.isComputer }?.host
+            ?: bonded.singleOrNull { it.kind == DeviceKind.COMPUTER }?.host
     }
 }
