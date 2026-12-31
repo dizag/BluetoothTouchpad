@@ -93,6 +93,12 @@ class ProfileJsonTest {
     }
 
     @Test
+    fun theScrollSpeedOfATelevisionIsKept() {
+        assertRoundTrip(profile.copy(televisionScrollSpeed = 0.5f))
+        assertEquals(1f, ProfileJson.decode(minimal)!!.televisionScrollSpeed)
+    }
+
+    @Test
     fun theKindOfKeyboardIsKept() {
         assertRoundTrip(profile.copy(europeanKeyboard = false))
         assertEquals(true, ProfileJson.decode(minimal)!!.europeanKeyboard)

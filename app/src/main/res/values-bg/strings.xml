@@ -80,6 +80,7 @@
 
     <string name="settings_scroll">Скрол</string>
     <string name="scroll_speed">Скорост на скрола</string>
+    <string name="television_scroll_speed">Скорост на скрола на телевизора</string>
     <string name="scroll_inertia">Инерция</string>
     <string name="scroll_invert">Обратна посока</string>
 

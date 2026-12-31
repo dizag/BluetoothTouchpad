@@ -4,8 +4,10 @@ import io.github.dizag.shared.Observed
 import io.github.dizag.trackpad.R
 import io.github.dizag.trackpad.core.hid.LinkState
 import io.github.dizag.trackpad.core.motion.ScrollConfig
+import io.github.dizag.trackpad.core.motion.ScrollSettings
 import io.github.dizag.trackpad.core.profile.ComputerProfile
 import io.github.dizag.trackpad.core.profile.ProfileEditor
+import io.github.dizag.trackpad.core.profile.hasOwnScrollSpeed
 import io.github.dizag.trackpad.core.settings.Settings
 import io.github.dizag.trackpad.core.settings.SettingsStore
 import io.github.dizag.trackpad.ui.connectedProfile
@@ -23,6 +25,7 @@ class ScrollScreen(
     private var state: LinkState? = null
     private var known: List<ComputerProfile>? = null
     private var shown: ComputerProfile? = null
+    private val speeds = ScrollConfig().let { SpeedScale(it.minSpeed, it.maxSpeed) }
 
     init {
         watch(status) {
@@ -35,10 +38,11 @@ class ScrollScreen(
         }
     }
 
-    /** Only another profile draws again: a finger may be on the speed. */
+    /** Only another profile draws again, whatever its speed: a finger may be on the slider. */
     private fun update() {
         val now = connectedProfile(state, known)
-        if (now == shown && rows.childCount > 0) return
+        val same = now == shown?.copy(televisionScrollSpeed = now?.televisionScrollSpeed ?: 0f)
+        if (same && rows.childCount > 0) return
         shown = now
         rows.removeAllViews()
         addForAll()
@@ -47,12 +51,11 @@ class ScrollScreen(
 
     private fun addForAll() {
         val now = store.current
-        val limits = ScrollConfig()
         rows.addSpeedRow(
             R.string.scroll_speed,
             now.scrollSpeed,
             Settings().scrollSpeed,
-            SpeedScale(limits.minSpeed, limits.maxSpeed),
+            speeds,
         ) { store.save(store.current.copy(scrollSpeed = it)) }
         rows.addSwitchRow(R.string.scroll_inertia, now.scrollInertia) {
             store.save(store.current.copy(scrollInertia = it))
@@ -62,7 +65,15 @@ class ScrollScreen(
         }
     }
 
-    private fun addForConnected(computer: ComputerProfile) = rows.addWheelKind(computer) { finer ->
-        editor.edit(computer.id) { it.copy(finerWheel = finer) }
+    private fun addForConnected(computer: ComputerProfile) {
+        rows.addWheelKind(computer) { finer -> editor.edit(computer.id) { it.copy(finerWheel = finer) } }
+        if (computer.hasOwnScrollSpeed) addTelevisionSpeed(computer)
     }
+
+    private fun addTelevisionSpeed(television: ComputerProfile) = rows.addSpeedRow(
+        R.string.television_scroll_speed,
+        television.televisionScrollSpeed,
+        ScrollSettings().speed,
+        speeds,
+    ) { speed -> editor.edit(television.id) { it.copy(televisionScrollSpeed = speed) } }
 }

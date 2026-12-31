@@ -116,6 +116,7 @@
 
     <string name="settings_scroll">Scrolling</string>
     <string name="scroll_speed">Scrolling speed</string>
+    <string name="television_scroll_speed">Scrolling speed on the television</string>
     <string name="scroll_inertia">Inertia</string>
     <string name="scroll_invert">Reverse direction</string>
 

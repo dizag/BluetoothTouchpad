@@ -5,6 +5,7 @@ import io.github.dizag.trackpad.core.hid.KeyStroke
 import io.github.dizag.trackpad.core.hid.Mods
 import io.github.dizag.trackpad.core.layout.LayoutId
 import io.github.dizag.trackpad.core.motion.HostWheel
+import io.github.dizag.trackpad.core.motion.ScrollSettings
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -35,6 +36,8 @@ data class ComputerProfile(
      * One paired before the app declared a resolution has not, until it is paired again.
      */
     val finerWheel: Boolean = true,
+    /** Multiplies the scrolling on a television, see [scrollSpeed]. */
+    val televisionScrollSpeed: Float = ScrollSettings().speed,
 )
 
 val ComputerProfile.hostWheel: HostWheel
@@ -60,3 +63,10 @@ val ComputerProfile.asksWheelKind: Boolean get() = os == HostOs.MAC
 
 /** Whether three fingers sideways go back and forward: as [chosen], but a television has no desktops to change. */
 fun HostOs.swipeNavigates(chosen: Boolean): Boolean = chosen || this == HostOs.ANDROID_TV
+
+/** Whether [ComputerProfile.televisionScrollSpeed] is the speed in force: each wheel step is a big jump on a television. */
+val ComputerProfile.hasOwnScrollSpeed: Boolean get() = os == HostOs.ANDROID_TV
+
+/** The scrolling speed in force, where [ofComputers] is the one chosen for all computers. */
+fun ComputerProfile.scrollSpeed(ofComputers: Float): Float =
+    if (hasOwnScrollSpeed) televisionScrollSpeed else ofComputers

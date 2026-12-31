@@ -100,7 +100,8 @@ name; after connecting, the app asks about the system and the layout.
 A television paired with the phone is listed there too, and works as a computer would if it takes a Bluetooth mouse and
 keyboard. The app does not connect to it by itself until you have connected it once.
 Set its “System” to “Android TV”: taken for a Mac, it scrolls far too fast and the wrong way.
-There three fingers to the right always go back, like the Back button of the remote control.
+It has a scrolling speed of its own under “Scrolling”, separate from that of the computers.
+On a television three fingers to the right always go back, like the Back button of the remote control.
 
 ## Gestures
 
@@ -218,7 +219,7 @@ keyboard” setting. The same switch is also in “Test text”. In the new phon
 | Screen | What is configured |
 |---|---|
 | “Touch” | “Cursor speed” (all movement), “Cursor acceleration” (only faster movements), “Hold to drag”, “Tap, then drag”, “Visible left and right buttons”, “Three fingers sideways”, “Vibrate on key press” |
-| “Scrolling” | “Scrolling speed”, “Inertia”, “Reverse direction”; “Smooth scrolling” while a Mac is connected |
+| “Scrolling” | “Scrolling speed”, “Inertia”, “Reverse direction”; “Smooth scrolling” while a Mac is connected; “Scrolling speed on the television” while an Android TV is connected |
 | “Dictation” | “Spoken punctuation in Bulgarian”; “New line” as “Shift+Enter” or “Enter” |
 | “Look” | “Trackpad background”: “Plain”, “Hexagons” (default), “Triangles”; “Show the voice while talking” (on by default). Neither is drawn in battery saver or when system animations are off |
 | “Language” | the language of the app: English, Български, Français |

@@ -80,6 +80,7 @@
 
     <string name="settings_scroll">Défilement</string>
     <string name="scroll_speed">Vitesse de défilement</string>
+    <string name="television_scroll_speed">Vitesse de défilement sur le téléviseur</string>
     <string name="scroll_inertia">Inertie</string>
     <string name="scroll_invert">Sens inverse</string>
 

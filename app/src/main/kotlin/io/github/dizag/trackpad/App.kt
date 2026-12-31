@@ -57,6 +57,7 @@ import io.github.dizag.trackpad.core.profile.FirstConnectQuestion
 import io.github.dizag.trackpad.core.profile.KeyboardKindLink
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.profile.hostWheel
+import io.github.dizag.trackpad.core.profile.scrollSpeed
 import io.github.dizag.trackpad.core.profile.swipeNavigates
 import io.github.dizag.trackpad.core.profile.takesFullStop
 import io.github.dizag.trackpad.core.session.PointerRouter
@@ -247,7 +248,10 @@ class App :
             pointer,
             core,
             config = { motionConfig.scroll },
-            settings = { settingsStore.current.scrollSettings() },
+            settings = {
+                val chosen = settingsStore.current.scrollSettings()
+                chosen.copy(speed = computer.profile().scrollSpeed(ofComputers = chosen.speed))
+            },
             hostWheel = { computer.profile().hostWheel },
         )
         val commands = CommandTable()
