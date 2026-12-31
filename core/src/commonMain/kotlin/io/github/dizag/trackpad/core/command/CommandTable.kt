@@ -54,10 +54,13 @@ class CommandTable {
         else -> windows(c)
     }
 
-    /** A television has a home screen in place of the windows and the desktop; the rest is as in Windows. */
+    /**
+     * A television has a home screen in place of the windows and the desktop; the rest is as in Windows.
+     * It goes back with Ctrl+Alt+Backspace: in Android 11 Escape does nothing by itself.
+     */
     private fun androidTv(c: SystemCommand) = when (c) {
         SystemCommand.OVERVIEW, SystemCommand.SHOW_DESKTOP -> KeyStroke(Keys.ENTER, Mods.GUI)
-        SystemCommand.BACK -> KeyStroke(Keys.ESCAPE)
+        SystemCommand.BACK -> KeyStroke(Keys.BACKSPACE, Mods.CTRL or Mods.ALT)
         else -> windows(c)
     }
 }

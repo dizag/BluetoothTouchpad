@@ -57,6 +57,7 @@ import io.github.dizag.trackpad.core.profile.FirstConnectQuestion
 import io.github.dizag.trackpad.core.profile.KeyboardKindLink
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.profile.hostWheel
+import io.github.dizag.trackpad.core.profile.swipeNavigates
 import io.github.dizag.trackpad.core.profile.takesFullStop
 import io.github.dizag.trackpad.core.session.PointerRouter
 import io.github.dizag.trackpad.core.session.Session
@@ -251,7 +252,7 @@ class App :
         )
         val commands = CommandTable()
         val shortcuts = GestureShortcuts(
-            SwipeMapping { settingsStore.current.swipeNavigates },
+            SwipeMapping { computer.profile().os.swipeNavigates(settingsStore.current.swipeNavigates) },
             CommandKeys(output) { command ->
                 val profile = computer.profile()
                 commands.stroke(profile.os, command, profile.overrides)

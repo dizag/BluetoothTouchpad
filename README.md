@@ -100,6 +100,7 @@ name; after connecting, the app asks about the system and the layout.
 A television paired with the phone is listed there too, and works as a computer would if it takes a Bluetooth mouse and
 keyboard. The app does not connect to it by itself until you have connected it once.
 Set its “System” to “Android TV”: taken for a Mac, it scrolls far too fast and the wrong way.
+There three fingers to the right always go back, like the Back button of the remote control.
 
 ## Gestures
 

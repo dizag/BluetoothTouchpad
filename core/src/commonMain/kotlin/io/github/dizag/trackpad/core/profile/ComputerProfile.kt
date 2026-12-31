@@ -57,3 +57,6 @@ val ComputerProfile.asksKeyboardKind: Boolean get() = os == HostOs.MAC
 
 /** Whether [ComputerProfile.finerWheel] means anything for this computer: only a Mac speeds the wheel up. */
 val ComputerProfile.asksWheelKind: Boolean get() = os == HostOs.MAC
+
+/** Whether three fingers sideways go back and forward: as [chosen], but a television has no desktops to change. */
+fun HostOs.swipeNavigates(chosen: Boolean): Boolean = chosen || this == HostOs.ANDROID_TV
