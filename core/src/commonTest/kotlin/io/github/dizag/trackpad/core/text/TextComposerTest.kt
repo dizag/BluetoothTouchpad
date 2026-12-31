@@ -14,6 +14,11 @@ class TextComposerTest {
 
     @Test fun newLineCapitalises() = assertEquals("Едно\nДве!", c.compose("едно нов ред две удивителен знак", BULGARIAN))
 
+    @Test fun englishNumbersAreWrittenInDigits() {
+        assertEquals("Channel 25.", c.compose("Channel twenty-five.", ENGLISH))
+        assertEquals(" Dix ten", c.compose("Dix ten", FRENCH))
+    }
+
     @Test fun spaceGoesBeforeTheNext() {
         assertEquals("Едно", c.compose("едно", BULGARIAN))
         assertEquals(" две", c.compose("две", BULGARIAN))

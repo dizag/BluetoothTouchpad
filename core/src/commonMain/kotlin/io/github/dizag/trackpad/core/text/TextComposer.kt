@@ -15,7 +15,8 @@ class TextComposer(private val spokenPunctuation: () -> Boolean) : CaretListener
 
     fun compose(raw: String, spoken: SpokenLanguage): String = when (spoken) {
         SpokenLanguage.BULGARIAN -> composeWords(raw)
-        SpokenLanguage.ENGLISH, SpokenLanguage.FRENCH -> composeWritten(raw)
+        SpokenLanguage.ENGLISH -> composeWritten(EnglishNumbers.inDigits(raw))
+        SpokenLanguage.FRENCH -> composeWritten(raw)
     }
 
     /** The model already gives capitals and marks; only the space before is missing. */
