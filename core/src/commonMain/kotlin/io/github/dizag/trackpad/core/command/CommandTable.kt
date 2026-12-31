@@ -15,6 +15,7 @@ class CommandTable {
             HostOs.WINDOWS -> windows(c)
             HostOs.LINUX_GNOME -> gnome(c)
             HostOs.LINUX_KDE -> kde(c)
+            HostOs.ANDROID_TV -> androidTv(c)
         }
 
     private fun mac(c: SystemCommand) = when (c) {
@@ -50,6 +51,13 @@ class CommandTable {
     /** As Windows, except for the overview. */
     private fun kde(c: SystemCommand) = when (c) {
         SystemCommand.OVERVIEW -> KeyStroke(Keys.W, Mods.GUI)
+        else -> windows(c)
+    }
+
+    /** A television has a home screen in place of the windows and the desktop; the rest is as in Windows. */
+    private fun androidTv(c: SystemCommand) = when (c) {
+        SystemCommand.OVERVIEW, SystemCommand.SHOW_DESKTOP -> KeyStroke(Keys.ENTER, Mods.GUI)
+        SystemCommand.BACK -> KeyStroke(Keys.ESCAPE)
         else -> windows(c)
     }
 }

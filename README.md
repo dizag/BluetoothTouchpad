@@ -76,7 +76,7 @@ the photo. Inside this app it opens on the Pixel, but sending the text has not b
 4. In the computer's Bluetooth settings, choose the phone and confirm the pairing. A Mac may show
    a keyboard identification window; it can be skipped.
 5. The app asks about the computer (“New computer: …”):
-   - “System”: Mac, Windows, Linux (GNOME) or Linux (KDE);
+   - “System”: Mac, Windows, Linux (GNOME), Linux (KDE) or Android TV;
    - “Bulgarian layout”: which Bulgarian layout the computer uses;
    - “How the computer switches language”: “By hand” means that you switch the language yourself before dictating.
 
@@ -99,6 +99,7 @@ name; after connecting, the app asks about the system and the layout.
 
 A television paired with the phone is listed there too, and works as a computer would if it takes a Bluetooth mouse and
 keyboard. The app does not connect to it by itself until you have connected it once.
+Set its “System” to “Android TV”: taken for a Mac, it scrolls far too fast and the wrong way.
 
 ## Gestures
 
@@ -181,6 +182,7 @@ press. “Del” stops when a switch is pressed, and a letter when the modifier 
   before the text and switches it back afterwards, in both directions. With “By hand” you switch it. With “Straight to
   Bulgarian (recommended)”, “EN” and “FR” also need a “Combination for going back”; without it the language is not changed.
 - For “EN” and “FR” the computer's other layout has to be the American one (“U.S.” or “ABC” on a Mac).
+- English numbers are written in digits: “twenty-five” gives “25”. Below ten they stay words inside a sentence.
 - French letters with accents (“é”, “ç”) come out on a Mac. On Windows and Linux they come out without the accent.
 - The first press only asks for the microphone permission.
 - With “БГ”: the spoken words “точка” (full stop), “запетая” (comma), “въпросителен знак” (question mark),

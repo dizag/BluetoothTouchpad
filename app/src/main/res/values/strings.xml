@@ -12,6 +12,7 @@
     <string name="os_windows" translatable="false">Windows</string>
     <string name="os_linux_gnome" translatable="false">Linux (GNOME)</string>
     <string name="os_linux_kde" translatable="false">Linux (KDE)</string>
+    <string name="os_android_tv" translatable="false">Android TV</string>
     <string name="computer_layout">Bulgarian layout</string>
     <string name="layout_phonetic_traditional">Phonetic (traditional)</string>
     <string name="layout_phonetic_new">Phonetic (new)</string>

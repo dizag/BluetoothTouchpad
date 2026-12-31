@@ -51,7 +51,7 @@ object StrokeNames {
         else -> when (os) {
             HostOs.MAC -> "Cmd"
             HostOs.WINDOWS -> "Win"
-            HostOs.LINUX_GNOME, HostOs.LINUX_KDE -> "Super"
+            HostOs.LINUX_GNOME, HostOs.LINUX_KDE, HostOs.ANDROID_TV -> "Super"
         }
     }
 

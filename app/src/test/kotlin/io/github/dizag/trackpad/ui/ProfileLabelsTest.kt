@@ -15,5 +15,6 @@ class ProfileLabelsTest {
         assertEquals(R.string.switch_win_space, label(SwitchShortcut.GUI_SPACE, HostOs.WINDOWS))
         assertEquals(R.string.switch_super_space, label(SwitchShortcut.GUI_SPACE, HostOs.LINUX_GNOME))
         assertEquals(R.string.switch_super_space, label(SwitchShortcut.GUI_SPACE, HostOs.LINUX_KDE))
+        assertEquals(R.string.switch_super_space, label(SwitchShortcut.GUI_SPACE, HostOs.ANDROID_TV))
     }
 }

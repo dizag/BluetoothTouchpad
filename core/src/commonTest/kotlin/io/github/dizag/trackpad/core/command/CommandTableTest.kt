@@ -27,6 +27,15 @@ class CommandTableTest {
     }
 
     @Test
+    fun aTelevisionGoesHomeAndBack() {
+        val home = KeyStroke(Keys.ENTER, Mods.GUI)
+        assertEquals(home, table.stroke(HostOs.ANDROID_TV, OVERVIEW, emptyMap()))
+        assertEquals(home, table.stroke(HostOs.ANDROID_TV, SHOW_DESKTOP, emptyMap()))
+        assertEquals(KeyStroke(Keys.ESCAPE), table.stroke(HostOs.ANDROID_TV, BACK, emptyMap()))
+        assertEquals(KeyStroke(Keys.EQUAL, Mods.CTRL), table.stroke(HostOs.ANDROID_TV, ZOOM_IN, emptyMap()))
+    }
+
+    @Test
     fun everyCellOfTheTable() {
         assertRow(
             DESKTOP_LEFT,

@@ -14,6 +14,7 @@ internal fun label(os: HostOs) = when (os) {
     HostOs.WINDOWS -> R.string.os_windows
     HostOs.LINUX_GNOME -> R.string.os_linux_gnome
     HostOs.LINUX_KDE -> R.string.os_linux_kde
+    HostOs.ANDROID_TV -> R.string.os_android_tv
 }
 
 internal fun label(layout: LayoutId) = when (layout) {
@@ -27,7 +28,7 @@ internal fun label(shortcut: SwitchShortcut, os: HostOs) = when (shortcut) {
     SwitchShortcut.GUI_SPACE -> when (os) {
         HostOs.MAC -> R.string.switch_cmd_space
         HostOs.WINDOWS -> R.string.switch_win_space
-        HostOs.LINUX_GNOME, HostOs.LINUX_KDE -> R.string.switch_super_space
+        HostOs.LINUX_GNOME, HostOs.LINUX_KDE, HostOs.ANDROID_TV -> R.string.switch_super_space
     }
     SwitchShortcut.ALT_SHIFT -> if (os == HostOs.MAC) R.string.switch_option_shift else R.string.switch_alt_shift
     SwitchShortcut.CTRL_SHIFT -> R.string.switch_ctrl_shift
