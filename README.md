@@ -5,7 +5,7 @@
 LoudTouch turns an Android phone into a wireless touchpad, keyboard and microphone for a computer. It works over
 Bluetooth and needs nothing installed on the computer, which sees the phone as an ordinary mouse with a keyboard.
 
-**[Download LoudTouch 0.5 for Android](https://github.com/dizag/BluetoothTouchpad/releases/download/v0.5/loudtouch-0.5.apk)** (APK, 335 MB)
+**[Download LoudTouch 0.6 for Android](https://github.com/dizag/BluetoothTouchpad/releases/download/v0.6/loudtouch-0.6.apk)** (APK, 335 MB)
 
 <img src="marketing/loudtouch-post-en.png" width="540" alt="A picture made for the announcement: a cursor on a wave of hexagons, keys, the circle shown while you speak, and a recipe turned into text and read aloud">
 
@@ -24,7 +24,7 @@ have turned off the Bluetooth role the app needs. In that case the app says so o
 
 ## Installing on the phone
 
-1. On the phone, download [loudtouch-0.5.apk](https://github.com/dizag/BluetoothTouchpad/releases/download/v0.5/loudtouch-0.5.apk),
+1. On the phone, download [loudtouch-0.6.apk](https://github.com/dizag/BluetoothTouchpad/releases/download/v0.6/loudtouch-0.6.apk),
    the newest version. All versions are on the [releases](https://github.com/dizag/BluetoothTouchpad/releases) page.
 2. Open the downloaded file. If Android asks, allow the browser to install apps.
 3. Press “Install” and open “LoudTouch”. The file is about 335 MB, because everything that recognises
@@ -57,15 +57,16 @@ The app is in English until you choose another language: the gear → “Languag
 
 Early version. It has been used on a Pixel 10 Pro XL with a Mac: pairing, cursor, scrolling, settings and dictation in
 Bulgarian work. The other gestures and the panels have not yet been checked one by one.
+It also works with one television, a Philips OLED with Android TV: connecting, scrolling and going back.
 
 **Not yet tried:** Moto G100, phones with Android 10 or 11, computers with Windows and Linux,
-televisions.
+televisions other than that one.
 
 Details: [checks on the phone](docs/device-check.md) and [acceptance sheet](docs/acceptance.md).
 
 LoudLens was a separate app first. There its automated tests with made pages passed on the Pixel, and the app opened.
 Not confirmed yet: reading a real printed page, sound from the speaker, the torch, memory while reading and enlarging
-the photo. Inside this app it opens on the Pixel, but sending the text has not been tried with a computer.
+the photo. Inside this app it opens on the Pixel and sends its text to a computer.
 
 ## First connection
 
