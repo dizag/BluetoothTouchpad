@@ -49,6 +49,9 @@ fun ComputerProfile.wordModInForce(): Int = wordMod ?: os.wordMod
 /** The modifier that moves by words on this system. */
 val HostOs.wordMod: Int get() = if (this == HostOs.MAC) Mods.ALT else Mods.CTRL
 
+/** Whether dictation ends with a full stop: on a television it mostly fills in a search. */
+val HostOs.takesFullStop: Boolean get() = this != HostOs.ANDROID_TV
+
 /** Whether [ComputerProfile.europeanKeyboard] means anything for this computer: only a Mac exchanges keys. */
 val ComputerProfile.asksKeyboardKind: Boolean get() = os == HostOs.MAC
 

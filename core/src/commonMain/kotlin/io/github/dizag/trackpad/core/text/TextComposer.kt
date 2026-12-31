@@ -4,7 +4,11 @@ import io.github.dizag.trackpad.core.CaretListener
 import io.github.dizag.trackpad.core.typing.SpokenLanguage
 
 /** Turns recognised speech into the text to type, going on from what is already there. */
-class TextComposer(private val spokenPunctuation: () -> Boolean) : CaretListener {
+class TextComposer(
+    /** Whether a full stop that the model put at the very end is typed. */
+    private val endsWithFullStop: () -> Boolean = { true },
+    private val spokenPunctuation: () -> Boolean,
+) : CaretListener {
     /** What the next text owes to what is already there. */
     private data class Position(val capital: Boolean, val space: Boolean)
 
@@ -21,13 +25,17 @@ class TextComposer(private val spokenPunctuation: () -> Boolean) : CaretListener
 
     /** The model already gives capitals and marks; only the space before is missing. */
     private fun composeWritten(raw: String): String {
-        val text = raw.trim()
+        val written = raw.trim()
+        val text = if (endsWithFullStop()) written else written.withoutFullStop()
         if (text.isEmpty()) return ""
         previous = position
         val space = if (position.space) " " else ""
         position = Position(capital = text.last() in SENTENCE_ENDS, space = true)
         return space + text
     }
+
+    /** Three dots are not a full stop. */
+    private fun String.withoutFullStop() = if (endsWith("..")) this else removeSuffix(".")
 
     /** The model gives words in lower case with no marks. */
     private fun composeWords(raw: String): String {

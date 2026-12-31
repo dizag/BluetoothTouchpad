@@ -187,7 +187,8 @@ press. “Del” stops when a switch is pressed, and a letter when the modifier 
 - The first press only asks for the microphone permission.
 - With “БГ”: the spoken words “точка” (full stop), “запетая” (comma), “въпросителен знак” (question mark),
   “удивителен знак” (exclamation mark) and “нов ред” (new line) become characters (the setting
-  “Spoken punctuation in Bulgarian”). With “EN” and “FR” punctuation is added automatically.
+  “Spoken punctuation in Bulgarian”). With “EN” and “FR” punctuation is added automatically,
+  but on a television without the full stop at the end.
 - Recognition happens on the phone. The app has no internet permission, and the sound is not recorded to a
   file.
 - If the screen turns while you hold the button, the recording ends there and what you said is typed.

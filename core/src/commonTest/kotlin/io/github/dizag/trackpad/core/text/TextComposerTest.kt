@@ -19,6 +19,20 @@ class TextComposerTest {
         assertEquals(" Dix ten", c.compose("Dix ten", FRENCH))
     }
 
+    @Test fun aComputerWithoutFullStopsGetsNoneAtTheEnd() {
+        val tv = TextComposer(spokenPunctuation = { true }, endsWithFullStop = { false })
+        assertEquals("Hello. New films", tv.compose("Hello. New films.", ENGLISH))
+        assertEquals(" Bonjour", tv.compose("Bonjour.", FRENCH))
+        assertEquals(" Really?", tv.compose("Really?", ENGLISH))
+        assertEquals(" Wait...", tv.compose("Wait...", ENGLISH))
+        assertEquals("", tv.compose(".", ENGLISH))
+    }
+
+    @Test fun aFullStopThatWasSpokenStays() {
+        val tv = TextComposer(spokenPunctuation = { true }, endsWithFullStop = { false })
+        assertEquals("Едно.", tv.compose("едно точка", BULGARIAN))
+    }
+
     @Test fun spaceGoesBeforeTheNext() {
         assertEquals("Едно", c.compose("едно", BULGARIAN))
         assertEquals(" две", c.compose("две", BULGARIAN))

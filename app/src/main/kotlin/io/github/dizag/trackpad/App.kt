@@ -57,6 +57,7 @@ import io.github.dizag.trackpad.core.profile.FirstConnectQuestion
 import io.github.dizag.trackpad.core.profile.KeyboardKindLink
 import io.github.dizag.trackpad.core.profile.ProfileEditor
 import io.github.dizag.trackpad.core.profile.hostWheel
+import io.github.dizag.trackpad.core.profile.takesFullStop
 import io.github.dizag.trackpad.core.session.PointerRouter
 import io.github.dizag.trackpad.core.session.Session
 import io.github.dizag.trackpad.core.settings.SettingsStore
@@ -134,7 +135,10 @@ class App :
         ScreenComputers(core, mainExecutor, { computer }) { profiles.all() }
     }
     private val capsLock = CapsLock()
-    private val composer = TextComposer { settingsStore.current.spokenPunctuation }
+    private val composer = TextComposer(
+        endsWithFullStop = { computer.profile().os.takesFullStop },
+        spokenPunctuation = { settingsStore.current.spokenPunctuation },
+    )
     private val firstConnectBridge by lazy { FirstConnectBridge(ScreenValue(mainExecutor, null), core) { question } }
     private val question: FirstConnectQuestion by lazy {
         FirstConnectQuestion(computer, firstConnectBridge::publish)
